@@ -121,7 +121,7 @@ def main():
     cikti = arg[1] if len(arg) > 1 else os.path.join(kesfet, "kesfet-urunler.xlsx")
     md = md or os.path.join(kesfet, "urunler.md")
     if not os.path.exists(md):
-        sys.exit("HATA: %s yok — önce baslat.sh" % md)
+        sys.exit("HATA: %s yok — önce liste.py baslat" % md)
     with tempfile.TemporaryDirectory(prefix="radar_excel_") as d:
         tsv = os.path.join(d, "urunler.tsv")
         hazirla(md, tsv)

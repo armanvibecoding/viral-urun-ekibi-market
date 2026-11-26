@@ -143,7 +143,7 @@ def py_modul(ad):
 
 
 def venv_py(ad):
-    return os.path.join(HOME, ".local", "share", "viral-urun-ekibi", ad, "bin", "python")
+    return os.path.join(HOME, ".local", "share", "viral-urun-ekibi", ad, *(("Scripts", "python.exe") if os.name == "nt" else ("bin", "python")))
 
 
 def venvde_var(venv, modul_adi):
@@ -174,7 +174,7 @@ def arac(icin):
         if not yol:
             bildir("arac:node", EKSIK, "Node.js yok (HyperFrames hareketli katman, Lighthouse)", "brew install node  (22.19+)")
         else:
-            v = subprocess.run([yol, "--version"], capture_output=True, text=True).stdout.strip().lstrip("v")
+            v = subprocess.run([yol, "--version"], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.strip().lstrip("v")
             try:
                 if tuple(int(x) for x in v.split(".")[:3]) < (22, 19, 0):
                     bildir("arac:node", EKSIK, "Node %s çok eski (22.19+ gerekir)" % v, "brew upgrade node")

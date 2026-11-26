@@ -73,7 +73,7 @@ def kos(komut):
     if not os.path.exists(komut[1]):
         return 127, "betik yok: %s" % komut[1]
     try:
-        r = subprocess.run(komut, capture_output=True, text=True, timeout=600)
+        r = subprocess.run(komut, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
     except subprocess.TimeoutExpired:
         return 124, "zaman aşımı (600 sn)"
     cikti = (r.stdout + "\n" + r.stderr).strip().splitlines()

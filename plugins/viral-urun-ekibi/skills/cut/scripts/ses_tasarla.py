@@ -66,7 +66,7 @@ FF = ffmpeg_yolu()
 
 
 def kos(args, yakala=True):
-    r = subprocess.run([FF, "-hide_banner", "-y"] + args, capture_output=True, text=True)
+    r = subprocess.run([FF, "-hide_banner", "-y"] + args, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         sys.stderr.write(r.stderr[-3000:])
         sys.exit(f"ffmpeg hata verdi (kod {r.returncode})")

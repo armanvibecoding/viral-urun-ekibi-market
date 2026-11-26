@@ -81,10 +81,12 @@ Sürümler bu makinede ölçüldü; başka makinede farklı olabilir. Kapı eşi
 ### Kurulum kontrolü (tek komut)
 
 ```
-sh scripts/kurulum_kontrol.sh
+python3 plugins/viral-urun-ekibi/skills/setup/scripts/env_check.py
 ```
 
-Komut yukarıdaki tabloyu makinende doldurur (var / yok / sürüm) ve hangi kapıların `olculemedi` kalacağını listeler; hiçbir şey kurmaz, ağa çıkmaz. **Durum: betik henüz yazılmadı** (geliştirici işi, yazılacak); yazılana kadar tablo elle doğrulanır: `python3 plugins/viral-urun-ekibi/skills/cut/scripts/ffaraclar.py` ffmpeg, font ve pazar durumunu verir.
+Windows'ta `python3` yerine `py -3`. Komut işletim sistemini, Python sürümünü ve temel araçları (ffmpeg, ffprobe, Node.js 22+, git) ölçer, eksik her araç için tek satır kurulum komutunu (Mac: `brew`, Windows: `winget`) yazar ve sonucu `.ekip/ortam.json` dosyasına kaydeder (yol ve kişisel veri yok). Çıkış 0 hepsi tamam · 2 eksik var · 3 çalıştırılamadı. Hiçbir şey kurmaz, ağa çıkmaz. Aynı işi `setup` becerisi oturum içinde yapar; `--izin-onerisi` izin listesini yazmadan gösterir. Daha ayrıntılı araç tablosu (OCR, HyperFrames, Lighthouse): `plugins/viral-urun-ekibi/skills/captain/references/kurulum-kontrol.md`. ffmpeg, font ve pazar durumu için ayrıca `python3 plugins/viral-urun-ekibi/skills/cut/scripts/ffaraclar.py`.
+
+**Windows ve Mac aynı davranır:** oturum kancası ve çalıştırılan betikler Python'dur (kabuk betiği yok). Tek istisna `skills/radar/scripts` altındaki `.sh` ve `.swift` dosyaları: yalnız Mac iPhone Yansıtma modu içindir, Windows'ta o mod zaten yoktur (ürün avı Chrome'da yapılır). Windows'ta betikleri `PYTHONUTF8=1` ile çalıştır (PowerShell: `$env:PYTHONUTF8=1`); aksi halde Türkçe ve ok işaretli çıktı konsolda hata verebilir.
 
 ## Nasıl çalışır?
 

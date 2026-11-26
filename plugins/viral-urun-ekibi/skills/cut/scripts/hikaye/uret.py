@@ -40,7 +40,7 @@ def main():
         print("HyperFrames render atlandı (--sessiz-ffmpeg): yazısız ffmpeg birleştirme kullanılıyor")
         liste = os.path.join(D, "hf", "renders", "liste.txt")
         t_ = [0.0] + [float(x) for x in a["kesimler"]] + [sure]
-        with open(liste, "w") as f:
+        with open(liste, "w", encoding="utf-8") as f:
             for i in range(len(t_) - 1):
                 k = os.path.join(D, "hf", "assets", "video", "a%d.mp4" % i)
                 if not os.path.exists(k):  # ürün sahnesi: koyu zemin
@@ -53,7 +53,7 @@ def main():
         if not shutil.which("npx"):
             print("HATA: npx yok (Node 22+ gerekli). Test için --sessiz-ffmpeg.")
             sys.exit(8)
-        with open(os.path.join(D, "hf", "renders", "render_%s.log" % ad), "w") as lg:
+        with open(os.path.join(D, "hf", "renders", "render_%s.log" % ad), "w", encoding="utf-8") as lg:
             r = kos(["npx", "--yes", "hyperframes@" + HF_SURUM, "render", "--output", "renders/%s_sessiz.mp4" % ad], cwd=os.path.join(D, "hf"), stdout=lg, stderr=subprocess.STDOUT)
         if r.returncode != 0:
             print("HATA: render başarısız, bkz hf/renders/render_%s.log" % ad)

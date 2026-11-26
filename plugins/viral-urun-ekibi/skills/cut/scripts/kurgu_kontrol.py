@@ -386,7 +386,7 @@ def kontrol(ayar_yol, args, esik):
     if args.video:
         drop = args.drop if args.drop is not None else a.get("drop_sn", 3.429)
         r = subprocess.run([sys.executable, os.path.join(BURASI, "ses_olc.py"), args.video, "--drop", str(drop),
-                            "--delik_db", str(esik["delik_db"]), "--delik_sn", str(esik["delik_sn"])], capture_output=True, text=True)
+                            "--delik_db", str(esik["delik_db"]), "--delik_sn", str(esik["delik_sn"])], capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode:
             H_("ses", f"ses_olc.py çalışmadı: {r.stderr.strip()[-200:]}")
         else:
@@ -456,7 +456,7 @@ def goruntu_kontrol(video, kesimler, esik=GORUNTU_ESIK):
     if n < 10:
         return {"hatalar": [f"görüntü okunamadı ({n} kare)"], "sicramalar": [], "gurultu_oran": None}
     f = f[: n * W * Hh * 3].reshape(n, Hh, W, 3).astype(np.float64)
-    info = subprocess.run([ff, "-i", video], capture_output=True, text=True).stderr
+    info = subprocess.run([ff, "-i", video], capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
     try:
         fps = float(info.split(" fps")[0].split(",")[-1])
     except ValueError:

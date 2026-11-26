@@ -231,7 +231,7 @@ def main():
     tmp = tempfile.mkdtemp(prefix="hizli_")
     parcalar = [plan_isle(ff, p, i, kok, tmp, a) for i, p in enumerate(a["planlar"])]
     liste = os.path.join(tmp, "liste.txt")
-    with open(liste, "w") as f:
+    with open(liste, "w", encoding="utf-8") as f:
         for p in parcalar:
             f.write(f"file '{p}'\n")
     cikti = os.path.join(kok, a["cikti"])

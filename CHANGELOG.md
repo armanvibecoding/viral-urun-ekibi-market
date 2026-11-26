@@ -5,6 +5,12 @@ Her sürümün tam geçmişi `git log` içindedir; burada kullanıcıya görüne
 
 ## [Yayımlanmamış]
 
+### v1 Faz 3: taşınabilirlik (Windows ve Mac aynı davranış)
+- Çalışma anayasası (`core/rules/constitution.md`, 7 başlık, ≤ 4500 bayt) her oturumda bağlama girer; oturum kancası `hooks/durum-yukle.py` (kabuk betiği değil, Windows'ta `py -3` yedeği) JSON çıktı verir. Kapı: `tools/constitution_check.py` (kırma testleriyle).
+- Yeni beceri `setup` + `env_check.py`: işletim sistemi, Python, ffmpeg/ffprobe, Node.js, git ölçülür; eksik araç için tek satır kurulum komutu; `.ekip/ortam.json`; `--izin-onerisi` izin listesini yazmadan gösterir.
+- `radar` listesi yardımcıları (`baslat/platform/kontrol/ekle`) `.sh` yerine `liste.py` (aynı çıktı ve çıkış kodları); metin dosyaları `encoding="utf-8"` ile açılır, Windows venv yolu ve Chrome adayları eklendi.
+- `core/knowledge/mekanik-dersler.md` (20 mekanik ders), temiz profil sınavı (`tests/exams/clean_profile/`), CI'da ubuntu/macos/windows matrisi (CI dosyasındaki geçersiz YAML adları düzeltildi), `tests/plugin/conftest.py` (betik tarzı testler pytest toplamasından ayrıldı).
+
 ### v1 Faz 2: ekip birleştirme (17 ajan -> 3 ajan + 28 mod)
 - `agents/` altında yalnız `maker`, `auditor`, `jury`; her eski ajanın gövdesi `core/modes/<ajan>/<mod>.md` dosyasına aynen taşındı (`tools/modes_check.py` her satırı doğrular). Brief'in ilk satırı `mod: <ad>`; mod yoksa ajan durur. Bağımsızlık taze bağlamdan gelir (aynı tanım iki ayrı çağrı); Jury'nin araçları yalnız `Read, Write`.
 - Kapılar yeni yapıya uyarlandı (`ad_check`, `budget_check`, `role_fixture_test`); ChatGPT paketi 3 rol becerisi + 28 mod dosyası üretir.

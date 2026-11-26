@@ -22,7 +22,7 @@ def sayfa(slug):
     return slug, lis, sure, coz
 def slug_bul(i):
     # id'den slug: arama gerekmeden yönlendirme yok → önbellek dosyası
-    for l in open(SP + "/mk_slug.tsv") if os.path.exists(SP + "/mk_slug.tsv") else []:
+    for l in open(SP + "/mk_slug.tsv", encoding="utf-8") if os.path.exists(SP + "/mk_slug.tsv") else []:
         a, b = l.strip().split("\t")
         if a == str(i): return b
     return None
@@ -32,7 +32,7 @@ if k == "tara":
     h = get("https://mixkit.co/free-stock-video/%s/%s" % (t, "" if pg == "1" else "?page=" + pg))
     sl = sorted(set(re.findall(r'free-stock-video/([a-z0-9-]+-\d+)/', h)))
     with cf.ThreadPoolExecutor(2) as ex: R = list(ex.map(sayfa, sl))
-    with open(SP + "/mk_slug.tsv", "a") as f:
+    with open(SP + "/mk_slug.tsv", "a", encoding="utf-8") as f:
         for s, lis, sure, coz in R: f.write("%s\t%s\n" % (s.rsplit("-", 1)[1], s))
     n = 0
     for s, lis, sure, coz in R:
@@ -70,5 +70,5 @@ elif k == "al":
                 try: open(p, "wb").write(get("https://assets.mixkit.co/videos/%s/%s-%s.mp4" % (i, i, q), True)); break
                 except Exception as e: q = None
             if not q: print(i, "indirilemedi"); continue
-            open(os.path.join(d, "LISANS-ham.tsv"), "a").write("mx_%s.mp4\t%s\tMixkit Stock Video Free License (sayfadan okundu %s)" % __import__("datetime").date.today().isoformat() + "\t%sp\t%ss\n" % (i, s, q, sure))
+            open(os.path.join(d, "LISANS-ham.tsv"), "a", encoding="utf-8").write("mx_%s.mp4\t%s\tMixkit Stock Video Free License (sayfadan okundu %s)" % __import__("datetime").date.today().isoformat() + "\t%sp\t%ss\n" % (i, s, q, sure))
         print(i, "tamam", os.path.getsize(p) // 1024, "KB", s)

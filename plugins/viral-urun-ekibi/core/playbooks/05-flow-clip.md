@@ -17,7 +17,7 @@ Başlangıç karesi: gerçek stok klibin karesi (`ffmpeg -ss … -frames:v 1`) y
 2. Başlangıç karesini `flow/kareler/` içine kaydet; kare ürünü/hayvanı/eli net göstermeli; yüz yok.
 3. İstem: tek hareket, kamera sabit ya da çok yavaş; ses satırı (AUDIO) görüntüde olmayan olayı eklemesin; olması istenmeyenler "no text, no logo, no extra limbs".
 4. Flow'da 9:16, Omni, ×1 seç; kare yükle; **onay kartındaki krediyi oku** ve deftere yaz; üret.
-5. İndir (tek tek; Chrome çoklu indirmeyi keser — her indirmeden sonra `ls -lt ~/Downloads` ile ölç). Klibi `flow/klipler/<ad>.mp4` olarak taşı.
+5. İndir (tek tek; Chrome çoklu indirmeyi keser — her indirmeden sonra `ls -lt ~/Downloads` (Windows PowerShell: `Get-ChildItem $HOME\Downloads | Sort-Object LastWriteTime -Descending`) ile ölç). Klibi `flow/klipler/<ad>.mp4` olarak taşı.
 6. QC: `klip_qc.py flow/klipler/<ad>.mp4 --pano`; sıçrama çıkışı 0 ve `_qc.jpg` 4 fps her kare (ürün kendi kendine çalışıyor mu, uzuv/yüz değişiyor mu). Başarısızsa kırp ya da bir kez yeniden üret (tavan içinde); ikinci başarısızlıkta stok ile çöz.
 7. Her klipten sonra defter satırı (aşağı).
 

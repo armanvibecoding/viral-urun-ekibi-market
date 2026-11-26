@@ -65,7 +65,7 @@ Oturum yoksa ekip girişte durur; senin yerine hesap açmaz, şifre girmez.
 
 PowerShell'de sırayla `winget install Git.Git`, `winget install Python.Python.3.12`, `winget install Gyan.FFmpeg`,
 sonra `py -m pip install --user openpyxl pillow imageio-ffmpeg numpy`. Komutlarda `python3` yerine `py -3` kullanılır
-(`python3` yazmak Microsoft Store'u açar).
+(`python3` yazmak Microsoft Store'u açar). Oturum kancası da `python3`, olmazsa `py -3` dener; betikleri `PYTHONUTF8=1` ile çalıştır. Kurulumdan sonra `setup` becerisini (ya da `python3 plugins/viral-urun-ekibi/skills/setup/scripts/env_check.py`) çalıştır: eksik araçları ve çözüm komutunu yazar.
 </details>
 
 Depo herkese açıktır; ayrı erişim gerekmez. Kendi çatalını (fork) kuracaksan komuttaki depo adını kendininkiyle değiştir.

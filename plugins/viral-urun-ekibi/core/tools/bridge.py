@@ -547,7 +547,7 @@ def olc(yol):
     fp = shutil.which("ffprobe")
     if fp:
         r = subprocess.run([fp, "-v", "error", "-select_streams", "v:0", "-show_entries",
-                            "stream=width,height:format=duration", "-of", "json", yol], capture_output=True, text=True)
+                            "stream=width,height:format=duration", "-of", "json", yol], capture_output=True, text=True, encoding="utf-8", errors="replace")
         try:
             j = json.loads(r.stdout)
             return int(j["streams"][0]["width"]), int(j["streams"][0]["height"]), float(j["format"]["duration"])
@@ -560,7 +560,7 @@ def olc(yol):
             ff = imageio_ffmpeg.get_ffmpeg_exe()
         except Exception:  # noqa: BLE001
             return None
-    cikti = subprocess.run([ff, "-hide_banner", "-i", yol], capture_output=True, text=True, errors="replace").stderr
+    cikti = subprocess.run([ff, "-hide_banner", "-i", yol], capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
     sure = re.search(r"Duration: (\d+):(\d+):(\d+(?:\.\d+)?)", cikti)
     boyut = re.search(r"Video:.*?\b(\d{3,5})x(\d{3,5})\b", cikti)
     if not (sure and boyut):

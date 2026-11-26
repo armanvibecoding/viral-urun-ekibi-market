@@ -16,6 +16,7 @@ sayıyı ve linki dosyada nasılsa öyle aktar, dosyada yoksa "kayıtta yok" de.
 | "Şu ürüne 30 video yaz" | `production-notes.md` (4 ürünün planı, kanca dağılımı, örnek senaryolar) | `creative-notes.md` akraba ürünün kancası · `lessons.md` §B–§D |
 | "AI klip neden bozuldu / nasıl kontrol ederim?" | `lessons.md` §C–§D | `production-notes.md` §3 |
 | "Türkiye'de ne tutar?" | `opportunity-history.md` (Trendyol tabloları, TR boşlukları) | `creative-notes.md` D17 ve TR notları |
+| "Test/kapı/deploy/tarayıcı ölçümü/indirme tuzağı var mı?" | `mekanik-dersler.md` | `lessons.md` §D–§E |
 | Terimler (aday, kanıt, mekanizma…) | `../rules/glossary.md` | — |
 
 ## Dosyalar
@@ -26,6 +27,7 @@ sayıyı ve linki dosyada nasılsa öyle aktar, dosyada yoksa "kayıtta yok" de.
 | `opportunity-history.md` | 80 değerlendirilmiş aday (SAT / İZLE / ELE + gerekçe + link), Trendyol doygunluk, tedarik çarpanları |
 | `production-notes.md` | İçerik planı yazılan 4 ürün: seçilen kanca/şablon, bozulan klipler, örnek senaryolar, mağaza dersleri |
 | `lessons.md` | 68 ders: ne yapılır/yapılmaz, neden, kanıt · sonunda "Kurucu hafızasından (sansürlü)" bölümü: 25 genel ders (ürün avı, viral değerlendirme, video kalitesi, Reklam Kütüphanesi yöntemi, keyword hacmi) |
+| `mekanik-dersler.md` | 20 mekanik ders (kanıt ve test, canlı kod, tarayıcıda ölçüm, indirme, veri): ortamdan bağımsız, kural · neden · nasıl; anayasa §6 buna atıf yapar (≤ 6000 bayt) |
 | `viral-products.tsv` | 542 ürünün SANSÜRLÜ özeti (jenerik ad, aile, niş, pazar, izlenme, hesap/video sayıları, hüküm; hesap/link/marka yok). "Zaten viral mi?" → `../tools/viral_db.py` `ara(ürün_metni, aile)`; yeniden üretim: `tools/knowledge_pack.py` |
 
 ## Okuma kuralları

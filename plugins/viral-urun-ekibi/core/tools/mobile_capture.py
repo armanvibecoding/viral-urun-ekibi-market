@@ -66,7 +66,7 @@ def al(sayfa, cikti, genislik=390, yukseklik=844):
         sarmal_yol = sarmal(sayfa, genislik, yukseklik, t)
         ortak = [ch, "--headless=new", "--disable-gpu", "--allow-file-access-from-files", "--hide-scrollbars",
                  "--window-size=%d,%d" % (max(1440, genislik + 100), max(900, yukseklik + 56))]
-        dom = subprocess.run(ortak + ["--virtual-time-budget=4000", "--dump-dom", "file://" + sarmal_yol], capture_output=True, text=True, timeout=120).stdout
+        dom = subprocess.run(ortak + ["--virtual-time-budget=4000", "--dump-dom", "file://" + sarmal_yol], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120).stdout
         m = re.search(r'data-sw="(\d+|yok)"', dom)
         sw = int(m.group(1)) if m and m.group(1).isdigit() else None
         ham = os.path.join(t, "ham.png")

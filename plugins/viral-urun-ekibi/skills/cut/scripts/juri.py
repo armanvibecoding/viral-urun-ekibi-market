@@ -156,7 +156,7 @@ def spearman(a, b):
 # (`<cikti>.gizli/_esleme.json`); her kopyanın kendi klasörü ve kendi harf sırası vardır (`<cikti>/kopya-<n>/`).
 KARE_SAYISI, SUTUN, TILE_W, TILE_H = 20, 5, 216, 384
 KOPYA_SAYISI = 3
-OCR_VENV = os.path.expanduser("~/.local/share/viral-urun-ekibi/ocr-venv/bin/python")
+OCR_VENV = os.path.join(os.path.expanduser("~"), ".local", "share", "viral-urun-ekibi", "ocr-venv", *(("Scripts", "python.exe") if os.name == "nt" else ("bin", "python")))
 SIZINTI_RE = (r"@\s?[A-Za-z0-9_.]{3,}", r"\b\d[\d.,]*\s?[KkMmBb]\b",
               r"\b\d[\d.,]*\s?[KkMmBb]?\s?(likes?|views?|followers?|comments?|shares?|beğeni|izlenme|takipçi|yorum)\b")
 # Sayaç sözcüğü YALNIZ önünde sayı varsa sızıntıdır ("1,2K comments"); CTA "Comment \"KELİME\"" sızıntı değildir (rol sınavı 2026-11-25).
@@ -186,7 +186,7 @@ def video_kareleri(yol):
         for ad, giris in (("a", ["-t", "2", "-i", yol, "-vf", "fps=5,scale=-2:384"]),
                           ("b", ["-ss", "2", "-i", yol, "-vf", "fps=4,scale=-2:384", "-frames:v", "80"])):
             subprocess.run([ff, "-v", "error", "-y"] + giris + ["-q:v", "3", os.path.join(g, ad + "_%03d.jpg")],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
         a = sorted(glob.glob(os.path.join(g, "a_*.jpg")))
         b = sorted(glob.glob(os.path.join(g, "b_*.jpg")))
         if not a and not b:
@@ -308,7 +308,7 @@ def ocr_sizinti(tiles_listesi):
         kod = ("import sys,json\nfrom rapidocr_onnxruntime import RapidOCR\no=RapidOCR()\nout={}\n"
                "for y in sys.argv[1:]:\n    r=o(y)[0] or []\n    out[y]=[m for _,m,g in r if float(g)>=0.5]\nprint(json.dumps(out))\n")
         py = OCR_VENV if os.path.exists(OCR_VENV) else sys.executable
-        r = subprocess.run([py, "-c", kod] + yollar, capture_output=True, text=True)
+        r = subprocess.run([py, "-c", kod] + yollar, capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode != 0:
             return {}, "olculemedi"
         try:

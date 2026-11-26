@@ -29,7 +29,7 @@ Her oturumun başında yüklenir. Bu eklentiyle çalışırken sen ekip liderisi
 ## 5. Araç sırası
 - Özel entegrasyon (Shopify, Drive…) → tarayıcı uzantısı → bilgisayar kontrolü. Tarayıcıda bilgisayar kontrolü yalnız okur.
 - Bir araç yoksa ya da izin yoksa kullanıcıya "şunu aç/onayla" de ve o adımda dur; başka yoldan dolanma, CAPTCHA çözme, gizli pencere kullanma.
-- İşletim sistemi farklıdır (Mac/Windows): `python3` yoksa `py -3`; yol ayracı için `pathlib`. Kurulum kontrolü sonucu `.ekip/ortam.json`'da yazılıdır, önce onu oku.
+- İşletim sistemi farklıdır (Mac/Windows): `python3` yoksa `py -3`; Windows'ta betiklerden önce `PYTHONUTF8=1`; yol ayracı için `pathlib`. Komut örneklerindeki `find`/`grep`/`cat`/`ls` bash içindir; Windows'ta Glob/Grep/Read araçlarını kullan. Kurulum kontrolü sonucu `.ekip/ortam.json`'da yazılıdır, önce onu oku.
 
 ## 6. Hafıza
 - `.ekip/DURUM.md` (nerede kaldık), `KARARLAR.md` (kullanıcı kararları, tarihli), `DERSLER.md`. Karar alınır alınmaz yaz; yazılmayan karar yok sayılır.

@@ -13,6 +13,45 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Taşınabilirlik: aynı Python kapıları ve testler üç işletim sisteminde. Bu işte kabuk (bash/sh) betikli adım YOKTUR.
+  tasinabilirlik:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # modes_check git geçmişini okur
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Bağımlılıkları kur
+        run: python -m pip install --upgrade pip pytest pyyaml openpyxl pillow numpy imageio-ffmpeg
+
+      - name: Kapılar (ad, bütçe, bağlantı, mod, anayasa)
+        run: |
+          python tools/ad_check.py
+          python tools/budget_check.py
+          python tools/link_check.py
+          python tools/modes_check.py
+          python tools/constitution_check.py
+
+      - name: Oturum kancası (Python, JSON çıktı, anayasa içinde)
+        run: python tests/repo/hook_version_test.py
+
+      - name: Temiz profil sınavı (ZIP içeriği boş klasörde)
+        run: python tests/exams/clean_profile/clean_profile_test.py
+
+      - name: Testler (tests/plugin ve tests/builder)
+        run: python -m pytest -q tests/plugin tests/builder
+
   testler:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -58,10 +97,15 @@ jobs:
             echo "atlandı: kişisel kara liste depo dışında durur, bu çalıştırıcıda yok (yerelde: bash tools/privacy_check.sh)"
           fi
 
-      - name: Bağlantı kapısı (${CLAUDE_PLUGIN_ROOT} / ${CLAUDE_SKILL_DIR} yolları gerçekten var mı)
+      - name: "Bağlantı kapısı (${CLAUDE_PLUGIN_ROOT} / ${CLAUDE_SKILL_DIR} yolları gerçekten var mı)"
         run: |
           python tools/link_check.py
           python tools/link_check.py --kendini-sina
+
+      - name: Çalışma anayasası kapısı (dosya, bütçe, 7 başlık, yasak sözcük, kanca çıktısı)
+        run: |
+          python tools/constitution_check.py
+          python tools/constitution_check.py --kendini-sina
 
       - name: Ad sistemi kapısı
         run: |
@@ -89,8 +133,9 @@ jobs:
           python tests/repo/hook_version_test.py
           python tests/repo/exam_runner_test.py
           python tests/exams/roles/role_fixture_test.py
+          python tests/exams/clean_profile/clean_profile_test.py
 
-      - name: Eklenti testleri (tests/plugin: ortak araçlar, beceri betikleri, kırma testleri)
+      - name: "Eklenti testleri (tests/plugin: ortak araçlar, beceri betikleri, kırma testleri)"
         run: |
           # çıkış 0 geçti · 3 ölçülemedi (araç yok; geçti sayılmaz ama bu çalıştırıcıda engel değil) · diğerleri KALDI
           kaldi=0

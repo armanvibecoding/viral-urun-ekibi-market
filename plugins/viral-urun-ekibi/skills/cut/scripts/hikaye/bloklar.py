@@ -178,5 +178,5 @@ def bitir(K, SURE, DROP, kesimler, tema=None, ek_css="", doku=False):
     yaz(K, P, T, tema_css(tema) + STIL + ek_css, SURE)
     TP.varliklari_kopyala(K)   # urun_gecisi/kapanis görselleri → assets/img/
     TP.olaylari_yaz(K, DROP)
-    with open(os.path.join(K, "zaman.json"), "w") as f:
+    with open(os.path.join(K, "zaman.json"), "w", encoding="utf-8") as f:
         json.dump({"sure": SURE, "drop": DROP, "kesimler": kesimler}, f)

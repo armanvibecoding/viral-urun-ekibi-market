@@ -54,7 +54,9 @@ def chrome_yolu():
     c = os.environ.get("CHROME_PATH")
     if c:
         return c if os.path.isfile(c) else None
-    for a in CHROME_ADAYLAR:
+    win = [os.path.join(os.environ[k], "Google", "Chrome", "Application", "chrome.exe")
+           for k in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA") if os.environ.get(k)]
+    for a in CHROME_ADAYLAR + tuple(win) + ("chrome",):
         y = a if os.path.isabs(a) else shutil.which(a)
         if y and os.path.isfile(y):
             return y
@@ -66,7 +68,7 @@ def node_surumu():
     if not n:
         return None, "node yok (Node 22.19+ gerekir)"
     try:
-        v = subprocess.run([n, "--version"], capture_output=True, text=True, timeout=20).stdout.strip().lstrip("v")
+        v = subprocess.run([n, "--version"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20).stdout.strip().lstrip("v")
         sayilar = tuple(int(x) for x in v.split(".")[:3])
     except (OSError, ValueError, subprocess.SubprocessError):
         return None, "node sürümü okunamadı"
@@ -114,7 +116,7 @@ def kur():
             json.dump({"name": "web-olcum", "private": True, "version": "1.0.0",
                        "description": "viral-urun-ekibi yerel Lighthouse + axe ölçümü (sürüm sabit)"}, f)
     r = subprocess.run([npm, "install", "--save-exact", "--ignore-scripts", "--no-audit", "--no-fund"] + ["%s@%s" % kv for kv in SABIT.items()],
-                       cwd=DIZIN, capture_output=True, text=True)
+                       cwd=DIZIN, capture_output=True, text=True, encoding="utf-8", errors="replace")
     print((r.stdout + r.stderr).strip()[-600:])
     tamam, sorun = araclar()
     for s in sorun:
@@ -160,7 +162,7 @@ def lighthouse_kos(url):
         env = dict(os.environ, CHROME_PATH=chrome_yolu() or "")
         r = subprocess.run([lh, url, "--output=json", "--output-path=" + cikti, "--only-categories=performance", "--quiet",
                             "--chrome-flags=--headless=new --disable-gpu", "--max-wait-for-load=45000"],
-                           capture_output=True, text=True, env=env, timeout=240)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=240)
         if r.returncode != 0 or not os.path.isfile(cikti):
             raise RuntimeError("lighthouse çıkış %d: %s" % (r.returncode, " ".join((r.stdout + r.stderr).split())[-240:]))
         with open(cikti, encoding="utf-8") as f:
@@ -191,7 +193,7 @@ def hiz_olc(url, kosu):
 def axe_kos(url, genislik):
     node = shutil.which("node")
     r = subprocess.run([node, os.path.join(BURASI, "web_audit_axe.mjs"), DIZIN, chrome_yolu(), url, str(genislik)],
-                       capture_output=True, text=True, timeout=180)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
     if r.returncode != 0:
         raise RuntimeError("axe çıkış %d: %s" % (r.returncode, " ".join((r.stdout + r.stderr).split())[-240:]))
     return json.loads(r.stdout.strip().splitlines()[-1])

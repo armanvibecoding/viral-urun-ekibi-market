@@ -6,7 +6,8 @@
 
 Kapılar: a) core/rules/constitution.md var · b) <= 4500 bayt (her oturumda bağlama girer) · c) yedi başlık (## 1. … ## 7.)
 var ve sırayla · d) yasak sözcük/iz yok (kurucuya ve geliştirici makinesine özgü sözcükler, ev yolu, sürücü yolu; liste YASAK_SOZCUK) ·
-e) kanca çıktısı (hooks/durum-yukle.py) geçerli JSON ve anayasa metni tam olarak additionalContext içinde.
+e) kanca çıktısı (hooks/durum-yukle.py) geçerli JSON ve anayasa metni tam olarak additionalContext içinde ·
+f) dersler paketi core/knowledge/mekanik-dersler.md var, <= 6000 bayt, knowledge/README.md'de listeli, anayasa ona atıf yapıyor, yasak sözcük yok.
 Kişi/marka adı taraması ayrıca tools/privacy_check.sh'tadır.
 """
 import json
@@ -20,6 +21,7 @@ import tempfile
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GORELI = os.path.join("plugins", "viral-urun-ekibi")
 BUTCE = 4500
+DERS_BUTCE = 6000
 BASLIK = re.compile(r"^## ([1-7])\. ", re.M)
 # sözcükler parça parça yazılır: bu dosyanın kendisi anonimlik taramasına takılmasın
 YASAK_SOZCUK = ("foun" + "der", "scratch" + "pad")
@@ -61,6 +63,20 @@ def denetle(kok):
         hata.append("yedi başlık (## 1. … ## 7.) sırayla yok; bulunan: %s" % bulunan)
     for m in YASAK.finditer(t):
         hata.append("yasak ifade: %r" % m.group(0))
+    d = os.path.join(kok, GORELI, "core", "knowledge")
+    yd = os.path.join(d, "mekanik-dersler.md")
+    if not os.path.isfile(yd):
+        hata.append("dersler paketi yok: core/knowledge/mekanik-dersler.md")
+    else:
+        td = oku(yd)
+        if len(td.encode("utf-8")) > DERS_BUTCE:
+            hata.append("mekanik-dersler.md %d bayt (sınır %d)" % (len(td.encode("utf-8")), DERS_BUTCE))
+        if YASAK.search(td):
+            hata.append("mekanik-dersler.md: yasak ifade")
+        if "mekanik-dersler.md" not in oku(os.path.join(d, "README.md")):
+            hata.append("mekanik-dersler.md knowledge/README.md içinde listeli değil")
+        if "mekanik-dersler.md" not in t:
+            hata.append("anayasa mekanik-dersler.md'ye atıf yapmıyor")
     c, neden = kanca_cikti(kok)
     if c is None:
         hata.append(neden)
@@ -73,7 +89,7 @@ def kendini_sina():
     gecici = tempfile.mkdtemp(prefix="anayasa_sina_")
     sonuc = []
     try:
-        for g in (os.path.join(GORELI, "core", "rules"), os.path.join(GORELI, "hooks"), os.path.join(GORELI, ".claude-plugin")):
+        for g in (os.path.join(GORELI, "core", "rules"), os.path.join(GORELI, "core", "knowledge"), os.path.join(GORELI, "hooks"), os.path.join(GORELI, ".claude-plugin")):
             shutil.copytree(os.path.join(KOK, g), os.path.join(gecici, g))
         y = os.path.join(gecici, GORELI, "core", "rules", "constitution.md")
         asil = oku(y)
@@ -91,6 +107,24 @@ def kendini_sina():
         kir("başlık silinince kırmızı", asil.replace("## 5. ", "## "), "yedi başlık")
         kir("yasak sözcük girince kırmızı", asil + "\n" + YASAK_SOZCUK[0] + " kararı\n", "yasak ifade")
         kir("ikinci yasak sözcük girince kırmızı", asil + "\n" + YASAK_SOZCUK[1] + "\n", "yasak ifade")
+        dy = os.path.join(gecici, GORELI, "core", "knowledge", "mekanik-dersler.md")
+        dasil = oku(dy)
+        with open(dy, "w", encoding="utf-8", newline="\n") as f:
+            f.write(dasil + "x" * DERS_BUTCE)
+        sonuc.append(("dersler bütçesi aşılınca kırmızı", any("mekanik-dersler.md" in x and "bayt" in x for x in denetle(gecici))))
+        with open(dy, "w", encoding="utf-8", newline="\n") as f:
+            f.write(dasil)
+        kr = os.path.join(gecici, GORELI, "core", "knowledge", "README.md")
+        kasil = oku(kr)
+        with open(kr, "w", encoding="utf-8", newline="\n") as f:
+            f.write(kasil.replace("mekanik-dersler.md", "baska.md"))
+        sonuc.append(("dersler README'de listelenmezse kırmızı", any("listeli değil" in x for x in denetle(gecici))))
+        with open(kr, "w", encoding="utf-8", newline="\n") as f:
+            f.write(kasil)
+        os.remove(dy)
+        sonuc.append(("dersler dosyası silinince kırmızı", any("dersler paketi yok" in x for x in denetle(gecici))))
+        with open(dy, "w", encoding="utf-8", newline="\n") as f:
+            f.write(dasil)
         os.remove(y)
         sonuc.append(("dosya silinince kırmızı", any("yok" in x for x in denetle(gecici))))
         with open(y, "w", encoding="utf-8", newline="\n") as f:

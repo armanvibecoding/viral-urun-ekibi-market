@@ -55,7 +55,7 @@ is/NN-urun-adi/    ← her ürünün tüm çıktıları; içinde DURUM.md (o ür
 
 ## 4. Platform desteği
 - **macOS:** tam (iPhone Yansıtma yalnız Mac; Swift araçları kaynak olarak gelir, ilk kurulumda `swiftc` ile derlenir).
-- **Windows:** iPhone yerine Chrome'da instagram.com/reels (Claude in Chrome eklentisi). Betikler Python 3 veya POSIX sh (Windows'ta Git Bash). ffmpeg bulma sırası: `shutil.which("ffmpeg")` → `imageio_ffmpeg.get_ffmpeg_exe()` → kurulum talimatı (winget install Gyan.FFmpeg / brew install ffmpeg).
+- **Windows:** iPhone yerine Chrome'da instagram.com/reels (Claude in Chrome eklentisi). Çalıştırılan betikler ve oturum kancası Python 3'tür (kabuk betiği yok); kalan `.sh` dosyaları yalnız Mac iPhone modundadır (`skills/radar/scripts`). ffmpeg bulma sırası: `shutil.which("ffmpeg")` → `imageio_ffmpeg.get_ffmpeg_exe()` → kurulum talimatı (winget install Gyan.FFmpeg / brew install ffmpeg).
 - Mutlak yol, kişisel e-posta, hesap/mağaza adı, oturum klasörü YASAK. Teslimden önce `sh tools/privacy_check.sh` 0 ile çıkmalı (kara liste depo dışında, hazırlayanın bilgisayarında).
 
 ## 5. ChatGPT desteği

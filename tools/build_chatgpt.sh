@@ -136,7 +136,7 @@ OZEL = {
     "radar": [
         "Instagram/telefon taramasını **kullanıcı yapar**: Reels ekran görüntüsü, video linki ya da hesap adı yükler; sen okur, ayıklar, tabloya yazarsın.",
         "`kur.sh`, `*.swift`, `izle.sh`, `kaydir.sh`, `dokun.sh`, `begen.sh` yalnız macOS + iPhone Yansıtma içindir — ChatGPT'de çalışmaz.",
-        "`baslat.sh` / `ekle.sh` / `kontrol.sh` yerine tabloyu kod yorumlayıcıda tut; `excel_yap.py` kod yorumlayıcıda koşulabilir (openpyxl gerekir; doğrulanmadı).",
+        "`liste.py` (baslat/ekle/kontrol) yerine tabloyu kod yorumlayıcıda tut; `excel_yap.py` kod yorumlayıcıda koşulabilir (openpyxl gerekir; doğrulanmadı).",
     ],
     "hunter": [
         "Trendyol kaynağı (`trendyol/AKIS.md`): Trendyol sayfalarını **kullanıcı açar** ve ürün sayfası metnini ya da ekran görüntüsünü yükler (Trendyol düz isteği engeller; tarayıcı otomasyonu burada yok). `trendyol_kontrol.py`, `tr_marj.py` ve `excel_hazirla.py` kod yorumlayıcıda koşulabilir (Excel için openpyxl gerekir).",

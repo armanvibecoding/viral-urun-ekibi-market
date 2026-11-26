@@ -107,6 +107,11 @@ def olc(ortam_bayragi):
             eksik.append(cozum(ad, os_adi))
     if os_adi == "Windows" and not araclar["bash"]:
         eksik.append(cozum("bash", os_adi))
+    notlar = []
+    if os_adi == "Windows" and os.environ.get("PYTHONUTF8") != "1":
+        notlar.append("Windows: betikleri PYTHONUTF8=1 ile çalıştır (PowerShell: $env:PYTHONUTF8=1); yoksa Türkçe ve ok işaretli çıktı hata verebilir.")
+    if os_adi == "Windows":
+        notlar.append("Windows: iPhone Yansıtma modu yok; ürün avı Chrome'da instagram.com ile yapılır. Radar .sh/.swift dosyaları yalnız Mac içindir.")
     if ortam_bayragi in ("claude", "chatgpt"):
         tur = ortam_bayragi
     elif os.environ.get("CLAUDECODE") or os.environ.get("CLAUDE_PLUGIN_ROOT"):
@@ -123,6 +128,7 @@ def olc(ortam_bayragi):
         "ortam_turu": tur,
         "chrome_uzantisi": "kullanici-dogrulasin",
         "eksik": eksik,
+        "notlar": notlar,
     }
 
 
@@ -171,6 +177,8 @@ def main(argv):
         print("  Soru: Bu oturum Claude'da mı, ChatGPT'de mi çalışıyor? (ayırt edemedim; cevabı `--ortam claude|chatgpt` ile yaz)")
     for s in sonuc["eksik"]:
         print("EKSİK: " + s)
+    for s in sonuc["notlar"]:
+        print("NOT: " + s)
     print("Yazıldı: %s" % os.path.join(proje, ".ekip", "ortam.json").replace("\\", "/"))
     return 2 if sonuc["eksik"] else 0
 

@@ -30,7 +30,7 @@ def calis(cmd, **kw):
 
 
 def _ffmpeg_i(yol):
-    r = subprocess.run([FF, "-hide_banner", "-i", yol], capture_output=True, text=True)
+    r = subprocess.run([FF, "-hide_banner", "-i", yol], capture_output=True, text=True, encoding="utf-8", errors="replace")
     return r.stderr
 
 
@@ -38,7 +38,7 @@ def sure(yol):
     """Saniye cinsinden süre: ffprobe varsa o, yoksa `ffmpeg -i` çıktısındaki Duration."""
     import re
     if FP:
-        r = subprocess.run([FP, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", yol], capture_output=True, text=True)
+        r = subprocess.run([FP, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", yol], capture_output=True, text=True, encoding="utf-8", errors="replace")
         try:
             return float(r.stdout.strip())
         except ValueError:

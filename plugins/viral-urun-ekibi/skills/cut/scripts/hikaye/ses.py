@@ -139,8 +139,8 @@ def main():
         c += ["--sfx", s["sentetik"]]
     if s.get("riser"):
         c += ["--riser", s["riser"]]
-    p = subprocess.run([str(z) for z in c], capture_output=True, text=True)
-    with open(os.path.join(D, "ses", "ses_tasarla_%s.log" % ad), "w") as f:
+    p = subprocess.run([str(z) for z in c], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    with open(os.path.join(D, "ses", "ses_tasarla_%s.log" % ad), "w", encoding="utf-8") as f:
         f.write(p.stdout + "\n" + p.stderr)
     print("ses_tasarla çıkış", p.returncode, (p.stdout.strip().splitlines() or [""])[-1][:300])
     if p.returncode != 0:
@@ -159,8 +159,8 @@ def main():
         muz_duck = os.path.join(stem, "muz_duck_vo.wav")
         duck_stem(muz, vo, float(s.get("vo_duck_db", -10)), muz_duck)
         muz = muz_duck
-    o = subprocess.run([sys.executable, os.path.join(CUT, "ses_olc.py"), cikti, "--drop", str(drop), "--muzik_stem", muz, "--kapi"] + (["--vo"] if s.get("vo") else []), capture_output=True, text=True)
-    with open(os.path.join(D, "ses", "ses_olc_%s.json" % ad), "w") as f:
+    o = subprocess.run([sys.executable, os.path.join(CUT, "ses_olc.py"), cikti, "--drop", str(drop), "--muzik_stem", muz, "--kapi"] + (["--vo"] if s.get("vo") else []), capture_output=True, text=True, encoding="utf-8", errors="replace")
+    with open(os.path.join(D, "ses", "ses_olc_%s.json" % ad), "w", encoding="utf-8") as f:
         f.write(o.stdout)
     try:
         j = json.loads(o.stdout)

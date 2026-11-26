@@ -112,7 +112,7 @@ def al(c, yol, tavan, bekle, kok, nisler_yolu):
             raise o.VeriHatasi("chrome yolu --kok ister (kota bekçisi nis_kelime.py kaydet)")
         arg = [sys.executable, os.path.join(BURASI, "nis_kelime.py"), "--nisler", nisler_yolu, "kaydet", "--kok", kok,
                "--ulke", r["pazar"], "--aile", r["aile"], "--nis", r["nis"], "--sorgu", r["sorgu"], "--siralama", "yeni"]
-        p = subprocess.run(arg, capture_output=True, text=True)
+        p = subprocess.run(arg, capture_output=True, text=True, encoding="utf-8", errors="replace")
         if p.returncode != 0:
             print((p.stdout + p.stderr).strip())
             sys.exit(p.returncode)

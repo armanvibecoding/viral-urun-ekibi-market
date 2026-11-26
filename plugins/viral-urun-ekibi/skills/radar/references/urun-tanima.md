@@ -48,7 +48,7 @@ Sezonluk üründe pencereyi yaz (Cadılar Bayramı 31 Ekim, Noel Aralık, Sevgil
 ## Tekrar eden ürün aileleri (gözlem, kanıt değil)
 Tema projektörleri · hayvan/karakter peluş bebek tulumu · giyilebilir battaniye/sabahlık · "eller serbest"
 bebek ürünleri · şaka hediyeler · evcil hayvan aksesuarı · sevimli mutfak/banyo · uyku ürünleri · araç
-içi rahatlık. Aynı aileden 3. ürünü eklemeden önce gerçekten farklı mı diye `kontrol.sh` ile bak.
+içi rahatlık. Aynı aileden 3. ürünü eklemeden önce gerçekten farklı mı diye `liste.py kontrol` ile bak.
 
 ## Operatör ağları
 Bazı satıcılar birden çok hesapla farklı ürün döndürür (aynı mağaza linki). Aynı link başka hesapta

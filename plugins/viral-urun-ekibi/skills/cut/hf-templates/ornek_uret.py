@@ -67,10 +67,10 @@ def kur(ad, sahne, klasor):
     TP.TURLER[tur](**s)
     k = os.path.join(klasor, ad)
     os.makedirs(k, exist_ok=True)
-    with open(os.path.join(k, "hyperframes.json"), "w") as f:
+    with open(os.path.join(k, "hyperframes.json"), "w", encoding="utf-8") as f:
         json.dump({"$schema": "https://hyperframes.heygen.com/schema/hyperframes.json", "registry": "https://raw.githubusercontent.com/heygen-com/hyperframes/main/registry",
                    "paths": {"blocks": "compositions", "components": "compositions/components", "assets": "assets"}, "authoringSkill": "hyperframes"}, f, indent=2)
-    with open(os.path.join(k, "meta.json"), "w") as f:
+    with open(os.path.join(k, "meta.json"), "w", encoding="utf-8") as f:
         json.dump({"id": ad, "name": ad}, f)
     B.bitir(k, SURE, 0, [], None, "", False)
     for gecici in ("zaman.json", "olaylar.json"):   # örnek için gerekmez

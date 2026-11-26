@@ -137,15 +137,15 @@ def main():
         import shutil
         shutil.copy(os.path.join(kok, a["doku"]), os.path.join(hf, "assets/img/doku.jpg"))
     # HyperFrames iskeleti
-    with open(os.path.join(hf, "hyperframes.json"), "w") as f:
+    with open(os.path.join(hf, "hyperframes.json"), "w", encoding="utf-8") as f:
         json.dump({"$schema": "https://hyperframes.heygen.com/schema/hyperframes.json",
                    "registry": "https://raw.githubusercontent.com/heygen-com/hyperframes/main/registry",
                    "paths": {"blocks": "compositions", "components": "compositions/components", "assets": "assets"},
                    "media": {"autoProxy": True}, "authoringSkill": "hyperframes"}, f, indent=2)
-    with open(os.path.join(hf, "package.json"), "w") as f:
+    with open(os.path.join(hf, "package.json"), "w", encoding="utf-8") as f:
         json.dump({"name": "hf", "private": True, "type": "module",
                    "scripts": {k: "npx --yes hyperframes@%s %s" % (HF_SURUM, k if k != "dev" else "preview") for k in ("dev", "check", "render", "publish")}}, f, indent=2)
-    with open(os.path.join(hf, "meta.json"), "w") as f:
+    with open(os.path.join(hf, "meta.json"), "w", encoding="utf-8") as f:
         json.dump({"id": "hf", "name": "hf"}, f)
     B.bitir(hf, sure, a["ses"]["drop"], t_[1:-1], a.get("tema"), a.get("ek_css", ""), doku)
     print("hf/index.html yazıldı · %.1f sn · %d kesim aralığı · kesimler %s" % (sure, len(t_) - 1, ",".join(str(x) for x in t_[1:-1])))

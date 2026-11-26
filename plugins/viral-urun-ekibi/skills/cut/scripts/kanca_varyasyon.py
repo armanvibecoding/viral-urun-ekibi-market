@@ -86,7 +86,7 @@ def main():
         yol = os.path.join(kok, "varyasyon_%s.json" % k["id"])
         json.dump(v, open(yol, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         if a.render:
-            r = subprocess.run([sys.executable, os.path.join(B, "hizli_kurgu.py"), yol], capture_output=True, text=True)
+            r = subprocess.run([sys.executable, os.path.join(B, "hizli_kurgu.py"), yol], capture_output=True, text=True, encoding="utf-8", errors="replace")
             if r.returncode:
                 print("HATA: %s render çıkış %d: %s" % (k["id"], r.returncode, (r.stdout + r.stderr)[-300:]))
                 return 1

@@ -18,8 +18,8 @@ sen çalıştırırsın, ona yalnız sonuç ve gerekirse tek bir yapması gereke
 
 ## 1. Başla (her oturumda)
 1. Hafızayı oku: `.ekip/DURUM.md`, `.ekip/KARARLAR.md` (pazar, ürün yasakları, hedef adet), `is/kesfet/DURUM.md` son 10 satır.
-2. Dosyaları hazırla: `sh "${CLAUDE_SKILL_DIR}/scripts/baslat.sh"` (var olana dokunmaz).
-3. Modu seç — **kullanıcıya sorma**: `sh "${CLAUDE_SKILL_DIR}/scripts/platform.sh"` → `iphone` | `tarayici`.
+2. Dosyaları hazırla: `python3 "${CLAUDE_SKILL_DIR}/scripts/liste.py" baslat` (var olana dokunmaz).
+3. Modu seç — **kullanıcıya sorma**: `python3 "${CLAUDE_SKILL_DIR}/scripts/liste.py" platform` → `iphone` | `tarayici`.
    Kullanıcı açıkça "Chrome'la yap" dediyse `tarayici`.
 4. `iphone` ise `${CLAUDE_SKILL_DIR}/references/iphone.md`'yi oku. `.ekip/arac/tikla` yoksa
    `sh "${CLAUDE_SKILL_DIR}/scripts/kur.sh"`; sonra her oturumda `sh .ekip/arac/kalibre.sh` ve ip.png'yi aç. **Kalibrasyon uyarısı:** varsayılan koordinatlar tek bir iPhone'da ölçüldü; ilk çalıştırmada ip.png'de noktaları doğrula, farklıysa konum.env'yi düzelt (yanlış noktaya tıklamasın).
@@ -33,9 +33,9 @@ Her aday için şu bitiş durumuna ulaş:
   Görmediğin ürünü yazma.
 - **Okudun:** izlenme, beğeni, paylaşım, hesap; profil: takipçi, gönderi, bio linki. Görünmeyen sayı = "görünmüyor".
 - **Ayıkladın:** `${CLAUDE_SKILL_DIR}/references/urun-tanima.md` ölçütleriyle Al / Atla / Ele-ama-not.
-- **Tekrar değil:** `sh "${CLAUDE_SKILL_DIR}/scripts/kontrol.sh" @hesap "ayırt edici kelime"` → `YENİ` değilse
+- **Tekrar değil:** `python3 "${CLAUDE_SKILL_DIR}/scripts/liste.py" kontrol @hesap "ayırt edici kelime"` → `YENİ` değilse
   listeye ekleme; aynı ürün başka satıcıdaysa `is/kesfet/rakipler.md`'ye satıcıyı yaz.
-- **Kaydettin:** `sh "${CLAUDE_SKILL_DIR}/scripts/ekle.sh" "ürün|@hesap|izlenme|beğeni|profil notu|site / fiyat|KARAR|neden"`.
+- **Kaydettin:** `python3 "${CLAUDE_SKILL_DIR}/scripts/liste.py" ekle "ürün|@hesap|izlenme|beğeni|profil notu|site / fiyat|KARAR|neden"`.
   KARAR: AL / AL (sezonluk) / YEDEK / ELE. Neden ürüne özgü olmalı (kim alır, acı/wow, gösterilebilirlik, risk).
 
 Marka skoru: AL adayının profilinde Reels ızgarasına bak, `${CLAUDE_PLUGIN_ROOT}/core/knowledge/brand-score.md`
@@ -51,7 +51,7 @@ liste çeşitli olmalı.
 ## 3. Hafıza protokolü (bağlam unutmasın diye — atlanmaz)
 | Ne zaman | Ne yazılır |
 |---|---|
-| Her eklenen ürün | `is/kesfet/urunler.md` (`ekle.sh` yazar) — tek kaynak; sohbete tablo dökme |
+| Her eklenen ürün | `is/kesfet/urunler.md` (`liste.py ekle` yazar) — tek kaynak; sohbete tablo dökme |
 | Her 10 ürün ve her tur sonu | `python3 "${CLAUDE_SKILL_DIR}/scripts/excel_yap.py"` → `is/kesfet/kesfet-urunler.xlsx` (çıktıda `TAMAM` görmelisin) |
 | Her tur sonu | `is/kesfet/DURUM.md`'ye ekle: `- tarih saat | mod | +N ürün (AL/YEDEK/ELE) | nerede kaldın (Keşfet/Reels, son hesap)` |
 | Her tur sonu | `.ekip/DURUM.md`'yi üzerine yaz (≤40 satır): aktif iş, toplam, **Sıradaki adım**, açık sorular |
@@ -77,8 +77,8 @@ etiketi ve dağılımı yazılmaz. Okuyamadığın sayıyı "okuyamadım, çünk
 ## Dosyalar
 | Yol | İş |
 |---|---|
-| `${CLAUDE_SKILL_DIR}/scripts/baslat.sh` · `platform.sh` | Dosyaları kurar · modu seçer |
-| `${CLAUDE_SKILL_DIR}/scripts/kontrol.sh` · `ekle.sh` | Tekrar kontrolü · numaralı satır ekleme (8 alan, hesap tekrarını reddeder) |
+| `${CLAUDE_SKILL_DIR}/scripts/liste.py` `baslat` · `platform` | Dosyaları kurar · modu seçer |
+| `liste.py` `kontrol` · `ekle` | Tekrar kontrolü · numaralı satır ekleme (8 alan, hesap tekrarını reddeder) |
 | `${CLAUDE_SKILL_DIR}/scripts/excel_yap.py` | md → ortak Excel (Ürünler / Ayrıntı / Nasıl okunur; `core/tools/excel_writer.py`); openpyxl gerekir. Marka skorları ve rakip notları `.md` dosyalarında kalır |
 | `${CLAUDE_SKILL_DIR}/scripts/kur.sh` | Yalnız macOS: Swift araçlarını derler → `.ekip/arac/` |
 | `${CLAUDE_SKILL_DIR}/references/` | iphone.md · tarayici.md · urun-tanima.md · kreatif-not-sablonu.md |

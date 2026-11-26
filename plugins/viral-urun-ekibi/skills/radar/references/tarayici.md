@@ -23,7 +23,7 @@ yapmaz; giriş ekranı görürse kullanıcıdan girmesini ister ve bekler.
 3. **Profil:** hesap adına tıkla ya da `https://www.instagram.com/<hesap>/` aç → takipçi, gönderi sayısı,
    bio, bio linki. Reels izlenme sayıları profilin **Reels** sekmesindeki ızgarada görünür
    (`https://www.instagram.com/<hesap>/reels/`) — doğrula. Bio linkindeki siteye yalnız bakılır.
-4. **Karar + kayıt:** `references/urun-tanima.md` → `kontrol.sh` → `ekle.sh`.
+4. **Karar + kayıt:** `references/urun-tanima.md` → `liste.py kontrol` → `liste.py ekle`.
 5. **Sonraki video:** Reels sayfasında `computer` aracıyla klavye `ArrowDown` (ya da video üstünde fare
    tekerleği `scroll`) — doğrula: URL'deki reel kimliği değişti mi. Profilden döndüysen tarayıcı geri.
 
