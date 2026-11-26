@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""hooks/durum-yukle.sh kırma testi: oturum başında 'Eklenti sürümü: <plugin.json sürümü>' yazılır; plugin.json yoksa 'bilinmiyor';
+"""hooks/durum-yukle.py kırma testi (çıktı JSON: hookSpecificOutput.additionalContext; anayasa metni içinde): oturum başında 'Eklenti sürümü: <plugin.json sürümü>' yazılır; plugin.json yoksa 'bilinmiyor';
 eski '0.4.0 AD DEĞİŞİKLİĞİ' satırı artık yok. Çıkış 0 = hepsi geçti."""
 import json
 import os
@@ -9,7 +9,7 @@ import tempfile
 
 KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EKLENTI = os.path.join(KOK, "plugins", "viral-urun-ekibi")
-HOOK = os.path.join(EKLENTI, "hooks", "durum-yukle.sh")
+HOOK = os.path.join(EKLENTI, "hooks", "durum-yukle.py")
 sonuc = []
 
 
@@ -20,7 +20,8 @@ def t(ad, ok, ayrinti=""):
 
 def kos(kok, proje):
     env = dict(os.environ, CLAUDE_PLUGIN_ROOT=kok, CLAUDE_PROJECT_DIR=proje)
-    return subprocess.run(["sh", HOOK], capture_output=True, text=True, env=env).stdout
+    ham = subprocess.run([sys.executable, HOOK], capture_output=True, env=env).stdout.decode("utf-8")
+    return json.loads(ham)["hookSpecificOutput"]["additionalContext"]
 
 
 with tempfile.TemporaryDirectory() as d:

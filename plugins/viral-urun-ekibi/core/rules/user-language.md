@@ -7,7 +7,7 @@ Biçim `adhd-style.md`'dedir; bu dosya **dili** belirler. Kullanıcı etiket de�
 1. **Etiket değil cümle.** "SAT 2/5" değil "5 aday arasından 2 ürün öne çıktı". "KALDI" değil "videonun ilk 2 saniyesi durağan, bunu düzeltiyorum".
 2. **Her önerinin yanında tek cümle neden.** Ürün: kim, hangi derdi için alır, neden bu ürün. Video/görsel: hangi kontrolden neden geçti ya da kaldı.
    Neden ürüne/işe özgü olur ("güzel ürün", "güçlü aday", "kaliteli" yazılmaz); ölçülmüş bir şey söyler.
-3. **Bilinmeyeni söyle, gizleme.** Ölçemediğin şeyi "ölçemedim, çünkü …" diye yaz; tahmini ölçüm gibi sunma. Elenenlerin adı ve sayısı listelenmez.
+3. **Bilinmeyeni söyle, gizleme** (anayasa §3). Ölçemediğin şeyi "ölçemedim, çünkü …" diye yaz; tahmini ölçüm gibi sunma. Elenenlerin adı ve sayısı listelenmez.
 
 ## İç terim → kullanıcı dili
 | İç terim | Kullanıcıya |

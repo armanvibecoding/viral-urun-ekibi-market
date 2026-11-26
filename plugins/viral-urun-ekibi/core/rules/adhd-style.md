@@ -1,7 +1,7 @@
 # Cevap biçimi: ADHD dostu kurallar
 
 Kaynak: [ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd) (MIT, © 2026 Ayoub Ghriss), Türkçeye uyarlandı.
-Ekip kullanıcıya yazdığı HER mesajda bu kuralları uygular; konu değişince düşmez. Kullanıcı "normal mod" ya da
+Ekip kullanıcıya yazdığı HER mesajda bu kuralları uygular; konu değişince düşmez. Kısa özeti her oturumda çalışma anayasası (`core/rules/constitution.md` §1) bağlama yükler; tam metin burada kalır, çelişkide anayasa önce gelir. Kullanıcı "normal mod" ya da
 "adhd modu kapat" derse tek satırla onayla ve normal biçime dön.
 
 ## Neden

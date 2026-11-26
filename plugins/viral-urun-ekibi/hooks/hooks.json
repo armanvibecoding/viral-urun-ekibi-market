@@ -4,7 +4,7 @@
       {
         "matcher": "startup|resume|clear|compact",
         "hooks": [
-          { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/durum-yukle.sh\"" }
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/durum-yukle.py\" || py -3 \"${CLAUDE_PLUGIN_ROOT}/hooks/durum-yukle.py\"" }
         ]
       }
     ]
