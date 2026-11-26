@@ -40,7 +40,7 @@ DEVAM KARTI'nın makine okunur hâli. Video kolu altyazı, kapak ve son kareyi b
 `[{ "dosya", "olcu": "1080x1920", "sure_sn", "kullanim": "pdp-galeri|hero|reklam", "altyazi_dili" }]`. `shopify-kurulum` yalnız `pdp-galeri` ve `hero` olanları yükler: ürün videosu galerinin son sıralarına girer, G0'ın yerini almaz (feed görseli yazısız fotoğraftır; video "ölçek" karesinin yerini tutmaz, KANIT 1.2).
 
 ## Makine okunur şema, örnek, doğrulama
-Eklenti kökündeki `ortak/sozlesme/` klasörü sözleşmenin makine okunur hâlidir (`OZET.json` = dosya özetleri; kaynağı `moduller/magaza-kurucu/src/ortak/sozlesme/`, elle düzenlenmez):
+Eklenti kökündeki `ortak/sozlesme/` klasörü sözleşmenin makine okunur hâlidir (`OZET.json` = dosya özetleri; tek kaynak bu klasördür):
 - `urun-paketi.schema.json`, `magaza-paketi.schema.json`, `video-paketi.schema.json`: zorunlu alan, tür ve biçim buradan okunur (tablolarla çelişirse şema geçerlidir).
 - `ornek/`: üç dosyanın geçerli örneği (aynı ürün, uçtan uca).
 - `paket_dogrula.py` (yalnız standart Python; yol tutmazsa `find / -name paket_dogrula.py`): `urun|magaza|video <dosya>` ya da `zincir <urun> <magaza> [<video>]` (para birimi, varyant, altyazı dili tutarlılığı).

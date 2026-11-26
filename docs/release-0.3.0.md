@@ -21,7 +21,7 @@ ayrıntılar `referans/` dosyalarına taşındı. Hiçbir kapı ya da test kald�
 İç plan ve analiz belgeleri `docs/gelistirici/`, betikler `scripts/` altına taşındı.
 
 ## Dikkat: değişenler
-- Depo iki parçaya ayrıldı: `claude/` ve `chatgpt/`. ZIP'ler depoda yok; aşağıdaki iki dosyadan indir. Proje paketi `plugins/.../ekler/proje-paketi` yerine `chatgpt/proje-paketi/` altında.
+- Depo iki parçaya ayrıldı: `claude/` ve `chatgpt/`. ZIP'ler depoda yok; aşağıdaki iki dosyadan indir. Proje paketi `plugins/.../ekler/proje-paketi` yerine `tools/chatgpt/project-pack/` altında.
 - Betik yolları değişti: `docs/*.sh|py` → `scripts/`. Kendi komutlarında ya da CI'nda eski yolu kullanıyorsan güncelle.
 - Sağlık ve sonuç dili artık yasak değil, uyarı ve bilgi notu üretir; uydurma veri kapıları aynen duruyor.
 

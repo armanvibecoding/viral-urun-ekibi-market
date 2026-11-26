@@ -96,4 +96,4 @@ Sesi dinleyemediysen bunu açıkça yaz.
 - Kontrol etmediğin klibi "temiz" ilan etme; "bitti" = dosya + ölçüm satırı + kontrol karesine bakıldı.
 - Başka markanın logosu, lisanslı karakter, sahte fiyat/yorum/indirim videoya girmez (aksesuar istisnası: kullanıcı kararı, KARARLAR.md).
 - Yeniden üretim kredi harcar: `studio` kredi kuralı geçerli (tek seferlik tavan onayı, KARARLAR.md).
-- ChatGPT'de tek başına kurgu isteyen kullanıcıya: `${CLAUDE_PLUGIN_ROOT}/ekler/chatgpt/cut.md`.
+- ChatGPT'de tek başına kurgu isteyen kullanıcıya: `tools/chatgpt/overlay/cut.md`.

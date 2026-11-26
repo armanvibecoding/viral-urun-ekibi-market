@@ -25,10 +25,10 @@ AliExpress'te henüz patlamamış benzerlerini avlar, Shopify mağazanı kurar, 
 
 | Hangisini kullanıyorsun? | İndir (Releases) | Nereye yükle | Ayrıntı |
 |---|---|---|---|
-| **Claude Code** (terminal; önerilen, hattın tamamı) | ZIP gerekmez: `/plugin marketplace add armanvibecoding/viral-urun-ekibi-market` | Claude Code içinde | [claude/README.md](claude/README.md) |
-| **claude.ai / Claude uygulaması** | [`viral-urun-ekibi-CLAUDE-v0.5.1.zip`](https://github.com/armanvibecoding/viral-urun-ekibi-market/releases/latest) | Customize → Plugins → Add → **Upload plugin** | [claude/README.md](claude/README.md) |
-| **ChatGPT** | [`viral-urun-ekibi-CHATGPT-v0.5.1.zip`](https://github.com/armanvibecoding/viral-urun-ekibi-market/releases/latest) | ChatGPT → **Plugins** → yükle | [chatgpt/README.md](chatgpt/README.md) |
-| **Proje** (kurulumsuz; claude.ai ya da ChatGPT Projesi) | [`chatgpt/proje-paketi/`](chatgpt/proje-paketi/KURULUM.md) klasörü | Projects → talimat + dosyalar | [chatgpt/proje-paketi/KURULUM.md](chatgpt/proje-paketi/KURULUM.md) |
+| **Claude Code** (terminal; önerilen, hattın tamamı) | ZIP gerekmez: `/plugin marketplace add armanvibecoding/viral-urun-ekibi-market` | Claude Code içinde | [docs/install-claude.md](docs/install-claude.md) |
+| **claude.ai / Claude uygulaması** | [`viral-urun-ekibi-CLAUDE-v0.5.1.zip`](https://github.com/armanvibecoding/viral-urun-ekibi-market/releases/latest) | Customize → Plugins → Add → **Upload plugin** | [docs/install-claude.md](docs/install-claude.md) |
+| **ChatGPT** | [`viral-urun-ekibi-CHATGPT-v0.5.1.zip`](https://github.com/armanvibecoding/viral-urun-ekibi-market/releases/latest) | ChatGPT → **Plugins** → yükle | [docs/install-chatgpt.md](docs/install-chatgpt.md) |
+| **Proje** (kurulumsuz; claude.ai ya da ChatGPT Projesi) | [`tools/chatgpt/project-pack/`](tools/chatgpt/project-pack/KURULUM.md) klasörü | Projects → talimat + dosyalar | [tools/chatgpt/project-pack/KURULUM.md](tools/chatgpt/project-pack/KURULUM.md) |
 
 İki ZIP'i karıştırma: **CLAUDE** olan yalnız Claude'a, **CHATGPT** olan yalnız ChatGPT'ye yüklenir. ZIP'ler depoda tutulmaz, her sürümde Releases'a eklenir.
 
@@ -44,7 +44,7 @@ AliExpress'te henüz patlamamış benzerlerini avlar, Shopify mağazanı kurar, 
 
 ## Güncel sürüm nasıl kontrol edilir?
 
-Claude Code oturumu açılırken "Eklenti sürümü: X" satırı yazılır (`/plugin` listesinde de görünür); yukarıdaki sürümle aynı değilse `/plugin` → Marketplaces → Update. **claude.ai ve ChatGPT zip'leri kendiliğinden güncellenmez:** yeni sürümde Releases'tan yeni zip'i indirip elle yükle; dosya adındaki `-vX.Y.Z` güncel sürümle aynı olmalı. Ayrıntı: [claude/README.md](claude/README.md#güncel-sürüm-nasıl-kontrol-edilir).
+Claude Code oturumu açılırken "Eklenti sürümü: X" satırı yazılır (`/plugin` listesinde de görünür); yukarıdaki sürümle aynı değilse `/plugin` → Marketplaces → Update. **claude.ai ve ChatGPT zip'leri kendiliğinden güncellenmez:** yeni sürümde Releases'tan yeni zip'i indirip elle yükle; dosya adındaki `-vX.Y.Z` güncel sürümle aynı olmalı. Ayrıntı: [docs/install-claude.md](docs/install-claude.md#güncel-sürüm-nasıl-kontrol-edilir).
 
 ## Kimin için?
 
@@ -101,7 +101,7 @@ flowchart LR
     H[(".ekip/ hafıza")] -.kaldığın yerden.-> L
 ```
 
-Adım adım akış, beceri listesi ve mağaza kolu ayrıntısı: [claude/README.md](claude/README.md).
+Adım adım akış, beceri listesi ve mağaza kolu ayrıntısı: [docs/install-claude.md](docs/install-claude.md).
 
 ## Uyarı
 
@@ -113,13 +113,11 @@ ya da sonuç garantisi vermez. Veri ve gizlilik: [PRIVACY.md](PRIVACY.md).
 
 ```
 .
-├── claude/                      Claude parçasının rehberi (README.md)
-├── chatgpt/                     ChatGPT parçası: README.md · proje-paketi/ (Proje yolu için yüklenecek dosyalar)
 ├── plugins/viral-urun-ekibi/    Claude eklentisinin kendisi (beceriler, ajanlar, ortak bilgi, kancalar); katalog bunu gösterir
-├── moduller/magaza-kurucu/      mağaza kolunun KAYNAĞI; skills/builder/ buradan üretilir, elle düzenlenmez
 ├── scripts/                     doğrulama ve paket üretim betikleri (paketle.sh, anonim_kontrol, sozlesme_test ...)
-├── docs/                        SARTNAME.md (geliştirici şartnamesi) · assets/ (görseller)
-│   └── gelistirici/             iç plan ve analiz kayıtları (okumak zorunda değilsin)
+├── tests/                       eklenti dışı testler ve sınav fikstürleri (plugin/ · exams/ · builder/)
+├── tools/chatgpt/               ChatGPT parçası: overlay/ (ChatGPT'ye özel tarifler) · project-pack/ (Proje yolu için yüklenecek dosyalar)
+├── docs/                        install-claude.md · install-chatgpt.md · SARTNAME.md (geliştirici şartnamesi) · assets/ (görseller)
 ├── .github/                     CI, issue ve PR şablonları
 └── CHANGELOG.md · CONTRIBUTING.md · SECURITY.md · PRIVACY.md · CODE_OF_CONDUCT.md · LICENSE
 ```

@@ -37,4 +37,4 @@ yapmaz; giriş ekranı görürse kullanıcıdan girmesini ister ve bekler.
 - Bildirim/DM penceresi açılırsa kapat (Escape), hiçbir şey yazma.
 
 ## ChatGPT
-Aynı iş ChatGPT ajan modunun tarayıcısıyla da yapılabilir: eklentideki `ekler/chatgpt/radar.md`.
+Aynı iş ChatGPT ajan modunun tarayıcısıyla da yapılabilir: eklentideki `tools/chatgpt/overlay/radar.md`.

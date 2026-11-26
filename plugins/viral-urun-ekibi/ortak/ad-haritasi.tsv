@@ -3,7 +3,7 @@ beceri	ekip-lideri	captain	Captain	Runs the team: routes work, guards the gates,
 beceri	kesfet-urun-avi	radar	Radar	Scans Instagram Explore for products that are already going viral.	Instagram viral ürün taraması	-		kaldirildi
 beceri	reklam-kutuphanesi-avi	spy	Spy	Scans the Meta Ad Library for ads and stores that are scaling.	Reklam kütüphanesi taraması	-		kaldirildi
 beceri	aliexpress-firsat	hunter	Hunter	Finds products to sell from AliExpress or Trendyol and proves the case.	Ürün avı (AliExpress · Trendyol)	-		kaldirildi
-beceri	bazaar	hunter	Hunter	Finds products to sell from AliExpress or Trendyol and proves the case.	Ürün avı (AliExpress · Trendyol)	-		var
+beceri	bazaar	hunter	Hunter	Finds products to sell from AliExpress or Trendyol and proves the case.	Ürün avı (AliExpress · Trendyol)	-		kaldirildi
 beceri	magaza-kurucu	builder	Builder	Builds the Shopify store in three stages: plan, visuals, site.	Mağaza kurucu	-		kaldirildi
 beceri	teklif-ve-sayfa	builder	Builder	Builds the Shopify store in three stages: plan, visuals, site.	Mağaza kurucu	-	teklif	kaldirildi
 beceri	ai-video-kreatif	studio	Studio	Prepares AI video creatives: scripts, start frames, clips.	AI video kreatifi	-		kaldirildi

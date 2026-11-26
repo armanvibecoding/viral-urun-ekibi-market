@@ -99,7 +99,7 @@ Betik DUR/❌ verirse düzelt ve tekrar koştur; geçmeden sonraki aşamaya geç
   İstisna: ürün belirli bir markanın aracına/ürününe takılan aksesuarsa (ör. araç amblemi) marka görünürlüğünü kullanıcı
   karar verir; risk ona söylenir ve karar KARARLAR.md'ye yazılır.
 - Google/ChatGPT girişinde dur, kullanıcıya devret; şifre isteme, yazma. Ödeme ekranında dur.
-- Kullanıcı ChatGPT'de kendi başına yapmak isterse: `${CLAUDE_PLUGIN_ROOT}/ekler/chatgpt/studio.md`
+- Kullanıcı ChatGPT'de kendi başına yapmak isterse: `tools/chatgpt/overlay/studio.md`
   (Chrome eklentisi modunda ChatGPT Flow'a dosya yükleyemez; bulut tarayıcısında Google girişi kullanıcıdadır).
 
 ## Rapor (aşama sonunda, ≤6 satır)

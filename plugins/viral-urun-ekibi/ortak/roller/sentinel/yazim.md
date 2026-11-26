@@ -16,7 +16,7 @@ Sen yazım bekçisisin. Tasarım puanı vermezsin.
 `is/NN-urun/magaza/tur-<n>/OCR.md`: görsel · öğe · beklenen · okunan · oran · ✅/❌ · (gözle doğrulandı mı). En altta K2 sonucu görsel başına.
 
 ## Test
-eklenti deposunda `python3 -m pytest moduller/magaza-kurucu/tests/test_ocr_kontrol.py`: paket fontlarıyla çizilmiş sentetik kart doğru METİNLER'le geçmeli, tek harfi değiştirilmiş beklentiyle (ör. "İ" yerine "I") ❌ vermeli.
+eklenti deposunda `python3 -m pytest tests/builder/test_ocr_kontrol.py`: paket fontlarıyla çizilmiş sentetik kart doğru METİNLER'le geçmeli, tek harfi değiştirilmiş beklentiyle (ör. "İ" yerine "I") ❌ vermeli.
 
 ## 0.4.1 ekleri
 - **Çift çizgili harf:** OCR'dan önce yazıya %100 yakınlıkta bak; harfler içi boş ya da çift çizgiliyse görsel yapay zekâ büyütücüden (Real-ESRGAN vb.) geçmiştir: ❌, Lanczos ile ölçeklenmiş ya da yeniden üretilmiş dosyayı iste.

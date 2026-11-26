@@ -1,7 +1,7 @@
 # Geliştirici şartnamesi (paketi geliştirenler için — eklentiye yüklenmez)
 
 Bu depo bir Claude Code eklenti pazarıdır. Pazardaki tek eklenti: `plugins/viral-urun-ekibi/`. Mağaza kolu (`builder`
-becerisi, kaynağı `moduller/magaza-kurucu/`) aynı eklentinin içindedir; kollar dosyayla konuşur (§8).
+becerisi, tek kaynak `skills/builder/`) aynı eklentinin içindedir; kollar dosyayla konuşur (§8).
 Kullanıcıya görünen her metin **Türkçe**; kod, değişken, dosya adı İngilizce veya ASCII Türkçe olabilir.
 
 ## Sözlük (tek terim, tek anlam)
@@ -31,7 +31,7 @@ plugins/viral-urun-ekibi/
   agents/<ajan>.md              ← frontmatter: name, description, tools, model; ≤ 7 000 bayt; model ortak/ekip.md ile aynı
   ortak/                        ← birden çok becerinin kullandığı bilgi (marka skoru, viral DNA, sözlük)
   ortak/kurallar.md             ← kalıcı kuralların TEK kaynağı (kimlikli: SES-01, ICE-01 …); diğer dosyalar kimliğe atıf yapar
-  ekler/chatgpt/                ← ChatGPT'ye yapıştırılacak sürümler (Claude yüklemez)
+  tools/chatgpt/overlay/                ← ChatGPT'ye yapıştırılacak sürümler (Claude yüklemez)
   hooks/                        ← SessionStart hafıza yükleyici (hazır, dokunma)
 ```
 - Beceri içinden dosya yolu: `${CLAUDE_SKILL_DIR}/referans/x.md`, eklenti kökü: `${CLAUDE_PLUGIN_ROOT}/ortak/x.md`.
@@ -58,7 +58,7 @@ is/NN-urun-adi/    ← her ürünün tüm çıktıları; içinde DURUM.md (o ür
 - Mutlak yol, kişisel e-posta, hesap/mağaza adı, oturum klasörü YASAK. Teslimden önce `sh scripts/anonim_kontrol.sh` 0 ile çıkmalı (kara liste depo dışında, hazırlayanın bilgisayarında).
 
 ## 5. ChatGPT desteği
-Her beceri için `ekler/chatgpt/<beceri>.md`: ChatGPT (Çalışma modu / Proje talimatı) için tek parça, kopyala-yapıştır sürüm.
+Her beceri için `tools/chatgpt/overlay/<beceri>.md`: ChatGPT (Çalışma modu / Proje talimatı) için tek parça, kopyala-yapıştır sürüm.
 Claude'a özgü araç adları (Agent, Bash, computer-use) yerine ChatGPT karşılığı (kod yorumlayıcı, tarayıcı, dosya yükleme) yazılır.
 Bilinen ChatGPT sınırları (ölçüldü):
 - Chrome eklentisi modunda dosyaları Google Flow'a YÜKLEYEMİYOR (Flow'un dosya girişi geçici; sürükle-bırak aracı yok).
@@ -85,7 +85,7 @@ Bilinen ChatGPT sınırları (ölçüldü):
 1. `SKILL.md` frontmatter: `name`, `description` (ne zaman çağrılır — tetik cümleleri Türkçe).
 2. Betikler gerçekten koşturuldu (çıkış kodu 0, örnek çıktı) — en az biri örnek veriyle.
 3. Kişisel veri grep'i boş.
-4. `ekler/chatgpt/<beceri>.md` var.
+4. `tools/chatgpt/overlay/<beceri>.md` var.
 5. Hafıza protokolü SKILL.md'de bir bölüm olarak yer alıyor (hangi aşamada neyi yazar).
 
 ## 8. Kollar arası arayüz sözleşmesi
@@ -94,9 +94,9 @@ hunter (SAT) ──urun-paketi.json──▶ builder ──magaza-paketi.json─
                                                    ▲                                         │
                                                    └────────────── video-paketi.json ────────┘
 ```
-- Sözleşmenin tek kaynağı içerideki modüldür (`moduller/magaza-kurucu/src/ortak/sozlesme/` + `src/ortak/arayuz-sozlesmesi.md`).
-  Eklentideki kopya `plugins/viral-urun-ekibi/ortak/sozlesme/` elle DÜZENLENMEZ: `python3 scripts/sozlesme_esitle.py` kaynaktaki
-  `OZET.json`'u yeniden üretir ve kopyalar, `--kontrol` denetler. Sürüm 2 alanları: `teklif` (urun), `magaza.tema_modu`.
+- Sözleşmenin tek kaynağı `plugins/viral-urun-ekibi/ortak/sozlesme/` klasörüdür (şemalar, `ornek/`, `paket_dogrula.py`,
+  `arayuz-sozlesmesi.md`; ikinci kopya yok). `OZET.json` dosya özetlerini tutar, `python3 scripts/sozlesme_test.py` denetler.
+  Sürüm 2 alanları: `teklif` (urun), `magaza.tema_modu`.
 - Betik `ortak/paket.py`: `dogrula`, `urun-yaz` (SAT ürünü; `--teklif-tsv` verilirse sürüm 2, `--nis-kodu` `ortak/nis-esleme.tsv`
   ile çevrilir), `fiyat` (fiyatın tek kaynağı), `magaza-oku` (`marka-kilidi.md` + `--cikti-dizin` ile `video-ayar.json`,
   `onayli-iddialar.txt`), `iddia-kontrol` (kurgu_kontrol.py da kullanır), `video-yaz`, `video-sec`. Yazmadan önce şemadan geçirir;
@@ -106,8 +106,8 @@ hunter (SAT) ──urun-paketi.json──▶ builder ──magaza-paketi.json─
 
 ## 9. Commit öncesi kapılar (hepsi çıkış 0)
 `sh scripts/anonim_kontrol.sh` · `sh scripts/proje_paketi_yap.sh` · `sh scripts/chatgpt_paketi_yap.sh` · `sh scripts/paketle.sh` (iki ZIP) · `claude plugin validate plugins/viral-urun-ekibi` ·
-`python3 scripts/sozlesme_test.py` · `python3 scripts/butce_kontrol.py` (+ `--kendini-sina`) · `cd moduller/magaza-kurucu && python3 -m pytest -q tests` ·
+`python3 scripts/sozlesme_test.py` · `python3 scripts/butce_kontrol.py` (+ `--kendini-sina`) · `python3 -m pytest -q tests/builder` ·
 eklenti içi: `skills/captain/scripts/kapi_test.py`, `karne_test.py` · `skills/cut/scripts/kendini_test.py`, `juri_test.py` ·
 `skills/spy/scripts/kendini_test.py`, `toplayici_test.py` · `skills/builder/teklif/scripts/kirma_testi.py` ·
-`skills/hunter/scripts/kirma_testi.py` · `skills/hunter/trendyol/scripts/kirma_testi.py` · `ortak/excel_test.py` · `python3 scripts/ad_testi.py` (+ `--kendini-sina`). Aylık budama ve çıkarılanlar: `docs/gelistirici/BUDAMA-0.3.0.md`, `docs/gelistirici/ESKIDI/`.
-- Alan adı değişmez; yeni alan kaynakta (modül) eklenir, `surum` artar, sonra eşitlenir.
+`skills/hunter/scripts/kirma_testi.py` · `skills/hunter/trendyol/scripts/kirma_testi.py` · `ortak/excel_test.py` · `python3 scripts/ad_testi.py` (+ `--kendini-sina`). Aylık budama ve çıkarılanlar kayıtları depo dışında, özel geliştirme arşivindedir.
+- Alan adı değişmez; yeni alan `ortak/sozlesme/` içinde eklenir, `surum` artar, `OZET.json` yenilenir.

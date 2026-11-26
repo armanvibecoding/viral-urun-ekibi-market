@@ -27,9 +27,9 @@ Betik yolları `${CLAUDE_PLUGIN_ROOT}/…`; her tarif aynı iskelet: Amaç → G
 
 ## Her sürümden önce: `sinav_kos` (sabit sınav seti)
 Sürüm etiketi/paket çıkarmadan önce yedi özelliğin sınavı koşulur; hangisi KALDI ise sürüm çıkmaz, `olculemedi` kalanlar sürüm notuna "ölçülemedi" diye yazılır (geçti sayılmaz).
-1. Üretimi sınav vakalarıyla yap: her özellik için `a-kolay` · `b-zor` · `c-tuzak` (`ortak/sinav/<özellik>/vakalar/*/vaka.json` girdisi) → `<çıktı>/<özellik>/{a-kolay,b-zor,c-tuzak}/`.
+1. Üretimi sınav vakalarıyla yap: her özellik için `a-kolay` · `b-zor` · `c-tuzak` (`tests/exams/<özellik>/vakalar/*/vaka.json` girdisi) → `<çıktı>/<özellik>/{a-kolay,b-zor,c-tuzak}/`.
 2. Depo kökünde (kurulan eklentide değil): `python3 scripts/sinav_kos.py <özellik> <çıktı>/<özellik> --referans-kok <referans kareleri klasörü>` — özellikler: 01-urun-videosu · 02-kanca-senaryo · 03-hikaye-videosu · 04-ses-muzik · 05-gorsel · 06-urun-avi · 07-site.
 3. Kör jüri (01, 02, 03, 05, 07): koşucu adsız panoyu hazırlar (`juri/`); `jury` ajanı 3 bağımsız kopya (`KOR-1..3.json`) yazar; koşucu yeniden koşunca hüküm verir (bizim ≥ referans medyanı − 1 ve `juri.py` eşikleri).
 4. Çıkış 0 değilse `SONUC.md`'deki KALDI satırı düzeltilir (tarif 08 döngüsü); eşik gevşetilmez.
 5. Koşucunun kendisi bozulduysa: `python3 scripts/sinav_kos_test.py` (kırma testi) yeşil olmadan koşucu sürümde kullanılmaz.
-Ayrıntı ve vaka tanımı: `ortak/sinav/README.md`; ChatGPT sürümünde betik yok: `ekler/chatgpt/tarifler/sinav-kontrol-listesi.md` (elle liste).
+Ayrıntı ve vaka tanımı: `tests/exams/README.md`; ChatGPT sürümünde betik yok: `tools/chatgpt/overlay/tarifler/sinav-kontrol-listesi.md` (elle liste).

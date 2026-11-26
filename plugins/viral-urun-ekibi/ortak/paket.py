@@ -22,8 +22,8 @@ Kullanım:
           [--dil tr|yok] [--olcum "V01.mp4=1080x1920:12.4"]... [--urun F] [--magaza F]
   paket.py video-sec VIDEO-PAKETI.json              mağazaya yüklenecekler (yalnız pdp-galeri ve hero)
 
-Şema ve doğrulayıcı yandaki sozlesme/ klasöründedir (kaynağı moduller/magaza-kurucu/src/ortak/sozlesme/; burada
-düzenlenmez, scripts/sozlesme_esitle.py eşitler). Bilinmeyen alan YAZILMAZ: verilmeyen seçenek dosyaya girmez, uydurulmaz.
+Şema ve doğrulayıcı yandaki sozlesme/ klasöründedir (tek kaynak; OZET.json özetlerini
+scripts/sozlesme_test.py denetler). Bilinmeyen alan YAZILMAZ: verilmeyen seçenek dosyaya girmez, uydurulmaz.
 Teklif verilirse (--teklif-tsv) dosya sürüm 2 olur; verilmezse sürüm 1. Çıkış: 0 geçti, 1 hata, 2 kullanım.
 """
 import argparse

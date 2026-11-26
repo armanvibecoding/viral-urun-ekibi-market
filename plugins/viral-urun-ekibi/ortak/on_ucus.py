@@ -34,7 +34,7 @@ for _a in (sys.stdout, sys.stderr):
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
 EKL = os.path.dirname(BURASI)
-SINAV = os.path.join(BURASI, "sinav")
+SINAV = os.path.abspath(os.path.join(BURASI, "..", "..", "..", "tests", "exams"))  # sınav fikstürleri yalnız depoda (eklentiyle gitmez)
 REF = os.environ.get("ON_UCUS_REF") or os.path.join(EKL, "skills", "studio", "referans")   # ON_UCUS_REF yalnız kırma testi için
 HOME = os.path.expanduser("~")
 OZELLIKLER = {"01": ("01-urun-videosu", "video", "video"), "02": ("02-kanca-senaryo", "kanca", "video"), "03": ("03-hikaye-videosu", "video", "video"),

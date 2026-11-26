@@ -23,7 +23,7 @@ Claude Code içinde yerel çalışma kopyanı katalog olarak ekle — böylece d
 ```
 
 Değişiklikten sonra `/plugin` → Marketplaces → viral-urun-market → Update (ya da Claude Code'u yeniden başlat).
-Araç ön koşulları (ffmpeg, Python paketleri, Chrome eklentisi) için [claude/README.md](claude/README.md) içindeki "Gereksinimler" bölümüne bak.
+Araç ön koşulları (ffmpeg, Python paketleri, Chrome eklentisi) için [docs/install-claude.md](docs/install-claude.md) içindeki "Gereksinimler" bölümüne bak.
 
 ## 2. Beceri eklemek veya değiştirmek
 
@@ -35,15 +35,13 @@ Araç ön koşulları (ffmpeg, Python paketleri, Chrome eklentisi) için [claude
 - Yeni ajan: `plugins/viral-urun-ekibi/agents/<ajan>.md` (frontmatter: `name`, `description`, `tools`).
   Kimlik tek kelimelik küçük harfli İngilizce kod adıdır (`[a-z]+`); beceri ve ajan adları tek havuzda benzersizdir. Açıklama `Kod adı (Türkçe rol). Tek satır İngilizce görev.` ile başlar; üye `ortak/ad-haritasi.tsv` ve `ortak/ekip.md` tablosuna eklenir (`python3 scripts/ad_testi.py` çıkış 0). Mağaza kolu
   ajanında frontmatter'dan sonraki ilk satır `<!-- kol: magaza -->` olur (ChatGPT paketine rol becerisi olarak girmez).
-- Mağaza kolu (`skills/builder/`) **üretilen** klasördür, elle düzenlenmez. Kaynak: `moduller/magaza-kurucu/` (aşamalar
-  `skills/`, ortak dosyalar `src/ortak/`). Değişiklikten sonra `python3 moduller/magaza-kurucu/tools/build.py`, sonra
-  `python3 -m pytest -q moduller/magaza-kurucu/tests`. Her bölüm SKILL.md ≤ 5.120 bayt (3 aşama, 6 bölüm).
+- Mağaza kolu (`skills/builder/`) tek kaynaktır (üretici kalktı); doğrudan düzenlenir. Değişiklikten sonra
+  `python3 -m pytest -q tests/builder`. Her bölüm SKILL.md ≤ 5.120 bayt (3 aşama, 6 bölüm).
 - Köprü dosyalarının (`urun-paketi.json`, `magaza-paketi.json`, `video-paketi.json`) alanı değişirse üçü birlikte güncellenir:
-  kaynak `moduller/magaza-kurucu/src/ortak/sozlesme/` (şemalar, `ornek/`, `paket_dogrula.py`) + `src/ortak/arayuz-sozlesmesi.md`;
-  `surum` artar, alan silinmez. Sonra `python3 scripts/sozlesme_esitle.py` (kopya `plugins/viral-urun-ekibi/ortak/sozlesme/`),
-  `python3 moduller/magaza-kurucu/tools/build.py` ve `python3 scripts/sozlesme_test.py` çıkış 0 olmalı. Betik: `ortak/paket.py`.
+  kaynak `plugins/viral-urun-ekibi/ortak/sozlesme/` (şemalar, `ornek/`, `paket_dogrula.py`, `arayuz-sozlesmesi.md`; tek kaynak);
+  `surum` artar, alan silinmez, `OZET.json` özetleri yenilenir. Sonra `python3 scripts/sozlesme_test.py` çıkış 0 olmalı. Betik: `ortak/paket.py`.
 - Ortak bilgi (`ortak/`) birden çok becerinin kullandığı bilgidir. Bilgi bankasını (`ortak/bilgi/`) değiştirdiysen
-  claude.ai/ChatGPT proje paketini yeniden üret: `sh scripts/proje_paketi_yap.sh` (çıktı `chatgpt/proje-paketi/yuklenecek/`). Yükleme ZIP'lerini `sh scripts/paketle.sh` üretir.
+  claude.ai/ChatGPT proje paketini yeniden üret: `sh scripts/proje_paketi_yap.sh` (çıktı `tools/chatgpt/project-pack/yuklenecek/`). Yükleme ZIP'lerini `sh scripts/paketle.sh` üretir.
 - Kullanıcıya görünen metin **Türkçe**; kod, değişken ve dosya adları İngilizce ya da ASCII Türkçe olabilir.
 - Kullanıcı verisi eklentiye yazılmaz; çalışma çıktısı kullanıcının proje klasöründe (`.ekip/`, `is/`) durur.
 - Davranışı değiştiren her PR'da `plugins/viral-urun-ekibi/.claude-plugin/plugin.json` içindeki `version`'ı artır ve `CHANGELOG.md`'ye bir satır ekle.

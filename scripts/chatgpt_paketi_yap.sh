@@ -16,8 +16,8 @@
 #     .mcp.json girmez (ChatGPT kendi Shopify bağlantısını kullanır).
 #   - Kök plugin.json'a com.openai arayüz bloğu (görünen ad, kısa açıklama, örnek istekler) yazılır.
 #   - skills/cut/scripts/hikaye/ (HyperFrames hikâye hattı) pakete GİRMEZ.
-#   - ortak/ -> skills/ekip-bilgi/references/ (ayrı bilgi skill'i); ekler/chatgpt/ (alt klasörler dahil) -> skills/ekip-bilgi/references/chatgpt/
-#   - Tarifler: ortak/tarifler/ (betik sürümü) pakete GİRMEZ; ekler/chatgpt/tarifler/ (betiksiz: talimat + çıta + 10 maddelik öz-denetim + kanca/sahne/pazar özeti + hazır istemler) girer;
+#   - ortak/ -> skills/ekip-bilgi/references/ (ayrı bilgi skill'i); tools/chatgpt/overlay/ (alt klasörler dahil) -> skills/ekip-bilgi/references/chatgpt/
+#   - Tarifler: ortak/tarifler/ (betik sürümü) pakete GİRMEZ; tools/chatgpt/overlay/tarifler/ (betiksiz: talimat + çıta + 10 maddelik öz-denetim + kanca/sahne/pazar özeti + hazır istemler) girer;
 #     \${CLAUDE_PLUGIN_ROOT}/ortak/tarifler/ yolları betiksiz sürüme çevrilir.
 #   - ${CLAUDE_SKILL_DIR} / ${CLAUDE_PLUGIN_ROOT} -> paket köküne göreli yol; Claude'a özgü terimler nötr dile.
 #   - Kökte plugin.json (agent-plugins şeması) + .claude-plugin/plugin.json (aynı ad/sürüm/açıklama).
@@ -59,10 +59,10 @@ def yaz(p, s):
 # ---------- 1) Metin dönüşümü ----------
 def yol_cevir(s, skill):
     """skill: dosyanın ait olduğu skill adı (CLAUDE_SKILL_DIR için) ya da None."""
-    # Tarifler: betik sürümü pakete girmez; her yol betiksiz ChatGPT sürümüne (ekler/chatgpt/tarifler/) bağlanır.
+    # Tarifler: betik sürümü pakete girmez; her yol betiksiz ChatGPT sürümüne (tools/chatgpt/overlay/tarifler/) bağlanır.
     s = s.replace("${CLAUDE_PLUGIN_ROOT}/ortak/tarifler/", "skills/ekip-bilgi/references/chatgpt/tarifler/")
     s = s.replace("${CLAUDE_PLUGIN_ROOT}/ortak/", "skills/ekip-bilgi/references/")
-    s = s.replace("${CLAUDE_PLUGIN_ROOT}/ekler/chatgpt/", "skills/ekip-bilgi/references/chatgpt/")
+    s = s.replace("tools/chatgpt/overlay/", "skills/ekip-bilgi/references/chatgpt/")
     s = s.replace("${CLAUDE_PLUGIN_ROOT}/", "")
     s = s.replace("${CLAUDE_PLUGIN_ROOT}", ".")
     if skill:
@@ -320,7 +320,7 @@ shutil.rmtree(os.path.join(skills_h, "cut", "scripts", "hikaye"), ignore_errors=
 bilgi_h = os.path.join(skills_h, "ekip-bilgi")
 for kok, dirs, files in os.walk(os.path.join(kaynak, "ortak")):
     # ortak/roller/ (mağaza rol mod dosyaları) ChatGPT paketine girmez: mağaza ajanları da girmiyor.
-    # ortak/tarifler/ (betik sürümü) de girmez: ChatGPT'ye ekler/chatgpt/tarifler/ (betiksiz) gider.
+    # ortak/tarifler/ (betik sürümü) de girmez: ChatGPT'ye tools/chatgpt/overlay/tarifler/ (betiksiz) gider.
     dirs[:] = sorted(d for d in dirs if d not in ATLA_AD and not (d in ("roller", "tarifler") and os.path.samefile(kok, os.path.join(kaynak, "ortak"))))
     for f in sorted(files):
         if f in ATLA_AD or f.endswith("_test.py"):
@@ -335,7 +335,7 @@ for kok, dirs, files in os.walk(os.path.join(kaynak, "ortak")):
                 h.write(g.read().replace(b"\r\n", b"\n"))
             continue
         yaz(hp, terim_cevir(yol_cevir(oku(kp), None)))
-cg = os.path.join(kaynak, "ekler", "chatgpt")
+cg = os.path.join(os.path.dirname(os.path.dirname(kaynak)), "tools", "chatgpt", "overlay")  # depo kökü/tools/chatgpt/overlay
 if os.path.isdir(cg):
     for kok2, dirs2, files2 in os.walk(cg):   # alt klasör (tarifler/) dahil
         dirs2[:] = sorted(d for d in dirs2 if d not in ATLA_AD)

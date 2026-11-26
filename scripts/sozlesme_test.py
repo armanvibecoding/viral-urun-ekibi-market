@@ -227,12 +227,33 @@ def yerel_testler(k):
              "şemada olmayan %s · tabloda olmayan %s" % (eksik, fazla))
 
 
+def ozet_hatalari():
+    import hashlib
+    veri = json.loads(oku(os.path.join(SOZ, "OZET.json")))["dosyalar"]
+    hatalar = []
+    for rel, beklenen in sorted(veri.items()):
+        p = os.path.join(SOZ, *rel.split("/"))
+        if not os.path.isfile(p):
+            hatalar.append("eksik: %s" % rel)
+            continue
+        with open(p, "rb") as f:
+            if hashlib.sha256(f.read().replace(b"\r\n", b"\n")).hexdigest() != beklenen:
+                hatalar.append("OZET.json ile farklı: %s" % rel)
+    mevcut = set()
+    for k, klasorler, fs in os.walk(SOZ):
+        klasorler[:] = [x for x in klasorler if x != "__pycache__"]
+        mevcut |= {os.path.relpath(os.path.join(k, f), SOZ).replace(os.sep, "/") for f in fs if not f.endswith(".pyc") and f != ".DS_Store"}
+    for rel in sorted(mevcut - set(veri) - {"OZET.json"}):
+        hatalar.append("OZET.json'da olmayan dosya: %s" % rel)
+    return hatalar
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    # 1) Kopya güncel mi (OZET.json; yan klasörde Mağaza Kurucu deposu varsa bayt bayt)
-    kod, cikti = kos(os.path.join(KOK, "scripts", "sozlesme_esitle.py"), "--kontrol")
-    test("sözleşme kopyası kaynağıyla aynı", kod == 0, cikti)
+    # 1) Sözleşme dosyaları OZET.json ile aynı mı (tek kaynak: ortak/sozlesme/; elle düzenlenmiş ya da özeti yenilenmemiş dosya = hata)
+    hatalar = ozet_hatalari()
+    test("sözleşme dosyaları OZET.json ile aynı", not hatalar, "; ".join(hatalar))
 
     # 2) Örnekler ve örnek zincir
     for tur in ("urun", "magaza", "video"):

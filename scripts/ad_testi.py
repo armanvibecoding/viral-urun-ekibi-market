@@ -167,6 +167,26 @@ def denetle(kok):
     return hata
 
 
+def alias_fikstur_ekle(gecici):
+    """v1: gerçek eski-ad yönlendirmesi (alias=var) kalmadı. (d) kapısının kırma testi için geçici kopyaya sentetik bir
+    alias eklenir (gerçek harita/klasörler değişmez); zaten alias=var varsa dokunmaz."""
+    yol = os.path.join(gecici, HARITA)
+    satirlar = oku(yol).splitlines()
+    baslik = satirlar[0].split("\t")
+    satir = [dict(zip(baslik, s.split("\t"))) for s in satirlar[1:] if s.strip()]
+    if any(r["tur"] == "beceri" and r["eski"] != "-" and r.get("alias", "var") == "var" for r in satir):
+        return
+    ornek = next(r for r in satir if r["tur"] == "beceri" and r["mod"] == "")
+    sentetik = "eski" + "ad"  # parçalı yazılır: bu dosyanın kendisi (e) kapısında eski kimlik olarak yakalanmasın
+    yeni = dict(ornek, eski=sentetik, alias="var")
+    with open(yol, "a", encoding="utf-8") as f:
+        f.write("\t".join(yeni[k] for k in baslik) + "\n")
+    d = os.path.join(gecici, PLUG, "skills", sentetik)
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, "SKILL.md"), "w", encoding="utf-8") as f:
+        f.write("---\nname: %s\ndescription: yönlendirme\n---\n<!-- alias: %s -->\n" % (sentetik, ornek["yeni"]))
+
+
 def kendini_sina():
     """Kopya yalnız gereken dosyaları taşır; her kırma ilgili harf kodunda HATA üretmeli."""
     gecici = tempfile.mkdtemp(prefix="ad_test_")
@@ -174,6 +194,7 @@ def kendini_sina():
                                   "*.jpg", "*.png", "hyperframes*", "media-use")
     shutil.copytree(KOK, gecici, dirs_exist_ok=True, ignore=atla)
     sonuc = []
+    alias_fikstur_ekle(gecici)
     temiz = denetle(gecici)
     sonuc.append(("temiz kopya → 0 hata", not temiz))
     h = harita(gecici)

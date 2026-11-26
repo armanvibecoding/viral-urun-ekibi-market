@@ -48,7 +48,7 @@ def web_olcum_hazir():
 
 
 def vaka_pazar(oz, vaka):
-    p = os.path.join(EKL, "ortak", "sinav", oz, "vakalar", vaka, "vaka.json")
+    p = os.path.join(KOK, "tests", "exams", oz, "vakalar", vaka, "vaka.json")
     return json.load(open(p, encoding="utf-8"))["pazar"]
 
 
@@ -326,7 +326,7 @@ def main():
 
         # jüri hattı uçtan uca: sahte referans + sahte KOR kopyaları (gerçek referans verisi kullanılmaz)
         sk = os.path.join(T, "sinav-kok")
-        shutil.copytree(os.path.join(EKL, "ortak", "sinav"), sk)
+        shutil.copytree(os.path.join(KOK, "tests", "exams"), sk)
         rk = os.path.join(T, "refkok")
         satir = []
         for i, pz in enumerate(["US", "US", "US", "TR", "TR", "TR", "DE", "DE", "DE"]):
@@ -392,7 +392,7 @@ def main():
         if not HIZLI:
             k3 = os.path.join(T, "o03")
             h = os.path.join(T, "h3")
-            sys.path.insert(0, os.path.join(CUT, "hikaye"))
+            sys.path.insert(0, os.path.join(KOK, "tests", "plugin", "skills", "cut", "scripts", "hikaye"))  # test_hikaye eklenti dışında
             import test_hikaye as TH
             yol, a = TH.kur(h)
             r = subprocess.run([sys.executable, os.path.join(CUT, "hikaye", "uret.py"), yol, "--sessiz-ffmpeg"], capture_output=True, text=True)

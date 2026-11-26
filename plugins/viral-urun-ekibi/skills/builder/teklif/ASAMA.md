@@ -38,7 +38,7 @@ Sayfa yayını, fiyat değişikliği, uygulama kurulumu, reklam, satın alma: ku
 | `references/pazar-teklif-kurallari.md` | pazara göre teklif ve mevzuat |
 | `references/itiraz-bankasi.md` | pazar başına itiraz → cevap yönü |
 | `references/kontrol-listesi.md` | son kontrol |
-| `scripts/teklif_kontrol.py`, `scripts/kirma_testi.py` | doğrulama, betiğin kendi testi |
+| `scripts/teklif_kontrol.py` | doğrulama (betiğin kendi testi eklentiyle gitmez; depoda `tests/plugin/skills/builder/teklif/` altındadır) |
 
 ## Kullanıcıya özet (≤8 satır)
 Pazar · okunan rakip (n) · en güçlü 3 desen (n/N) · önerilen teklif (fiyat, paket, garanti, kargo, ödeme) · çarpan · kontrol çıkış kodu · bulunamayan veri · onaylanacak tek şey.

@@ -52,7 +52,7 @@ kadro dosyasında "çağrıda model" yazan işlerde (hikâye seçimi, kısa list
 | Videolar mağazayla aynı görünsün | `ortak/paket.py magaza-oku` (§2b) | sen |
 | Site kusuru kök nedeni (görsel ya da paket kusuru değilse) | `${CLAUDE_SKILL_DIR}/referans/site-kok-neden.md` (tipografi → architect · hız/arama/erişim → probe · ses → shopper) |
 | Haftalık ekip karnesi | `python3 "${CLAUDE_SKILL_DIR}/scripts/karne_uret.py" --proje .` | sen (betik; veri yoksa "veri yok" yazar) |
-| ChatGPT'de yapmak istiyor | `${CLAUDE_PLUGIN_ROOT}/ekler/chatgpt/` içindeki ilgili dosyayı ver | kullanıcı |
+| ChatGPT'de yapmak istiyor | `tools/chatgpt/overlay/` içindeki ilgili dosyayı ver | kullanıcı |
 
 **Yayın döngüsü:** `${CLAUDE_SKILL_DIR}/referans/yayin-dongusu.md`. Yönlendirme belirsizse tek soru sor.
 

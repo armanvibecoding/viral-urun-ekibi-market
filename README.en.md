@@ -44,7 +44,7 @@ All user-facing text is Turkish; contributions and issues in English are welcome
 3. Start a new chat: `Ekibi başlat. Pazarım Türkiye.` ("Start the team. My market is Turkey.")
 
 Prerequisites: Claude Pro/Max/Ultra, Google Chrome, `ffmpeg` and `python3 -m pip install --user openpyxl pillow imageio-ffmpeg numpy`.
-The iPhone-mirroring mode is Mac-only; the browser mode works everywhere. Full setup (Windows included): [claude/README.md](claude/README.md) and [chatgpt/README.md](chatgpt/README.md) (Turkish).
+The iPhone-mirroring mode is Mac-only; the browser mode works everywhere. Full setup (Windows included): [docs/install-claude.md](docs/install-claude.md) and [docs/install-chatgpt.md](docs/install-chatgpt.md) (Turkish).
 
 ## How it works
 

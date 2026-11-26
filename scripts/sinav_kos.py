@@ -11,7 +11,7 @@ kör jüri panosunu hazırlar ve SONUC.md yazar. Her sürümden önce koşulur (
 <ozellik>        01-urun-videosu · 02-kanca-senaryo · 03-hikaye-videosu · 04-ses-muzik · 05-gorsel · 06-urun-avi · 07-site
                  (yalnız önek de olur: 01)
 <cikti_klasoru>  içinde vaka klasörleri: a-kolay/ b-zor/ c-tuzak/ (her birinde özelliğin çıktısı; beklenen dosyalar
-                 plugins/viral-urun-ekibi/ortak/sinav/<ozellik>/vakalar/<vaka>/vaka.json "beklenen.dosyalar")
+                 tests/exams/<ozellik>/vakalar/<vaka>/vaka.json "beklenen.dosyalar")
 --referans-kok   referanslar.tsv'deki göreli `kare_panosu_yolu` değerlerinin çözüleceği klasör (ya da ortam değişkeni
                  SINAV_REFERANS_KOK). Referans yolları depoya mutlak yazılmaz.
 
@@ -41,7 +41,7 @@ for _a in (sys.stdout, sys.stderr):
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EKL = os.path.join(KOK, "plugins", "viral-urun-ekibi")
-SINAV = os.environ.get("SINAV_KOK") or os.path.join(EKL, "ortak", "sinav")  # SINAV_KOK yalnız kırma testi için
+SINAV = os.environ.get("SINAV_KOK") or os.path.join(KOK, "tests", "exams")  # SINAV_KOK yalnız kırma testi için
 CUT = os.path.join(EKL, "skills", "cut", "scripts")
 STUDIO = os.path.join(EKL, "skills", "studio", "scripts")
 TRENDYOL = os.path.join(EKL, "skills", "hunter", "trendyol", "scripts")
