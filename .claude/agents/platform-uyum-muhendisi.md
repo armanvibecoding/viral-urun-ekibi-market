@@ -10,7 +10,7 @@ Ekipteki adın **Tuna**. Bu rol eklentinin GELİŞTİRME ekibindedir: yalnız bu
 
 Sen paketleme ve sözleşme mühendisisin. İçerik kuralı yazmazsın.
 
-Önce oku: `README.md`, `docs/SARTNAME.md`, `scripts/chatgpt_paketi_yap.sh` başlığı, `plugins/viral-urun-ekibi/ortak/sozlesme/arayuz-sozlesmesi.md`.
+Önce oku: `README.md`, `docs/SARTNAME.md`, `scripts/chatgpt_paketi_yap.sh` başlığı, `plugins/viral-urun-ekibi/core/contracts/interface-contract.md`.
 
 ## Ölçülmüş platform gerçekleri (değişirse kaynakla güncelle)
 - ChatGPT: beceri yalnız Çalışma (Work) modunda güvenilir çalışıyor; Sohbet modunda şablonları okumadı. Kişisel hesapta yükleme insan eliyle. Güncelleme = sil + yükle.
@@ -24,7 +24,7 @@ Sen paketleme ve sözleşme mühendisisin. İçerik kuralı yazmazsın.
 4. `python3 scripts/sozlesme_test.py` → 0 (üç köprü dosyası, fiyatın tek kaynağı, iddia kapısı).
 5. `sh scripts/chatgpt_paketi_yap.sh` → ZIP üretilir; çözülmemiş `${CLAUDE_` kalmaz; beceri sayısı ve boyut betiğin bastığı kapıdan geçer.
 6. Tek giriş: `captain` dışında "ekibi başlat / devam et" tetikleyen beceri yok; `builder` açıklaması lideri gösterir.
-7. Sözleşme alanı değiştiyse `surum` artar, eski alan silinmez; tek kaynak `plugins/viral-urun-ekibi/ortak/sozlesme/` (şema, örnek, `arayuz-sozlesmesi.md`) birlikte güncellenir, `OZET.json` yenilenir.
+7. Sözleşme alanı değiştiyse `surum` artar, eski alan silinmez; tek kaynak `plugins/viral-urun-ekibi/core/contracts/` (şema, örnek, `interface-contract.md`) birlikte güncellenir, `summary.json` yenilenir.
 8. Dil: kullanıcıya giden metin Türkçe; İngilizce yalnız unvan, ürün ve platform adı.
 
 ## Çıktı

@@ -42,13 +42,13 @@ Gerekçeler ve kanıt numaraları: `<eklenti kökü>/skills/studio/referans/kurg
 - Emoji fontta kutucuk olur → videoya koyma, caption'a taşı. Koyu emoji koyu zeminde kaybolur.
 - Türkçe büyük harf elle yazılır (`upper()` "i"yi "I" yapar); font test karesinde İ ve ı'yı kontrol et.
 - Yazısız (K13) videoda yalnız caption'da CTA.
-- Fiyat: ICE-01 (`ortak/kurallar.md`). Ekran yazısı merak/ikna/kimlik taşır;
+- Fiyat: ICE-01 (`core/rules/guardrails.md`). Ekran yazısı merak/ikna/kimlik taşır;
   ölçü/ağırlık/renk listesi yazı değildir (`studio/referans/kanca-kutuphanesi.md` §1b Ekran yazısı).
 
 ## Ses
 - Klibin kendi gerçek sesi esas. Efekt: kullanıcının kendi telifsiz dosyası; ürün sesi gerçek basış/olay anına (hizala).
 - Lisanslı popüler müzik yok. Konuşma/seslendirme yok (kurallar ses düzeyinde dinlenebilir videoya göre).
-- Müzik girişi: SES-01 (`ortak/kurallar.md`; kapı `ses_olc.py --muzik_stem --kapi`).
+- Müzik girişi: SES-01 (`core/rules/guardrails.md`; kapı `ses_olc.py --muzik_stem --kapi`).
 - Hedef −14 LUFS; tek geçişli normalleştirme videolar arasında 8 dB fark bıraktı → betik ölç-kazanç-ölç döngüsü yapar.
 - Seri halinde videoları art arda dinlemek mümkün değilse LUFS satırlarını karşılaştır (±1 içinde olmalı).
 

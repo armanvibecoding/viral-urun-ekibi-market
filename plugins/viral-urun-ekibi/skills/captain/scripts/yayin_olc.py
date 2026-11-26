@@ -2,7 +2,7 @@
 """Yayın sonrası öğrenme döngüsü: 48. saat ölçümü -> video başına DEVAM / BEKLE / ÖLDÜR + kanca/giriş ortalaması.
 
 Veri kurucudan gelir (Instagram/TikTok içgörüleri). Betik sayı uydurmaz, boş hücreyi "veri yok" sayar.
-dersler.md'ye YAZMAZ: eklenecek 3-5 satırlık öneriyi ekrana basar; lider/kurucu onaylayıp ekler.
+lessons.md'ye YAZMAZ: eklenecek 3-5 satırlık öneriyi ekrana basar; lider/kurucu onaylayıp ekler.
 
 Girdi:
   olcum.csv  sütunlar: video,platform,saat,izlenme,ort_izlenme_sn,tutma_yuzde,begeni,yorum,cta_yorum,paylasim,kaydetme
@@ -170,7 +170,7 @@ def main():
     if len(vids) >= 10 and sayim["DEVAM"] == 0:
         print("⚠ Parti kararı: ≥10 videodan hiçbiri DEVAM değil → görüntüyü (şablon/ilk kare) değiştir, kancayı değil.")
 
-    print("\n--- dersler.md (H bölümü) için ÖNERİ — dosyaya yazılmadı, onaylanırsa elle eklenir ---")
+    print("\n--- lessons.md (H bölümü) için ÖNERİ — dosyaya yazılmadı, onaylanırsa elle eklenir ---")
     for alan, ad in (("kanca", "kanca ailesi"), ("giris", "giriş türü")):
         oranli = [r for r in gruplar[alan] if r["pay"] is not None]
         if len(oranli) >= 2:

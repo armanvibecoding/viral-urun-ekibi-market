@@ -1,6 +1,6 @@
 # Üretim kuralları (studio: viral referans, hikâye bankası, kare, klip, Flow, görüntü kaynağı)
 
-SKILL.md'den taşındı; içerik aynıdır. Kalıcı kuralların tek kaynağı `ortak/kurallar.md`'dir (kimlikle atıf).
+SKILL.md'den taşındı; içerik aynıdır. Kalıcı kuralların tek kaynağı `core/rules/guardrails.md`'dir (kimlikle atıf).
 
 ## 1. Viral referans
 **Viral referans (Aşama 1 sonu, atlanamaz; alt ajan izlenme okuyamaz, bu iş liderde):**

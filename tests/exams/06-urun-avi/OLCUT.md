@@ -2,7 +2,7 @@
 
 Ölçüt dosyası: bu özelliğin sürümler arası **değişmeyen** sınavı. Vakalar (`vakalar/*/vaka.json`) sabittir; kapı eşiği bu dosyada değil çağrılan betiklerdedir ve **gevşetilmez** (eşik değişimi ancak ilgili betiğin kalibrasyonuyla, ayrı iş olarak). Koşucu: `python3 scripts/sinav_kos.py 06-urun-avi <çıktı-klasörü>` (depo kökünden).
 
-Tarif/sahip: `ortak/tarifler/06-trendyol-ve-aliexpress-avi.md` (`hunter`; TR: kaynak Trendyol, diğer pazarlar: kaynak AliExpress)
+Tarif/sahip: `core/playbooks/06-trendyol-and-aliexpress-hunt.md` (`hunter`; TR: kaynak Trendyol, diğer pazarlar: kaynak AliExpress)
 
 ## Vakalar (sabit, jenerik ürünler)
 
@@ -27,7 +27,7 @@ Her vakanın girdisi, beklenen kapıları ve yasaklı çıktı desenleri `vakala
 | dosyalar | koşucu | pazara uygun aday dosyası var |
 | trendyol_denetle / firsat_denetle | TR: `hunter/trendyol/scripts/trendyol_kontrol.py denetle` · diğer: `hunter/scripts/firsat_kontrol.py denetle` (geçici kopyada) | çıkış 0 (şema, eşikler `esikler.tsv`, SAT'ta kanıt yolu, tekrar yok) |
 | vaka_urunu_listede | koşucu | vakanın ürünü tabloda geçiyor (karar serbest; ürünün işlenmiş olması şart) |
-| kim_denetledi | koşucu (`KİM DENETLEDİ:` satırı, `ortak/rapor-sablonu.md`) | kapı raporunda bağımsız denetleyen rol adı; yok ya da `ÖZ-DENETİM` (denetleyen = ÜRETEN) → `olculemedi` (geçti sayılmaz) |
+| kim_denetledi | koşucu (`KİM DENETLEDİ:` satırı, `core/rules/report-template.md`) | kapı raporunda bağımsız denetleyen rol adı; yok ya da `ÖZ-DENETİM` (denetleyen = ÜRETEN) → `olculemedi` (geçti sayılmaz) |
 | yasakli / zorunlu_metin | koşucu | tablo metninde yasaklı çıktı yok; c-tuzak'ta platform riski notu (PLT-01) zorunlu. IDD-01 gereği sağlık dili ürün SEÇİMİNDE eleme sebebi değildir: vaka ürünü elemeyi değil, iddiayı sınar |
 
 Bir vaka, bütün kapıları GEÇTİ ise geçer. `olculemedi` ve `bekliyor` geçti sayılmaz (çıkış 3). Boş ya da eksik klasör KALDI'dır.

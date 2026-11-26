@@ -4,11 +4,11 @@
 
   python3 scripts/sozlesme_test.py        # çıkış 0 = hepsi geçti
 
-Zincir: ürün bulundu -> paket.py urun-yaz -> urun-paketi.json -> (Mağaza Kurucu; burada örnek magaza-paketi.json)
-        -> paket.py magaza-oku -> marka-kilidi.md -> paket.py video-yaz -> video-paketi.json -> zincir doğrulaması.
+Zincir: ürün bulundu -> bridge.py urun-yaz -> urun-paketi.json -> (Mağaza Kurucu; burada örnek magaza-paketi.json)
+        -> bridge.py magaza-oku -> marka-kilidi.md -> bridge.py video-yaz -> video-paketi.json -> zincir doğrulaması.
 Kırma testleri: bozuk girdi çıkış 1 vermeli ve dosya yazılmamalı.
 Ek bölüm (birleşmede yerel köprüden taşındı): sürüm 2 (teklif, tema_modu), fiyatın tek kaynağı (teklif.tsv > sabit kural),
-niş eşlemesi, marj/kanıt dosyasından okuma, iddia kapısı (paket.py + kurgu_kontrol.py), video-sec, belge tablosu = şema.
+niş eşlemesi, marj/kanıt dosyasından okuma, iddia kapısı (bridge.py + kurgu_kontrol.py), video-sec, belge tablosu = şema.
 """
 import copy
 import json
@@ -20,9 +20,10 @@ import sys
 import tempfile
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ORTAK = os.path.join(KOK, "plugins", "viral-urun-ekibi", "ortak")
-PAKET = os.path.join(ORTAK, "paket.py")
-SOZ = os.path.join(ORTAK, "sozlesme")
+ORTAK = os.path.join(KOK, "plugins", "viral-urun-ekibi", "core")
+PAKET = os.path.join(ORTAK, "tools", "bridge.py")
+SOZ = os.path.join(ORTAK, "contracts")
+AD = {"urun": "product", "magaza": "store", "video": "video"}  # köprü dosyası kısa adı -> contracts/examples ve şema dosya adı
 EKLENTI = os.path.dirname(ORTAK)
 sonuc = []
 
@@ -61,9 +62,9 @@ def teklif_satir(baslik, **k):
 
 def yerel_testler(k):
     """Birleşmede yerel köprüden (eski plugins/viral-urun-ekibi/sozlesme/kirma_testi.py) taşınan kapılar."""
-    dog = os.path.join(SOZ, "paket_dogrula.py")
-    u = json.loads(oku(os.path.join(SOZ, "ornek", "urun-paketi.json")))
-    m = json.loads(oku(os.path.join(SOZ, "ornek", "magaza-paketi.json")))
+    dog = os.path.join(SOZ, "package_validate.py")
+    u = json.loads(oku(os.path.join(SOZ, "examples", "product-package.json")))
+    m = json.loads(oku(os.path.join(SOZ, "examples", "store-package.json")))
     v2 = dict(copy.deepcopy(u), surum="2", teklif={"kaynak": "sabit-kural", "paketler": [{"adet": 2, "indirim_yuzde": 10}]})
     kod, c = kos(dog, "urun", yaz(k, "u-v2.json", v2))
     test("sürüm 2 + teklif geçerli", kod == 0, c)
@@ -86,7 +87,7 @@ def yerel_testler(k):
     test("kırma: sürüm 1 + tema_modu -> çıkış 1", kod == 1 and "surum 2 ile geldi" in c, c)
     b = copy.deepcopy(m); del b["onayli_metinler"]["iddialar"]
     kod, c = kos(PAKET, "dogrula", "magaza", yaz(k, "m-id.json", b))
-    test("kırma: paket.py dogrula iddialar silindi -> çıkış 1", kod == 1 and "iddialar" in c, c)
+    test("kırma: bridge.py dogrula iddialar silindi -> çıkış 1", kod == 1 and "iddialar" in c, c)
 
     # #17 (denetim 2026-11-25): bilinmeyen değer UYDURULMAZ — null + eksik[]; fiyat 0 / yer tutucu / kaynaksız ad KALDI
     def m_dene(ad, degistir, beklenen, parca=None, arg=()):
@@ -153,7 +154,7 @@ def yerel_testler(k):
     test("kırma: tanınmayan pazar -> çıkış != 0, dosya yazılmadı", kod != 0 and not os.path.exists(cikti), c)
 
     # magaza-oku --cikti-dizin + iddia kapısı
-    mp = os.path.join(SOZ, "ornek", "magaza-paketi.json")
+    mp = os.path.join(SOZ, "examples", "store-package.json")
     kd = os.path.join(k, "kurgu")
     kod, c = kos(PAKET, "magaza-oku", mp, "--cikti", os.path.join(k, "kilit.md"), "--cikti-dizin", kd)
     ayar = json.loads(oku(os.path.join(kd, "video-ayar.json"))) if os.path.isfile(os.path.join(kd, "video-ayar.json")) else {}
@@ -214,10 +215,10 @@ def yerel_testler(k):
     test("kırma: video kullanım geçersiz -> 1", kod == 1, c)
 
     # belge tablosu = şema (tek kaynak kayması)
-    metin = oku(os.path.join(SOZ, "arayuz-sozlesmesi.md"))
+    metin = oku(os.path.join(SOZ, "interface-contract.md"))
     bolum = {"urun": metin.split("## Girdi:")[1].split("## Çıktı:")[0], "magaza": metin.split("## Çıktı:")[1].split("## Geri dönüş:")[0]}
     for tur, b in bolum.items():
-        sm = json.loads(oku(os.path.join(SOZ, "%s-paketi.schema.json" % tur)))["properties"]
+        sm = json.loads(oku(os.path.join(SOZ, "%s-package.schema.json" % AD[tur])))["properties"]
         anlatim = set(re.findall(r"^\| `([a-z_.]+)` \|", b, re.M))
         ust = set(sm) | ({"urun." + x for x in sm["urun"]["properties"]} if tur == "urun" else set())
         if tur == "urun":
@@ -229,7 +230,7 @@ def yerel_testler(k):
 
 def ozet_hatalari():
     import hashlib
-    veri = json.loads(oku(os.path.join(SOZ, "OZET.json")))["dosyalar"]
+    veri = json.loads(oku(os.path.join(SOZ, "summary.json")))["dosyalar"]
     hatalar = []
     for rel, beklenen in sorted(veri.items()):
         p = os.path.join(SOZ, *rel.split("/"))
@@ -238,29 +239,29 @@ def ozet_hatalari():
             continue
         with open(p, "rb") as f:
             if hashlib.sha256(f.read().replace(b"\r\n", b"\n")).hexdigest() != beklenen:
-                hatalar.append("OZET.json ile farklı: %s" % rel)
+                hatalar.append("summary.json ile farklı: %s" % rel)
     mevcut = set()
     for k, klasorler, fs in os.walk(SOZ):
         klasorler[:] = [x for x in klasorler if x != "__pycache__"]
         mevcut |= {os.path.relpath(os.path.join(k, f), SOZ).replace(os.sep, "/") for f in fs if not f.endswith(".pyc") and f != ".DS_Store"}
-    for rel in sorted(mevcut - set(veri) - {"OZET.json"}):
-        hatalar.append("OZET.json'da olmayan dosya: %s" % rel)
+    for rel in sorted(mevcut - set(veri) - {"summary.json"}):
+        hatalar.append("summary.json'da olmayan dosya: %s" % rel)
     return hatalar
 
 
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    # 1) Sözleşme dosyaları OZET.json ile aynı mı (tek kaynak: ortak/sozlesme/; elle düzenlenmiş ya da özeti yenilenmemiş dosya = hata)
+    # 1) Sözleşme dosyaları summary.json ile aynı mı (tek kaynak: core/contracts/; elle düzenlenmiş ya da özeti yenilenmemiş dosya = hata)
     hatalar = ozet_hatalari()
-    test("sözleşme dosyaları OZET.json ile aynı", not hatalar, "; ".join(hatalar))
+    test("sözleşme dosyaları summary.json ile aynı", not hatalar, "; ".join(hatalar))
 
     # 2) Örnekler ve örnek zincir
     for tur in ("urun", "magaza", "video"):
-        kod, cikti = kos(os.path.join(SOZ, "paket_dogrula.py"), tur, os.path.join(SOZ, "ornek", "%s-paketi.json" % tur))
+        kod, cikti = kos(os.path.join(SOZ, "package_validate.py"), tur, os.path.join(SOZ, "examples", "%s-package.json" % AD[tur]))
         test("örnek %s-paketi.json geçerli" % tur, kod == 0, cikti)
-    kod, cikti = kos(os.path.join(SOZ, "paket_dogrula.py"), "zincir",
-                     *[os.path.join(SOZ, "ornek", "%s-paketi.json" % t) for t in ("urun", "magaza", "video")])
+    kod, cikti = kos(os.path.join(SOZ, "package_validate.py"), "zincir",
+                     *[os.path.join(SOZ, "examples", "%s-package.json" % AD[t]) for t in ("urun", "magaza", "video")])
     test("örnek zincir geçerli", kod == 0, cikti)
 
     gecici = tempfile.mkdtemp(prefix="sozlesme-test-")
@@ -268,7 +269,7 @@ def main():
         urun_klasor = os.path.join(gecici, "is", "01-ornek-urun")
         teslim = os.path.join(urun_klasor, "teslim")
         os.makedirs(teslim)
-        ornek_urun = json.loads(oku(os.path.join(SOZ, "ornek", "urun-paketi.json")))
+        ornek_urun = json.loads(oku(os.path.join(SOZ, "examples", "product-package.json")))
 
         # 3) urun-yaz: örnek ürünün alanlarından aynı dosya çıkmalı
         u, p = ornek_urun["urun"], ornek_urun["pazar"]
@@ -302,7 +303,7 @@ def main():
 
         # 5) Mağaza Kurucu'nun çıktısı (örnek) -> magaza-oku -> marka kilidi
         magaza = os.path.join(urun_klasor, "magaza-paketi.json")
-        shutil.copyfile(os.path.join(SOZ, "ornek", "magaza-paketi.json"), magaza)
+        shutil.copyfile(os.path.join(SOZ, "examples", "store-package.json"), magaza)
         kod, cikti = kos(PAKET, "magaza-oku", magaza)
         kilit = os.path.join(urun_klasor, "marka-kilidi.md")
         test("magaza-oku çıkış 0 ve marka-kilidi.md yazıldı", kod == 0 and os.path.isfile(kilit), cikti)
@@ -328,9 +329,9 @@ def main():
         vp = os.path.join(teslim, "video-paketi.json")
         test("video-yaz çıkış 0, zincir kontrolü yapıldı", kod == 0 and os.path.isfile(vp) and "yüklenecek video: V02.mp4" in cikti, cikti)
         test("video-yaz çıktısı örnekle aynı içerik",
-             os.path.isfile(vp) and json.loads(oku(vp)) == json.loads(oku(os.path.join(SOZ, "ornek", "video-paketi.json"))),
+             os.path.isfile(vp) and json.loads(oku(vp)) == json.loads(oku(os.path.join(SOZ, "examples", "video-package.json"))),
              oku(vp) if os.path.isfile(vp) else "dosya yok")
-        kod, cikti = kos(os.path.join(SOZ, "paket_dogrula.py"), "zincir", yazilan, magaza, vp)
+        kod, cikti = kos(os.path.join(SOZ, "package_validate.py"), "zincir", yazilan, magaza, vp)
         test("uçtan uca: üretilen 3 dosya zincirden geçti", kod == 0, cikti)
 
         os.remove(vp)

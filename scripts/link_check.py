@@ -66,7 +66,7 @@ def atla(yol):
     yol = yol.strip("/")
     if not yol:
         return True
-    if YER_TUTUCU.search(yol) or ORNEK_CIKTI.search(yol) or yol.startswith(KULLANICI) or re.fullmatch(r"x(\.[a-z]+)?", yol.split("/")[-1]):
+    if YER_TUTUCU.search(yol) or ORNEK_CIKTI.search(yol) or (yol + "/").startswith(KULLANICI) or re.fullmatch(r"x(\.[a-z]+)?", yol.split("/")[-1]):
         return True
     return False
 

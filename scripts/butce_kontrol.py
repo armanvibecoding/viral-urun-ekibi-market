@@ -8,11 +8,11 @@ Kapılar (HATA → çıkış 1):
   1. Çekirdek beceri SKILL.md: ≤ 120 satır VE ≤ 12 000 bayt (satır sınırı uzun satırla aşılmasın diye ikisi birlikte).
      Kapsam dışı: hyperframes*, media-use (üçüncü taraf, imzalı) ve builder (modülün kendi 5 120 bayt sınırı var).
   2. Ajan dosyası ≤ 7 000 bayt.
-  3. Tek kaynak: aşağıdaki kuralların tam metni yalnız `ortak/kurallar.md`'de yaşar; izinli dosyalar dışında parmak izi
-     görülürse HATA (diğer dosyalar kimliğe atıf yapar: SES-01, ICE-01 …). Kimlik `kurallar.md`'de tanımlı olmalı.
-  4. Atıf yapılan her kural kimliği (`ABC-01`) `ortak/kurallar.md`'de tanımlı.
-  5. SKILL.md ve ajan dosyalarında tarihli anlatı yok ("2026-11-17 kurucu: …"); kuralın hikâyesi `ortak/bilgi/dersler.md`'de durur.
-  6. Kadro: `ortak/ekip.md`'deki model sütunu = ajan dosyasındaki `model:` (her ajan için).
+  3. Tek kaynak: aşağıdaki kuralların tam metni yalnız `core/rules/guardrails.md`'de yaşar; izinli dosyalar dışında parmak izi
+     görülürse HATA (diğer dosyalar kimliğe atıf yapar: SES-01, ICE-01 …). Kimlik `guardrails.md`'de tanımlı olmalı.
+  4. Atıf yapılan her kural kimliği (`ABC-01`) `core/rules/guardrails.md`'de tanımlı.
+  5. SKILL.md ve ajan dosyalarında tarihli anlatı yok ("2026-11-17 kurucu: …"); kuralın hikâyesi `core/knowledge/lessons.md`'de durur.
+  6. Kadro: `core/rules/team.md`'deki model sütunu = ajan dosyasındaki `model:` (her ajan için).
 UYARI (çıkışı değiştirmez): referans dosyalarındaki tarihli anlatı sayısı; ≥ 10 KB referans dosyaları.
 """
 import glob
@@ -27,9 +27,9 @@ SATIR, BAYT, AJAN_BAYT = 120, 12000, 7000
 DISARIDA = ("hyperframes", "hyperframes-cli", "hyperframes-registry", "media-use", "builder")
 # kimlik → (parmak izi, izinli yol parçaları)
 TEK_KAYNAK = {
-    "SES-01": (re.compile(r"[−-] ?30 dB"), ("ortak/kurallar.md", "/scripts/", "ortak/bilgi/", "referans/ses-tasarimi.md", "ekler/")),
+    "SES-01": (re.compile(r"[−-] ?30 dB"), ("core/rules/guardrails.md", "/scripts/", "core/knowledge/", "referans/ses-tasarimi.md", "ekler/")),
     "ICE-01": (re.compile(r"organik[^.|\n]{0,40}fiyat (yok|yazıl)|organikte fiyat", re.I),
-               ("ortak/kurallar.md", "/scripts/", "ortak/bilgi/", "ortak/paket.py", "ekler/", "referans/agir-kusurlar.md")),
+               ("core/rules/guardrails.md", "/scripts/", "core/knowledge/", "core/tools/bridge.py", "ekler/", "referans/agir-kusurlar.md")),
 }
 KIMLIK = re.compile(r"\b(?:IDD|PLT|SES|ICE|URE)-\d{2}\b")
 ANLATI = re.compile(r"20\d\d-\d\d-\d\d[^|\n]{0,25}kurucu|kurucu[^|\n]{0,25}20\d\d-\d\d-\d\d")
@@ -58,12 +58,12 @@ def denetle(kok):
         b = len(oku(y).encode("utf-8"))
         if b > AJAN_BAYT:
             hata.append("%s: %d bayt (sınır %d)" % (goreli(y), b, AJAN_BAYT))
-    kurallar_yol = os.path.join(e, "ortak", "kurallar.md")
+    kurallar_yol = os.path.join(e, "core", "rules", "guardrails.md")
     kurallar = oku(kurallar_yol) if os.path.exists(kurallar_yol) else ""
     tanimli = set(re.findall(r"^\| ((?:IDD|PLT|SES|ICE|URE)-\d{2}) \|", kurallar, re.M))
     for k in TEK_KAYNAK:
         if k not in tanimli:
-            hata.append("ortak/kurallar.md: %s tanımlı değil (tek kaynak satırı yok)" % k)
+            hata.append("core/rules/guardrails.md: %s tanımlı değil (tek kaynak satırı yok)" % k)
     metinler = [y for y in glob.glob(os.path.join(e, "**", "*"), recursive=True)
                 if os.path.isfile(y) and y.endswith((".md", ".tsv")) and not any("/skills/%s/" % d in y.replace(os.sep, "/") for d in DISARIDA)]
     for y in metinler:
@@ -72,15 +72,15 @@ def denetle(kok):
             if not any(p in "/" + g or g == p for p in izinli):
                 for no, s in enumerate(t.splitlines(), 1):
                     if iz.search(s):
-                        hata.append("%s:%d: %s kuralının metni tekrar yazılmış → kimliğe atıf yap (tek kaynak ortak/kurallar.md)" % (g, no, k))
-        if not g.startswith("ortak/bilgi/"):
+                        hata.append("%s:%d: %s kuralının metni tekrar yazılmış → kimliğe atıf yap (tek kaynak core/rules/guardrails.md)" % (g, no, k))
+        if not g.startswith("core/knowledge/"):
             for kim in set(KIMLIK.findall(t)) - tanimli:
-                hata.append("%s: %s kimliğine atıf var ama ortak/kurallar.md'de tanımlı değil" % (g, kim))
+                hata.append("%s: %s kimliğine atıf var ama core/rules/guardrails.md'de tanımlı değil" % (g, kim))
     for y in beceriler + ajanlar:
         for no, s in enumerate(oku(y).splitlines(), 1):
             if ANLATI.search(s):
-                hata.append("%s:%d: tarihli anlatı (kuralın hikâyesi ortak/bilgi/dersler.md'de durur)" % (goreli(y), no))
-    kadro_yol = os.path.join(e, "ortak", "ekip.md")
+                hata.append("%s:%d: tarihli anlatı (kuralın hikâyesi core/knowledge/lessons.md'de durur)" % (goreli(y), no))
+    kadro_yol = os.path.join(e, "core", "rules", "team.md")
     kadro = oku(kadro_yol) if os.path.exists(kadro_yol) else ""
     for y in ajanlar:
         ad = os.path.basename(y)[:-3]
@@ -89,12 +89,12 @@ def denetle(kok):
         if not m:
             hata.append("agents/%s.md: model alanı yok" % ad)
         elif not satir:
-            hata.append("ortak/ekip.md: `%s` satırı yok" % ad)
+            hata.append("core/rules/team.md: `%s` satırı yok" % ad)
         elif "| %s |" % m.group(1) not in satir[0] and "| %s (" % m.group(1) not in satir[0]:
-            hata.append("ortak/ekip.md: `%s` modeli ajan dosyasıyla aynı değil (dosya: %s)" % (ad, m.group(1)))
+            hata.append("core/rules/team.md: `%s` modeli ajan dosyasıyla aynı değil (dosya: %s)" % (ad, m.group(1)))
     anlati = sum(len(ANLATI.findall(oku(y))) for y in metinler if "/referans/" in y.replace(os.sep, "/"))
     if anlati:
-        uyari.append("referans dosyalarında %d tarihli anlatı cümlesi (sonraki budamada dersler.md'ye taşınır)" % anlati)
+        uyari.append("referans dosyalarında %d tarihli anlatı cümlesi (sonraki budamada lessons.md'ye taşınır)" % anlati)
     buyuk = [(goreli(y), os.path.getsize(y)) for y in metinler if "/referans/" in y.replace(os.sep, "/") and os.path.getsize(y) >= 10240]
     if buyuk:
         uyari.append("≥ 10 KB referans: " + ", ".join("%s (%d)" % b for b in sorted(buyuk, key=lambda x: -x[1])[:8]))
@@ -127,7 +127,7 @@ def kendini_sina():
     kir("fiyat kuralı başka dosyada yeniden yazıldı → HATA", "agents/story.md",
         lambda t: t + "\nOrganik videoda ekranda fiyat yok.\n", "ICE-01 kuralının metni")
     kir("tanımsız kural kimliğine atıf → HATA", "skills/cut/SKILL.md", lambda t: t + "\nBkz. SES-99.\n", "SES-99")
-    kir("tek kaynak satırı silindi → HATA", "ortak/kurallar.md", lambda t: t.replace("| SES-01 |", "| SES-XX |"), "SES-01 tanımlı değil")
+    kir("tek kaynak satırı silindi → HATA", "core/rules/guardrails.md", lambda t: t.replace("| SES-01 |", "| SES-XX |"), "SES-01 tanımlı değil")
     kir("tarihli anlatı beceriye girdi → HATA", "skills/captain/SKILL.md", lambda t: t + "\n(2026-11-17 kurucu: şöyle dedi)\n", "tarihli anlatı")
     kir("kadro modeli ajan dosyasından farklı → HATA", "agents/mixer.md",
         lambda t: re.sub(r"^model: \w+$", "model: fable", t, flags=re.M), "modeli ajan dosyasıyla aynı değil")

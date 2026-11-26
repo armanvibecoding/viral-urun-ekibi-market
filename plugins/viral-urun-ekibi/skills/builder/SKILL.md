@@ -42,7 +42,7 @@ Ekibin tek lideri `captain` becerisidir; bu dosya yalnız 3 aşamayı (6 bölüm
 Paketin yeri değişebilir. Yol tutmazsa kod aracıyla bul:
 - Paket kökü: `find / -name ASAMA.md -path "*urun-analiz*" 2>/dev/null | head -1` (iki üst klasör).
 - Şablon yaması `t4_yama.py` (`shopify-kurulum/scripts/`), görsel düzeltme `duzelt.py` ve bilgi kartı `sablon.py` (`gorseller/scripts/`; fontlar `gorseller/assets/fonts/`), stil çapası `gorseller/assets/stil-capasi/`, tema kaydı `shopify-kurulum/references/tema.json`.
-- Köprü betiği `paket.py`: `ekip-koprusu.md` §1.
+- Köprü betiği `bridge.py`: `ekip-koprusu.md` §1.
 Betik bulunamazsa aşama dosyasına bak; betik uydurma.
 
 ## Çalışma modu

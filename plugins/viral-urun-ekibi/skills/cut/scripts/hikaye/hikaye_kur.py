@@ -3,7 +3,7 @@
 
   python3 hikaye_kur.py ayar.json [--dogrula]       (--dogrula: yalnız ayar kapıları, dosya yazmaz)
 
-Ayar şeması: bkz. ayar-ornek.json ve ortak/tarifler/02-hikaye-videosu-organik.md. Yollar ayar dosyasına göre göreli.
+Ayar şeması: bkz. ayar-ornek.json ve core/playbooks/02-organic-story-video.md. Yollar ayar dosyasına göre göreli.
 Kapılar (HATA → çıkış 2): ön-üretim kartı geçerli (ayar "on_uretim_karti"; yoksa hat çalışmaz) · kanca ilk karede (bas=0) · kesimler artan ve süre içinde · kesim aralığı başına klip ya da ürün sahnesi ·
 görünür metinde fiyat/para birimi yok (ayar "fiyat_izin": true ile açılır) · stok klip dosyası var.
 """

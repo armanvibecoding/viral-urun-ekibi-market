@@ -8,7 +8,7 @@ Tüm beceriler ve ajanlar bu anlamları kullanır. Yeni terim gerekirse buraya e
 | **Kanıt** | Kaynağı açılabilen bir gözlem: URL + o sayfada okunan değer + okuma tarihi. "Bence", "muhtemelen" kanıt değildir. |
 | **Kanıt dosyası** | Kısa listedeki bir aday için yazılan çürütme dosyası (`is/firsat/kanit/NN-urun.md`). SAT kararı bu dosya olmadan verilmez. |
 | **Doğrulanamadı** | Geçerli bir sonuç. Veri okunamadıysa (CAPTCHA, giriş duvarı, sayfa yok) böyle yazılır; tahminle doldurulmaz. |
-| **DNA** | Viral olmuş ürünlerin ortak özellikleri: `ortak/viral-dna.md`. Kapılar (K1–K3) + 7 ölçüt (V1–V7). |
+| **DNA** | Viral olmuş ürünlerin ortak özellikleri: `core/knowledge/viral-dna.md`. Kapılar (K1–K3) + 7 ölçüt (V1–V7). |
 | **DNA puanı** | V1–V7'den kaç tanesinin tuttuğu (0–7). Eşik ≥4. Kapıdır, sıralama değildir. |
 | **Sıra puanı** | Kapıdan geçen adayları sıralamak için 0–11 puan: mekanizma gücü + doygunluk + marj + üretilebilirlik. |
 | **Mekanizma** | İzleyicinin neden durduğu/paylaştığı (M1–M14, `viral-dna.md` §3). Arama terimi ürün adından değil mekanizmadan üretilir. |
@@ -28,14 +28,14 @@ Tüm beceriler ve ajanlar bu anlamları kullanır. Yeni terim gerekirse buraya e
 | **Sınama** | Ajan çıktısından rastgele 3 sayının kaynağından açılıp kontrol edilmesi. Biri tutmazsa çıktının tamamı "şüpheli" olur. |
 | **DROP-MARKA** | Tek ürün etrafında marka kimliği kurmuş dropship mağazası (jenerik tedarik, yeni/küçük hesap, logo/isim/paket). Örnek alınan hedef tip. |
 | **GERÇEK-MARKA** | Kendi üretimi/ölçeklenmiş marka. Kreatif fikir için referans, "bizim durumumuz" değildir. |
-| **DENEYİCİ** | Sürekli ürün değiştiren, marka hissi vermeyen hesap. Örnek alınmaz. Puanlama: `ortak/marka-skoru.md`. |
+| **DENEYİCİ** | Sürekli ürün değiştiren, marka hissi vermeyen hesap. Örnek alınmaz. Puanlama: `core/knowledge/brand-score.md`. |
 | **Kanca** | Videonun ilk 3 saniyesi (görüntü + yazı). |
 | **Pazar** | Ürünün satılacağı ülke/bölge (TR, ABD, diğer). `.ekip/KARARLAR.md`'de "pazar" satırıyla tutulur. |
-| **Köprü dosyası** | Kollar arasında veri taşıyan üç JSON: `urun-paketi.json` (ürün → mağaza), `magaza-paketi.json` (mağaza → video), `video-paketi.json` (video → mağaza). Yeri `is/NN-urun/magaza/`; şema ve doğrulayıcı `ortak/sozlesme/`, betik `ortak/paket.py`. |
+| **Köprü dosyası** | Kollar arasında veri taşıyan üç JSON: `urun-paketi.json` (ürün → mağaza), `magaza-paketi.json` (mağaza → video), `video-paketi.json` (video → mağaza). Yeri `is/NN-urun/magaza/`; şema ve doğrulayıcı `core/contracts/`, betik `core/tools/bridge.py`. |
 | **Onaylı iddia** | `magaza-paketi.json` `onayli_metinler.iddialar` listesindeki, kaynağı yazılı cümle. Video ve altyazı yalnız bunları söyler; listede olmayan sayı ya da sonuç cümlesi kapıdan geçmez. |
 | **Tema modu** | Tam mod = kullanıcıda kayıtlı tema paketi var, şablonlar yazılır. Temasız mod = paket yok; ürün, metin, görsel mağazanın mevcut temasına yazılır, tema istenmez. |
 | **Pazar kodu** | Köprü dosyalarında ISO 3166 (`US`, `TR`, `GB`, `DE`…); kullanıcıya Türkçe ad. Teklif tablosundaki `UK` = `GB`. |
-| **Niş eki** | Mağazanın niş şablonu (`nis-pet`, `nis-gadget`…). Reklam avının niş kodu `ortak/nis-esleme.tsv` ile çevrilir (`paket.py urun-yaz --nis-kodu`). |
-| **Kod adı** | Beceri ve ajanın tek kelimelik İngilizce adı (Radar, Atlas …); kullanıcıya `Kod adı (Türkçe rol)` diye anılır. Tek kaynak `ortak/ad-haritasi.tsv`. |
+| **Niş eki** | Mağazanın niş şablonu (`nis-pet`, `nis-gadget`…). Reklam avının niş kodu `core/knowledge/niche-map.tsv` ile çevrilir (`bridge.py urun-yaz --nis-kodu`). |
+| **Kod adı** | Beceri ve ajanın tek kelimelik İngilizce adı (Radar, Atlas …); kullanıcıya `Kod adı (Türkçe rol)` diye anılır. Tek kaynak `core/rules/name-map.tsv`. |
 | **Alias** | Eski beceri adının yönlendirme klasörü (yalnız `SKILL.md`, `<!-- alias: yeni -->` işaretli); 0.4.0'da çalışır, 0.5.0'da silinir. |
 | **DEVAM KARTI** | Mağaza aşamalarının hafızası: onaylı ad, renk, yazı, fiyat, metin ve dosya adları. Proje klasöründe `is/NN-urun/magaza/devam-karti.md`; sohbette yapıştırılır. Karttaki onaylı değer değişmez. |

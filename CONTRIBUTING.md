@@ -30,17 +30,17 @@ Araç ön koşulları (ffmpeg, Python paketleri, Chrome eklentisi) için [docs/i
 - Yeni beceri: `plugins/viral-urun-ekibi/skills/<beceri-adi>/SKILL.md` (frontmatter'da `name` ve `description` zorunlu).
   - `description` becerinin **ne zaman** çağrılacağını söyler; tetikleyici cümleleri buraya yaz.
   - `SKILL.md` kısa kalır (≤ 120 satır). Ayrıntı `referans/*.md` dosyalarına, çalıştırılabilir yardımcılar `scripts/`'e.
-- Yol yazımı: beceri içinden `${CLAUDE_SKILL_DIR}/referans/x.md`, eklenti kökünden `${CLAUDE_PLUGIN_ROOT}/ortak/x.md`.
+- Yol yazımı: beceri içinden `${CLAUDE_SKILL_DIR}/referans/x.md`, eklenti kökünden `${CLAUDE_PLUGIN_ROOT}/core/x.md`.
   **Mutlak yol (ev klasörünü ya da sürücü harfini içeren yol) yazma.** Bu değişkenler yalnız markdown gövdesinde açılır; Bash ortamında yoktur.
 - Yeni ajan: `plugins/viral-urun-ekibi/agents/<ajan>.md` (frontmatter: `name`, `description`, `tools`).
-  Kimlik tek kelimelik küçük harfli İngilizce kod adıdır (`[a-z]+`); beceri ve ajan adları tek havuzda benzersizdir. Açıklama `Kod adı (Türkçe rol). Tek satır İngilizce görev.` ile başlar; üye `ortak/ad-haritasi.tsv` ve `ortak/ekip.md` tablosuna eklenir (`python3 scripts/ad_testi.py` çıkış 0). Mağaza kolu
+  Kimlik tek kelimelik küçük harfli İngilizce kod adıdır (`[a-z]+`); beceri ve ajan adları tek havuzda benzersizdir. Açıklama `Kod adı (Türkçe rol). Tek satır İngilizce görev.` ile başlar; üye `core/rules/name-map.tsv` ve `core/rules/team.md` tablosuna eklenir (`python3 scripts/ad_testi.py` çıkış 0). Mağaza kolu
   ajanında frontmatter'dan sonraki ilk satır `<!-- kol: magaza -->` olur (ChatGPT paketine rol becerisi olarak girmez).
 - Mağaza kolu (`skills/builder/`) tek kaynaktır (üretici kalktı); doğrudan düzenlenir. Değişiklikten sonra
   `python3 -m pytest -q tests/builder`. Her bölüm SKILL.md ≤ 5.120 bayt (3 aşama, 6 bölüm).
 - Köprü dosyalarının (`urun-paketi.json`, `magaza-paketi.json`, `video-paketi.json`) alanı değişirse üçü birlikte güncellenir:
-  kaynak `plugins/viral-urun-ekibi/ortak/sozlesme/` (şemalar, `ornek/`, `paket_dogrula.py`, `arayuz-sozlesmesi.md`; tek kaynak);
-  `surum` artar, alan silinmez, `OZET.json` özetleri yenilenir. Sonra `python3 scripts/sozlesme_test.py` çıkış 0 olmalı. Betik: `ortak/paket.py`.
-- Ortak bilgi (`ortak/`) birden çok becerinin kullandığı bilgidir. Bilgi bankasını (`ortak/bilgi/`) değiştirdiysen
+  kaynak `plugins/viral-urun-ekibi/core/contracts/` (şemalar, `examples/`, `package_validate.py`, `interface-contract.md`; tek kaynak);
+  `surum` artar, alan silinmez, `summary.json` özetleri yenilenir. Sonra `python3 scripts/sozlesme_test.py` çıkış 0 olmalı. Betik: `core/tools/bridge.py`.
+- Ortak bilgi (`core/`) birden çok becerinin kullandığı bilgidir. Bilgi bankasını (`core/knowledge/`) değiştirdiysen
   claude.ai/ChatGPT proje paketini yeniden üret: `sh scripts/proje_paketi_yap.sh` (çıktı `tools/chatgpt/project-pack/yuklenecek/`). Yükleme ZIP'lerini `sh scripts/paketle.sh` üretir.
 - Kullanıcıya görünen metin **Türkçe**; kod, değişken ve dosya adları İngilizce ya da ASCII Türkçe olabilir.
 - Kullanıcı verisi eklentiye yazılmaz; çalışma çıktısı kullanıcının proje klasöründe (`.ekip/`, `is/`) durur.
@@ -62,7 +62,7 @@ anlaşması bilgilerini ekleme — bu depo herkese açıktır.
    İkisi de `Validation passed` demeli.
 2. **Python betikleri** değiştiyse en az bir kez çalıştır; `cut` için `python3 plugins/viral-urun-ekibi/skills/cut/scripts/kendini_test.py`.
 3. **Arayüz sözleşmesi** (Mağaza Kurucu ile dosya alışverişi): `python3 scripts/sozlesme_test.py` çıkış 0 vermeli.
-   `plugins/viral-urun-ekibi/ortak/sozlesme/` elle düzenlenmez (kaynağı Mağaza Kurucu deposu; `docs/SARTNAME.md` §8).
+   `plugins/viral-urun-ekibi/core/contracts/` elle düzenlenmez (kaynağı Mağaza Kurucu deposu; `docs/SARTNAME.md` §8).
 4. **Anonimlik ve güvenlik kontrolü** (aşağıda).
 5. PR açıklamasına neyi neden değiştirdiğini ve nasıl denediğini yaz.
 

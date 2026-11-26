@@ -33,8 +33,8 @@ import os
 import sys
 
 BURADA = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(BURADA, "..", "..", "..", "ortak"))
-import profil as profil_mod  # noqa: E402  (danışanın işletme profili: .ekip/isletme-profili.tsv)
+sys.path.insert(0, os.path.join(BURADA, "..", "..", "..", "core", "tools"))
+import business_profile as profil_mod  # noqa: E402  (danışanın işletme profili: .ekip/isletme-profili.tsv)
 
 PROFIL = {}  # main() doldurur; yalnız TR pazarında kapıda ödeme maliyeti için okunur
 VARSAYILAN_ORAN = os.path.join(BURADA, "..", "referans", "pazar-oranlari.tsv")

@@ -71,7 +71,7 @@ Sıradaki beceri: studio (mağaza kurulacaksa önce builder)
 
 ## is/NN-urun-adi/magaza/urun-paketi.json (SAT onayından sonra; elle yazılmaz, betik yazar ve doğrular)
 ```
-python3 "<eklenti kökü>/ortak/paket.py" urun-yaz --cikti is/NN-urun-adi/magaza/urun-paketi.json \
+python3 "<eklenti kökü>/core/tools/bridge.py" urun-yaz --cikti is/NN-urun-adi/magaza/urun-paketi.json \
   --ad "<ürün sayfasındaki ad>" --foto <görsel dosyası ya da URL> --pazar TR \
   --marj-csv is/firsat/marj.csv --kanit-md is/firsat/kanit/NN-urun-adi.md [--teklif-tsv is/NN-urun-adi/teklif/teklif.tsv] \
   --ozellik "ad|değer|birim|kaynak link" --varyant "Gri|var" [--rakip "marka|link|fiyat"] [--kanit "kaynak|link|YYYY-AA-GG|ölçü"]
@@ -86,7 +86,7 @@ python3 "<eklenti kökü>/ortak/paket.py" urun-yaz --cikti is/NN-urun-adi/magaza
 | `--varyant` (tekrarlanır) | ürün sayfasındaki seçenekler; stok `var` / `yok` |
 | `--rakip` (tekrarlanır) | zaten-viral kontrolünde bulunan mağaza / pazar yeri satırları |
 | `--kanit` (tekrarlanır) | kanıt dosyasındaki ölçümler: kaynak, link, ölçüm günü, ölçü (ör. `ürün sayfası 57 satış`, `Meta: 0 aktif reklam`, `ivme: ERKEN DALGA`) |
-| `--nis` ya da `--nis-kodu` | `--nis nis-ev` doğrudan; `--nis-kodu mutfak` ekibin niş kodunu `ortak/nis-esleme.tsv` ile çevirir (tabloda yoksa nis-gadget + UYARI). Bilinmiyorsa verilmez; mağaza kolu seçer |
+| `--nis` ya da `--nis-kodu` | `--nis nis-ev` doğrudan; `--nis-kodu mutfak` ekibin niş kodunu `core/knowledge/niche-map.tsv` ile çevirir (tabloda yoksa nis-gadget + UYARI). Bilinmiyorsa verilmez; mağaza kolu seçer |
 
 Okunamayan alanın seçeneği hiç yazılmaz (uydurma yok). Çıkış 1 ise dosya yazılmamıştır: hata satırını düzelt, yeniden koştur.
-Alanların tam tanımı: `<eklenti kökü>/ortak/sozlesme/arayuz-sozlesmesi.md`.
+Alanların tam tanımı: `<eklenti kökü>/core/contracts/interface-contract.md`.

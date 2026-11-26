@@ -3,7 +3,7 @@
 Ne zaman: Keşfet'te milyon izlenen (≥ 1MN) ürün videosunda hesap DROP-MARKA / GERÇEK-MARKA / affiliate olabilecek göründüğünde. Yalnız izle ve oku (Instagram kuralları: takip, yorum, DM, beğeni yok). Kullanıcı adı depoya yazılmaz: kanıt kodu kullan (`S24-P02` biçimi: oturum etiketi + P + sıra).
 
 ## Adımlar (profile gir → 6 okuma)
-1. **Profil başlığı:** gönderi sayısı · takipçi · bio · link (mağaza/linkin.bio/affiliate) · alışveriş düğmesi → hesap tipi: DROP-MARKA (tek/az ürün mağazası) · GERÇEK-MARKA · AFFILIATE ÜRETİCİ · DENEYİCİ (`ortak/marka-skoru.md`).
+1. **Profil başlığı:** gönderi sayısı · takipçi · bio · link (mağaza/linkin.bio/affiliate) · alışveriş düğmesi → hesap tipi: DROP-MARKA (tek/az ürün mağazası) · GERÇEK-MARKA · AFFILIATE ÜRETİCİ · DENEYİCİ (`core/knowledge/brand-score.md`).
 2. **Reels ızgarası izlenme dağılımı:** en az 20 videonun izlenmesini oku → **profil medyanı** ile **hit**i ayrı yaz. Keşfet kutusundaki izlenme ile profildeki aynı ürünün izlenmesi ayrı gönderi olabilir (ölçüm tuzağı); eşleşmeyi doğrulayamazsan "DOĞRULANMADI" yaz.
 3. **Hit videoyu tam izle** (≈ 21 sn, 1,3 sn aralıkla 16 kare): süre/döngü (başa sarıyor mu), plan temposu, tatmin/kanıt anı, yazı ↔ CTA dönüşümü, müzik etiketi, yüz/konuşma.
 4. **Kanca varyasyonları listesi:** aynı ürün/çekim için profildeki farklı kanca yazıları (kanca ailesi etiketiyle, `studio/referans/kanca-kutuphanesi.md`). Aynı çekimle kaç kanca denenmiş, kaçı hit?

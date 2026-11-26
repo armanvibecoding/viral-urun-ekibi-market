@@ -277,8 +277,8 @@ def yayin_testleri(kok):
     bekle("kırma: 'kullanma' işaretli kaynak -> 1", kos("yayin", i, "--proje", p), 1, ["KALDI      lisans@V01", "kullanma"])
     p, i = kopya("y11"); os.remove(os.path.join(i, "klipler", "klip_etiket.json"))
     bekle("kırma: klip etiketsiz (kaynak bilinmiyor) -> 1", kos("yayin", i, "--proje", p), 1, ["KALDI      lisans@V01", "klip_etiket.json'da yok"])
-    # mağaza paketi varsa iddia + sözleşme kapıları devreye girer (örnek paket: ortak/sozlesme/ornek)
-    ornek = os.path.join(EKLENTI, "ortak", "sozlesme", "ornek", "magaza-paketi.json")
+    # mağaza paketi varsa iddia + sözleşme kapıları devreye girer (örnek paket: core/contracts/examples)
+    ornek = os.path.join(EKLENTI, "core", "contracts", "examples", "store-package.json")
     p, i = kopya("y7"); os.makedirs(os.path.join(i, "magaza")); shutil.copy(ornek, os.path.join(i, "magaza", "magaza-paketi.json"))
     bekle("yayin: mağaza paketi + iddiasız yazı -> 0 (iddia ve sözleşme kapısı koştu)", kos("yayin", i, "--proje", p), 0,
           ["GEÇTİ      iddia@V01", "GEÇTİ      sozlesme"])

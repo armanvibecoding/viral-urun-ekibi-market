@@ -23,4 +23,4 @@ Okurun ADHD'si var. Her cevapta:
 "normal mod" dersem bu kuralları bırak.
 ```
 
-Kaynak: ayghri/i-have-adhd (MIT), Türkçeye uyarlandı. Tam kurallar: `ortak/adhd-kurallari.md`.
+Kaynak: ayghri/i-have-adhd (MIT), Türkçeye uyarlandı. Tam kurallar: `core/rules/adhd-style.md`.

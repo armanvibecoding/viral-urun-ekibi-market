@@ -2,10 +2,10 @@
 """excel_hazirla.py [PROJE_KLASORU] [CIKTI.xlsx] [--tsv sayfalar.tsv]
 
 Spy hazırlayıcısı (0.4.0): is/meta/sayfalar.tsv → ortak şablonlu Excel (3 sayfa, 10 sütun): is/meta/reklam-urunler.xlsx.
-Bu betik yalnız iki iş yapar: urunler.tsv hazırlar, sonra ortak/excel_yaz.py'yi alt süreç olarak çağırıp çıkış kodunu aynen döndürür.
+Bu betik yalnız iki iş yapar: urunler.tsv hazırlar, sonra core/tools/excel_writer.py'yi alt süreç olarak çağırıp çıkış kodunu aynen döndürür.
 Karar eşlemesi: OLCEKLENIYOR → İZLE (Neden: "Hunter eşlemesine girer") · ESKI-KAZANAN → ELE · TEST ve BILINMIYOR yalnız Ayrıntı sayfasında.
 Spy hiçbir zaman SAT yazmaz (satış kanıtı bu beceride yok). İlgi = "N reklam · G gün".
-Çıkış: excel_yaz.py ile aynı (0 TAMAM · 1 veri hatası · 2 kullanım · 3 openpyxl yok).
+Çıkış: excel_writer.py ile aynı (0 TAMAM · 1 veri hatası · 2 kullanım · 3 openpyxl yok).
 """
 import csv
 import datetime
@@ -23,16 +23,16 @@ NEDEN_MAX = 140
 
 
 def excel_yaz_yolu():
-    adaylar = [os.path.join(BURADA, "..", "..", "..", "ortak", "excel_yaz.py"),
-               os.path.join(BURADA, "..", "..", "ekip-bilgi", "references", "excel_yaz.py"),
-               os.path.join(BURADA, "excel_yaz.py")]
+    adaylar = [os.path.join(BURADA, "..", "..", "..", "core", "tools", "excel_writer.py"),
+               os.path.join(BURADA, "..", "..", "ekip-bilgi", "references", "tools", "excel_writer.py"),
+               os.path.join(BURADA, "excel_writer.py")]
     kok = os.environ.get("CLAUDE_PLUGIN_ROOT")
     if kok:
-        adaylar.insert(0, os.path.join(kok, "ortak", "excel_yaz.py"))
+        adaylar.insert(0, os.path.join(kok, "core", "tools", "excel_writer.py"))
     for a in adaylar:
         if os.path.isfile(a):
             return os.path.abspath(a)
-    sys.exit("HATA: ortak/excel_yaz.py bulunamadı")
+    sys.exit("HATA: core/tools/excel_writer.py bulunamadı")
 
 
 def kisalt(s, n=NEDEN_MAX):

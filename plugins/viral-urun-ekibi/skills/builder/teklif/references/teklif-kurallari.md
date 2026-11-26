@@ -4,7 +4,7 @@ Ne zaman okunur: teklif tasarlanırken ve sayfa, SSS, e-posta taslakları yazıl
 - **Uydurma yasak:** yorum, yıldız, müşteri sayısı, satış sayısı, stok sayısı, "X kişi bakıyor", uzman/doktor onayı, önce-sonra,
   sertifika — gerçek ve belgeli değilse yazılmaz. Sayı gerekiyorsa yer tutucu: `{GERCEK_YORUM_SAYISI}`; kurucu gerçek değeri girer.
   Bu, `skeptic`'nin "sayı uydurmak yasak, bulunamayan = doğrulanamadı" kuralının sayfa karşılığıdır.
-- **Sağlık ve sonuç dili yasak değil** (IDD-01, `ortak/kurallar.md` (eklentide varsa)): "ağrıyı geçirir", "garantili sonuç" yazılabilir;
+- **Sağlık ve sonuç dili yasak değil** (IDD-01, `core/rules/guardrails.md` (eklentide varsa)): "ağrıyı geçirir", "garantili sonuç" yazılabilir;
   metin elenmez, yumuşatılmaz. `teklif_kontrol.py` bu cümlelerde `UYARI … Bilgi notu (kullanıcının sorumluluğu): …` basar (çıkış
   değişmez); o satır sayfa taslağının ve kullanıcı özetinin sonuna aynen eklenir.
 - **Sahte aciliyet yok:** geri sayım, "son N ürün", "fiyat yarın artıyor" yok. Gerçek kampanyanın bitiş tarihi yalnız TR dışı

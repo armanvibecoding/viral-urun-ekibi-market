@@ -1,6 +1,6 @@
 # Hikâye hattı (organik 25 sn video)
 
-Tarif: `ortak/tarifler/02-hikaye-videosu-organik.md`. Ayar JSON'dan çalışır; marka/kişi/yol sabiti yoktur. Kredi harcamaz.
+Tarif: `core/playbooks/02-organic-story-video.md`. Ayar JSON'dan çalışır; marka/kişi/yol sabiti yoktur. Kredi harcamaz.
 
 | Dosya | İş |
 |---|---|

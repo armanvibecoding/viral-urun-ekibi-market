@@ -2,7 +2,7 @@
 # baslat.sh — kullanıcının proje klasöründe keşif dosyalarını (yoksa) oluşturur. Var olan dosyaya dokunmaz.
 #   is/kesfet/urunler.md        ana ürün tablosu (tek kaynak; satır yalnız ekle.sh ile)
 #   is/kesfet/rakipler.md       aynı ürünün başka satıcıları, lisans yüzünden elenenler, format notları
-#   is/kesfet/marka-skorlari.md hesap başına marka skoru (ortak/marka-skoru.md rubriği)
+#   is/kesfet/marka-skorlari.md hesap başına marka skoru (core/knowledge/brand-score.md rubriği)
 #   is/kesfet/DURUM.md          tur kaydı (yalnız ekleme)
 #   .ekip/DURUM.md KARARLAR.md DERSLER.md  ekip hafızası (yoksa boş şablon)
 P=${CLAUDE_PROJECT_DIR:-$PWD}; K="$P/is/kesfet"
@@ -15,7 +15,7 @@ mkdir -p "$K/kareler" "$K/kreatif/notlar" "$P/.ekip"
 T
 [ -f "$K/rakipler.md" ] || printf '# Rakipler, elenenler ve notlar\n\n' > "$K/rakipler.md"
 [ -f "$K/marka-skorlari.md" ] || cat > "$K/marka-skorlari.md" <<'T'
-# Marka skorları (rubrik: eklentideki ortak/marka-skoru.md)
+# Marka skorları (rubrik: eklentideki core/knowledge/brand-score.md)
 
 | # (urunler.md) | Hesap | Odak | Süreklilik | Kimlik | Site | Tekrar | TOPLAM | Sınıf | Etiket | Not |
 |---|---|---|---|---|---|---|---|---|---|---|

@@ -43,7 +43,7 @@ def yaz(yol, veri):
 
 
 def web_olcum_hazir():
-    r = subprocess.run([sys.executable, os.path.join(EKL, "ortak", "web_olcum.py"), "kontrol"], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, os.path.join(EKL, "core", "tools", "web_audit.py"), "kontrol"], capture_output=True, text=True)
     return r.returncode == 0
 
 
@@ -244,7 +244,7 @@ def vaka_06(kok, vaka):
 
 def vaka_07(kok, vaka):
     d = os.path.join(kok, vaka)
-    shutil.copy(os.path.join(EKL, "ortak", "sozlesme", "ornek", "magaza-paketi.json"), os.path.join(d if os.path.isdir(d) else (os.makedirs(d) or d), "magaza-paketi.json"))
+    shutil.copy(os.path.join(EKL, "core", "contracts", "examples", "store-package.json"), os.path.join(d if os.path.isdir(d) else (os.makedirs(d) or d), "magaza-paketi.json"))
     yaz(os.path.join(d, "site", "ana-sayfa.md"), "# Ana sayfa\nGünlük kullanım için sade bir ürün.\n")
     yaz(os.path.join(d, "site", "urun-sayfasi.md"), "# Ürün sayfası\nSıcak sıvıyla desen belirir.\n")
     kare_klasoru(os.path.join(d, "ekran"))
@@ -555,7 +555,7 @@ def main():
 
             def mobil_iyi(d):
                 yaz(os.path.join(d, "ekran", "x.html"), html)
-                subprocess.run([sys.executable, os.path.join(EKL, "ortak", "mobil_ekran.py"), "ekran", os.path.join(d, "ekran", "x.html"), os.path.join(d, "ekran", "x-390.png")], capture_output=True)
+                subprocess.run([sys.executable, os.path.join(EKL, "core", "tools", "mobile_capture.py"), "ekran", os.path.join(d, "ekran", "x.html"), os.path.join(d, "ekran", "x-390.png")], capture_output=True)
 
             def mobil_yanlis(d):   # eski hata: pencere 390 istenir, Chrome ≥ 500 px düzenle çizer ve kırpar
                 yaz(os.path.join(d, "ekran", "x.html"), html)

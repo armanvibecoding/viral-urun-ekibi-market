@@ -23,7 +23,7 @@ if ajanlar != klasorler:
 
 def ajan_modlari(rol):
     govde = (KOK / "agents" / f"{rol}.md").read_text(encoding="utf-8")
-    modlar = re.findall(r"^\| (\w+) \| `[^`]*ortak/roller/", govde, flags=re.M)
+    modlar = re.findall(r"^\| (\w+) \| `[^`]*core/modes/", govde, flags=re.M)
     if modlar:
         return set(modlar)
     if re.search(r"`mod:`|mod: gorsel|`gorsel`", govde) and rol == "copy":
@@ -65,9 +65,9 @@ for rol in klasorler:
     if kume(moduller) != beklenen:
         hata(f"{rol}: fikstür modları {kume(moduller)} ≠ ajan tanımı {beklenen}")
 
-sozlesme = (KOK / "ortak" / "sozlesme-rol.md").read_text(encoding="utf-8")
+sozlesme = (KOK / "core" / "rules" / "role-contract.md").read_text(encoding="utf-8")
 if "Girdi eksikse dur" not in sozlesme:
-    hata("ortak/sozlesme-rol.md: 'Girdi eksikse dur' kuralı yok")
+    hata("core/rules/role-contract.md: 'Girdi eksikse dur' kuralı yok")
 
 if hatalar:
     print("KALDI")

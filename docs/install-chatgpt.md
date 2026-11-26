@@ -8,7 +8,7 @@ Shopify ChatGPT'nin kendi bağlantısıyla, Çalışma modu şart). Betikler kod
 | Ne istiyorsun? | Ne indir | Nereye yükle |
 |---|---|---|
 | **ChatGPT plugin** (önerilen) | [Releases](https://github.com/armanvibecoding/viral-urun-ekibi-market/releases/latest) → `viral-urun-ekibi-CHATGPT-v0.5.0.zip` (açma) | ChatGPT → **Plugins** → yükleme seçeneği |
-| **Proje** (plugin yoksa; claude.ai'de de olur) | bu klasördeki [`proje-paketi/`](proje-paketi/KURULUM.md) | ChatGPT ya da claude.ai → **Projects** |
+| **Proje** (plugin yoksa; claude.ai'de de olur) | bu klasördeki [`proje-paketi/`](../tools/chatgpt/project-pack/KURULUM.md) | ChatGPT ya da claude.ai → **Projects** |
 
 > **Güncelleme:** ChatGPT zip'i kendiliğinden güncellenmez. Yeni sürümde Releases'tan yeni zip'i indirip elle yükle; dosya adındaki `-vX.Y.Z` güncel sürümle aynı olmalı (Claude Code'da sürüm oturum açılışında yazılır).
 
@@ -34,7 +34,7 @@ Plugin yüklenemezse Proje yolu (`proje-paketi/KURULUM.md`, 10 dakika) aynı bil
 | Hareketli tasarım (HyperFrames) | Pakette yok | Yerel Node 22+ ve Chrome ister; Claude Code parçasını kullan |
 | Shopify bağlantısı | ChatGPT'nin kendi bağlantısı | Çalışma modunda bağla; `.mcp.json` pakete girmez |
 
-Tam liste `captain` becerisinin başındadır. Tam hat (otomatik gezinme, 17 ajan, hafıza) için [Claude parçası](../claude/README.md).
+Tam liste `captain` becerisinin başındadır. Tam hat (otomatik gezinme, 17 ajan, hafıza) için [Claude parçası](install-claude.md).
 
 ## ZIP'i kendin üretmek
 
@@ -46,9 +46,9 @@ sh scripts/chatgpt_paketi_yap.sh   # yalnız ChatGPT ZIP'i
 sh scripts/proje_paketi_yap.sh     # proje-paketi/yuklenecek/ dosyalarını bilgi bankasından yeniden üretir
 ```
 
-`proje-paketi/yuklenecek/` bilgi bankasının (`plugins/viral-urun-ekibi/ortak/`) üretilmiş kopyasıdır; elle düzenleme, betikle yeniden üret.
+`proje-paketi/yuklenecek/` bilgi bankasının (`plugins/viral-urun-ekibi/core/`) üretilmiş kopyasıdır; elle düzenleme, betikle yeniden üret.
 
 Ana sayfa: [../README.md](../README.md)
 
 ## Tarifler (betiksiz)
-ChatGPT betik çalıştıramaz; paketin `skills/ekip-bilgi/references/chatgpt/tarifler/` klasörü her tarifin **betiksiz** sürümünü içerir: adım adım talimat, ölçülebilir kalite çıtası, kanca/sahne/pazar özeti (kanıt numaralı, `ozet-kanca-sahne-pazar.md`), hazır görsel/video istemleri (`uretim-istemleri.md`) ve her tarifte "kendi çıktını 10 maddeyle denetle" listesi. Video tarifleri (01, 02, 03, 10) önce **ön-üretim kartı** ister. Render ve ölçüm betikleri (HyperFrames, ffmpeg kapıları) ChatGPT'de yoktur: montajı kullanıcı CapCut/InShot'ta çizelgeyle yapar; hareketli katman eklentinin yerel kurulumunda üretilir.
+ChatGPT betik çalıştıramaz; paketin `skills/ekip-bilgi/references/chatgpt/playbooks/` klasörü her tarifin **betiksiz** sürümünü içerir: adım adım talimat, ölçülebilir kalite çıtası, kanca/sahne/pazar özeti (kanıt numaralı, `summary-hook-scene-market.md`), hazır görsel/video istemleri (`production-prompts.md`) ve her tarifte "kendi çıktını 10 maddeyle denetle" listesi. Video tarifleri (01, 02, 03, 10) önce **ön-üretim kartı** ister. Render ve ölçüm betikleri (HyperFrames, ffmpeg kapıları) ChatGPT'de yoktur: montajı kullanıcı CapCut/InShot'ta çizelgeyle yapar; hareketli katman eklentinin yerel kurulumunda üretilir.

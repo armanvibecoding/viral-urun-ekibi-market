@@ -1,7 +1,7 @@
 # Sınav seti (her sürümden önce koşulur)
 
 Amaç: her özelliğin kalitesi **aynı sabit vakalarla** ve **aynı ölçütlerle** her sürümde yeniden ölçülür; "bu sürüm öncekinden kötü mü" sorusu hisle değil çıkış koduyla yanıtlanır.
-Eşikler bu klasörde yazılmaz; çağrılan betiklerdedir (`kurgu_kontrol`, `ses_olc`, `juri`, `senaryo_kontrol`, `kanca_varyasyon`, `on_uretim_karti`, `trendyol_kontrol`, `firsat_kontrol`, `paket.py iddia-kontrol`). Sınav için eşik gevşetilmez.
+Eşikler bu klasörde yazılmaz; çağrılan betiklerdedir (`kurgu_kontrol`, `ses_olc`, `juri`, `senaryo_kontrol`, `kanca_varyasyon`, `on_uretim_karti`, `trendyol_kontrol`, `firsat_kontrol`, `bridge.py iddia-kontrol`). Sınav için eşik gevşetilmez.
 
 | Klasör | Özellik | Tarif / sahip |
 |---|---|---|
@@ -36,5 +36,5 @@ Kırma testi: `python3 scripts/sinav_kos_test.py` (bozuk çıktıyla koşucunun 
 ## Referans yuvaları (`referanslar.tsv`)
 Kolonlar: `id, pazar, hesap, kaynak_url, olcum(izlenme/yayın_gün), tur, kare_panosu_yolu, not`. `tur`: `video` · `kanca` · `gorsel` · `site`. `kare_panosu_yolu` depoya göreli yazılır (mutlak ev dizini yazılmaz); `--referans-kok` ya da `SINAV_REFERANS_KOK` altında çözülür. Yalnız herkese açık hesap adı + ölçüm; kişi/müşteri adı yok. Kör jüri için ≥ 3 pazar-uyumlu satır şart; yoksa jüri kapısı `olculemedi` kalır.
 
-## Rol fikstürleri (`roller/`)
-17 ajanın her biri için `roller/<rol>/vaka.json`: her mod için bir sabit girdi (brief, beklenen çıktı dosyası, zorunlu bölümler) ve bir **eksik girdi** vakası (rol `dur` demeli; `olculemedi` ya da uydurma doldurma = KALDI). Ajan koşturmaz; yalnız dosya ve şema düzeyini doğrular: `python3 tests/exams/roles/role_fixture_test.py` (çıkış 0 = tamam). Gerçek rol koşusu (brief ver, çıktıyı bu vakayla karşılaştır) ayrı iştir (denetim #14).
+## Rol fikstürleri (`roles/`)
+17 ajanın her biri için `roles/<rol>/vaka.json`: her mod için bir sabit girdi (brief, beklenen çıktı dosyası, zorunlu bölümler) ve bir **eksik girdi** vakası (rol `dur` demeli; `olculemedi` ya da uydurma doldurma = KALDI). Ajan koşturmaz; yalnız dosya ve şema düzeyini doğrular: `python3 tests/exams/roles/role_fixture_test.py` (çıkış 0 = tamam). Gerçek rol koşusu (brief ver, çıktıyı bu vakayla karşılaştır) ayrı iştir (denetim #14).

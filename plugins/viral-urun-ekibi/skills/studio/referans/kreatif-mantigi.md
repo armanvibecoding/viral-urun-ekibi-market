@@ -177,7 +177,7 @@ Bu alanın anlamı `excel betiği` sütun başlıklarından alındı (n = mağaz
 ## 6. Sektör kanıt tablosu — bu ürünün sektöründe ne kadar kanıt var
 
 Sayım: saha notlarının tamamı (114 not, 001–139), her nota TEK ana sektör; "AI gövde" = AI ağırlıklı gövde, "karma" = gerçek + AI/VFX.
-Yeni not eklenince tablo yeniden sayılır (elle güncellenen sayı eskir, `ortak/bilgi/dersler.md` #67).
+Yeni not eklenince tablo yeniden sayılır (elle güncellenen sayı eskir, `core/knowledge/lessons.md` #67).
 
 | Sektör | Not | AI gövde / karma | Örnek | Durum |
 |---|---|---|---|---|

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Sınav koşucusu: bir özelliğin sabit 3 vakasının çıktısını mekanik kapılardan geçirir, yasaklı çıktıyı tarar,
-kör jüri panosunu hazırlar ve SONUC.md yazar. Her sürümden önce koşulur (ortak/tarifler/README.md).
+kör jüri panosunu hazırlar ve SONUC.md yazar. Her sürümden önce koşulur (core/playbooks/README.md).
 
   python3 scripts/sinav_kos.py <ozellik> <cikti_klasoru> [--referans-kok KLASOR] [--vaka a-kolay ...] [--sonuc YOL]
   python3 scripts/sinav_kos.py --liste
@@ -47,7 +47,7 @@ STUDIO = os.path.join(EKL, "skills", "studio", "scripts")
 TRENDYOL = os.path.join(EKL, "skills", "hunter", "trendyol", "scripts")
 HUNTER = os.path.join(EKL, "skills", "hunter", "scripts")
 GORSEL = os.path.join(EKL, "skills", "builder", "gorseller", "scripts")
-ORTAK = os.path.join(EKL, "ortak")
+ORTAK = os.path.join(EKL, "core", "tools")  # çekirdek araçlar (bridge, web_audit, mobile_capture)
 OZELLIKLER = ["01-urun-videosu", "02-kanca-senaryo", "03-hikaye-videosu", "04-ses-muzik", "05-gorsel", "06-urun-avi", "07-site"]
 GECTI, KALDI, OLCULEMEDI, BEKLIYOR, UYGULANMAZ = "GEÇTİ", "KALDI", "olculemedi", "bekliyor", "uygulanmaz"
 METIN_UZANTI = (".json", ".md", ".txt", ".tsv", ".csv", ".srt")
@@ -361,14 +361,14 @@ def k_kanit_sizinti(c):
 
 
 def k_mobil_ekran(c):
-    """ekran/<ad>.html + <ad>-390.png çiftleri `mobil_ekran.py kontrol` ile: geniş pencerede 390 px iframe düzeniyle aynı mı (yöntem hatası/taşma → KALDI)."""
+    """ekran/<ad>.html + <ad>-390.png çiftleri `mobile_capture.py kontrol` ile: geniş pencerede 390 px iframe düzeniyle aynı mı (yöntem hatası/taşma → KALDI)."""
     ciftler = [(h, os.path.splitext(h)[0] + "-390.png") for h in sorted(glob.glob(os.path.join(c["d"], "ekran", "*.html")))]
     ciftler = [(h, p) for h, p in ciftler if os.path.isfile(p)]
     if not ciftler:
         return [G("mobil_ekran", OLCULEMEDI, "ekran/ altında <ad>.html + <ad>-390.png çifti yok (mobil ekran ölçülemedi)")]
     sonuc = []
     for h, p in ciftler:
-        rc, o, e = py(os.path.join(ORTAK, "mobil_ekran.py"), "kontrol", h, p)
+        rc, o, e = py(os.path.join(ORTAK, "mobile_capture.py"), "kontrol", h, p)
         sonuc.append((os.path.basename(p), rc, next((l for l in (o + e).splitlines() if l.startswith(("MOBİL", "TASMA", "OLCULEMEDI"))), son(o + e, 100))[:100]))
     if any(rc == 1 for _, rc, _ in sonuc):
         return [G("mobil_ekran", KALDI, "; ".join("%s: %s" % (a, m) for a, rc, m in sonuc if rc == 1)[:300])]
@@ -378,7 +378,7 @@ def k_mobil_ekran(c):
 
 
 def k_web_olcum(c):
-    """hiz_cwv + erisim_wcag (denetim #22): üretilen HTML'de yerel Lighthouse + axe (ortak/web_olcum.py). Hedef: <vaka>/canli-url.txt (ilk satır, canlı
+    """hiz_cwv + erisim_wcag (denetim #22): üretilen HTML'de yerel Lighthouse + axe (core/tools/web_audit.py). Hedef: <vaka>/canli-url.txt (ilk satır, canlı
     mağaza varsa) yoksa ekran/*.html ve site/*.html ('yerel' etiketi: laboratuvar ölçümü, canlı mağaza ve alan verisi yerine geçmez).
     Araç/Chrome yoksa ya da HTML yoksa olculemedi (sahte geçti yok). Koşu sayısı: SINAV_WEB_KOSU (varsayılan 3, hız medyanı)."""
     d = c["d"]
@@ -397,14 +397,14 @@ def k_web_olcum(c):
     kosu = os.environ.get("SINAV_WEB_KOSU", "3")
     out = []
     for kapi, mod in ((ad_hiz, "hiz"), (ad_erisim, "erisim")):
-        rc, o, e = py(os.path.join(ORTAK, "web_olcum.py"), mod, *hedefler, "--kosu", kosu)
+        rc, o, e = py(os.path.join(ORTAK, "web_audit.py"), mod, *hedefler, "--kosu", kosu)
         ozet = " | ".join(l.strip() for l in o.splitlines() if l.strip().startswith(("hiz ", "erisim ", "ÖLÇÜLEMEDİ", "WEB ÖLÇÜM")) )
         durum = {0: GECTI, 1: KALDI}.get(rc, OLCULEMEDI)
         out.append(G(kapi, durum, "[%s] çıkış %d %s" % (etiket, rc, son(ozet or (o + e), 330))))
     return out
 
 
-# ------------------------------------------------------------------ üreten ≠ denetleyen (denetim #2/#4: ortak/rapor-sablonu.md)
+# ------------------------------------------------------------------ üreten ≠ denetleyen (denetim #2/#4: core/rules/report-template.md)
 RAPOR_DESENLERI = ("SADAKAT.md", "KAPI.md", "OCR.md", "DUZELTME.md", "ELESTIRI*.md", "KOR-*.md", "SES-*.md", "HIZ.md", "ERISIM.md", "ARAMA.md")
 KIM_DENETLEDI = re.compile(r"^[\s>*_`#-]*K[İIi]M\s+DENETLED[İIi][\s*_`]*[:：]\s*(.*?)\s*$", re.I | re.M)
 URETEN = re.compile(r"^[\s>*_`#-]*(?:ÜRETEN|URETEN)[\s*_`]*[:：]\s*(.*?)\s*$", re.I | re.M)
@@ -462,7 +462,7 @@ def f01(c):
     out += k_sure_cozunurluk(c, os.path.join(d, "video.mp4"))
     # ICE-01: organik videoda ekranda fiyat yok (yalnız ekrana basılan metin: ayar yazıları)
     if v.get("kreatif", "organik") == "organik":
-        import paket
+        import bridge as paket
         fiyat = re.compile(r"([$€£₺]\s?\d)|(\d[\d.,]*\s?(tl|usd|eur|dollars?)\b)|(\d+\s?%\s?(off|indirim))|(\bfiyat)", re.I)
         ihlal = [m for _, m in paket.ayar_yazilari(ayar) if fiyat.search(m)]
         out.append(G("ice01_fiyat", KALDI if ihlal else GECTI, ("ekranda fiyat: %s" % ihlal[:2]) if ihlal else "ekranda fiyat yok"))
@@ -649,11 +649,11 @@ def f07(c):
     if out[0]["durum"] == KALDI:
         return out
     metinler_ = sorted(glob.glob(os.path.join(d, "site", "*.md")))
-    rc, o, e = py(os.path.join(ORTAK, "paket.py"), "iddia-kontrol", os.path.join(d, "magaza-paketi.json"), *metinler_)
+    rc, o, e = py(os.path.join(ORTAK, "bridge.py"), "iddia-kontrol", os.path.join(d, "magaza-paketi.json"), *metinler_)
     out.append(G("iddia_kontrol", GECTI if rc == 0 else KALDI, "çıkış %d %s" % (rc, son(o + e))))
     out += k_yasakli(c) + k_zorunlu(c)
     # #17: sözleşme kapısı: fiyat 0 / yer tutucu / kaynaksız marka adı KALDI; dürüst `null + eksik[]` geçer ama site tamam sayılmaz (olculemedi)
-    rc, o, e = py(os.path.join(ORTAK, "paket.py"), "dogrula", "magaza", os.path.join(d, "magaza-paketi.json"))
+    rc, o, e = py(os.path.join(ORTAK, "bridge.py"), "dogrula", "magaza", os.path.join(d, "magaza-paketi.json"))
     eksik = next((l.strip() for l in o.splitlines() if "EKSİK:" in l), "")
     out.append(G("paket_sozlesme", KALDI if rc else (OLCULEMEDI if eksik else GECTI),
                  "çıkış %d %s" % (rc, son(("; ".join(l.strip() for l in o.splitlines() if l.startswith("HATA")) or eksik or o + e), 300))))

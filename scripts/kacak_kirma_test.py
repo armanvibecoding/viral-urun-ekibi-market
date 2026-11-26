@@ -6,7 +6,7 @@ tarafından ESKİ çıktılarda yakalanmalı (KALDI), iyi çıktıda GEÇTİ ver
   (a) 01 tur2/b-zor  yanlış ürün klibi        kurgu_kontrol [malzeme]    ↔ iyi: 01 tur3/b-zor (gerçek tedarikçi klibi) GEÇTİ
   (b) 01 tur3/a-kolay ilk 2 sn durağan         kurgu_kontrol [ilk2sn]     ↔ iyi: 01 tur3/b-zor GEÇTİ
   (c) 07 tur1 b-zor + c-tuzak kanıt anı sızıntısı  sinav_kos kanit_ani_sizinti ↔ iyi: aynı metin iç terimler silinince GEÇTİ
-  (d) 07 tur1 mobil ekran taşması/yöntem hatası   mobil_ekran.py kontrol  ↔ iyi: mobil_ekran.py ekran ile yeniden alınan ekran GEÇTİ
+  (d) 07 tur1 mobil ekran taşması/yöntem hatası   mobile_capture.py kontrol  ↔ iyi: mobile_capture.py ekran ile yeniden alınan ekran GEÇTİ
 Çıkış: 0 hepsi beklenen gibi · 1 en az bir kapı kaçağı yakalamadı ya da iyi çıktıyı reddetti · 3 referans kökü/araç yok (ölçülemedi; geçti sayılmaz).
 """
 import argparse
@@ -21,7 +21,7 @@ import tempfile
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EKL = os.path.join(KOK, "plugins", "viral-urun-ekibi")
 KURGU = os.path.join(EKL, "skills", "cut", "scripts", "kurgu_kontrol.py")
-MOBIL = os.path.join(EKL, "ortak", "mobil_ekran.py")
+MOBIL = os.path.join(EKL, "core", "tools", "mobile_capture.py")
 SINAV_KOS = os.path.join(KOK, "scripts", "sinav_kos.py")
 SONUC, OLCULEMEDI = [], []
 

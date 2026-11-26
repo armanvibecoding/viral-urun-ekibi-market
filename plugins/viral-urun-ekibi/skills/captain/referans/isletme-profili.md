@@ -11,11 +11,11 @@ Danışanın işletme kararları kendisine aittir; eklenti varsayılanları (kap
 5. Satış kanalı: kendi Shopify mağazan mı, pazar yeri mi?
 
 Cevabı yaz (yalnız verilenler; "bilmiyorum" = yazma):
-`python3 "${CLAUDE_PLUGIN_ROOT}/ortak/profil.py" yaz kapida_odeme_orani_yuzde=30 kapida_ek_ucret=25 kat_min=2.5 satis_tl_min=399 marka_roas=2.8 kanal=shopify`
+`python3 "${CLAUDE_PLUGIN_ROOT}/core/tools/business_profile.py" yaz kapida_odeme_orani_yuzde=30 kapida_ek_ucret=25 kat_min=2.5 satis_tl_min=399 marka_roas=2.8 kanal=shopify`
 
 - Profil yoksa betikler eklenti varsayılanını kullanır ve çıktıda `PROFIL: yok` yazar; bunu kullanıcıya bir kez söyle.
 - Soru bir daha sorulmaz; değişirse aynı komutla güncelle. Okuyanlar: `trendyol_kontrol.py` (kat_min, satis_tl_min), `tr_marj.py` (kapıda ödeme, marka_roas), `marj_hesap.py` (TR kapıda ödeme).
-- Hedef pazar TR ise `ortak/bilgi/` (ABD/Instagram ağırlıklı) yerine TR kaynaklarını (Trendyol, Meta Reklam Kütüphanesi TR) öne çıkar; ilk 20 üründen sonra eşikleri kalibre et.
+- Hedef pazar TR ise `core/knowledge/` (ABD/Instagram ağırlıklı) yerine TR kaynaklarını (Trendyol, Meta Reklam Kütüphanesi TR) öne çıkar; ilk 20 üründen sonra eşikleri kalibre et.
 
 ## Sürüm
 Oturum kancası "Eklenti sürümü X" satırını basar; ilk mesajda bir kez söyle. Eski sürümle (örn. 0.4.0) çalışıyorsa güncelleme iste (README "Güncel sürüm nasıl kontrol edilir").

@@ -16,11 +16,11 @@ Kapılar (her biri kendi betiğini koşturur; betik yoksa ya da girdi dosyası y
           kurgu@V      hizli_kurgu biçimli ayarda kurgu_kontrol.py AYAR --video → 0 (kurgu.py biçiminde UYGULANMAZ)
           goruntu@V    kurgu_kontrol.py --goruntu → 0 (kesim dışı sıçrama / son 2 sn gürültü)
           ses@V        ses_olc.py --kapi --muzik_stem is/NN/ses/stem_VNN/muz.wav → 0 (stem yoksa KALDI: müzik girişi ölçülemedi)
-          iddia@V      mağaza paketi varsa ortak/paket.py iddia-kontrol → 0 (uydurma veri; sağlık dili yalnız bilgi notu)
+          iddia@V      mağaza paketi varsa core/tools/bridge.py iddia-kontrol → 0 (uydurma veri; sağlık dili yalnız bilgi notu)
           lisans@V     videodaki her klibin etiketi ve kaynağı var; ürün klipleri KAYNAK.tsv satırına bağlı ve o satırda lisans
                        (kurucu|uretim|stok|yazili) + kullanim=yayin + yapay_mi + bakildi dolu; boş sütun / `kullanma` = KALDI (karar kullanıcıda, kayıt kapıda)
           hukum@V      son teslim hükmü gecti=true (juri.jsonl; yoksa puanlar.jsonl)
-          (iş başına)  defter (yukarıdaki) · sozlesme: magaza-paketi.json varsa paket.py dogrula magaza --tam → 0 (eksik[] dolu / fiyat 0 / yer tutucu / kaynaksız marka adı = KALDI; denetim #17)
+          (iş başına)  defter (yukarıdaki) · sozlesme: magaza-paketi.json varsa bridge.py dogrula magaza --tam → 0 (eksik[] dolu / fiyat 0 / yer tutucu / kaynaksız marka adı = KALDI; denetim #17)
   "jüri yapılamadı" kaydı (referans < 3) GEÇİŞ DEĞİLDİR: hukum kapısı KALDI olur, ilerlemek yalnız kullanıcının (mağaza sahibinin) açık aşım cümlesiyle (AŞILDI).
   UYGULANMAZ yalnız kapının konusu o işte yoksa yazılır (mağaza kurulmamış, ayar kurgu.py biçiminde); ölçülemeyen = KALDI.
 
@@ -56,10 +56,10 @@ BETIK = {
     "kurgu": os.path.join(EKLENTI, "skills", "cut", "scripts", "kurgu_kontrol.py"),
     "ses": os.path.join(EKLENTI, "skills", "cut", "scripts", "ses_olc.py"),
     "defter": os.path.join(BURASI, "geri_bildirim_kontrol.py"),
-    "paket": os.path.join(EKLENTI, "ortak", "paket.py"),
+    "paket": os.path.join(EKLENTI, "core", "tools", "bridge.py"),
 }
-if not os.path.exists(BETIK["paket"]):  # ChatGPT paketinde ortak/ → skills/ekip-bilgi/references/
-    BETIK["paket"] = os.path.join(EKLENTI, "skills", "ekip-bilgi", "references", "paket.py")
+if not os.path.exists(BETIK["paket"]):  # ChatGPT paketinde core/ → skills/ekip-bilgi/references/
+    BETIK["paket"] = os.path.join(EKLENTI, "skills", "ekip-bilgi", "references", "tools", "bridge.py")
 GECTI, KALDI, YOK, ASILDI = "GEÇTİ", "KALDI", "UYGULANMAZ", "AŞILDI"
 KAPILAR = {
     "kredi": ["senaryo", "kontrat", "hukum", "kredi-onayi", "defter"],
@@ -344,11 +344,11 @@ def yayin_kapilari(proje, is_dizin, a):
         elif not os.path.exists(ayar):
             s.append(("iddia@" + v, KALDI, "ayar dosyası yok: ekran yazıları okunamadı"))
         else:
-            s.append(("iddia@" + v, *betik_kapisi([sys.executable, BETIK["paket"], "iddia-kontrol", mp, ayar], "paket.py iddia-kontrol")))
+            s.append(("iddia@" + v, *betik_kapisi([sys.executable, BETIK["paket"], "iddia-kontrol", mp, ayar], "bridge.py iddia-kontrol")))
         s.append(("lisans@" + v, *k_lisans(is_dizin, ayar)))
         s.append(("hukum@" + v, *k_hukum(is_dizin, "teslim", v)))
     s.append(("defter", *k_defter(proje, is_dizin)))
-    s.append(("sozlesme", *(betik_kapisi([sys.executable, BETIK["paket"], "dogrula", "magaza", mp, "--tam"], "paket.py dogrula magaza --tam")
+    s.append(("sozlesme", *(betik_kapisi([sys.executable, BETIK["paket"], "dogrula", "magaza", mp, "--tam"], "bridge.py dogrula magaza --tam")
                             if os.path.exists(mp) else (YOK, "mağaza paketi yok"))))
     return s
 

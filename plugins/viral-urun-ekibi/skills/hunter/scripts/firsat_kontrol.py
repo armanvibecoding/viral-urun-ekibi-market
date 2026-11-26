@@ -227,19 +227,19 @@ def nihai(k, proje):
 
 
 def kart(k, proje):
-    """Kanıt dosyasının kullanıcı kartı (Neden güçlü + Google viral; ortak/kanit_kart.py); kanıt yoksa None."""
+    """Kanıt dosyasının kullanıcı kartı (Neden güçlü + Google viral; core/tools/evidence_card.py); kanıt yoksa None."""
     m = KANIT_RE.search(" ".join(v for a, v in k.items() if not a.startswith("_")))
     if not (m and os.path.isfile(os.path.join(proje, m.group(1)))):
         return None
-    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "ortak"))
-    import kanit_kart
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "core", "tools"))
+    import evidence_card as kanit_kart
     return kanit_kart.oku(os.path.join(proje, m.group(1)))
 
 
 def ozet(yol, hedef, proje):
     """Kullanıcı özeti (kurucu kararı 2026-11-26): etiket değil açıklama; her ürün için neden güçlü + Google viral cümlesi."""
-    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "ortak"))
-    import kanit_kart
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "core", "tools"))
+    import evidence_card as kanit_kart
     baslik, kayitlar = tablo_oku(yol)
     kayitlar = [k for k in kayitlar if "_hata" not in k]
     sat, bekleyen, eksikler, sebepler = [], 0, [], {}

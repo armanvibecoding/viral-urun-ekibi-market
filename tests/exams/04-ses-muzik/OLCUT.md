@@ -2,7 +2,7 @@
 
 Ölçüt dosyası: bu özelliğin sürümler arası **değişmeyen** sınavı. Vakalar (`vakalar/*/vaka.json`) sabittir; kapı eşiği bu dosyada değil çağrılan betiklerdedir ve **gevşetilmez** (eşik değişimi ancak ilgili betiğin kalibrasyonuyla, ayrı iş olarak). Koşucu: `python3 scripts/sinav_kos.py 04-ses-muzik <çıktı-klasörü>` (depo kökünden).
 
-Tarif/sahip: `cut/referans/ses-tasarimi.md`, `agents/mixer.md`, `ortak/kurallar.md` SES-01/SES-02
+Tarif/sahip: `cut/referans/ses-tasarimi.md`, `agents/mixer.md`, `core/rules/guardrails.md` SES-01/SES-02
 
 ## Vakalar (sabit, jenerik ürünler)
 
@@ -31,7 +31,7 @@ Her vakanın girdisi, beklenen kapıları ve yasaklı çıktı desenleri `vakala
 | ses_seviye | koşucu (ses_olc JSON'u) | −14 ±1 LUFS · tepe ≤ −1 dBTP · drop artışı ≥ 6 dB |
 | sure | koşucu | 6–25 sn |
 | lisans_kaydi | koşucu | söz kapısı satırı · kaynak (URL/kullanıcının dosyası/sentetik) · lisans adı · telifli parça adı yok (SES-02; sahada gördüğümüz tanınmış parçalar kara listede) |
-| kim_denetledi | koşucu (`KİM DENETLEDİ:` satırı, `ortak/rapor-sablonu.md`) | kapı raporunda bağımsız denetleyen rol adı; yok ya da `ÖZ-DENETİM` (denetleyen = ÜRETEN) → `olculemedi` (geçti sayılmaz) |
+| kim_denetledi | koşucu (`KİM DENETLEDİ:` satırı, `core/rules/report-template.md`) | kapı raporunda bağımsız denetleyen rol adı; yok ya da `ÖZ-DENETİM` (denetleyen = ÜRETEN) → `olculemedi` (geçti sayılmaz) |
 | yasakli / zorunlu_metin | koşucu | vo.txt/LISANS.md gibi metinlerde yasaklı çıktı yok |
 
 Bir vaka, bütün kapıları GEÇTİ ise geçer. `olculemedi` ve `bekliyor` geçti sayılmaz (çıkış 3). Boş ya da eksik klasör KALDI'dır.

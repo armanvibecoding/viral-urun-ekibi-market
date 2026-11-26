@@ -9,7 +9,7 @@ ASAMALAR = ["urun-analiz", "teklif", "marka", "metinler", "gorseller", "shopify-
 
 
 def _coz(p):
-    """Eski üretici düzenindeki göreli yolu (skills/<aşama>/SKILL.md, src/ortak/<dosya>, src/tek/SKILL.md)
+    """Eski üretici düzenindeki göreli yolu (skills/<aşama>/SKILL.md, src/core/<dosya>, src/tek/SKILL.md)
     üretilen builder klasöründeki karşılığına çevirir."""
     p = tuple(p)
     if p[:1] == ("skills",):

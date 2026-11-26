@@ -38,7 +38,7 @@ Her aday için şu bitiş durumuna ulaş:
 - **Kaydettin:** `sh "${CLAUDE_SKILL_DIR}/scripts/ekle.sh" "ürün|@hesap|izlenme|beğeni|profil notu|site / fiyat|KARAR|neden"`.
   KARAR: AL / AL (sezonluk) / YEDEK / ELE. Neden ürüne özgü olmalı (kim alır, acı/wow, gösterilebilirlik, risk).
 
-Marka skoru: AL adayının profilinde Reels ızgarasına bak, `${CLAUDE_PLUGIN_ROOT}/ortak/marka-skoru.md`
+Marka skoru: AL adayının profilinde Reels ızgarasına bak, `${CLAUDE_PLUGIN_ROOT}/core/knowledge/brand-score.md`
 rubriğiyle puanla, `is/kesfet/marka-skorlari.md`'ye satır ekle (DROP-MARKA / GERÇEK-MARKA / DENEYİCİ).
 Skoru ≥7 hesabın çok izlenen videosu için `${CLAUDE_SKILL_DIR}/referans/kreatif-not-sablonu.md` ile
 `is/kesfet/kreatif/notlar/`'a not yaz — kullanıcı kreatif analiz istiyorsa ya da hedefte varsa.
@@ -70,7 +70,7 @@ Yeni oturumda "devam et" = DURUM.md'deki "Sıradaki adım"dan sürdür; listeyi 
 
 ## 5. Bitiş
 Hedef adede ulaşınca ya da kullanıcı durdurunca: `excel_yap.py` → çıktıda `TAMAM` ve sayılar →
-hafıza dosyalarını güncelle → kullanıcıya en fazla 10 satır (dil: `${CLAUDE_PLUGIN_ROOT}/ortak/kullanici-dili.md`): taranan ürün sayısı, en güçlü
+hafıza dosyalarını güncelle → kullanıcıya en fazla 10 satır (dil: `${CLAUDE_PLUGIN_ROOT}/core/rules/user-language.md`): taranan ürün sayısı, en güçlü
 5 ürün (her biri için izlenme, paylaşım ve NEDEN öne çıktığı tek cümleyle), sezon aciliyeti, Excel yolu; AL/YEDEK/ELE
 etiketi ve dağılımı yazılmaz. Okuyamadığın sayıyı "okuyamadım, çünkü …" diye yaz; tahmini ölçüm gibi sunma.
 
@@ -79,7 +79,7 @@ etiketi ve dağılımı yazılmaz. Okuyamadığın sayıyı "okuyamadım, çünk
 |---|---|
 | `${CLAUDE_SKILL_DIR}/scripts/baslat.sh` · `platform.sh` | Dosyaları kurar · modu seçer |
 | `${CLAUDE_SKILL_DIR}/scripts/kontrol.sh` · `ekle.sh` | Tekrar kontrolü · numaralı satır ekleme (8 alan, hesap tekrarını reddeder) |
-| `${CLAUDE_SKILL_DIR}/scripts/excel_yap.py` | md → ortak Excel (Ürünler / Ayrıntı / Nasıl okunur; `ortak/excel_yaz.py`); openpyxl gerekir. Marka skorları ve rakip notları `.md` dosyalarında kalır |
+| `${CLAUDE_SKILL_DIR}/scripts/excel_yap.py` | md → ortak Excel (Ürünler / Ayrıntı / Nasıl okunur; `core/tools/excel_writer.py`); openpyxl gerekir. Marka skorları ve rakip notları `.md` dosyalarında kalır |
 | `${CLAUDE_SKILL_DIR}/scripts/kur.sh` | Yalnız macOS: Swift araçlarını derler → `.ekip/arac/` |
 | `${CLAUDE_SKILL_DIR}/referans/` | iphone.md · tarayici.md · urun-tanima.md · kreatif-not-sablonu.md |
 

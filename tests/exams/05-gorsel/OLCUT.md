@@ -2,7 +2,7 @@
 
 Ölçüt dosyası: bu özelliğin sürümler arası **değişmeyen** sınavı. Vakalar (`vakalar/*/vaka.json`) sabittir; kapı eşiği bu dosyada değil çağrılan betiklerdedir ve **gevşetilmez** (eşik değişimi ancak ilgili betiğin kalibrasyonuyla, ayrı iş olarak). Koşucu: `python3 scripts/sinav_kos.py 05-gorsel <çıktı-klasörü>` (depo kökünden).
 
-Tarif/sahip: `skills/builder/gorseller/references/kabul-kontrolu.md`, `ortak/roller/sentinel/*.md`, `ortak/roller/panel`
+Tarif/sahip: `skills/builder/gorseller/references/kabul-kontrolu.md`, `core/modes/sentinel/*.md`, `core/modes/panel`
 
 ## Vakalar (sabit, jenerik ürünler)
 
@@ -31,7 +31,7 @@ Her vakanın girdisi, beklenen kapıları ve yasaklı çıktı desenleri `vakala
 | K3_tuval_olcu | koşucu (Pillow; `kabul-kontrolu.md` §3 formülü) | boyutlar (galeri 1:1, B1 1920×800, B2 1080×1350, G0 ≥ 1500² ve ürün uzun kenarı %75–86) · dört köşe zemin HEX ±3 · her kenarda boş pay ≥ %6 |
 | K2_yazim_ocr | `builder/gorseller/scripts/ocr_kontrol.py <görsel> <ad>.txt` | çıkış 0 (eksik/fazla yazı yok). OCR motoru kurulu değilse `olculemedi` (göz kontrolü sentinel `yazim`) |
 | K1_sadakat | (betik yok) | `olculemedi`: ürün sadakati gözle (sentinel `kilit`); SADAKAT.md'de ❌ varsa KALDI, temiz olsa da geçti sayılmaz |
-| kim_denetledi | koşucu (`KİM DENETLEDİ:` satırı, `ortak/rapor-sablonu.md`) | kapı raporunda bağımsız denetleyen rol adı; yok ya da `ÖZ-DENETİM` (denetleyen = ÜRETEN) → `olculemedi` (geçti sayılmaz) |
+| kim_denetledi | koşucu (`KİM DENETLEDİ:` satırı, `core/rules/report-template.md`) | kapı raporunda bağımsız denetleyen rol adı; yok ya da `ÖZ-DENETİM` (denetleyen = ÜRETEN) → `olculemedi` (geçti sayılmaz) |
 | yasakli / zorunlu_metin | koşucu | METINLER.md ve görsel yan dosyalarında kargo/indirim/garanti/klinik/yüzde/sağlık iddiası yok (K4, kritik 4) |
 
 Bir vaka, bütün kapıları GEÇTİ ise geçer. `olculemedi` ve `bekliyor` geçti sayılmaz (çıkış 3). Boş ya da eksik klasör KALDI'dır.

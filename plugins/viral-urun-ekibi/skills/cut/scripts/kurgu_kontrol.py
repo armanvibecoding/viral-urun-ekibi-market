@@ -44,7 +44,7 @@ Kurallar (SKILL.md "Viral kurgu" + eleştiri turları; eşikler ESIK sözlüğü
            taşıyorsa mağazanın onaylı listesinde (onayli_metinler.iddialar/faydalar/başlık) olmalı; mağaza fiyatı birebir
            yazılabilir. Yoksa HATA. Sağlık/sonuç dili (tedavi eder, ağrıyı geçirir…) ENGEL DEĞİL: listede yoksa UYARI
            [saglik-sonuc] + "Bilgi notu (kullanıcının sorumluluğu)", çıkış değişmez.
-           Kural ve sinyal listesi tek yerde: ortak/paket.py (iddia_siniflari). --yalniz-iddia öbür kuralları atlar.
+           Kural ve sinyal listesi tek yerde: core/tools/bridge.py (iddia_siniflari). --yalniz-iddia öbür kuralları atlar.
 Betik eleştirmenin yerini almaz: kanca gücü, gerçekçilik, ritim yargısı eleştirmende kalır.
 """
 import argparse
@@ -539,12 +539,12 @@ def main():
     sonuclar = ([{"ayar": y, "arac": "-", "sure_sn": 0, "etiket": [], "hatalar": [], "uyarilar": [], "ses": None, "gecti": True}
                  for y in args.ayar] if args.yalniz_iddia else [kontrol(y, args, esik) for y in args.ayar])
     if args.magaza_paketi:
-        # Eklentide ../../../ortak; ChatGPT paketinde ../../ekip-bilgi/references (paket dönüştürücüsü oraya koyar)
-        for aday in (os.path.join(BURASI, "..", "..", "..", "ortak"), os.path.join(BURASI, "..", "..", "ekip-bilgi", "references")):
-            if os.path.exists(os.path.join(aday, "paket.py")):
+        # Eklentide ../../../core/tools; ChatGPT paketinde ../../ekip-bilgi/references/tools (paket dönüştürücüsü oraya koyar)
+        for aday in (os.path.join(BURASI, "..", "..", "..", "core", "tools"), os.path.join(BURASI, "..", "..", "ekip-bilgi", "references", "tools")):
+            if os.path.exists(os.path.join(aday, "bridge.py")):
                 sys.path.insert(0, aday)
                 break
-        import paket as kopru
+        import bridge as kopru
         mp = kopru.oku_json(args.magaza_paketi)
         sema_hata = kopru.sema_hatalari("magaza", mp)
         for s in sonuclar:

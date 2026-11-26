@@ -9,7 +9,7 @@ description: "Studio (AI video kreatifi). Prepares AI video creatives: scripts, 
 görsel/video promptları **İngilizce**; ekran yazısı ve CTA **pazarın dilinde** (pazar `.ekip/KARARLAR.md`'den okunur:
 Türkiye → Türkçe, yurt dışı → İngilizce). Kullanıcı kod bilmeyebilir; terminal işini sen yaparsın.
 Python komutu: macOS/Linux `python3`, Windows `py -3` (Windows'ta `python3` yazmak Microsoft Store'u açar).
-**Varsayılan üretim tarifi:** `${CLAUDE_PLUGIN_ROOT}/ortak/tarifler/01-urun-videosu-tr-reels.md` (TR Reels; kutulu yazı, güvenli alan, müzik rampası) — başka stil istenmedikçe aynen uygula. Hikâye/organik: tarif 02; seslendirme: 04; Flow: 05.
+**Varsayılan üretim tarifi:** `${CLAUDE_PLUGIN_ROOT}/core/playbooks/01-product-video-tr-reels.md` (TR Reels; kutulu yazı, güvenli alan, müzik rampası) — başka stil istenmedikçe aynen uygula. Hikâye/organik: tarif 02; seslendirme: 04; Flow: 05.
 
 ## Hafıza protokolü (her aşamada)
 - Her ürün `is/NN-urun-adi/` altında. Aşama kaydı `is/NN-urun-adi/DURUM.md`: aşama no (0–9), her videonun
@@ -38,7 +38,7 @@ sorusuz akar (liste ve istisnalar: `asamalar.md` Aşama 0).
 
 Aşama 1'de kartı **gerçek fotoğraf ve satıcı açıklamasından** yaz (AI görselden değil). Mekanizmanın bilinmeyen kısmını
 gösterme; o anı atlayan sahne kur ve `[DOĞRULA]` etiketle. Kilit metni bir kez yazılır, her promptu betik üretir.
-**Mağaza kurulduysa** (`is/NN/magaza/magaza-paketi.json` var, Aşama 0): önce `python3 "${CLAUDE_PLUGIN_ROOT}/ortak/paket.py" magaza-oku
+**Mağaza kurulduysa** (`is/NN/magaza/magaza-paketi.json` var, Aşama 0): önce `python3 "${CLAUDE_PLUGIN_ROOT}/core/tools/bridge.py" magaza-oku
 is/NN/magaza/magaza-paketi.json --cikti-dizin is/NN/kurgu` → `is/NN/magaza/marka-kilidi.md` + `video-ayar.json` + `onayli-iddialar.txt`
 (çıkış 0 değilse dosya kullanılmaz; ayrıntı `asamalar.md` Aşama 0). Ürün referansı mağazanın yazısız G0 karesidir (`kilit.txt` ondan ve
 mağazanın ürün kilidinden yazılır, ikinci bir kilit tanımı yapılmaz); senaryoda söylenen her sayı ve sonuç cümlesi
@@ -95,7 +95,7 @@ Betik DUR/❌ verirse düzelt ve tekrar koştur; geçmeden sonraki aşamaya geç
 - Ekranda fiyat: ICE-01. Ekran yazısı ürünü listelemez, ikna eder (`kanca-kutuphanesi.md` §1b).
   İşlevi açık söylenemeyen ürün: `kurgu-ve-yasaklar.md` §8 İmâ yolu (ICE-03).
 - Başka markanın logosu/ürün adı, lisanslı karakter/müzik, ünlü yüzü, sahte otorite yok. Sağlık ve sonuç dili yasak
-  değil: yazılır, yumuşatılmaz, çıktıya bilgi notu eklenir (IDD-01); platform reklam riski ayrı uyarıdır (PLT-01). Kural kimlikleri (IDD, ICE, URE, SES, PLT): `${CLAUDE_PLUGIN_ROOT}/ortak/kurallar.md`.
+  değil: yazılır, yumuşatılmaz, çıktıya bilgi notu eklenir (IDD-01); platform reklam riski ayrı uyarıdır (PLT-01). Kural kimlikleri (IDD, ICE, URE, SES, PLT): `${CLAUDE_PLUGIN_ROOT}/core/rules/guardrails.md`.
   İstisna: ürün belirli bir markanın aracına/ürününe takılan aksesuarsa (ör. araç amblemi) marka görünürlüğünü kullanıcı
   karar verir; risk ona söylenir ve karar KARARLAR.md'ye yazılır.
 - Google/ChatGPT girişinde dur, kullanıcıya devret; şifre isteme, yazma. Ödeme ekranında dur.
@@ -103,4 +103,4 @@ Betik DUR/❌ verirse düzelt ve tekrar koştur; geçmeden sonraki aşamaya geç
   (Chrome eklentisi modunda ChatGPT Flow'a dosya yükleyemez; bulut tarayıcısında Google girişi kullanıcıdadır).
 
 ## Rapor (aşama sonunda, ≤6 satır)
-Ne çıktı (dosya yolu) · kontrol sonucu (sayıyla; KALDI/GEÇTİ değil, hangi şey neden olmadı) · harcanan/onaylı kredi · kalan kusurlar · sıradaki adım · varsa tek soru. Dil: `${CLAUDE_PLUGIN_ROOT}/ortak/kullanici-dili.md`.
+Ne çıktı (dosya yolu) · kontrol sonucu (sayıyla; KALDI/GEÇTİ değil, hangi şey neden olmadı) · harcanan/onaylı kredi · kalan kusurlar · sıradaki adım · varsa tek soru. Dil: `${CLAUDE_PLUGIN_ROOT}/core/rules/user-language.md`.

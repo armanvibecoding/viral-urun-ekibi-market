@@ -13,7 +13,7 @@ Alt komutlar (--klasor varsayılan: is/firsat/trendyol):
                                                           "Kontrol et: ..." notu olur (SAT kartında "ilk testte kontrol et")
   ozet <adaylar.tsv> [--hedef N] [--sebep METIN]          kullanıcı özeti: YALNIZ SAT (kanıt dosyası olanlar); N varsayılan 5;
                                                           N'e ulaşılamazsa tek satır "k SAT buldum, sebep: ..."
-  viral [--db <analiz.db>] <adaylar.tsv>                  viral_db sütununu doldurur (db yoksa eklentinin ortak/bilgi/viral-urunler.tsv tablosu)
+  viral [--db <analiz.db>] <adaylar.tsv>                  viral_db sütununu doldurur (db yoksa eklentinin core/knowledge/viral-products.tsv tablosu)
   sinama <adaylar.tsv> [--n 3] [--tohum N] [--kontrol OKUNAN.tsv]
                                                           rastgele satırları yeniden okutur / okunanla karşılaştırır
 
@@ -31,9 +31,9 @@ import sqlite3
 import sys
 
 BURADA = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(BURADA, "..", "..", "..", "..", "ortak"))
-import profil as profil_mod  # noqa: E402  (danışanın işletme profili: .ekip/isletme-profili.tsv)
-import kanit_kart  # noqa: E402  (kanıt dosyasının kullanıcı kartı: Neden güçlü + Google viral)
+sys.path.insert(0, os.path.join(BURADA, "..", "..", "..", "..", "core", "tools"))
+import business_profile as profil_mod  # noqa: E402  (danışanın işletme profili: .ekip/isletme-profili.tsv)
+import evidence_card as kanit_kart  # noqa: E402  (kanıt dosyasının kullanıcı kartı: Neden güçlü + Google viral)
 
 PROFIL_YOLU = None  # --profil ile verilirse; yoksa profil.yol_bul()
 PROFIL_NOTU = []    # esik üstüne yazan profil anahtarları (denetle çıktısında "profil kullanıldı" satırı)
@@ -656,8 +656,8 @@ def viral(db, yol):
         except sqlite3.Error as e:
             print("UYARI: veritabanı okunamadı (%s): hepsi dogrulanamadi" % e)
     else:
-        # Danışanda analiz.db yok: eklentiyle gelen sansürlü tablo (ortak/bilgi/viral-urunler.tsv) kullanılır.
-        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "ortak"))
+        # Danışanda analiz.db yok: eklentiyle gelen sansürlü tablo (core/knowledge/viral-products.tsv) kullanılır.
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "core", "tools"))
         try:
             import viral_db
             tablo = viral_db.oku()

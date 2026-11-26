@@ -100,7 +100,7 @@ jobs:
       - name: Ortak Excel yazıcısı (openpyxl gerekir)
         run: |
           python -m pip install openpyxl
-          python plugins/viral-urun-ekibi/ortak/excel_test.py
+          python plugins/viral-urun-ekibi/core/excel_test.py
 
       - name: Yükleme paketleri üretilebiliyor mu (Claude ZIP + ChatGPT ZIP)
         run: |

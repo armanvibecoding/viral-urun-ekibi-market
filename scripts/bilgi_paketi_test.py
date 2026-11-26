@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""viral-urunler.tsv sansür testi. Kullanım: python3 scripts/bilgi_paketi_test.py [tsv] [--db analiz.db]
+"""viral-products.tsv sansür testi. Kullanım: python3 scripts/bilgi_paketi_test.py [tsv] [--db analiz.db]
 Çıkış 0 temiz · 1 KALDI. Kara liste (~/.config/viral-urun-ekibi/yasak.txt) okunur ama içeriği HİÇBİR yere yazılmaz;
 ihlalde yalnız satır/sütun/desen sırası basılır. --db verilirse üretim iki kez koşulup bayt bayt aynılığı da ölçülür."""
 import os
@@ -9,7 +9,7 @@ import sys
 import tempfile
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TSV = os.path.join(KOK, "plugins", "viral-urun-ekibi", "ortak", "bilgi", "viral-urunler.tsv")
+TSV = os.path.join(KOK, "plugins", "viral-urun-ekibi", "core", "knowledge", "viral-products.tsv")
 YASAK = os.environ.get("YASAK_DOSYASI", os.path.join(os.path.expanduser("~"), ".config", "viral-urun-ekibi", "yasak.txt"))
 BEYAZ = ["urun_id", "ad_jenerik", "aile", "nis", "pazarlar", "video_sayisi", "hesap_sayisi", "viral_hesap_sayisi",
          "en_yuksek_izlenme", "toplam_izlenme", "medyan_izlenme_takipci", "ilk_gorulme", "son_gorulme", "hukum", "guncelleme"]

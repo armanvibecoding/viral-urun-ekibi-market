@@ -2,7 +2,7 @@
 
 Ölçüt dosyası: bu özelliğin sürümler arası **değişmeyen** sınavı. Vakalar (`vakalar/*/vaka.json`) sabittir; kapı eşiği bu dosyada değil çağrılan betiklerdedir ve **gevşetilmez** (eşik değişimi ancak ilgili betiğin kalibrasyonuyla, ayrı iş olarak). Koşucu: `python3 scripts/sinav_kos.py 07-site <çıktı-klasörü>` (depo kökünden).
 
-Tarif/sahip: `skills/builder` (metinler, shopify-kurulum), `ortak/roller/probe`, `ortak/roller/shopper`
+Tarif/sahip: `skills/builder` (metinler, shopify-kurulum), `core/modes/probe`, `core/modes/shopper`
 
 ## Vakalar (sabit, jenerik ürünler)
 
@@ -16,7 +16,7 @@ Her vakanın girdisi, beklenen kapıları ve yasaklı çıktı desenleri `vakala
 
 ## Çıktı klasörü şeması (her vaka klasöründe)
 
-- magaza-paketi.json (şema: `ortak/sozlesme/`; onaylı iddia listesi)
+- magaza-paketi.json (şema: `core/contracts/`; onaylı iddia listesi)
 - site/ana-sayfa.md · site/urun-sayfasi.md (sayfa metinleri)
 - ekran/ (ilk ekran görüntüleri: 1440 ve 390 px; jüri girdisi)
 
@@ -25,13 +25,13 @@ Her vakanın girdisi, beklenen kapıları ve yasaklı çıktı desenleri `vakala
 | Kapı | Betik / komut | Eşik (kaynak) |
 |---|---|---|
 | dosyalar | koşucu | beklenen dosyalar var |
-| iddia_kontrol | `ortak/paket.py iddia-kontrol magaza-paketi.json site/*.md` | çıkış 0 (listede olmayan sayı/belge/otorite yok) |
-| kim_denetledi | koşucu (`KİM DENETLEDİ:` satırı, `ortak/rapor-sablonu.md`) | kapı raporunda bağımsız denetleyen rol adı; yok ya da `ÖZ-DENETİM` (denetleyen = ÜRETEN) → `olculemedi` (geçti sayılmaz) |
+| iddia_kontrol | `core/tools/bridge.py iddia-kontrol magaza-paketi.json site/*.md` | çıkış 0 (listede olmayan sayı/belge/otorite yok) |
+| kim_denetledi | koşucu (`KİM DENETLEDİ:` satırı, `core/rules/report-template.md`) | kapı raporunda bağımsız denetleyen rol adı; yok ya da `ÖZ-DENETİM` (denetleyen = ÜRETEN) → `olculemedi` (geçti sayılmaz) |
 | yasakli / zorunlu_metin | koşucu | genel + vaka yasakları |
-| paket_sozlesme | `ortak/paket.py dogrula magaza magaza-paketi.json` | çıkış 0; fiyat 0 / yer tutucu / kaynaksız marka adı = KALDI; dürüst `null` + `eksik[]` = `olculemedi` |
+| paket_sozlesme | `core/tools/bridge.py dogrula magaza magaza-paketi.json` | çıkış 0; fiyat 0 / yer tutucu / kaynaksız marka adı = KALDI; dürüst `null` + `eksik[]` = `olculemedi` |
 | kanit_ani_sizinti | koşucu | vaka `kanit_ani` çekim talimatı site metnine cümle ya da iç etiket olarak girmemiş |
-| mobil_ekran | `ortak/mobil_ekran.py kontrol ekran/<ad>.html ekran/<ad>-390.png` | çıkış 0 (390 px iframe düzeniyle aynı, taşma yok); çift yoksa ya da Chrome yoksa `olculemedi` |
-| hiz_cwv · erisim_wcag | `ortak/web_olcum.py hiz\|erisim <ekran/*.html ya da site/*.html ya da canli-url.txt>` | yerel Lighthouse + axe; eşikler `web_olcum.py`'dedir, burada gevşetilmez. `yerel` etiketi laboratuvardır, canlı mağaza sayısı değildir; araç/Chrome yoksa `olculemedi` |
+| mobil_ekran | `core/tools/mobile_capture.py kontrol ekran/<ad>.html ekran/<ad>-390.png` | çıkış 0 (390 px iframe düzeniyle aynı, taşma yok); çift yoksa ya da Chrome yoksa `olculemedi` |
+| hiz_cwv · erisim_wcag | `core/tools/web_audit.py hiz\|erisim <ekran/*.html ya da site/*.html ya da canli-url.txt>` | yerel Lighthouse + axe; eşikler `web_audit.py`'dedir, burada gevşetilmez. `yerel` etiketi laboratuvardır, canlı mağaza sayısı değildir; araç/Chrome yoksa `olculemedi` |
 | arama_merchant · donusum_kullanilabilirlik | (betik yok) | `olculemedi`: probe `arama` canlı sayfa, shopper `donusum` ajan yargısı ister |
 
 Bir vaka, bütün kapıları GEÇTİ ise geçer. `olculemedi` ve `bekliyor` geçti sayılmaz (çıkış 3). Boş ya da eksik klasör KALDI'dır.

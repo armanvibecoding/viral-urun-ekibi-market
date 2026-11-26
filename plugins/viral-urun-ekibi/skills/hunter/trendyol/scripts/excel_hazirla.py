@@ -3,12 +3,12 @@
 
 Trendyol avı hazırlayıcısı (0.7.0, YALNIZ SAT): KLASOR/adaylar.tsv (+ marj-sonuc.tsv) → ortak şablonlu Excel (3 sayfa, 10 sütun).
 KLASOR varsayılanı is/firsat/trendyol; çıktı varsayılanı KLASOR/urunler.xlsx.
-Bu betik yalnız iki iş yapar: urunler.tsv hazırlar, sonra ortak/excel_yaz.py'yi alt süreç olarak çağırıp çıkış kodunu aynen döndürür.
+Bu betik yalnız iki iş yapar: urunler.tsv hazırlar, sonra core/tools/excel_writer.py'yi alt süreç olarak çağırıp çıkış kodunu aynen döndürür.
 Kullanıcı sayfası ("Ürünler") YALNIZ SAT satırlarını taşır: karar SAT (ya da boşken on_karar SAT-ADAYI) VE kanıt dosyası (is/firsat/kanit/NN-*.md) var.
 İZLE/ELE/kanıt bekleyen satırlar "Ürünler"e girmez; ham tablo (adaylar.tsv) gizli "Ayrıntı" sayfasında denetim için kalır.
 SAT-KOŞULLU ayrı sınıf değil: eksik/ölçülemeyen ölçütler SAT kartının neden sütununda "Kontrol et: ..." notudur.
 İlgi = "N yorum · puan". Marj çarpanı tr_marj.py'nin marj-sonuc.tsv dosyasından gelir; betik kendi hesaplamaz.
-Çıkış: excel_yaz.py ile aynı (0 TAMAM · 1 veri hatası · 2 kullanım · 3 openpyxl yok).
+Çıkış: excel_writer.py ile aynı (0 TAMAM · 1 veri hatası · 2 kullanım · 3 openpyxl yok).
 """
 import csv
 import datetime
@@ -29,16 +29,16 @@ NEDEN_MAX = 140
 
 
 def excel_yaz_yolu():
-    adaylar = [os.path.join(BURADA, "..", "..", "..", "..", "ortak", "excel_yaz.py"),
-               os.path.join(BURADA, "..", "..", "..", "ekip-bilgi", "references", "excel_yaz.py"),
-               os.path.join(BURADA, "excel_yaz.py")]
+    adaylar = [os.path.join(BURADA, "..", "..", "..", "..", "core", "tools", "excel_writer.py"),
+               os.path.join(BURADA, "..", "..", "..", "ekip-bilgi", "references", "tools", "excel_writer.py"),
+               os.path.join(BURADA, "excel_writer.py")]
     kok = os.environ.get("CLAUDE_PLUGIN_ROOT")
     if kok:
-        adaylar.insert(0, os.path.join(kok, "ortak", "excel_yaz.py"))
+        adaylar.insert(0, os.path.join(kok, "core", "tools", "excel_writer.py"))
     for a in adaylar:
         if os.path.isfile(a):
             return os.path.abspath(a)
-    sys.exit("HATA: ortak/excel_yaz.py bulunamadı")
+    sys.exit("HATA: core/tools/excel_writer.py bulunamadı")
 
 
 def kisalt(s, n=NEDEN_MAX):

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ad sistemi kapısı (0.4.0). Tek kaynak: plugins/viral-urun-ekibi/ortak/ad-haritasi.tsv
+"""Ad sistemi kapısı (0.4.0). Tek kaynak: plugins/viral-urun-ekibi/core/rules/name-map.tsv
 
   python3 scripts/ad_testi.py                 → kapıları koşar (çıkış 0 temiz · 1 hata)
   python3 scripts/ad_testi.py --kendini-sina  → her kapıyı geçici kopyada kırar; kırılmayan kapı yeşil sayılmaz
@@ -8,7 +8,7 @@ Kapılar: a) beceri klasör adı = name = haritadaki yeni ad (alias hariç) · b
 c) beceri ve ajan adları tek havuzda benzersiz · d) `alias=var` eski ad için yalnız SKILL.md içeren alias klasörü;
 `alias=kaldirildi` eski adın klasörü YOK (0.6.0: 0.5.0'da kaldırılacağı duyurulan 8 eski ad silindi) ·
 e) eski kimlikler izinli yerler dışında geçmiyor · f) description "<Kod adı> (" ile başlar ·
-g) birleşen ajanın her modu için ortak/roller/<kod>/<mod>.md var.
+g) birleşen ajanın her modu için core/modes/<kod>/<mod>.md var.
 """
 import os
 import re
@@ -18,7 +18,7 @@ import tempfile
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLUG = os.path.join("plugins", "viral-urun-ekibi")
-HARITA = os.path.join(PLUG, "ortak", "ad-haritasi.tsv")
+HARITA = os.path.join(PLUG, "core", "rules", "name-map.tsv")
 UCUNCU = {"hyperframes", "hyperframes-cli", "hyperframes-registry", "media-use"}
 METIN = (".md", ".py", ".sh", ".js", ".mjs", ".json", ".yml", ".yaml", ".tsv", ".csv", ".txt", ".swift", ".gitattributes")
 ATLA_DIZIN = {".git", "dist", "node_modules", "__pycache__", ".pytest_cache", "licenses"}
@@ -149,7 +149,7 @@ def denetle(kok):
                 s2 = s.replace(YOL_KORU, "\x00").replace('"moduller", "magaza-kurucu"', "\x00")
                 if goreli.endswith("analiz_db_aktar.py") and '"kaynak"' in s:
                     continue
-                if i == 1 and "/ortak/roller/" in "/" + goreli and "(eski:" in s:
+                if i == 1 and "/core/modes/" in "/" + goreli and "(eski:" in s:
                     continue
                 for m in desen.finditer(s2):
                     hata.append("e) eski kimlik '%s': %s:%d" % (m.group(1), goreli, i))
@@ -162,8 +162,8 @@ def denetle(kok):
             modlu.setdefault(r["yeni"], []).append(r["mod"])
     for k, modlar in sorted(modlu.items()):
         for m in modlar:
-            if not os.path.isfile(os.path.join(kok, PLUG, "ortak", "roller", k, m + ".md")):
-                hata.append("g) ortak/roller/%s/%s.md yok" % (k, m))
+            if not os.path.isfile(os.path.join(kok, PLUG, "core", "modes", k, m + ".md")):
+                hata.append("g) core/modes/%s/%s.md yok" % (k, m))
     return hata
 
 
@@ -237,7 +237,7 @@ def kendini_sina():
         lambda t: t + "\nBkz. %s becerisi.\n" % b0["eski"], "e")
     kir("f) description kod adıyla başlamıyor → HATA", os.path.join(agents, a0["yeni"] + ".md"),
         lambda t: re.sub(r"^description: .*$", "description: Başka bir şey.", t, count=1, flags=re.M), "f")
-    modyol = os.path.join(gecici, PLUG, "ortak", "roller", am["yeni"], am["mod"] + ".md")
+    modyol = os.path.join(gecici, PLUG, "core", "modes", am["yeni"], am["mod"] + ".md")
     gizli = modyol + ".gizli"
     if os.path.isfile(modyol):
         os.rename(modyol, gizli)

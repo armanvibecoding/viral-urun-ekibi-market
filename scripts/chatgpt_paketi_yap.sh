@@ -12,17 +12,17 @@
 #   - Mağaza kolu ajanları (dosyada "<!-- kol: magaza -->" işareti) pakete GİRMEZ: işleri builder aşama dosyalarının
 #     içindedir (ChatGPT'de alt ajan yok; 10 mağaza rolü tetik çakışması ve bağlam yükü olurdu).
 #   - builder becerisi DÖNÜŞTÜRÜLMEDEN kopyalanır (kaynağı iki yüzey için yazılmış ve ChatGPT'de koşulmuş; ek not girmez).
-#   - Köprü (ortak/paket.py + ortak/nis-esleme.tsv + ortak/sozlesme/) skills/ekip-bilgi/references/ altına bayt bayt girer;
+#   - Köprü (core/tools/bridge.py + core/knowledge/niche-map.tsv + core/contracts/) skills/ekip-bilgi/references/ altına bayt bayt girer;
 #     .mcp.json girmez (ChatGPT kendi Shopify bağlantısını kullanır).
 #   - Kök plugin.json'a com.openai arayüz bloğu (görünen ad, kısa açıklama, örnek istekler) yazılır.
 #   - skills/cut/scripts/hikaye/ (HyperFrames hikâye hattı) pakete GİRMEZ.
-#   - ortak/ -> skills/ekip-bilgi/references/ (ayrı bilgi skill'i); tools/chatgpt/overlay/ (alt klasörler dahil) -> skills/ekip-bilgi/references/chatgpt/
-#   - Tarifler: ortak/tarifler/ (betik sürümü) pakete GİRMEZ; tools/chatgpt/overlay/tarifler/ (betiksiz: talimat + çıta + 10 maddelik öz-denetim + kanca/sahne/pazar özeti + hazır istemler) girer;
-#     \${CLAUDE_PLUGIN_ROOT}/ortak/tarifler/ yolları betiksiz sürüme çevrilir.
+#   - core/ -> skills/ekip-bilgi/references/ (ayrı bilgi skill'i); tools/chatgpt/overlay/ (alt klasörler dahil) -> skills/ekip-bilgi/references/chatgpt/
+#   - Tarifler: core/playbooks/ (betik sürümü) pakete GİRMEZ; tools/chatgpt/overlay/playbooks/ (betiksiz: talimat + çıta + 10 maddelik öz-denetim + kanca/sahne/pazar özeti + hazır istemler) girer;
+#     \${CLAUDE_PLUGIN_ROOT}/core/playbooks/ yolları betiksiz sürüme çevrilir.
 #   - ${CLAUDE_SKILL_DIR} / ${CLAUDE_PLUGIN_ROOT} -> paket köküne göreli yol; Claude'a özgü terimler nötr dile.
 #   - Kökte plugin.json (agent-plugins şeması) + .claude-plugin/plugin.json (aynı ad/sürüm/açıklama).
-#   - ortak/sozlesme/ (kollar arası arayüz sözleşmesi) ve ortak/ altındaki betik/veri dosyaları (.py, .tsv, .json) dönüştürülmeden,
-#     bayt bayt kopyalanır (terim dönüşümü kodu ve OZET.json özetlerini bozardı).
+#   - core/contracts/ (kollar arası arayüz sözleşmesi) ve core/ altındaki betik/veri dosyaları (.py, .tsv, .json) dönüştürülmeden,
+#     bayt bayt kopyalanır (terim dönüşümü kodu ve summary.json özetlerini bozardı).
 set -e
 KOK="$(cd "$(dirname "$0")/.." && pwd)"
 KAYNAK="$KOK/plugins/viral-urun-ekibi"
@@ -59,9 +59,9 @@ def yaz(p, s):
 # ---------- 1) Metin dönüşümü ----------
 def yol_cevir(s, skill):
     """skill: dosyanın ait olduğu skill adı (CLAUDE_SKILL_DIR için) ya da None."""
-    # Tarifler: betik sürümü pakete girmez; her yol betiksiz ChatGPT sürümüne (tools/chatgpt/overlay/tarifler/) bağlanır.
-    s = s.replace("${CLAUDE_PLUGIN_ROOT}/ortak/tarifler/", "skills/ekip-bilgi/references/chatgpt/tarifler/")
-    s = s.replace("${CLAUDE_PLUGIN_ROOT}/ortak/", "skills/ekip-bilgi/references/")
+    # Tarifler: betik sürümü pakete girmez; her yol betiksiz ChatGPT sürümüne (tools/chatgpt/overlay/playbooks/) bağlanır.
+    s = s.replace("${CLAUDE_PLUGIN_ROOT}/core/playbooks/", "skills/ekip-bilgi/references/chatgpt/playbooks/")
+    s = s.replace("${CLAUDE_PLUGIN_ROOT}/core/", "skills/ekip-bilgi/references/")
     s = s.replace("tools/chatgpt/overlay/", "skills/ekip-bilgi/references/chatgpt/")
     s = s.replace("${CLAUDE_PLUGIN_ROOT}/", "")
     s = s.replace("${CLAUDE_PLUGIN_ROOT}", ".")
@@ -114,14 +114,14 @@ def terim_cevir(s):
 
 # ---------- 2) ChatGPT notları ----------
 GENEL_NOT = """> **ChatGPT'de çalışma notu** (paket dönüştürücüsü ekledi; aşağıdaki adımlar silinmedi, burada nasıl okunacağı yazıyor)
-> 1. **Cevap biçimi:** her mesaj ADHD dostu — ilk satır yapılacak iş, numaralı adımlar, her mesajda durum, liste ≤5, giriş/kapanış nezaketi yok. Tam kurallar: `skills/ekip-bilgi/references/adhd-kurallari.md`.
+> 1. **Cevap biçimi:** her mesaj ADHD dostu — ilk satır yapılacak iş, numaralı adımlar, her mesajda durum, liste ≤5, giriş/kapanış nezaketi yok. Tam kurallar: `skills/ekip-bilgi/references/rules/adhd-style.md`.
 > 2. **Hafıza:** `.ekip/` klasörü yok. `DURUM.md` / `KARARLAR.md` / `DERSLER.md` okunur/yazılır denen her yerde cevabın sonundaki **DURUM bloğunu** kullan (biçim: `skills/captain/SKILL.md`). Kullanıcı eski bir DURUM bloğu yapıştırırsa oradan devam et; bloktaki kararları yeniden sorma.
 > 3. **`is/` dosyaları:** kod yorumlayıcı açıksa orada üret ve indirilebilir dosya olarak ver; kapalıysa içeriği sohbete parça parça yaz.
 > 4. **Yollar** paket köküne göredir (`skills/...`); ortak bilgi `skills/ekip-bilgi/references/` altında. Kod yorumlayıcının paket dosyalarını görüp görmediği **doğrulanmadı**; göremiyorsa kullanıcıdan gereken betiği ya da dosyayı sohbete yüklemesini iste.
 > 5. **Araçlar:** tarayıcı otomasyonu, bilgisayar/telefon kontrolü (iPhone Yansıtma), yerel terminal ve Google Flow otomasyonu burada yok. Bu adımları **kullanıcı yapar** ve sonucu (ekran görüntüsü, sayfa metni, dosya) sohbete yükler. ChatGPT ajan modu web sayfası açabilir ama bu paketle sınanmadı (**doğrulanmadı**). Python betikleri kod yorumlayıcıda koşulabilir; ffmpeg'i kullanmadan önce `ffmpeg -version` ile ölç.
 > 6. **Ekip rolleri:** çekirdek ekipte "ajan" ya da "yardımcı rol" denen üye aynı adlı beceridir (`skills/<ad>/SKILL.md`). Ayrı süreç yok: role aynı sohbette sen geçersin, brief'i kendine yazarsın, çıktıyı yine sınarsın. Mağaza kolu üyeleri (marka, görsel, site, denetim) ayrı beceri DEĞİLDİR: işleri `skills/builder/<aşama>/` dosyalarının içindedir; site denetimini o aşama kendisi uygular.
-> 8. **Tarifler betiksizdir:** `skills/ekip-bilgi/references/chatgpt/tarifler/` — her tarif adım adım talimat, ölçülebilir çıta ve "kendi çıktını 10 maddeyle denetle" listesidir; video tarifleri (01, 02, 03, 10) önce ön-üretim kartı ister (`ozet-kanca-sahne-pazar.md`'deki kanıt numaralarıyla). Hazır görsel/video istemleri: `uretim-istemleri.md`. Betik kapıları yok: denetimi sen maddelerle yaparsın ve ✓/✗ kanıtını yazarsın.
-> 7. **Mağaza ve köprü:** Shopify işlemleri ChatGPT'nin Shopify bağlantısıyla, Çalışma (Work) modunda yapılır. Köprü betiği `skills/ekip-bilgi/references/paket.py` kod yorumlayıcıda koşulur; `is/NN-urun/magaza/` dosyaları sohbete eklenir ya da indirilebilir dosya olarak verilir.
+> 8. **Tarifler betiksizdir:** `skills/ekip-bilgi/references/chatgpt/playbooks/` — her tarif adım adım talimat, ölçülebilir çıta ve "kendi çıktını 10 maddeyle denetle" listesidir; video tarifleri (01, 02, 03, 10) önce ön-üretim kartı ister (`summary-hook-scene-market.md`'deki kanıt numaralarıyla). Hazır görsel/video istemleri: `production-prompts.md`. Betik kapıları yok: denetimi sen maddelerle yaparsın ve ✓/✗ kanıtını yazarsın.
+> 7. **Mağaza ve köprü:** Shopify işlemleri ChatGPT'nin Shopify bağlantısıyla, Çalışma (Work) modunda yapılır. Köprü betiği `skills/ekip-bilgi/references/tools/bridge.py` kod yorumlayıcıda koşulur; `is/NN-urun/magaza/` dosyaları sohbete eklenir ya da indirilebilir dosya olarak verilir.
 """
 
 OZEL = {
@@ -142,17 +142,17 @@ OZEL = {
         "Trendyol kaynağı (`trendyol/AKIS.md`): Trendyol sayfalarını **kullanıcı açar** ve ürün sayfası metnini ya da ekran görüntüsünü yükler (Trendyol düz isteği engeller; tarayıcı otomasyonu burada yok). `trendyol_kontrol.py`, `tr_marj.py` ve `excel_hazirla.py` kod yorumlayıcıda koşulabilir (Excel için openpyxl gerekir).",
         "AliExpress / Trendyol / Amazon / Meta Reklam Kütüphanesi sayfalarını **kullanıcı açar** ve ürün sayfası metnini ya da ekran görüntüsünü yükler (ajan modu sınanmadı). Görmediğin satış sayısını yazma: `doğrulanamadı`.",
         "`firsat_kontrol.py`, `marj_hesap.py`, `ivme_olc.py`, `kirma_testi.py` kod yorumlayıcıda koşulabilir.",
-        "`urun-paketi.json` (mağaza kolunun girdisi) `skills/ekip-bilgi/references/paket.py urun-yaz` ile kod yorumlayıcıda yazılır ve indirilebilir dosya olarak verilir; mağaza işi aynı paketteki `builder` becerisiyle bu dosyadan başlar.",
+        "`urun-paketi.json` (mağaza kolunun girdisi) `skills/ekip-bilgi/references/tools/bridge.py urun-yaz` ile kod yorumlayıcıda yazılır ve indirilebilir dosya olarak verilir; mağaza işi aynı paketteki `builder` becerisiyle bu dosyadan başlar.",
     ],
     "studio": [
         "Başlangıç karelerini ChatGPT'nin görsel üretimiyle bu sohbette üretebilirsin (kullanılabiliyorsa; her kare yine ölçülerek kontrol edilir).",
         "Google Flow klip üretimini **kullanıcı yapar** (kredi harcar → önce onay, tutar DURUM bloğundaki Kararlar satırına). Promptları dosya olarak ver; `chatgpt_indir.js`, `flow_yukle.js` tarayıcı otomasyonu içindir, burada kullanılmaz.",
-        "`magaza-paketi.json` kullanıcı tarafından sohbete eklenir; `skills/ekip-bilgi/references/paket.py magaza-oku <dosya>` kod yorumlayıcıda koşulur, çıkan marka kilidi DURUM bloğunun Kararlar satırına tek satır özetle girer.",
+        "`magaza-paketi.json` kullanıcı tarafından sohbete eklenir; `skills/ekip-bilgi/references/tools/bridge.py magaza-oku <dosya>` kod yorumlayıcıda koşulur, çıkan marka kilidi DURUM bloğunun Kararlar satırına tek satır özetle girer.",
         "TikTok / Meta viral referansı: kullanıcı link ve ekran görüntüsü verir; izlenme sayısı görünmüyorsa `doğrulanamadı`. `senaryo_kontrol.py`, `prompt_uret.py`, `kare_hazirla.py`, `malzeme_kontrol.py` kod yorumlayıcıda koşulabilir.",
     ],
     "cut": [
         "Kurgu kod yorumlayıcıda ffmpeg ile yapılır; kullanıcı klipleri sohbete yükler. Daha önceki bir ölçümde kod ortamında ffmpeg 7.x vardı, moviepy yoktu (`skills/ekip-bilgi/references/chatgpt/cut.md`) — yine de `ffmpeg -version` ile ölç.",
-        "`video-paketi.json`: `skills/ekip-bilgi/references/paket.py video-yaz <teslim klasörü>` kod yorumlayıcıda; indirilebilir dosya olarak verilir (mağaza koluna geri dönüş: `builder` › `shopify-kurulum`).",
+        "`video-paketi.json`: `skills/ekip-bilgi/references/tools/bridge.py video-yaz <teslim klasörü>` kod yorumlayıcıda; indirilebilir dosya olarak verilir (mağaza koluna geri dönüş: `builder` › `shopify-kurulum`).",
         "Müzik indirme (Pixabay `curl`) burada yok: kullanıcı müziği indirir ve yükler. Sesi dinleyemezsin: kullanıcı videoyu bir kez sesli izler.",
         "**Aşama 8b (HyperFrames hareketli katman) ChatGPT'de çalışmaz** (yerel Node + Chrome + CLI). Burada: yazıyı `hizli_kurgu.py` ile göm ve hareketli katman planını yaz (hangi saniyede hangi öğe: kinetik yazı, geçiş, sayaç, UI kartı). Render, eklentinin yerel kurulumunda (Node + Chrome olan bilgisayar) yapılır; bunu teslim raporunda \"hareketli katman yok\" diye belirt.",
     ],
@@ -170,7 +170,7 @@ OZEL = {
         "`senaryo_kontrol.py` kod yorumlayıcıda koşulur; çıkış 0 olmadan senaryo teslim edilmez.",
     ],
     "decoder": [
-        "Kreatif notları kullanıcı yükler; yoksa `skills/ekip-bilgi/references/bilgi/kreatif-notlar.md` kaynak alınır.",
+        "Kreatif notları kullanıcı yükler; yoksa `skills/ekip-bilgi/references/knowledge/creative-notes.md` kaynak alınır.",
     ],
     "fixer": [
         "Jüri hükmü ve `kapi.py` çıktısı sohbette yoksa kök neden yazma; önce onları iste.",
@@ -187,8 +187,8 @@ ROL_NOTU = """> **Rol becerisi.** Bu üye ayrı bir ajan değildir: ekip lideri 
 """
 
 LIDER_BASI = """> **Her mesajda geçerli (eski oturum kancasının işi).**
-> - **Cevap biçimi (ADHD dostu, kullanıcı "normal mod" diyene kadar):** ilk satır yapılacak iş · çok adımlı iş numaralı liste · her mesajda durum ("5 adımdan 3'ü bitti, sıradaki: …") · süre somut · biten iş dosya adıyla görünür · liste ≤5 öğe · giriş/özet tekrarı/"umarım yardımcı olur" yok · hata düz tonla: sebep + düzeltme · tek somut sonraki adımla bitir. Tam kurallar: `skills/ekip-bilgi/references/adhd-kurallari.md`.
-> - **Bilgi:** ürün/viral/video sorularında önce `skills/ekip-bilgi/references/bilgi/README.md` (hangi soruda hangi dosya), `viral-dna.md`, `marka-skoru.md`.
+> - **Cevap biçimi (ADHD dostu, kullanıcı "normal mod" diyene kadar):** ilk satır yapılacak iş · çok adımlı iş numaralı liste · her mesajda durum ("5 adımdan 3'ü bitti, sıradaki: …") · süre somut · biten iş dosya adıyla görünür · liste ≤5 öğe · giriş/özet tekrarı/"umarım yardımcı olur" yok · hata düz tonla: sebep + düzeltme · tek somut sonraki adımla bitir. Tam kurallar: `skills/ekip-bilgi/references/rules/adhd-style.md`.
+> - **Bilgi:** ürün/viral/video sorularında önce `skills/ekip-bilgi/references/knowledge/README.md` (hangi soruda hangi dosya), `knowledge/viral-dna.md`, `knowledge/brand-score.md`.
 > - **Hafıza = DURUM bloğu.** Sohbetler birbirini görmez; HER cevabın sonuna şu bloğu koy (≤10 satır):
 >
 > ```
@@ -318,18 +318,18 @@ shutil.rmtree(os.path.join(skills_h, "cut", "scripts", "hikaye"), ignore_errors=
 
 # ---------- 5) Ortak bilgi -> ekip-bilgi skill'i ----------
 bilgi_h = os.path.join(skills_h, "ekip-bilgi")
-for kok, dirs, files in os.walk(os.path.join(kaynak, "ortak")):
-    # ortak/roller/ (mağaza rol mod dosyaları) ChatGPT paketine girmez: mağaza ajanları da girmiyor.
-    # ortak/tarifler/ (betik sürümü) de girmez: ChatGPT'ye tools/chatgpt/overlay/tarifler/ (betiksiz) gider.
-    dirs[:] = sorted(d for d in dirs if d not in ATLA_AD and not (d in ("roller", "tarifler") and os.path.samefile(kok, os.path.join(kaynak, "ortak"))))
+for kok, dirs, files in os.walk(os.path.join(kaynak, "core")):
+    # core/modes/ (mağaza rol mod dosyaları) ChatGPT paketine girmez: mağaza ajanları da girmiyor.
+    # core/playbooks/ (betik sürümü) de girmez: ChatGPT'ye tools/chatgpt/overlay/playbooks/ (betiksiz) gider.
+    dirs[:] = sorted(d for d in dirs if d not in ATLA_AD and not (d in ("modes", "playbooks") and os.path.samefile(kok, os.path.join(kaynak, "core"))))
     for f in sorted(files):
         if f in ATLA_AD or f.endswith("_test.py"):
             continue
         kp = os.path.join(kok, f)
-        hp = os.path.join(bilgi_h, "references", os.path.relpath(kp, os.path.join(kaynak, "ortak")))
-        if "sozlesme" in os.path.relpath(kok, os.path.join(kaynak, "ortak")).replace(os.sep, "/").split("/") \
+        hp = os.path.join(bilgi_h, "references", os.path.relpath(kp, os.path.join(kaynak, "core")))
+        if "contracts" in os.path.relpath(kok, os.path.join(kaynak, "core")).replace(os.sep, "/").split("/") \
                 or f.endswith((".py", ".tsv", ".json")):
-            # Sözleşme kaynağıyla bayt bayt aynı kalır (OZET.json); betik/veri dosyasına terim dönüşümü yapılmaz.
+            # Sözleşme kaynağıyla bayt bayt aynı kalır (summary.json); betik/veri dosyasına terim dönüşümü yapılmaz.
             os.makedirs(os.path.dirname(hp), exist_ok=True)
             with open(kp, "rb") as g, open(hp, "wb") as h:
                 h.write(g.read().replace(b"\r\n", b"\n"))
@@ -359,23 +359,23 @@ Diğer ekip becerilerinin ortak kaynağı. Cevap vermeden önce ilgili dosyada a
 sayıyı ve linki dosyada nasılsa öyle aktar, dosyada yoksa "kayıtta yok" de. Genel bilgiyle doldurduğun yeri "tahmin" diye işaretle.
 
 ## Hangi soruda hangi dosya
-Tam tablo: `references/bilgi/README.md`. Kısa yol:
+Tam tablo: `references/knowledge/README.md`. Kısa yol:
 
 | Soru | Dosya |
 |---|---|
-| Viral olur mu? Kapılar, 7 ölçüt, mekanizmalar | `references/viral-dna.md` |
-| Hesap örnek alınacak marka mı? | `references/marka-skoru.md` |
-| Benzer ürün, kategori, izlenme | `references/bilgi/urun-katalogu.md` |
-| Hangi kanca/sahne tuttu | `references/bilgi/kreatif-notlar.md` |
-| Daha önce incelendi mi, neden elendi | `references/bilgi/firsat-gecmisi.md`, `references/bilgi/dersler.md` |
-| 30 video planı örnekleri | `references/bilgi/uretim-deneyimi.md` |
-| Terimler | `references/sozluk.md` |
-| Cevap biçimi | `references/adhd-kurallari.md` |
+| Viral olur mu? Kapılar, 7 ölçüt, mekanizmalar | `references/knowledge/viral-dna.md` |
+| Hesap örnek alınacak marka mı? | `references/knowledge/brand-score.md` |
+| Benzer ürün, kategori, izlenme | `references/knowledge/product-catalog.md` |
+| Hangi kanca/sahne tuttu | `references/knowledge/creative-notes.md` |
+| Daha önce incelendi mi, neden elendi | `references/knowledge/opportunity-history.md`, `references/knowledge/lessons.md` |
+| 30 video planı örnekleri | `references/knowledge/production-notes.md` |
+| Terimler | `references/rules/glossary.md` |
+| Cevap biçimi | `references/rules/adhd-style.md` |
 | ChatGPT'de tek parça iş akışı metinleri | `references/chatgpt/` |
-| Kollar arası dosya alışverişi (`urun-paketi.json`, `magaza-paketi.json`, `video-paketi.json`) | `references/sozlesme/arayuz-sozlesmesi.md`, betik `references/paket.py` |
+| Kollar arası dosya alışverişi (`urun-paketi.json`, `magaza-paketi.json`, `video-paketi.json`) | `references/contracts/interface-contract.md`, betik `references/tools/bridge.py` |
 
 ## Okuma kuralları
-- Kod numaraları kanıt izidir: `S063` ürün = `kreatif-notlar.md` içinde **063** notu.
+- Kod numaraları kanıt izidir: `S063` ürün = `creative-notes.md` içinde **063** notu.
 - Sayılar gözlem anındaki değerlerdir; karar öncesi yeniden açılır.
 - Bu dosyalarda kullanıcı verisi yoktur; kullanıcının kendi işi DURUM bloğunda ve ürettiğin dosyalarda tutulur.
 """)
@@ -446,10 +446,10 @@ for ad in HAM & set(skill_adlari):
 sizan = [a for a in magaza_ajan if os.path.isdir(os.path.join(skills_h, a))]
 if sizan:
     raise SystemExit("HATA: mağaza kolu ajanı beceriye dönüşmüş: " + ", ".join(sizan))
-for zorunlu in ("paket.py", "nis-esleme.tsv", "sozlesme/paket_dogrula.py", "sozlesme/OZET.json"):
+for zorunlu in ("tools/bridge.py", "knowledge/niche-map.tsv", "contracts/package_validate.py", "contracts/summary.json"):
     if not os.path.exists(os.path.join(bilgi_h, "references", *zorunlu.split("/"))):
         raise SystemExit("HATA: köprü dosyası pakette yok: skills/ekip-bilgi/references/" + zorunlu)
-print("beceri: %d (%d iş akışı + %d rol + ekip-bilgi) · mağaza kolu ajanı pakete girmedi: %d · köprü: skills/ekip-bilgi/references/paket.py + sozlesme/"
+print("beceri: %d (%d iş akışı + %d rol + ekip-bilgi) · mağaza kolu ajanı pakete girmedi: %d · köprü: skills/ekip-bilgi/references/tools/bridge.py + contracts/"
       % (len(tum_beceri) + 1, len(skill_adlari), len(ajanlar), len(magaza_ajan)))
 PY
 

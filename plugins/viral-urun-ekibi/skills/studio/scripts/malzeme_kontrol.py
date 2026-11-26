@@ -2,7 +2,7 @@
 """Malzeme yeterliliği kapısı: video planı × klip planı × kredi tavanı. Kredi onayından ÖNCE koşar.
 
 Neden: 30'luk seride özne (araç) başına 5 klip vardı; aynı aracın 3. videosu her araçta "kopya" diye
-eleştiriden geçmedi ve tavan dolduğu için kurtarılamadı (dersler.md H/78, SKILL.md "Flow ve kredi").
+eleştiriden geçmedi ve tavan dolduğu için kurtarılamadı (lessons.md H/78, SKILL.md "Flow ve kredi").
 
 Kurallar (özne = araç/sahne; V = o öznenin video sayısı):
  1) klip:   K >= 5 + 3*(V-2)  (en az 5)  -> 2 video 5 klip, 3 video 8 klip, 4 video 11 klip

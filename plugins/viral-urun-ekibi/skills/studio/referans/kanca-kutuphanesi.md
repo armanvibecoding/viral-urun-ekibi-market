@@ -66,7 +66,7 @@ Uygun ürün: şaka, oyuncak gibi yetişkin ürünü, gag.
 ### K7. POV sorun anı — KURAL (5)
 Kanıt: "POV: A fan made for sleepers who get hot ❄️😴" [053] · "POV: you have a torn ACL 😱" [059] · "POV: No partner. No wall 🎾" [092] ·
 "POV: 15 hours on the plane and I never moved once 😮‍💨✈️" [099] · "POV: You have back pain and sciatica 👀😌" [109]
-⚠️ 059 ve 109 izleyicinin **sağlık durumunu** söylüyor → reklamda Meta kişisel özellik kuralı (PLT-01, `ortak/kurallar.md`): reklam reddi riski uyarı olarak yazılır. Organikte kullanılabilir; sağlık dili yasak değil (IDD-01, bilgi notu).
+⚠️ 059 ve 109 izleyicinin **sağlık durumunu** söylüyor → reklamda Meta kişisel özellik kuralı (PLT-01, `core/rules/guardrails.md`): reklam reddi riski uyarı olarak yazılır. Organikte kullanılabilir; sağlık dili yasak değil (IDD-01, bilgi notu).
 Güvenli şablon (durum, teşhis değil): `POV: [uzun süre] on the [yer] and I never [sorun] once` [099] · `POV: No [engel]. No [engel]` [092] · `POV: A [ürün] made for [davranış] who [durum]` [053]
 
 ### K8. POV keşif — KURAL (5)
@@ -150,7 +150,7 @@ Kaynak: ABD'li, 602 B takipçili, pazarlama/kanca anlatan giyim markası kurucus
 Kanca dışındaki yazı kartları da bu kurallara uyar (yazı başına ≤ 5 kelime, `cut` biçim kuralları ayrıca).
 - **Her kart bir iş yapar:** merak (açık döngü), ikna (itiraz/arzu cevabı), kimlik (izleyici kendini görür) ya da işlev imâsı.
   Düz bilgi kartı (ölçü, ağırlık, renk, malzeme, "USB rechargeable") en çok 1 tane ve bir ikna cümlesine bağlı.
-- Fiyat: ICE-01 (`ortak/kurallar.md`). Ad+fiyat kartı yerine kapanışta merak/CTA.
+- Fiyat: ICE-01 (`core/rules/guardrails.md`). Ad+fiyat kartı yerine kapanışta merak/CTA.
 - Kalıplar (milyon kancalarından türetilmiş; GÖZLEM — kendi kartında kanıt yok, ölçülecek):
   | İş | Kalıp | Kaynak aile |
   |---|---|---|

@@ -11,7 +11,7 @@ Kopyala → `is/NN/kurgu/KURALLAR.md`, `<…>` alanlarını doldur, uymayan sat�
 # KURALLAR — <ürün> · seri <ad/tarih>
 İmza: ön-üretim <ELESTIRI-onuretim dosyası> · <YYYY-AA-GG>
 İzleyici: <kart.md sektör satırı, ör. soğuk ABD araç-modifiye izleyicisi> · pazar: <ABD/TR>
-Ağır kusurlar: ${CLAUDE_PLUGIN_ROOT}/skills/cut/referans/agir-kusurlar.md · kalıcı kurallar: ${CLAUDE_PLUGIN_ROOT}/ortak/kurallar.md
+Ağır kusurlar: ${CLAUDE_PLUGIN_ROOT}/skills/cut/referans/agir-kusurlar.md · kalıcı kurallar: ${CLAUDE_PLUGIN_ROOT}/core/rules/guardrails.md
 
 | # | Alan | Kural | Eşik (ölçülebilir) | Nasıl ölçülür |
 |---|---|---|---|---|

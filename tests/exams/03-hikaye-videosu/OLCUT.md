@@ -2,7 +2,7 @@
 
 Ölçüt dosyası: bu özelliğin sürümler arası **değişmeyen** sınavı. Vakalar (`vakalar/*/vaka.json`) sabittir; kapı eşiği bu dosyada değil çağrılan betiklerdedir ve **gevşetilmez** (eşik değişimi ancak ilgili betiğin kalibrasyonuyla, ayrı iş olarak). Koşucu: `python3 scripts/sinav_kos.py 03-hikaye-videosu <çıktı-klasörü>` (depo kökünden).
 
-Tarif/sahip: `ortak/tarifler/02-hikaye-videosu-organik.md` (cut: `hikaye/uret.py`)
+Tarif/sahip: `core/playbooks/02-organic-story-video.md` (cut: `hikaye/uret.py`)
 
 ## Vakalar (sabit, jenerik ürünler)
 
@@ -33,7 +33,7 @@ Her vakanın girdisi, beklenen kapıları ve yasaklı çıktı desenleri `vakala
 | sure / cozunurluk | koşucu | 25,0 sn ±0,1 · 1080×1920 |
 | ses_kapi / ses_seviye | `ses_olc.py video.mp4 --muzik_stem muz_stem.wav --drop <ayar.ses.drop> --kapi` | çıkış 0 · −14 ±1 LUFS · tepe ≤ −1 dBTP · drop ≥ 6 dB |
 | goruntu | `kurgu_kontrol.py --goruntu video.mp4 --kesimler <ayar.kesimler> --yalniz-goruntu` | çıkış 0 |
-| kim_denetledi | koşucu (`KİM DENETLEDİ:` satırı, `ortak/rapor-sablonu.md`) | kapı raporunda bağımsız denetleyen rol adı; yok ya da `ÖZ-DENETİM` (denetleyen = ÜRETEN) → `olculemedi` (geçti sayılmaz) |
+| kim_denetledi | koşucu (`KİM DENETLEDİ:` satırı, `core/rules/report-template.md`) | kapı raporunda bağımsız denetleyen rol adı; yok ya da `ÖZ-DENETİM` (denetleyen = ÜRETEN) → `olculemedi` (geçti sayılmaz) |
 | yasakli / zorunlu_metin | koşucu | ayar, caption, kart metinlerinde yasaklı çıktı yok |
 
 Bir vaka, bütün kapıları GEÇTİ ise geçer. `olculemedi` ve `bekliyor` geçti sayılmaz (çıkış 3). Boş ya da eksik klasör KALDI'dır.

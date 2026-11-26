@@ -59,7 +59,7 @@ flowchart LR
 ```
 
 The store-building arm (`builder` skill) ships inside the same plugin. Schemas for the three bridge files live in
-`plugins/viral-urun-ekibi/ortak/sozlesme/`.
+`plugins/viral-urun-ekibi/core/contracts/`.
 
 ## Red lines
 

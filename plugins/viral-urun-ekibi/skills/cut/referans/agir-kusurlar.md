@@ -7,7 +7,7 @@ Puan cetveli kaldırıldı: zevki kör jüri (bir sayfalık kendi rubriği), öl
 |---|---|
 | Müzik girişi kuralı ihlali (SES-01) | `ses_olc.py --kapi` çıkış 3 (`kapi.py` `ses@V`) |
 | Organik videoda ekranda fiyat (ICE-01) | `senaryo_kontrol.py` kural 10; teslimde panoda yazı taraması |
-| Uydurma veri: fiyat, yasallık, su geçirmezlik, "herkes soruyor", kurulum süresi, sahte yorum/sayı (IDD-02) | `paket.py iddia-kontrol` (`kapi.py` `iddia@V`); mağaza paketi yoksa direktör yazıları tek tek okur |
+| Uydurma veri: fiyat, yasallık, su geçirmezlik, "herkes soruyor", kurulum süresi, sahte yorum/sayı (IDD-02) | `bridge.py iddia-kontrol` (`kapi.py` `iddia@V`); mağaza paketi yoksa direktör yazıları tek tek okur |
 | Seçilen ≠ görünen: dokunulan içerik sonraki planda görünmüyor ya da başka içerik çıkıyor | `kurgu_kontrol.py` `telefon` kuralı (sektör eki) |
 | Ürün, el ya da yüz ≥ 0,5 sn boyunca biçim değiştiriyor ya da eriyor | `klip_qc.py` + 4 kare/sn pano; kör jüri `gercek` alanı |
 | Render hatası: kesim dışı renk sıçraması, son saniyelerde gürültü | `kurgu_kontrol.py --goruntu` çıkış 3 (`kapi.py` `goruntu@V`) |

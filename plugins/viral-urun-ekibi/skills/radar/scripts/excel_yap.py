@@ -2,11 +2,11 @@
 """excel_yap.py [PROJE_KLASORU] [CIKTI.xlsx] [--md urunler.md]
 
 Radar hazırlayıcısı (0.4.0): is/kesfet/urunler.md → ortak şablonlu Excel (3 sayfa, 10 sütun).
-Bu betik yalnız iki iş yapar: urunler.tsv hazırlar, sonra ortak/excel_yaz.py'yi alt süreç olarak çağırıp çıkış kodunu aynen döndürür.
+Bu betik yalnız iki iş yapar: urunler.tsv hazırlar, sonra core/tools/excel_writer.py'yi alt süreç olarak çağırıp çıkış kodunu aynen döndürür.
 Karar eşlemesi: AL ve AL (sezonluk) → SAT (sezonluk notu Neden'in başına) · YEDEK → İZLE · ELE → ELE.
 İlgi = izlenme. Tarih = urunler.md'nin son değişiklik günü (satırlarda okuma tarihi tutulmuyor).
 Marka Skorları, Rakip & Notlar ve Özet sayfaları Excel'e girmez; marka-skorlari.md ve rakipler.md dosyalarında durur.
-Çıkış: excel_yaz.py ile aynı (0 TAMAM · 1 veri hatası · 2 kullanım · 3 openpyxl yok).
+Çıkış: excel_writer.py ile aynı (0 TAMAM · 1 veri hatası · 2 kullanım · 3 openpyxl yok).
 """
 import datetime
 import os
@@ -22,16 +22,16 @@ NEDEN_MAX = 140
 
 
 def excel_yaz_yolu():
-    adaylar = [os.path.join(BURADA, "..", "..", "..", "ortak", "excel_yaz.py"),
-               os.path.join(BURADA, "..", "..", "ekip-bilgi", "references", "excel_yaz.py"),
-               os.path.join(BURADA, "excel_yaz.py")]
+    adaylar = [os.path.join(BURADA, "..", "..", "..", "core", "tools", "excel_writer.py"),
+               os.path.join(BURADA, "..", "..", "ekip-bilgi", "references", "tools", "excel_writer.py"),
+               os.path.join(BURADA, "excel_writer.py")]
     kok = os.environ.get("CLAUDE_PLUGIN_ROOT")
     if kok:
-        adaylar.insert(0, os.path.join(kok, "ortak", "excel_yaz.py"))
+        adaylar.insert(0, os.path.join(kok, "core", "tools", "excel_writer.py"))
     for a in adaylar:
         if os.path.isfile(a):
             return os.path.abspath(a)
-    sys.exit("HATA: ortak/excel_yaz.py bulunamadı")
+    sys.exit("HATA: core/tools/excel_writer.py bulunamadı")
 
 
 def kisalt(s, n=NEDEN_MAX):

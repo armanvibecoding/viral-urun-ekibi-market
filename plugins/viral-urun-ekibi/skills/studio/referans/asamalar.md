@@ -28,7 +28,7 @@ kareler ve ölçüm, ön-üretim hükmü (kör jüri + `kapi.py kredi`), tavan i
 Yeni soru yalnız: tavan aşılacaksa, giriş/ödeme ekranında, ön-üretim eleştirisi eşiği 2 turda geçilemezse.
 
 **Mağaza paketi (mağaza kolu mağazayı kurduysa):** `is/NN/magaza/magaza-paketi.json` →
-`python3 "<eklenti kökü>/ortak/paket.py" magaza-oku is/NN/magaza/magaza-paketi.json --cikti-dizin is/NN/kurgu` →
+`python3 "<eklenti kökü>/core/tools/bridge.py" magaza-oku is/NN/magaza/magaza-paketi.json --cikti-dizin is/NN/kurgu` →
 `is/NN/magaza/marka-kilidi.md` (+ `is/NN/kurgu/video-ayar.json`, `onayli-iddialar.txt`). Kilit varken:
 1. Pazar, ürün linki ve fiyat sorulmaz; kilitten alınır (pazar yine KARARLAR.md'ye yazılır).
 2. Kilitteki G0 temiz ürün karesi `is/NN/referans/`a kopyalanır (dosyayı kullanıcı verir) ve ürün referansıdır.
@@ -37,7 +37,7 @@ Yeni soru yalnız: tavan aşılacaksa, giriş/ödeme ekranında, ön-üretim ele
    renk başlangıç karesi ve son kare promptlarına girer. Ailenin TTF'si varsa `kurgu.py --font <ttf>`; yoksa varsayılan font
    kalır ve teslim raporuna "marka fontu uygulanmadı" yazılır.
 5. CTA ve caption linki kilitteki linktir; `utm_source` yayın kanalına göre yazılır.
-Kilit yoksa akış aynen sürer. Dosya biçimi: `<eklenti kökü>/ortak/sozlesme/arayuz-sozlesmesi.md`.
+Kilit yoksa akış aynen sürer. Dosya biçimi: `<eklenti kökü>/core/contracts/interface-contract.md`.
 
 ## Aşama 1 — Araştırma + ürün kartı + kilit
 - Web: ne işe yarar, kim alır / kime hediye alınır, benzer viral videolar ne gösteriyor. Viral videodaki ürün bizimkiyle

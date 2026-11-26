@@ -8,7 +8,7 @@ satis_tl_min	sayi	399			varsayilan	2026-11-23	eklenti varsayılanı: SAT için e
 meta_reklam	aralik	<=3	4-10	diger	varsayim	2026-11-23	Hunter kuralı
 basabas_roas	marka-payi	pay>=1.2	1.0-1.19	diger	varsayilan	2026-11-25	ROAS markaya özeldir; pay = marka_roas / başabaş ROAS (1,2 payı varsayım); marka_roas yoksa dogrulanamadi
 seffaflik	aralik	0-1	2	3	varsayim	2026-11-23	varsayım (fiyat şeffaflığı puanı)
-viral_db	kategori	yok|aile-var	dogrulanamadi	ayni-urun-viral	varsayim	2026-11-23	ortak/sozluk.md Zaten viral; 2026-11-25: dogrulanamadi/boş ENGEL DEĞİL (SAT kartı notu), yalnız ayni-urun-viral ELE
+viral_db	kategori	yok|aile-var	dogrulanamadi	ayni-urun-viral	varsayim	2026-11-23	core/rules/glossary.md Zaten viral; 2026-11-25: dogrulanamadi/boş ENGEL DEĞİL (SAT kartı notu), yalnız ayni-urun-viral ELE
 kota_arama_gunluk	sayi	100			varsayim	2026-11-24	üst güvenlik sınırı, kota değil; hedef "N SAT bulana kadar" (varsayılan N=5): asıl durma ölçütü engel sinyali (429/403/captcha/art arda 3 boş sayfa); önceki 15 AliExpress'ten kopyaydı ve kullanıcıyı 25/25'te durdurdu
 kota_urun_gunluk	sayi	300			varsayim	2026-11-24	üst güvenlik sınırı (ölçülmedi); önceki 40 AliExpress'ten kopyaydı
 kota_bekleme_sn	sayi	15			varsayim	2026-11-23	aynı

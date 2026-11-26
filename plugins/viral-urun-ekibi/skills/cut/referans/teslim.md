@@ -10,7 +10,7 @@
 - 4–5 hashtag (genel + ürüne özgü karışık).
 - Sonda: TR `🎥 Yapay zekâ ile üretildi` · yurt dışı `🎥 Made with AI`. Platformun AI etiketini aç (Meta, üçüncü taraf
   araçla yapılan videoya etiketi kendisi koymayabilir). AI insan görünüyorsa ibare videonun içinde de olsun (TR).
-- Fiyat: ICE-01 (`ortak/kurallar.md`). Reklam
+- Fiyat: ICE-01 (`core/rules/guardrails.md`). Reklam
   kreatifinde ekranda fiyat pazar kartı kararıyla (TR fiyat kancası GÖZLEM). İndirim/stok/yorum uydurma.
 
 ## DM otomasyonu notu (kullanıcıya)
@@ -23,7 +23,7 @@ kancalarla seri yap. Hiçbiri tutmazsa kancayı değil **görüntüyü** (şablo
 Eşikler ve 10 varyasyonluk test planı: `<eklenti kökü>/skills/studio/referans/olcum-ve-test-plani.md`.
 
 ## Mağaza koluna geri dönüş: `magaza/video-paketi.json` (mağaza kolu mağazayı kurduysa)
-`python3 "<eklenti kökü>/ortak/paket.py" video-yaz is/NN/teslim --cikti is/NN/magaza/video-paketi.json [--pdp VNN] [--hero VNN] --dil <tr|en|yok>`
+`python3 "<eklenti kökü>/core/tools/bridge.py" video-yaz is/NN/teslim --cikti is/NN/magaza/video-paketi.json [--pdp VNN] [--hero VNN] --dil <tr|en|yok>`
 teslim klasöründeki her MP4'ü ölçer (ölçü, süre), `video-paketi.json` yazar ve `is/NN/magaza/` altındaki `urun-paketi.json` +
 `magaza-paketi.json` ile zincir kontrolü yapar (para birimi, altyazı dili). Çıkış 0 olmadan dosya teslim edilmez.
 - Varsayılan kullanım `reklam`: mağaza kolu bunları mağazaya YÜKLEMEZ.
@@ -31,7 +31,7 @@ teslim klasöründeki her MP4'ü ölçer (ölçü, süre), `video-paketi.json` y
   son sıralarına girer; ilk görselin (yazısız ürün karesi) yerini almaz.
 - `--hero VNN`: ana sayfa üst bölümü için. Hangi videonun mağazaya gireceğine kullanıcı karar verir (KARARLAR.md).
 - `--dil`: ekran yazısının dili; yazısız videoda `yok`.
-Lider `video-paketi.json` ve işaretli MP4'leri mağaza koluna (`builder` › `shopify-kurulum`, `paket.py video-sec`) verir.
+Lider `video-paketi.json` ve işaretli MP4'leri mağaza koluna (`builder` › `shopify-kurulum`, `bridge.py video-sec`) verir.
 
 ## Teslim raporu (≤ 6 satır)
 Dosya yolları · süre/çözünürlük/LUFS (betik satırı) · kırpılan/yeniden üretilen klipler (saniyesiyle) · harcanan kredi ·

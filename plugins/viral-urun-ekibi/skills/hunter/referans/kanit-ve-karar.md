@@ -59,11 +59,11 @@ UYARI satırları (doğrulanmamış oran) "Bulunamayan veri"ye aynen yazılır.
 ```
 Bulunamayan veri "bulunamadı/doğrulanamadı" yazılır, tahminle doldurulmaz.
 
-**Kullanıcı kartı (kurucu kararı 2026-11-26; `ortak/kanit_kart.py`):** ilk iki satır zorunludur. `Neden güçlü` etiket değil açıklamadır ("SAT", "güçlü ürün" yazılmaz; ölçülmüş bir şey söyler). `Google viral` için Google'da EN AZ iki sorgu yapılır (ürün adı + "viral"/"tiktok"; pazarın dilinde) ve sonuç yazılır: `yok` = aynı ürünün viral olduğuna dair iz yok · `aile` = benzer ürün viral olmuş (talep işareti, kanıt linki şart) · `var` = AYNI ürün bu pazarda daha önce viral olmuş (kanıt linki şart) → ELE. Google açılamadıysa satır yazılmaz: ürün kullanıcıya gitmez ("kontrol bekliyor").
+**Kullanıcı kartı (kurucu kararı 2026-11-26; `core/tools/evidence_card.py`):** ilk iki satır zorunludur. `Neden güçlü` etiket değil açıklamadır ("SAT", "güçlü ürün" yazılmaz; ölçülmüş bir şey söyler). `Google viral` için Google'da EN AZ iki sorgu yapılır (ürün adı + "viral"/"tiktok"; pazarın dilinde) ve sonuç yazılır: `yok` = aynı ürünün viral olduğuna dair iz yok · `aile` = benzer ürün viral olmuş (talep işareti, kanıt linki şart) · `var` = AYNI ürün bu pazarda daha önce viral olmuş (kanıt linki şart) → ELE. Google açılamadıysa satır yazılmaz: ürün kullanıcıya gitmez ("kontrol bekliyor").
 
 ## 4. Sınama (ajan çıktısı kabulünden önce, zorunlu)
 1. `python3 "<beceri klasörü>/scripts/firsat_kontrol.py" sinama is/firsat/adaylar.md` → rastgele 3 satır.
 2. Üçünün ürün sayfasını aç: satış, normal fiyat, ürün kimliği (benzer ≠ aynı) tutuyor mu?
-3. Desen iddiası varsa (akraba not no): `ortak/viral-dna.md`'de o not o mekanizmada geçiyor mu?
+3. Desen iddiası varsa (akraba not no): `core/knowledge/viral-dna.md`'de o not o mekanizmada geçiyor mu?
 4. Biri tutmazsa tablonun tamamı "şüpheli" → ajan bulguyla tekrar çağrılır; hata türü `.ekip/DERSLER.md`'ye yazılır.
    Aynı hata türü 2. kez görülürse ajan talimatındaki yanlış yönlendiren cümle değiştirilir (kural eklemek yetmez).

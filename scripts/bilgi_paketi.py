@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""analiz.db -> plugins/viral-urun-ekibi/ortak/bilgi/viral-urunler.tsv (SANSÜRLÜ, deterministik).
+"""analiz.db -> plugins/viral-urun-ekibi/core/knowledge/viral-products.tsv (SANSÜRLÜ, deterministik).
 
 Kullanım: python3 scripts/bilgi_paketi.py <analiz.db> [--cikti DOSYA]
 
@@ -15,8 +15,8 @@ import sys
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EKLENTI = os.path.join(KOK, "plugins", "viral-urun-ekibi")
-VARSAYILAN_CIKTI = os.path.join(EKLENTI, "ortak", "bilgi", "viral-urunler.tsv")
-KATALOG = os.path.join(EKLENTI, "ortak", "bilgi", "urun-katalogu.md")
+VARSAYILAN_CIKTI = os.path.join(EKLENTI, "core", "knowledge", "viral-products.tsv")
+KATALOG = os.path.join(EKLENTI, "core", "knowledge", "product-catalog.md")
 
 SUTUNLAR = ["urun_id", "ad_jenerik", "aile", "nis", "pazarlar", "video_sayisi", "hesap_sayisi", "viral_hesap_sayisi",
             "en_yuksek_izlenme", "toplam_izlenme", "medyan_izlenme_takipci", "ilk_gorulme", "son_gorulme", "hukum",
@@ -38,7 +38,7 @@ def fold(s):
 
 
 def katalog_marka_jetonlari():
-    """urun-katalogu.md son sütunundaki @hesap ve alan adı gövdelerinden marka benzeri jetonlar (>=5 harf)."""
+    """product-catalog.md son sütunundaki @hesap ve alan adı gövdelerinden marka benzeri jetonlar (>=5 harf)."""
     jetonlar = set()
     if not os.path.isfile(KATALOG):
         return jetonlar

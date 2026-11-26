@@ -14,7 +14,7 @@ Bu proje gönüllü olarak sürdürülüyor, süreler hedeftir, garanti değildi
 
 ## Kapsam
 Kapsam içinde:
-- eklentideki betikler (`plugins/viral-urun-ekibi/**/scripts`, `ortak/paket.py`, `scripts/`),
+- eklentideki betikler (`plugins/viral-urun-ekibi/**/scripts`, `core/tools/bridge.py`, `scripts/`),
 - oturum kancası `hooks/durum-yukle.sh` ve `.mcp.json` içindeki uzak bağlantı tanımı,
 - becerilerin ve ajanların araç izinlerini gereğinden geniş açan ya da kullanıcı onayı olmadan para harcatan yönergeleri,
 - kişisel veri sızıntısı (depoya yanlışlıkla girmiş anahtar, e-posta, yerel yol).

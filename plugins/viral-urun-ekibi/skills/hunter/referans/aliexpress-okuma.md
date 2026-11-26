@@ -12,7 +12,7 @@ Ne zaman okunur: arama terimi üretirken ve aday listesi çıkarırken (akış a
 - Para birimi ve ülke: ABD pazarı için `aliexpress.us` (USD). TR pazarı için ürün sayfasında **Türkiye'ye gönderim var mı** ayrıca bakılır; bakılamadıysa "TR gönderim doğrulanamadı" yazılır.
 
 ## 2. Arama terimi üretme (mekanizmadan, ürün adından değil)
-1. `ortak/viral-dna.md` §3'ten bir mekanizma seç (ör. M3 "obje başka bir şeye benziyor").
+1. `core/knowledge/viral-dna.md` §3'ten bir mekanizma seç (ör. M3 "obje başka bir şeye benziyor").
 2. Mekanizmanın "ürünün taşıması gereken özellik" sütununu somut ürün biçimine çevir (ör. "yiyecek şeklinde evcil yatak").
 3. İngilizce, 3–5 kelimelik arama terimi yaz (`food shaped pet bed funny`). Bilinen viral ürünün adını aratma; onun mekanizmasını başka nesneye taşı.
 4. Her terimi aramadan önce `is/firsat/aramalar.md`'de ara; aranmışsa atla.

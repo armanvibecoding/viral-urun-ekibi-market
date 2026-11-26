@@ -25,8 +25,8 @@ import sys
 import datetime
 
 BURADA = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(BURADA, "..", "..", "..", "..", "ortak"))
-import profil as profil_mod  # noqa: E402  (danışanın işletme profili: .ekip/isletme-profili.tsv)
+sys.path.insert(0, os.path.join(BURADA, "..", "..", "..", "..", "core", "tools"))
+import business_profile as profil_mod  # noqa: E402  (danışanın işletme profili: .ekip/isletme-profili.tsv)
 
 ORAN_YOLU = os.path.join(BURADA, "..", "referans", "tr-oranlari.tsv")
 ESIK_YOLU = os.path.join(BURADA, "..", "referans", "esikler.tsv")

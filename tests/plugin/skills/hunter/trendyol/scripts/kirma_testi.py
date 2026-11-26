@@ -415,7 +415,7 @@ def main():
         r, k = on_karar(d, viral_video="dogrulanamadi-giris", meta_reklam="")
         kontrol("(ii) (c) Meta de yapılamadı -> engel değil, SAT-ADAYI", k == "SAT-ADAYI", k)
 
-        # --- viral: analiz.db yok -> eklenti tablosu (ortak/bilgi/viral-urunler.tsv) ---
+        # --- viral: analiz.db yok -> eklenti tablosu (core/knowledge/viral-products.tsv) ---
         v = os.path.join(d, "v.tsv")
         adaylar_yaz(v, [aday(viral_db="")])
         bekle("viral: analiz.db yok -> eklenti tablosu kullanılır, çıkış 0", kos(KONTROL, ["viral", v]), 0, "eklenti tablosu")

@@ -11,8 +11,8 @@ Kapı (çıkış 1, hepsi listelenir):
   - İŞLENDİ satırı kurucuya bildirilmemiş (Bildirildi ≠ evet).
   - Aynı Anahtar ikinci kez görülmüş ama son satır TEKRAR-DÜZELTİLDİ değil ya da dosyası üretici dosya
     (agents/ ya da skills/) değil — tekrar eden kusur üreticinin talimatı yerinde düzeltilmeden kapanmaz.
-  - Kural terfisi iki basamak (ortak/kurallar.md URE-02): anahtarın İLK satırında işlenen dosya eklenti dosyasıysa
-    (agents/, skills/, ortak/, hooks/) "tek örnekten eklenti kuralı" — ilk örnek ürün kontratına (is/NN/kurgu/KURALLAR.md)
+  - Kural terfisi iki basamak (core/rules/guardrails.md URE-02): anahtarın İLK satırında işlenen dosya eklenti dosyasıysa
+    (agents/, skills/, core/, hooks/) "tek örnekten eklenti kuralı" — ilk örnek ürün kontratına (is/NN/kurgu/KURALLAR.md)
     ya da .ekip/DERSLER.md'ye yazılır; eklentiye ancak ikinci örnekte (TEKRAR-DÜZELTİLDİ) girer.
 Çıkış 0 = temiz. Dosya yoksa bu betik çıkış 0 ve "defter yok" basar; geçiş kapısı kapi.py defter yokluğunu KALDI sayar.
 """
@@ -21,7 +21,7 @@ import os
 import sys
 
 
-EKLENTI_KLASORLERI = ("agents/", "skills/", "ortak/", "hooks/")
+EKLENTI_KLASORLERI = ("agents/", "skills/", "core/", "hooks/")
 
 
 def main():

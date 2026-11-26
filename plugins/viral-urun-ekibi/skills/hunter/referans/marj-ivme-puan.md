@@ -54,7 +54,7 @@ gümrük 2,40 · ödeme 1,4597 · iade 0,60 → iniş **17,96** · kâr **22,03*
 | `trendyol_degerlendirme` · `tiktok_satilan` | TR Trendyol · ABD TikTok Shop ürün kartı |
 | `yeni_magaza` | aynı ürünü satan mağaza sayısı (`/products.json` ürün eklenme tarihi) |
 | `perakende_satici` | Amazon/Walmart/Trendyol'da aynı ürünü satan satıcı sayısı |
-| `akraba_kanit` | E/H — K2 akraba ürün kanıtı (`ortak/viral-dna.md`) |
+| `akraba_kanit` | E/H — K2 akraba ürün kanıtı (`core/knowledge/viral-dna.md`) |
 
 Komutlar: `python3 "${CLAUDE_SKILL_DIR}/scripts/ivme_olc.py" bekleyen is/firsat/ivme.csv` (bugün t7'si gelenler; her oturum başında)
 · `... ivme_olc.py bant is/firsat/ivme.csv` → **ERKEN DALGA / BOŞ / DOYMUŞ / BELİRSİZ** + P3, P4.
@@ -62,7 +62,7 @@ Komutlar: `python3 "${CLAUDE_SKILL_DIR}/scripts/ivme_olc.py" bekleyen is/firsat/
 ilk 3 üründen sonra kalibre edilir.
 
 ## 3. Ürün puanı (10 ölçüt × 0–2 = 0–20) — kanıt dosyasına tablo olarak
-Kapılar (K1 gösterilebilirlik, K2 akraba, K3 veto — `ortak/viral-dna.md`) geçilmeden puanlanmaz.
+Kapılar (K1 gösterilebilirlik, K2 akraba, K3 veto — `core/knowledge/viral-dna.md`) geçilmeden puanlanmaz.
 
 | # | Ölçüt | 0 | 1 | 2 | Kaynak |
 |---|---|---|---|---|---|
@@ -74,7 +74,7 @@ Kapılar (K1 gösterilebilirlik, K2 akraba, K3 veto — `ortak/viral-dna.md`) ge
 | P6 | Teslim süresi hedef pazarda | >15 gün | 8–15 | ≤7 | `marj_hesap.py` |
 | P7 | Mekanizma doğrulaması | doğrulanamadı | satıcı videosu gerçek | alıcı foto/videosu | `kanit-ve-karar.md` §2 |
 | P8 | Üretilebilirlik (AI ya da gerçek çekim) | AI kanıtı yok | AI kanıtı 1–2 | ≥3 ya da gerçek çekim mümkün | studio |
-| P9 | Paylaşım tetikleyicisi | yok | sezon/hediye | şaka/kimlik/ortak acı (V4) | `ortak/viral-dna.md` |
+| P9 | Paylaşım tetikleyicisi | yok | sezon/hediye | şaka/kimlik/ortak acı (V4) | `core/knowledge/viral-dna.md` |
 | P10 | Uyum ve iade riski | veto yakını / beden / kırılgan | orta | düşük + pazar kapısı temiz | `kanit-ve-karar.md` §3 Riskler |
 
 Kanıt dosyasına yazım: `| P1 | P2 | … | P10 | Toplam |` + her 0 için tek cümle neden.

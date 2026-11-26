@@ -7,7 +7,7 @@ Bu dosya, Instagram'da **sıfırdan patlamış** ürünlerin ortak özelliklerin
 sitesinin fiyat taraması. Parantezdeki sayılar not numarasıdır (ör. "063" = 63 numaralı not).
 Notların kendisi eklentide yok; numaralar kanıt izidir. Hesaplar adla anılmaz.
 **Kural:** bir desen en az 3 notla desteklenmiyorsa desen sayılmaz; 2 notluk gözlemler "aday" diye ayrı yazılır.
-Akraba ürün seçerken yalnız marka gibi davranan hesaplar örnek alınır → `${CLAUDE_PLUGIN_ROOT}/ortak/marka-skoru.md`.
+Akraba ürün seçerken yalnız marka gibi davranan hesaplar örnek alınır → `${CLAUDE_PLUGIN_ROOT}/core/knowledge/brand-score.md`.
 
 ---
 

@@ -11,7 +11,7 @@ description: Spy (Reklam kütüphanesi taraması). Scans the Meta Ad Library for
 güncel ve `kayit_denetle.py` temiz; haftalık turda `nis-raporu-<tarih>.md`; en çok 3 kreatif notu; `.ekip/DURUM.md` "Sıradaki adım".
 
 Önce oku: `${CLAUDE_SKILL_DIR}/referans/erisim.md` (tarayıcı ve sınırlar), `${CLAUDE_SKILL_DIR}/referans/kayit-semasi.md` (dosyalar,
-sinyaller, etiketler), `${CLAUDE_SKILL_DIR}/referans/nisler.md` (12 niş × 6 ülke kelime aileleri). Terimler `${CLAUDE_PLUGIN_ROOT}/ortak/sozluk.md`.
+sinyaller, etiketler), `${CLAUDE_SKILL_DIR}/referans/nisler.md` (12 niş × 6 ülke kelime aileleri). Terimler `${CLAUDE_PLUGIN_ROOT}/core/rules/glossary.md`.
 
 Python: macOS/Linux `python3`, Windows `py -3`. Betikler yalnız standart kütüphane. `S="${CLAUDE_SKILL_DIR}/scripts"` kısaltması aşağıda.
 
@@ -23,7 +23,7 @@ Python: macOS/Linux `python3`, Windows `py -3`. Betikler yalnız standart kütü
 - **Tarama yalnız lider oturumunda** (Chrome). Alt ajana tarayıcı işi verilmez; alt ajan yalnız TSV'lerden sentez/çürütme yapar.
 - Sayı uydurma yok; okunamayan alan `görünmüyor`. Etiket (`OLCEKLENIYOR` / `TEST` / `ESKI-KAZANAN`) yalnız betikten; eşikler **DENEME**.
 - Kozmetik/sağlık **ELE KAPISI**: taranır ama ürün önerilmez, eşlenmez. Gizli pencere, IP değiştirme, CAPTCHA atlatma yok.
-- Uzun tablo sohbete yazılmaz; sohbete özet + dosya yolu. Kullanıcı dili: `${CLAUDE_PLUGIN_ROOT}/ortak/kullanici-dili.md` (OLCEKLENIYOR/TEST gibi etiket değil: "şu mağaza son 30 günde N yeni reklam açtı, yani para koyuyor").
+- Uzun tablo sohbete yazılmaz; sohbete özet + dosya yolu. Kullanıcı dili: `${CLAUDE_PLUGIN_ROOT}/core/rules/user-language.md` (OLCEKLENIYOR/TEST gibi etiket değil: "şu mağaza son 30 günde N yeni reklam açtı, yani para koyuyor").
 
 ## Hafıza protokolü
 | Ne zaman | Ne yapılır |

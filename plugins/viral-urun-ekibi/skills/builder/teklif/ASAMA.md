@@ -10,7 +10,7 @@
 - İlk mesajda `references/00-calisma-tarzi.md` ve `references/01-kurallar.md` BAŞTAN SONA okunur.
 - Ön koşul kartta aranır: araştırma bulguları (ürün, pazar, 3 rakip). Yoksa `urun-analiz`e dön. Pazar kartta yoksa bir kez sor.
 - **Atlanır:** `urun-paketi.json` içinde `teklif.kaynak` = `teklif.tsv` ise teklif onaylıdır; kartın Teklif satırı pakettekiyle doldurulur.
-- Eklentiyle gelen dosyalar varsa oku: `ortak/sozluk.md`, `ortak/kurallar.md`, pazar katmanı. Yoksa devam et.
+- Eklentiyle gelen dosyalar varsa oku: `core/rules/glossary.md`, `core/rules/guardrails.md`, pazar katmanı. Yoksa devam et.
 
 ## Modlar
 - **Tam mod** (tarayıcı var, Claude Code): aşağıdaki 1–6.

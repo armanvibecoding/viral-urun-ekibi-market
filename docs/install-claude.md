@@ -40,8 +40,8 @@ Claude Code yolunu kullan.
 - Mac: `brew install ffmpeg` ve `python3 -m pip install --user openpyxl pillow imageio-ffmpeg numpy`.
 - Mac + iPhone modu: `/mcp` → computer-use → Enable; Sistem Ayarları'nda Erişilebilirlik ve Ekran Kaydı izni; iPhone Yansıtma'yı bir kez elle aç. Windows'ta iPhone modu yok, tarayıcı modu çalışır.
 - Hareketli tasarım (HyperFrames) için yerelde Node 22+ ve Chrome.
-- Ölçüm araçları: `ffprobe` (ffmpeg ile gelir), Türkçe harfli görsel yazısı için **Tesseract** (`brew install tesseract tesseract-lang`), görsel yazı kapısı için **RapidOCR** (`ortak/on_ucus.py` kurulum komutunu yazar; yoksa kapı `olculemedi` kalır, "geçti" sayılmaz). Eksik Python paketi (numpy, Pillow) betik başında "kurulum eksik: pip install …" mesajı ve çıkış 3 verir.
-- **İlk iş:** `python3 plugins/viral-urun-ekibi/ortak/on_ucus.py hepsi` (eklentiyi kurduysan `${CLAUDE_PLUGIN_ROOT}` yolu) hangi araç ve kapının eksik olduğunu tek listede gösterir; hiçbir şey kurmaz.
+- Ölçüm araçları: `ffprobe` (ffmpeg ile gelir), Türkçe harfli görsel yazısı için **Tesseract** (`brew install tesseract tesseract-lang`), görsel yazı kapısı için **RapidOCR** (`core/tools/preflight.py` kurulum komutunu yazar; yoksa kapı `olculemedi` kalır, "geçti" sayılmaz). Eksik Python paketi (numpy, Pillow) betik başında "kurulum eksik: pip install …" mesajı ve çıkış 3 verir.
+- **İlk iş:** `python3 plugins/viral-urun-ekibi/core/tools/preflight.py hepsi` (eklentiyi kurduysan `${CLAUDE_PLUGIN_ROOT}` yolu) hangi araç ve kapının eksik olduğunu tek listede gösterir; hiçbir şey kurmaz.
 
 ### Hesaplar ve maliyet
 
@@ -58,7 +58,7 @@ Oturum yoksa ekip girişte durur; senin yerine hesap açmaz, şifre girmez.
 
 ### Pazar kapsamı (dürüst not)
 
-`ortak/bilgi/` ürün kataloğu ağırlıkla ABD pazarı ve Instagram Keşfet taramasından gelir; Türkiye'ye özgü veri sınırlıdır. Türkiye'de çalışıyorsan bu katalogu ilham olarak kullan, karar için Trendyol/Meta TR verisine (`hunter`, kaynak Trendyol) ve ilk 20 üründen sonra kendi satış sonuçlarına güven.
+`core/knowledge/` ürün kataloğu ağırlıkla ABD pazarı ve Instagram Keşfet taramasından gelir; Türkiye'ye özgü veri sınırlıdır. Türkiye'de çalışıyorsan bu katalogu ilham olarak kullan, karar için Trendyol/Meta TR verisine (`hunter`, kaynak Trendyol) ve ilk 20 üründen sonra kendi satış sonuçlarına güven.
 
 <details>
 <summary>Windows kurulumu</summary>
@@ -88,9 +88,9 @@ Depo herkese açıktır; ayrı erişim gerekmez. Kendi çatalını (fork) kuraca
 
 **Ajanlar** (`plugins/viral-urun-ekibi/agents/`, 17 üye): ürün ve video tarafında 7 (`scout`, `skeptic`, `decoder`, `story`, `jury` kör video jürisi,
 `fixer`, `mixer`) + mağaza kolu 10 (`atlas`, `muse`, `copy`, `forge`, `sentinel`, `panel`, `director`, `architect`, `probe`, `shopper`). Her üyenin kod adı,
-Türkçe rolü ve modeli: `plugins/viral-urun-ekibi/ortak/ekip.md`. Eski adlar için: `ortak/ad-haritasi.tsv`. 0.5.1'de eski beceri adları kaldırıldı (`ortak/ad-haritasi.tsv` `alias=kaldirildi`); yalnız Trendyol avının eski adı bir sürüm daha `hunter`'a (kaynak Trendyol) yönlendirir.
+Türkçe rolü ve modeli: `plugins/viral-urun-ekibi/core/rules/team.md`. Eski adlar için: `core/rules/name-map.tsv`. 0.5.1'de eski beceri adları kaldırıldı (`core/rules/name-map.tsv` `alias=kaldirildi`); yalnız Trendyol avının eski adı bir sürüm daha `hunter`'a (kaynak Trendyol) yönlendirir.
 
-**Ortak bilgi** (`plugins/viral-urun-ekibi/ortak/`): marka skoru, viral DNA, sözlük ve `bilgi/` altında ürün kataloğu,
+**Ortak bilgi** (`plugins/viral-urun-ekibi/core/`): marka skoru, viral DNA, sözlük ve `core/knowledge/` altında ürün kataloğu,
 kreatif notlar, fırsat geçmişi, üretim deneyimi, dersler.
 
 ### Mağaza kolu nasıl çalışır?
@@ -105,7 +105,7 @@ kreatif notlar, fırsat geçmişi, üretim deneyimi, dersler.
 - **Video mağazayla aynı sistemde:** altyazı ve kapak mağazanın yazı ailesini ve renklerini kullanır; videoda yalnız mağazanın
   onaylı iddiaları söylenir (kapı: `kurgu_kontrol.py --magaza-paketi`).
 - **Model:** lider en güçlü modelle çalışmalı: oturumu `/model fable` ile aç (yoksa opus). En güçlü model yalnız kör jüri, kök neden ve strateji rollerinde
-  (`model: fable`; hesabında yoksa o dosyalarda `opus` yaz); hacimli işler `sonnet`, ölçülebilir her şey betik (`ortak/ekip.md`).
+  (`model: fable`; hesabında yoksa o dosyalarda `opus` yaz); hacimli işler `sonnet`, ölçülebilir her şey betik (`core/rules/team.md`).
 - Claude görsel üretmez: mağazanın görsel adımında görseller ChatGPT'de üretilip sohbete eklenir.
 
 ## Nasıl çalışır?
@@ -123,13 +123,13 @@ flowchart LR
     H[(".ekip/ hafıza")] -.kaldığın yerden.-> L
 ```
 
-1. `AliExpress'ten ürün bul` → SAT kararını onayla → ekip `is/NN-urun-adi/urun-paketi.json` yazar (`ortak/paket.py urun-yaz`).
+1. `AliExpress'ten ürün bul` → SAT kararını onayla → ekip `is/NN-urun-adi/urun-paketi.json` yazar (`core/tools/bridge.py urun-yaz`).
 2. `Bu ürün için mağaza kur` → mağaza kolu fotoğraf + ülke sormadan başlar, sonunda `is/NN-urun-adi/magaza-paketi.json` verir.
-3. `Bu ürüne video yap` → ekip mağaza paketini okur (`paket.py magaza-oku` → `marka-kilidi.md`): aynı renkler, aynı yazı ailesi,
-   yalnız onaylı iddialar, mağaza linki. Teslimde `teslim/video-paketi.json` çıkar (`paket.py video-yaz`).
+3. `Bu ürüne video yap` → ekip mağaza paketini okur (`bridge.py magaza-oku` → `marka-kilidi.md`): aynı renkler, aynı yazı ailesi,
+   yalnız onaylı iddialar, mağaza linki. Teslimde `teslim/video-paketi.json` çıkar (`bridge.py video-yaz`).
 4. `pdp-galeri` / `hero` işaretli videolar ürün sayfası galerisine girer; `reklam` işaretliler mağazaya yüklenmez.
 
-Üç dosyanın şeması ve doğrulayıcısı: `plugins/viral-urun-ekibi/ortak/sozlesme/` (alan tablosu: `arayuz-sozlesmesi.md`).
+Üç dosyanın şeması ve doğrulayıcısı: `plugins/viral-urun-ekibi/core/contracts/` (alan tablosu: `interface-contract.md`).
 Üretim yapmadan uçtan uca deneme: `python3 scripts/sozlesme_test.py`.
 
 ## Kullanım örnekleri
@@ -162,4 +162,4 @@ yeniden okutulur; yeni oturumda kaldığı yerden devam eder. Ürün çıktılar
 - Google Flow arayüzü değişirse otomatik yükleme bozulabilir; o durumda ekip senden tek bir sürükle-bırak ister.
 - ChatGPT, kendi tarayıcı eklentisi modunda dosyaları Flow'a yükleyemez; ChatGPT ile video üretiminde bulut tarayıcıda Google girişi gerekir.
 
-Ana sayfa: [../README.md](../README.md) · ChatGPT parçası: [../chatgpt/README.md](../chatgpt/README.md)
+Ana sayfa: [../README.md](../README.md) · ChatGPT parçası: [../chatgpt/README.md](install-chatgpt.md)

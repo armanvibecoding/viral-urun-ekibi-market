@@ -3,12 +3,12 @@
 
 Hunter hazırlayıcısı (0.7.0, YALNIZ SAT): is/firsat/adaylar.md (+ marj_hesap.py --cikti dosyası) → ortak şablonlu Excel
 (3 sayfa, 10 sütun): is/firsat/firsat-urunler.xlsx.
-Bu betik yalnız iki iş yapar: urunler.tsv hazırlar, sonra ortak/excel_yaz.py'yi alt süreç olarak çağırıp çıkış kodunu aynen döndürür.
+Bu betik yalnız iki iş yapar: urunler.tsv hazırlar, sonra core/tools/excel_writer.py'yi alt süreç olarak çağırıp çıkış kodunu aynen döndürür.
 Kullanıcı sayfası ("Ürünler") YALNIZ SAT satırlarını taşır: durum SAT (eski SAT-KOŞULLU dahil) + kanıt dosyası var + kanıtlı engel yok
 (firsat_kontrol.nihai). İZLE/ELE/AÇIK/KISA LİSTE/kanıt bekleyen satırlar Ürünler'e girmez; ham tablo gizli "Ayrıntı" sayfasında kalır.
 Eski SAT-KOŞULLU ayrı sınıf değil: eksik kanıt neden sütununda "Kontrol et: ..." notudur.
 Alış, satış, para ve marj çarpanı marj sonucundan gelir (ürün adıyla eşleşirse); yoksa "Normal fiyat" sütunundan yalnız alış okunur.
-Çıkış: excel_yaz.py ile aynı (0 TAMAM · 1 veri hatası · 2 kullanım · 3 openpyxl yok).
+Çıkış: excel_writer.py ile aynı (0 TAMAM · 1 veri hatası · 2 kullanım · 3 openpyxl yok).
 """
 import csv
 import datetime
@@ -28,16 +28,16 @@ NEDEN_MAX = 140
 
 
 def excel_yaz_yolu():
-    adaylar = [os.path.join(BURADA, "..", "..", "..", "ortak", "excel_yaz.py"),
-               os.path.join(BURADA, "..", "..", "ekip-bilgi", "references", "excel_yaz.py"),
-               os.path.join(BURADA, "excel_yaz.py")]
+    adaylar = [os.path.join(BURADA, "..", "..", "..", "core", "tools", "excel_writer.py"),
+               os.path.join(BURADA, "..", "..", "ekip-bilgi", "references", "tools", "excel_writer.py"),
+               os.path.join(BURADA, "excel_writer.py")]
     kok = os.environ.get("CLAUDE_PLUGIN_ROOT")
     if kok:
-        adaylar.insert(0, os.path.join(kok, "ortak", "excel_yaz.py"))
+        adaylar.insert(0, os.path.join(kok, "core", "tools", "excel_writer.py"))
     for a in adaylar:
         if os.path.isfile(a):
             return os.path.abspath(a)
-    sys.exit("HATA: ortak/excel_yaz.py bulunamadı")
+    sys.exit("HATA: core/tools/excel_writer.py bulunamadı")
 
 
 def kisalt(s, n=NEDEN_MAX):

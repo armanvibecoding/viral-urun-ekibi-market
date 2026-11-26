@@ -21,9 +21,9 @@ Belirsizse varsayılan AliExpress; kullanıcı ikisini de isterse önce AliExpre
 `is/firsat/kanit/` altında kanıt dosyası var; onaylanan SAT ürününün `urun-paketi.json` dosyası yazılmış; kullanıcıya
 5–10 satırlık özet verilmiş; `.ekip/DURUM.md` güncel.
 
-Önce oku: `${CLAUDE_PLUGIN_ROOT}/ortak/viral-dna.md` (ölçüt) ve `${CLAUDE_PLUGIN_ROOT}/ortak/sozluk.md` (terimler).
+Önce oku: `${CLAUDE_PLUGIN_ROOT}/core/knowledge/viral-dna.md` (ölçüt) ve `${CLAUDE_PLUGIN_ROOT}/core/rules/glossary.md` (terimler).
 Terimler (aday, kanıt, tutmamış, tutabilir, SAT/ELE) yalnız sözlükteki anlamıyla kullanılır.
-**Tarif:** `${CLAUDE_PLUGIN_ROOT}/ortak/tarifler/06-trendyol-ve-aliexpress-avi.md` (ürün SAYFASINDAN oku; AliExpress "This seller: N | Total sales: M" ayrımı; öneri bölümü sayıları alınmaz; sınama 3/3; estetik filtre).
+**Tarif:** `${CLAUDE_PLUGIN_ROOT}/core/playbooks/06-trendyol-and-aliexpress-hunt.md` (ürün SAYFASINDAN oku; AliExpress "This seller: N | Total sales: M" ayrımı; öneri bölümü sayıları alınmaz; sınama 3/3; estetik filtre).
 
 ## Hafıza protokolü (her aşamada)
 | Ne zaman | Ne yapılır |
@@ -61,7 +61,7 @@ Uzun tablo sohbete yazılmaz, dosyaya yazılır. Sohbete yalnız özet + dosya y
 8. **Karar** — SAT ya da ELE (`kanit-ve-karar.md` §2). ELE olanlar sebebiyle `is/firsat/elenenler.md`'ye (kullanıcıya gösterilmez). Hedef "N SAT bulana kadar" (varsayılan N=5, kullanıcı değiştirebilir); arama/sayfa sayısı yalnız üst güvenlik sınırıdır.
    SAT olan ürün için `is/NN-urun-adi/DURUM.md` açılır; kullanıcı onaylarsa KARARLAR.md'ye yazılır.
 9. **Ürün paketi** — mağaza kurulacaksa onaylanan SAT ürünü için lider `is/NN-urun-adi/magaza/urun-paketi.json` yazar (mağaza kolunun
-   girdisi; `captain` §2b adım 3): `python3 "${CLAUDE_PLUGIN_ROOT}/ortak/paket.py" urun-yaz --cikti is/NN-urun-adi/magaza/urun-paketi.json
+   girdisi; `captain` §2b adım 3): `python3 "${CLAUDE_PLUGIN_ROOT}/core/tools/bridge.py" urun-yaz --cikti is/NN-urun-adi/magaza/urun-paketi.json
    --kanit-md is/firsat/kanit/NN-urun-adi.md --marj-csv is/firsat/marj.csv …` çıkış 0 olmalı. Kanıt dosyasındaki her URL + ölçü satırı
    `kanit[]`, `marj.csv` satırı tedarik fiyatı olur; bu yüzden kanıt satırında URL + tarih + ölçü eksik bırakılmaz. Okunamayan alan
    verilmez (seçenek tablosu: `dosya-sablonlari.md` sonu).
@@ -86,7 +86,7 @@ veri ver. Aynı anda en fazla 2 ajan. Ajan çıktısı sınamadan geçmeden kull
 - Benzer ürün aynı ürün değildir: form + ana parça + mekanizma fotoğrafla eşleşmeden satış/video/yorum aktarılmaz.
 - Mekanizma gerçek alıcı fotoğrafı/videosuyla doğrulanamadıysa SAT verilir ama kartın ilk notu "ilk testte mekanizmayı doğrula" olur; mekanizmanın ÇALIŞMADIĞI kanıtlanırsa ELE.
 - Veto (lisans/marka görünümü, bebek güvenliği iddiası, riskli kargo) olan ürün puanlanmaz. Sağlık/sonuç faydası veto değildir
-  (IDD-01, `${CLAUDE_PLUGIN_ROOT}/ortak/kurallar.md`): ürün puanlanır; kanıt dosyasına bilgi notu ve platform reklam riski (PLT-01) yazılır.
+  (IDD-01, `${CLAUDE_PLUGIN_ROOT}/core/rules/guardrails.md`): ürün puanlanır; kanıt dosyasına bilgi notu ve platform reklam riski (PLT-01) yazılır.
 - Satın alma, sepet, numune siparişi, ücretli araç: kullanıcı onayı olmadan yok; onay KARARLAR.md'ye yazılır. TrendTrack kullanılmaz.
 - Instagram/TikTok'ta yalnız izle ve oku; takip, yorum, mesaj yok.
 - Her SAT/ELE gerekçesi ürüne özgü tek cümledir.
@@ -100,8 +100,8 @@ veri ver. Aynı anda en fazla 2 ajan. Ajan çıktısı sınamadan geçmeden kull
 | `${CLAUDE_SKILL_DIR}/referans/dosya-sablonlari.md` | `is/firsat/` ve `.ekip/` dosya biçimleri |
 | `${CLAUDE_SKILL_DIR}/referans/marj-ivme-puan.md` | İniş maliyeti (marj.csv), 7 günlük ivme (ivme.csv), 10 ölçütlü puan |
 | `${CLAUDE_SKILL_DIR}/referans/pazar-oranlari.tsv` | Pazar başına gümrük eşiği/KDV — tarihli, kaynaklı; değişince güncelle |
-| `${CLAUDE_PLUGIN_ROOT}/ortak/marka-skoru.md` | Akraba ürün hesabının örnek alınabilir marka olup olmadığı |
-| `${CLAUDE_PLUGIN_ROOT}/ortak/sozlesme/arayuz-sozlesmesi.md` | `urun-paketi.json` alanları (mağaza koluyla dosya sözleşmesi) |
+| `${CLAUDE_PLUGIN_ROOT}/core/knowledge/brand-score.md` | Akraba ürün hesabının örnek alınabilir marka olup olmadığı |
+| `${CLAUDE_PLUGIN_ROOT}/core/contracts/interface-contract.md` | `urun-paketi.json` alanları (mağaza koluyla dosya sözleşmesi) |
 
 Tur sonunda: `python3 "${CLAUDE_SKILL_DIR}/scripts/excel_hazirla.py"` → `is/firsat/firsat-urunler.xlsx` (ana sayfada yalnız SAT, denetim kaydı gizli "Ayrıntı" sayfasında); çıktıda `TAMAM` görmelisin.
 

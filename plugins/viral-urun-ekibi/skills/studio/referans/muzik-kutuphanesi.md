@@ -1,6 +1,6 @@
 # Müzik kütüphanesi (ölçülen ses etiketleri)
 
-> **Dürüst durum: müzik verisi AZ ve ölçülmedi.** Eski saha setinde 116 analizde `muzik_turu = bilinmiyor`. Aşağıdaki tek ölçüm S24 Keşfet turundan (n=7 etiket; 28 videonun çoğunda ses etiketi okunamadı). Kural = **rampa + açılışta diegetik ses** (SES-01, `ortak/kurallar.md`) + aşağıdaki sezon/trend tarifi. Bu tablo "işe yarar" kanıtı değil, "izleyicinin o dönemde duyduğu" kaydıdır.
+> **Dürüst durum: müzik verisi AZ ve ölçülmedi.** Eski saha setinde 116 analizde `muzik_turu = bilinmiyor`. Aşağıdaki tek ölçüm S24 Keşfet turundan (n=7 etiket; 28 videonun çoğunda ses etiketi okunamadı). Kural = **rampa + açılışta diegetik ses** (SES-01, `core/rules/guardrails.md`) + aşağıdaki sezon/trend tarifi. Bu tablo "işe yarar" kanıtı değil, "izleyicinin o dönemde duyduğu" kaydıdır.
 
 ## S24 ses etiketleri (Aralık, ABD'ye ayarlı hesap)
 | Tür | Kanıt | Not |

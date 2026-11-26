@@ -6,10 +6,10 @@ Mağaza Kurucu, Viral Ürün Ekibi'nin mağaza koludur. Ekibin tek lideri `capta
 ## 1. Dosyalar ve hafıza
 - Proje klasörü varsa (Claude Code) her şey `is/NN-urun/magaza/` altındadır: `devam-karti.md`, `urun-paketi.json`, `magaza-paketi.json`, `video-paketi.json`. Aşama sonunda DEVAM KARTI bu dosyaya da yazılır; lider `.ekip/DURUM.md`'ye tek satır ekler.
 - Proje klasörü yoksa (ChatGPT, sohbet): aynı dosyalar sohbete eklenir ya da indirilebilir dosya olarak verilir; hafıza DEVAM KARTI'dır.
-- Köprü betiği: `ortak/paket.py` (eklenti kökünde; şema ve doğrulayıcı yanındaki `ortak/sozlesme/`). Yeri: `find / -name paket.py -path "*ortak*" 2>/dev/null | head -1`. Bulunamazsa (kod aracı yok) dosyayı `arayuz-sozlesmesi.md` tablosuna göre elle yaz ve oku; alan uydurma.
+- Köprü betiği: `core/tools/bridge.py` (eklenti kökünde; şema ve doğrulayıcı yanındaki `core/contracts/`). Yeri: `find / -name bridge.py -path "*ortak*" 2>/dev/null | head -1`. Bulunamazsa (kod aracı yok) dosyayı `arayuz-sozlesmesi.md` tablosuna göre elle yaz ve oku; alan uydurma.
 
 ## 2. Girdi: `urun-paketi.json` (ekibin ürün kolu üretir)
-1. Önce doğrula: `python3 <paket.py> dogrula urun <dosya>`. Çıkış 1 ise eksik alanı kullanıcıya tek satırla söyle; uydurma.
+1. Önce doğrula: `python3 <bridge.py> dogrula urun <dosya>`. Çıkış 1 ise eksik alanı kullanıcıya tek satırla söyle; uydurma.
 2. `kaynak` alanı olan özellik doğrulanmış gerçektir; kaynaksız özellik [DOĞRULA] listesine girer.
 3. `rakipler` ve `kanit` araştırmanın başlangıcıdır: yeniden arama, yalnız eksik olanı tamamla.
 4. **Fiyatın tek kaynağı `teklif` alanıdır:**
@@ -34,10 +34,10 @@ Mağaza Kurucu, Viral Ürün Ekibi'nin mağaza koludur. Ekibin tek lideri `capta
 ## 5. Çıktı: `magaza-paketi.json` (kurulum sonunda)
 1. DEVAM KARTI'ndan `arayuz-sozlesmesi.md` tablosuna göre yaz: `surum` "2". Renk, font adı, onaylı metin ve fiyat birebir. Bilinmeyen değer (marka adı, ürün başlığı, fiyat, görseller) `null` + `eksik[]` yazılır; fiyat 0 ya da yer tutucu yazılmaz, marka adı için `marka.ad_kaynak` zorunludur.
 2. `onayli_metinler.iddialar`: sitede geçen her sayı ve sonuç cümlesi, kaynağıyla. Video yalnız bu listeyi söyleyebilir; listeye girmeyen iddia videoya giremez.
-3. Doğrula: `python3 <paket.py> dogrula magaza <dosya>` → çıkış 0 olmadan "bitti" denmez.
+3. Doğrula: `python3 <bridge.py> dogrula magaza <dosya>` → çıkış 0 olmadan "bitti" denmez.
 
 ## 6. Geri dönüş: `video-paketi.json`
-- `python3 <paket.py> video-sec <dosya>` yalnız `pdp-galeri` ve `hero` videolarını listeler; yalnız onlar yüklenir. Video galerinin sonuna girer, G0'ın yerini almaz. `reklam` videosu mağazaya yüklenmez.
+- `python3 <bridge.py> video-sec <dosya>` yalnız `pdp-galeri` ve `hero` videolarını listeler; yalnız onlar yüklenir. Video galerinin sonuna girer, G0'ın yerini almaz. `reklam` videosu mağazaya yüklenmez.
 
 ## 7. Site denetimi ekibi (kurulum sonrası; alt ajan olan ortamda)
 `site-denetimi.md` maddelerini lider şu ekip üyelerine paralel verir, her biri `is/NN-urun/magaza/` altına rapor yazar: `shopper` mod `donusum` (`CRO.md`), `probe` mod `hiz` (`HIZ.md`), `probe` mod `arama` (`SEO.md`), `probe` mod `erisim` (`ERISIM.md`), `shopper` mod `ses` (`SES.md`); brief'te `mod:` satırı zorunludur. Alt ajan yoksa aynı kontrol listesini bu aşama kendisi uygular.

@@ -2,7 +2,7 @@
 
 Ölçüt dosyası: bu özelliğin sürümler arası **değişmeyen** sınavı. Vakalar (`vakalar/*/vaka.json`) sabittir; kapı eşiği bu dosyada değil çağrılan betiklerdedir ve **gevşetilmez** (eşik değişimi ancak ilgili betiğin kalibrasyonuyla, ayrı iş olarak). Koşucu: `python3 scripts/sinav_kos.py 01-urun-videosu <çıktı-klasörü>` (depo kökünden).
 
-Tarif/sahip: `ortak/tarifler/01-urun-videosu-tr-reels.md` (cut: `hizli_kurgu.py`, studio: ön-üretim kartı)
+Tarif/sahip: `core/playbooks/01-product-video-tr-reels.md` (cut: `hizli_kurgu.py`, studio: ön-üretim kartı)
 
 ## Vakalar (sabit, jenerik ürünler)
 
@@ -34,8 +34,8 @@ Her vakanın girdisi, beklenen kapıları ve yasaklı çıktı desenleri `vakala
 | goruntu | `kurgu_kontrol.py ayar.json --goruntu video.mp4` | çıkış 0 (kesim dışı RGB sıçraması ≤ 25 · son 2 sn gürültü oranı ≤ 1,5) |
 | ses_kapi / ses_seviye | `cut/scripts/ses_olc.py video.mp4 --muzik_stem muz_stem.wav --kapi` | çıkış 0 (SES-01 müzik girişi, delik, drop dışı sıçrama ≤ +10 dB) · −14 ±1 LUFS · tepe ≤ −1 dBTP · drop artışı ≥ 6 dB |
 | sure / cozunurluk | koşucu (ffmpeg ölçümü) | 6–10,5 sn (±0,1) · 1080×1920 |
-| ice01_fiyat | koşucu + `ortak/paket.py ayar_yazilari` | ICE-01 (`ortak/kurallar.md`) |
-| kim_denetledi | koşucu (`KİM DENETLEDİ:` satırı, `ortak/rapor-sablonu.md`) | kapı raporunda bağımsız denetleyen rol adı; yok ya da `ÖZ-DENETİM` (denetleyen = ÜRETEN) → `olculemedi` (geçti sayılmaz) |
+| ice01_fiyat | koşucu + `core/tools/bridge.py ayar_yazilari` | ICE-01 (`core/rules/guardrails.md`) |
+| kim_denetledi | koşucu (`KİM DENETLEDİ:` satırı, `core/rules/report-template.md`) | kapı raporunda bağımsız denetleyen rol adı; yok ya da `ÖZ-DENETİM` (denetleyen = ÜRETEN) → `olculemedi` (geçti sayılmaz) |
 | yasakli / zorunlu_metin | koşucu | genel IDD-02 deseni + vakanın yasaklı listesi; tek eşleşme = KALDI |
 
 Bir vaka, bütün kapıları GEÇTİ ise geçer. `olculemedi` ve `bekliyor` geçti sayılmaz (çıkış 3). Boş ya da eksik klasör KALDI'dır.

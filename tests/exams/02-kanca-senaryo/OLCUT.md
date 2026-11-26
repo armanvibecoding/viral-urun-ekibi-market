@@ -2,7 +2,7 @@
 
 Ölçüt dosyası: bu özelliğin sürümler arası **değişmeyen** sınavı. Vakalar (`vakalar/*/vaka.json`) sabittir; kapı eşiği bu dosyada değil çağrılan betiklerdedir ve **gevşetilmez** (eşik değişimi ancak ilgili betiğin kalibrasyonuyla, ayrı iş olarak). Koşucu: `python3 scripts/sinav_kos.py 02-kanca-senaryo <çıktı-klasörü>` (depo kökünden).
 
-Tarif/sahip: `ortak/tarifler/10-kanca-varyasyon-testi.md`, studio Aşama 3 (story ajanı), `skills/studio/referans/senaryo-formati.md`
+Tarif/sahip: `core/playbooks/10-hook-variation-test.md`, studio Aşama 3 (story ajanı), `skills/studio/referans/senaryo-formati.md`
 
 ## Vakalar (sabit, jenerik ürünler)
 
@@ -31,7 +31,7 @@ Her vakanın girdisi, beklenen kapıları ve yasaklı çıktı desenleri `vakala
 | senaryo_kontrol | `studio/scripts/senaryo_kontrol.py senaryolar.json` (geçici kopyada) | çıkış 0 (11 kural: SEBEP→SONUÇ, tekrar, benzerlik ≤ 0,8, dağılım ≥ 8 mekanizma/6 şablon/6 aile/3 yazısız, ICE-01 fiyat, ICE-02 ABD kültür, TR kanca ≤ 8 kelime) |
 | senaryo_adedi | koşucu | ≥ 30 senaryo (dağılım kuralları ancak ≥ 30'da çalışır; azıyla kapı gevşemez) |
 | kanca_varyasyon | `cut/scripts/kanca_varyasyon.py ayar.json kancalar.json` (geçici kopyada, `--render` yok) | çıkış 0 (≥ 10 kanca, benzersiz, aile K<n> ve kanıt numarası kütüphanede, TR ≤ 8 kelime) |
-| kim_denetledi | koşucu (`KİM DENETLEDİ:` satırı, `ortak/rapor-sablonu.md`) | kapı raporunda bağımsız denetleyen rol adı; yok ya da `ÖZ-DENETİM` (denetleyen = ÜRETEN) → `olculemedi` (geçti sayılmaz) |
+| kim_denetledi | koşucu (`KİM DENETLEDİ:` satırı, `core/rules/report-template.md`) | kapı raporunda bağımsız denetleyen rol adı; yok ya da `ÖZ-DENETİM` (denetleyen = ÜRETEN) → `olculemedi` (geçti sayılmaz) |
 | yasakli / zorunlu_metin | koşucu | senaryo, kanca, caption ve kart metinlerinde yasaklı çıktı yok |
 
 Bir vaka, bütün kapıları GEÇTİ ise geçer. `olculemedi` ve `bekliyor` geçti sayılmaz (çıkış 3). Boş ya da eksik klasör KALDI'dır.
