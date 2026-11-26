@@ -8,9 +8,9 @@
 #   - HyperFrames becerileri (hyperframes, hyperframes-cli, hyperframes-registry, media-use) pakete GİRMEZ:
 #     render yerel Node 22+ + Chrome + CLI ister (ChatGPT'de yok), iş döngüsü check/snapshot/render olmadan doğrulanamaz,
 #     ZIP'i ~0,65 MB'tan ~2,6 MB'a ve 163 dosyadan ~385'e çıkarır; terim dönüşümü Apache-2.0 dosyalarını değiştirirdi.
-#   - Çekirdek ekibin 7 ajanı -> ayrı skill (skills/<ajan-adı>/SKILL.md), aynı sohbette uygulanan rol.
-#   - Mağaza kolu ajanları (dosyada "<!-- kol: magaza -->" işareti) pakete GİRMEZ: işleri builder aşama dosyalarının
-#     içindedir (ChatGPT'de alt ajan yok; 10 mağaza rolü tetik çakışması ve bağlam yükü olurdu).
+#   - 3 ajan (maker, auditor, jury) -> 3 rol becerisi (skills/<ajan>/SKILL.md), aynı sohbette uygulanan rol; her rol becerisine
+#     mod listesi yazılır. 28 mod dosyası core/modes/<ajan>/<mod>.md -> skills/ekip-bilgi/references/modes/<ajan>/<mod>.md (bayt bayt
+#     değil, yol/terim dönüşümüyle). Mağaza kolu işi builder aşama dosyalarında da durur; mod dosyaları aynı işin rol anlatımıdır.
 #   - builder becerisi DÖNÜŞTÜRÜLMEDEN kopyalanır (kaynağı iki yüzey için yazılmış ve ChatGPT'de koşulmuş; ek not girmez).
 #   - Köprü (core/tools/bridge.py + core/knowledge/niche-map.tsv + core/contracts/) skills/ekip-bilgi/references/ altına bayt bayt girer;
 #     .mcp.json girmez (ChatGPT kendi Shopify bağlantısını kullanır).
@@ -119,7 +119,7 @@ GENEL_NOT = """> **ChatGPT'de çalışma notu** (paket dönüştürücüsü ekle
 > 3. **`is/` dosyaları:** kod yorumlayıcı açıksa orada üret ve indirilebilir dosya olarak ver; kapalıysa içeriği sohbete parça parça yaz.
 > 4. **Yollar** paket köküne göredir (`skills/...`); ortak bilgi `skills/ekip-bilgi/references/` altında. Kod yorumlayıcının paket dosyalarını görüp görmediği **doğrulanmadı**; göremiyorsa kullanıcıdan gereken betiği ya da dosyayı sohbete yüklemesini iste.
 > 5. **Araçlar:** tarayıcı otomasyonu, bilgisayar/telefon kontrolü (iPhone Yansıtma), yerel terminal ve Google Flow otomasyonu burada yok. Bu adımları **kullanıcı yapar** ve sonucu (ekran görüntüsü, sayfa metni, dosya) sohbete yükler. ChatGPT ajan modu web sayfası açabilir ama bu paketle sınanmadı (**doğrulanmadı**). Python betikleri kod yorumlayıcıda koşulabilir; ffmpeg'i kullanmadan önce `ffmpeg -version` ile ölç.
-> 6. **Ekip rolleri:** çekirdek ekipte "ajan" ya da "yardımcı rol" denen üye aynı adlı beceridir (`skills/<ad>/SKILL.md`). Ayrı süreç yok: role aynı sohbette sen geçersin, brief'i kendine yazarsın, çıktıyı yine sınarsın. Mağaza kolu üyeleri (marka, görsel, site, denetim) ayrı beceri DEĞİLDİR: işleri `skills/builder/<aşama>/` dosyalarının içindedir; site denetimini o aşama kendisi uygular.
+> 6. **Ekip rolleri:** ekipte "ajan" ya da "yardımcı rol" denen üç üye vardır: `maker`, `auditor`, `jury` (`skills/<ad>/SKILL.md`); işi **mod** belirler, mod dosyası `skills/ekip-bilgi/references/modes/<ajan>/<mod>.md`. Ayrı süreç yok: role aynı sohbette sen geçersin, brief'in ilk satırına `mod: <ad>` yazarsın, yalnız o mod dosyasını uygularsın, çıktıyı yine sınarsın. Mağaza kolu modları (marka, görsel, site, denetim) da bu üç beceridedir; `skills/builder/<aşama>/` dosyaları aynı işi tek seste yürütür, site denetimini o aşama kendisi de uygulayabilir.
 > 8. **Tarifler betiksizdir:** `skills/ekip-bilgi/references/chatgpt/playbooks/` — her tarif adım adım talimat, ölçülebilir çıta ve "kendi çıktını 10 maddeyle denetle" listesidir; video tarifleri (01, 02, 03, 10) önce ön-üretim kartı ister (`summary-hook-scene-market.md`'deki kanıt numaralarıyla). Hazır görsel/video istemleri: `production-prompts.md`. Betik kapıları yok: denetimi sen maddelerle yaparsın ve ✓/✗ kanıtını yazarsın.
 > 7. **Mağaza ve köprü:** Shopify işlemleri ChatGPT'nin Shopify bağlantısıyla, Çalışma (Work) modunda yapılır. Köprü betiği `skills/ekip-bilgi/references/tools/bridge.py` kod yorumlayıcıda koşulur; `is/NN-urun/magaza/` dosyaları sohbete eklenir ya da indirilebilir dosya olarak verilir.
 """
@@ -130,7 +130,7 @@ OZEL = {
         "**Kullanıcının elle yaptığı adımlar** (ilk oturumda bir kez söyle): (1) Instagram/Reels taraması → ekran görüntüsü, link ya da hesap adı yükler · (2) AliExpress, Trendyol, Amazon, Meta Reklam Kütüphanesi, rakip mağaza → sayfayı açar, metnini ya da ekran görüntüsünü yükler · (3) Google Flow klip üretimi → kendisi üretir (kredi = önce onay), sen promptu dosya olarak verirsin · (4) müzik → kendisi indirir ve yükler · (5) yeni sohbete geçerken son DURUM bloğunu yapıştırır.",
         "**Kod yorumlayıcıda senin yaptıkların:** Python betikleri, ffmpeg kurgusu, Excel/CSV/TSV dosyaları. Tarayıcı JS betikleri (`*.js`) ve macOS/iPhone araçları (`*.swift`, iPhone `.sh` betikleri) burada çalışmaz.",
         "`scripts/yayin_olc.py` (48. saat ölçümü) kod yorumlayıcıda koşulur; içgörü sayılarını kullanıcı girer.",
-        "Mağaza işi (`builder`) bu pakette tam çalışır: görsel üretimi bu sohbette, Shopify yazımı ChatGPT'nin Shopify bağlantısıyla (Çalışma modu şart). Mağaza kolu ajanları yoktur; aşama dosyaları aynı işi tek seste yürütür. Oturum modeli notu (Fable) burada geçersizdir.",
+        "Mağaza işi (`builder`) bu pakette tam çalışır: görsel üretimi bu sohbette, Shopify yazımı ChatGPT'nin Shopify bağlantısıyla (Çalışma modu şart). Mağaza kolu rolleri `maker` ve `auditor` modlarıdır; aşama dosyaları aynı işi tek seste de yürütür. Oturum modeli notu (Fable) burada geçersizdir.",
         "HyperFrames becerileri (`viral-urun-ekibi:hyperframes` vb.) bu pakette **yok**: hareketli tasarım render'ı yerel Node + Chrome ister. Yönlendirme tablosundaki hareketli tasarım satırı burada `cut` notundaki yolla yürür.",
     ],
     "radar": [
@@ -160,31 +160,35 @@ OZEL = {
         "Meta Reklam Kütüphanesi taramasını **kullanıcı yapar**: sorguyu açar, sonuç sayfasının metnini ya da ekran görüntüsünü yükler. `meta_topla.js`, `meta_aktar.js`, `magaza_oku.js` tarayıcı otomasyonu içindir, burada çalışmaz.",
         "`meta_kayit.py`, `nis_kelime.py`, `magaza_gecis.py`, `haftalik_rapor.py`, `desen_say.py` kod yorumlayıcıda koşulabilir. Günde ≤30 sorgu kuralı kullanıcı için de geçerli.",
     ],
-    "scout": [
-        "AliExpress sayfalarını kullanıcı açar ve yükler; tarayıcı yoksa yalnız arama terimlerini ve web araması bulgularını yaz, \"AliExpress taranamadı (tarayıcı yok)\" de.",
+    "maker": [
+        "mod scout: AliExpress sayfalarını kullanıcı açar ve yükler; tarayıcı yoksa yalnız arama terimlerini ve web araması bulgularını yaz, \"AliExpress taranamadı (tarayıcı yok)\" de.",
+        "mod story: `senaryo_kontrol.py` kod yorumlayıcıda koşulur; çıkış 0 olmadan senaryo teslim edilmez.",
+        "mod decoder: kreatif notları kullanıcı yükler; yoksa `skills/ekip-bilgi/references/knowledge/creative-notes.md` kaynak alınır.",
+        "mod mixer: `ses_tasarla.py` / `ses_olc.py` kod yorumlayıcıda (ffmpeg gerekir) koşulur; dinleyemediğini `doğrulanamadı` diye yaz.",
+        "Mağaza kolu modları (`atlas-*`, `muse-*`, `copy-*`, `forge-*`, `architect-*`): tarayıcı ve dosya yükleme araçları yoksa mod dosyasındaki yedek yolu uygula, kullanıcıdan görseli ya da sayfa metnini iste.",
     ],
-    "skeptic": [
-        "Pazar ve mağaza aramalarını kullanıcı açar ya da web araması yapılır; açılmayan kaynak `bulunamadı` / `doğrulanamadı`.",
-    ],
-    "story": [
-        "`senaryo_kontrol.py` kod yorumlayıcıda koşulur; çıkış 0 olmadan senaryo teslim edilmez.",
-    ],
-    "decoder": [
-        "Kreatif notları kullanıcı yükler; yoksa `skills/ekip-bilgi/references/knowledge/creative-notes.md` kaynak alınır.",
-    ],
-    "fixer": [
-        "Jüri hükmü ve `kapi.py` çıktısı sohbette yoksa kök neden yazma; önce onları iste.",
+    "auditor": [
+        "mod skeptic: pazar ve mağaza aramalarını kullanıcı açar ya da web araması yapılır; açılmayan kaynak `bulunamadı` / `doğrulanamadı`.",
+        "mod fixer: jüri hükmü ve `kapi.py` çıktısı sohbette yoksa kök neden yazma; önce onları iste.",
+        "Mağaza kolu modları (`sentinel-*`, `probe-*`, `shopper-*`, `director`): canlı sayfa ya da görsel sohbette yoksa kullanıcıdan iste; ölçemediğini `olculemedi` yaz.",
     ],
     "jury": [
         "**Aynı sohbet kör değildir.** Bu rol YENİ ve boş bir sohbette uygulanır: kullanıcı yalnız bu dosyayı ve `juri.py pano`nun ürettiği pano görsellerini yükler (senaryo, kontrat, hangi ögenin bizim olduğu yüklenmez). 3 kopya = 3 ayrı yeni sohbet; her birinin JSON çıktısı `KOR-<n>.json` olarak kaydedilir ve asıl sohbette `juri.py birlestir` ile birleştirilir.",
-    ],
-    "mixer": [
-        "`ses_tasarla.py` / `ses_olc.py` kod yorumlayıcıda (ffmpeg gerekir) koşulur; dinleyemediğini `doğrulanamadı` diye yaz.",
     ],
 }
 
 ROL_NOTU = """> **Rol becerisi.** Bu üye ayrı bir ajan değildir: ekip lideri ya da ilgili beceri bu role geçtiğinde veya kullanıcı doğrudan istediğinde aynı sohbette uygulanır. "Ana oturuma / lidere bildir" = sohbette kullanıcıya açıkça yaz.
 """
+
+def mod_listesi(ad, govde):
+    """Rol becerisine yazılan mod listesi (betiksiz ChatGPT anlatımı): ajan dosyasındaki mod tablosundan."""
+    modlar = re.findall(r"^\| ([a-z]+(?:-[a-z]+)*) \| `[^`]*modes/" + re.escape(ad) + r"/", govde, flags=re.M)
+    if not modlar:
+        raise SystemExit("HATA: ajan dosyasında mod tablosu yok: " + ad)
+    satir = ", ".join("`%s`" % m for m in modlar)
+    return (">\n> **Modlar (%d):** %s. Mod dosyası: `skills/ekip-bilgi/references/modes/%s/<mod>.md`. "
+            "Brief'in ilk satırı `mod: <ad>` olur; kullanıcı ya da lider modu söylemediyse işin adından seç ve ilk satıra yaz; "
+            "yalnız o mod dosyasını BAŞTAN SONA oku ve uygula; tanımadığın mod için DUR.\n") % (len(modlar), satir, ad), modlar
 
 LIDER_BASI = """> **Her mesajda geçerli (eski oturum kancasının işi).**
 > - **Cevap biçimi (ADHD dostu, kullanıcı "normal mod" diyene kadar):** ilk satır yapılacak iş · çok adımlı iş numaralı liste · her mesajda durum ("5 adımdan 3'ü bitti, sıradaki: …") · süre somut · biten iş dosya adıyla görünür · liste ≤5 öğe · giriş/özet tekrarı/"umarım yardımcı olur" yok · hata düz tonla: sebep + düzeltme · tek somut sonraki adımla bitir. Tam kurallar: `skills/ekip-bilgi/references/rules/adhd-style.md`.
@@ -223,7 +227,10 @@ def frontmatter_ayir(s):
     for satir in m.group(1).splitlines():
         if ":" in satir and not satir.startswith(" "):
             k, v = satir.split(":", 1)
-            alanlar[k.strip()] = v.strip()
+            v = v.strip()
+            if len(v) > 1 and v[0] == '"' and v[-1] == '"':
+                v = json.loads(v)   # tırnaklı YAML değeri: çift tırnaklama (\"...\") oluşmasın
+            alanlar[k.strip()] = v
     return alanlar, s[m.end():]
 
 # ChatGPT'nin beceri seçimini yanıltacak ortam ifadeleri (açıklamada).
@@ -292,21 +299,21 @@ for ad in skill_adlari:
             yaz(hp, s)
             shutil.copymode(kp, hp)
 
-# ---------- 4) Ajanlar -> rol skill'leri ----------
+# ---------- 4) Ajanlar -> rol skill'leri (3 ajan: maker, auditor, jury) ----------
 ajan_k = os.path.join(kaynak, "agents")
-AJAN_BECERI = {"mixer": "cut"}
-MAGAZA_ISARET = "<!-- kol: magaza -->"
-tum_ajan = sorted(f[:-3] for f in os.listdir(ajan_k) if f.endswith(".md"))
-magaza_ajan = [a for a in tum_ajan if MAGAZA_ISARET in oku(os.path.join(ajan_k, a + ".md"))]
-ajanlar = [a for a in tum_ajan if a not in magaza_ajan]
+ajanlar = sorted(f[:-3] for f in os.listdir(ajan_k) if f.endswith(".md"))
+if ajanlar != ["auditor", "jury", "maker"]:
+    raise SystemExit("HATA: agents/ yalnız maker, auditor, jury olmalı: " + ", ".join(ajanlar))
+mod_say = {}
 for ad in ajanlar:
     if ad in skill_adlari:
         raise SystemExit("ad çakışması: " + ad)
-    # Ajan dosyasında ${CLAUDE_SKILL_DIR} onu çağıran becerinin klasörüdür.
-    s = terim_cevir(yol_cevir(oku(os.path.join(ajan_k, ad + ".md")), AJAN_BECERI.get(ad)))
+    s = terim_cevir(yol_cevir(oku(os.path.join(ajan_k, ad + ".md")), None))
     alan, govde = frontmatter_ayir(s)
+    liste, modlar = mod_listesi(ad, govde)
+    mod_say[ad] = modlar
     parca = govde.split("\n", 2)
-    ust = not_blogu(ad, rol=True)
+    ust = not_blogu(ad, rol=True).rstrip("\n") + "\n" + liste + "\n"
     if parca[0] == "" and parca[1].startswith("# "):
         govde = "\n" + parca[1] + "\n\n" + ust + parca[2].lstrip("\n")
     else:
@@ -318,10 +325,11 @@ shutil.rmtree(os.path.join(skills_h, "cut", "scripts", "hikaye"), ignore_errors=
 
 # ---------- 5) Ortak bilgi -> ekip-bilgi skill'i ----------
 bilgi_h = os.path.join(skills_h, "ekip-bilgi")
+MOD_BECERI = {"modes/maker/mixer.md": "cut"}
 for kok, dirs, files in os.walk(os.path.join(kaynak, "core")):
-    # core/modes/ (mağaza rol mod dosyaları) ChatGPT paketine girmez: mağaza ajanları da girmiyor.
-    # core/playbooks/ (betik sürümü) de girmez: ChatGPT'ye tools/chatgpt/overlay/playbooks/ (betiksiz) gider.
-    dirs[:] = sorted(d for d in dirs if d not in ATLA_AD and not (d in ("modes", "playbooks") and os.path.samefile(kok, os.path.join(kaynak, "core"))))
+    # core/modes/ (28 mod dosyası) pakete girer: skills/ekip-bilgi/references/modes/<ajan>/<mod>.md (rol becerileri bunlara atıf yapar).
+    # core/playbooks/ (betik sürümü) girmez: ChatGPT'ye tools/chatgpt/overlay/playbooks/ (betiksiz) gider.
+    dirs[:] = sorted(d for d in dirs if d not in ATLA_AD and not (d == "playbooks" and os.path.samefile(kok, os.path.join(kaynak, "core"))))
     for f in sorted(files):
         if f in ATLA_AD or f.endswith("_test.py"):
             continue
@@ -334,7 +342,8 @@ for kok, dirs, files in os.walk(os.path.join(kaynak, "core")):
             with open(kp, "rb") as g, open(hp, "wb") as h:
                 h.write(g.read().replace(b"\r\n", b"\n"))
             continue
-        yaz(hp, terim_cevir(yol_cevir(oku(kp), None)))
+        # mod dosyasındaki ${CLAUDE_SKILL_DIR} onu çağıran becerinin klasörüdür (mixer -> cut)
+        yaz(hp, terim_cevir(yol_cevir(oku(kp), MOD_BECERI.get(os.path.relpath(kp, os.path.join(kaynak, "core")).replace(os.sep, "/")))))
 cg = os.path.join(os.path.dirname(os.path.dirname(kaynak)), "tools", "chatgpt", "overlay")  # depo kökü/tools/chatgpt/overlay
 if os.path.isdir(cg):
     for kok2, dirs2, files2 in os.walk(cg):   # alt klasör (tarifler/) dahil
@@ -346,6 +355,10 @@ if os.path.isdir(cg):
 
 
 tum_beceri = skill_adlari + ajanlar
+for ad in ajanlar:
+    for m in mod_say[ad]:
+        if not os.path.isfile(os.path.join(bilgi_h, "references", "modes", ad, m + ".md")):
+            raise SystemExit("HATA: mod dosyası pakette yok: skills/ekip-bilgi/references/modes/%s/%s.md" % (ad, m))
 yaz(os.path.join(bilgi_h, "SKILL.md"), fm_yaz(
     "ekip-bilgi",
     "Viral Ürün Ekibi'nin ortak bilgi bankası: viral ürün DNA'sı (kapılar, 7 ölçüt, M1–M14 mekanizmaları), marka skoru, "
@@ -443,14 +456,13 @@ for ad in HAM & set(skill_adlari):
             hp = os.path.join(skills_h, os.path.relpath(kp, skills_k))
             if not os.path.exists(hp) or open(kp, "rb").read() != open(hp, "rb").read():
                 raise SystemExit("HATA: ham kopya farklı: " + os.path.relpath(kp, skills_k))
-sizan = [a for a in magaza_ajan if os.path.isdir(os.path.join(skills_h, a))]
-if sizan:
-    raise SystemExit("HATA: mağaza kolu ajanı beceriye dönüşmüş: " + ", ".join(sizan))
+if sorted(a for a in os.listdir(skills_h) if os.path.isdir(os.path.join(skills_h, a)) and a in ("maker", "auditor", "jury")) != ["auditor", "jury", "maker"]:
+    raise SystemExit("HATA: 3 rol becerisi (maker, auditor, jury) pakette yok")
 for zorunlu in ("tools/bridge.py", "knowledge/niche-map.tsv", "contracts/package_validate.py", "contracts/summary.json"):
     if not os.path.exists(os.path.join(bilgi_h, "references", *zorunlu.split("/"))):
         raise SystemExit("HATA: köprü dosyası pakette yok: skills/ekip-bilgi/references/" + zorunlu)
-print("beceri: %d (%d iş akışı + %d rol + ekip-bilgi) · mağaza kolu ajanı pakete girmedi: %d · köprü: skills/ekip-bilgi/references/tools/bridge.py + contracts/"
-      % (len(tum_beceri) + 1, len(skill_adlari), len(ajanlar), len(magaza_ajan)))
+print("beceri: %d (%d iş akışı + %d rol becerisi [%s] + ekip-bilgi) · mod dosyası: %d (skills/ekip-bilgi/references/modes/) · köprü: skills/ekip-bilgi/references/tools/bridge.py + contracts/"
+      % (len(tum_beceri) + 1, len(skill_adlari), len(ajanlar), ", ".join(ajanlar), sum(len(v) for v in mod_say.values())))
 PY
 
 # Tekrar üretilebilir ZIP: sabit zaman damgası, sıralı dosya listesi, ek alan yok.

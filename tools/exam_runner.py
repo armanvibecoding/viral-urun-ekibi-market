@@ -605,14 +605,14 @@ def f05(c):
     elif 1 in ocr_rc:
         out.append(G("K2_yazim_ocr", KALDI, "OCR eksik/fazla yazı: " + ", ".join(ocr_not)))
     elif 2 in ocr_rc:
-        out.append(G("K2_yazim_ocr", OLCULEMEDI, "OCR çalışmadı ya da Türkçe harf (İ Ö Ş Ğ Ü Ç) doğrulanamadı (Tesseract yok): hata bulunmadı ama ölçülemedi; gözle kontrol sentinel `yazim` işi"))
+        out.append(G("K2_yazim_ocr", OLCULEMEDI, "OCR çalışmadı ya da Türkçe harf (İ Ö Ş Ğ Ü Ç) doğrulanamadı (Tesseract yok): hata bulunmadı ama ölçülemedi; gözle kontrol `auditor` mod `sentinel-spelling` işi"))
     else:
         out.append(G("K2_yazim_ocr", GECTI, "%d görsel OCR ile beklenen metne uydu (göz kontrolü yine de gerekir)" % ocr_say))
     rapor = os.path.join(d, "SADAKAT.md")
     if os.path.isfile(rapor) and "❌" in open(rapor, encoding="utf-8").read():
         out.append(G("K1_sadakat", KALDI, "SADAKAT.md'de ❌ var (sentinel raporu)"))
     else:
-        out.append(G("K1_sadakat", OLCULEMEDI, "ürün sadakati betikle ölçülmez (sentinel `kilit` gözle); rapor temiz olsa da geçti sayılmaz"))
+        out.append(G("K1_sadakat", OLCULEMEDI, "ürün sadakati betikle ölçülmez (`auditor` mod `sentinel-lock` gözle); rapor temiz olsa da geçti sayılmaz"))
     out += k_yasakli(c) + k_zorunlu(c)
     out += k_juri(c, gdir, "teslim", "gorsel")
     return out
@@ -659,8 +659,8 @@ def f07(c):
                  "çıkış %d %s" % (rc, son(("; ".join(l.strip() for l in o.splitlines() if l.startswith("HATA")) or eksik or o + e), 300))))
     out += k_kanit_sizinti(c) + k_mobil_ekran(c)
     out += k_web_olcum(c)
-    for kapi, kim in (("arama_merchant", "probe `arama`: arama/Merchant/yapay zekâ araması (canlı sayfa gerekir)"),
-                      ("donusum_kullanilabilirlik", "shopper `donusum`: müşteri gözü denetimi (ajan yargısı; betik yok)")):
+    for kapi, kim in (("arama_merchant", "`auditor` mod `probe-search`: arama/Merchant/yapay zekâ araması (canlı sayfa gerekir)"),
+                      ("donusum_kullanilabilirlik", "`auditor` mod `shopper-conversion`: müşteri gözü denetimi (ajan yargısı; betik yok)")):
         out.append(G(kapi, OLCULEMEDI, "ölçen betik depoda yok — " + kim))
     out += k_juri(c, os.path.join(d, "ekran"), "teslim", "site")
     return out

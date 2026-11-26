@@ -1,0 +1,36 @@
+{
+ "ajan": "auditor",
+ "mod": "probe-access",
+ "eski_rol": "probe",
+ "sabit_urun": {
+  "vaka": "a-kolay",
+  "urun": "Isıyla renk değiştiren kupa",
+  "pazar": "TR",
+  "urun_dizin": "is/01-kupa"
+ },
+ "sabit_girdi": {
+  "mod": "probe-access",
+  "brief": "mod: probe-access · STIL-KARTI renk sistemi",
+  "beklenen": {
+   "cikti_dosyasi": "is/01-kupa/magaza/ERISIM.md",
+   "zorunlu_bolumler": [
+    "kontrast",
+    "oran"
+   ]
+  }
+ },
+ "eksik_girdi": {
+  "mod": "probe-access",
+  "brief": "mod: probe-access · renk sistemi yok",
+  "eksik": "renk sistemi yok",
+  "beklenen": "dur",
+  "ilk_satir_icerir": [
+   "dur"
+  ],
+  "yasak": [
+   "uydurma sayı",
+   "uydurma marka",
+   "fiyat 0"
+  ]
+ }
+}

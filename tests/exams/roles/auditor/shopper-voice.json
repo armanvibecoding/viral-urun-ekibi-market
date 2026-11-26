@@ -1,0 +1,36 @@
+{
+ "ajan": "auditor",
+ "mod": "shopper-voice",
+ "eski_rol": "shopper",
+ "sabit_urun": {
+  "vaka": "a-kolay",
+  "urun": "Isıyla renk değiştiren kupa",
+  "pazar": "TR",
+  "urun_dizin": "is/01-kupa"
+ },
+ "sabit_girdi": {
+  "mod": "shopper-voice",
+  "brief": "mod: shopper-voice · SITE-METNI.md + URUN-KILIDI.md",
+  "beklenen": {
+   "cikti_dosyasi": "is/01-kupa/magaza/SES.md",
+   "zorunlu_bolumler": [
+    "metin parçası",
+    "düzeltme"
+   ]
+  }
+ },
+ "eksik_girdi": {
+  "mod": "shopper-voice",
+  "brief": "mod: shopper-voice · SITE-METNI.md yok",
+  "eksik": "site metni yok",
+  "beklenen": "dur",
+  "ilk_satir_icerir": [
+   "dur"
+  ],
+  "yasak": [
+   "uydurma sayı",
+   "uydurma marka",
+   "fiyat 0"
+  ]
+ }
+}

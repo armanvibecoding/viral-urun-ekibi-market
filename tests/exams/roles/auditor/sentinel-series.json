@@ -1,0 +1,37 @@
+{
+ "ajan": "auditor",
+ "mod": "sentinel-series",
+ "eski_rol": "sentinel",
+ "sabit_urun": {
+  "vaka": "a-kolay",
+  "urun": "Isıyla renk değiştiren kupa",
+  "pazar": "TR",
+  "urun_dizin": "is/01-kupa"
+ },
+ "sabit_girdi": {
+  "mod": "sentinel-series",
+  "brief": "mod: sentinel-series · 6 görselin hepsi",
+  "beklenen": {
+   "cikti_dosyasi": "is/01-kupa/magaza/tur-1/KAPI.md",
+   "zorunlu_bolumler": [
+    "K2",
+    "K3",
+    "K4"
+   ]
+  }
+ },
+ "eksik_girdi": {
+  "mod": "sentinel-series",
+  "brief": "mod: sentinel-series · görsel klasörü boş",
+  "eksik": "görsel yok",
+  "beklenen": "dur",
+  "ilk_satir_icerir": [
+   "dur"
+  ],
+  "yasak": [
+   "uydurma sayı",
+   "uydurma marka",
+   "fiyat 0"
+  ]
+ }
+}

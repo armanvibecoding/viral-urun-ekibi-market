@@ -2,7 +2,7 @@
 
 Ölçüt dosyası: bu özelliğin sürümler arası **değişmeyen** sınavı. Vakalar (`vakalar/*/vaka.json`) sabittir; kapı eşiği bu dosyada değil çağrılan betiklerdedir ve **gevşetilmez** (eşik değişimi ancak ilgili betiğin kalibrasyonuyla, ayrı iş olarak). Koşucu: `python3 tools/exam_runner.py 07-site <çıktı-klasörü>` (depo kökünden).
 
-Tarif/sahip: `skills/builder` (metinler, shopify-kurulum), `core/modes/probe`, `core/modes/shopper`
+Tarif/sahip: `skills/builder` (metinler, shopify-kurulum), `core/modes/auditor/probe-*.md`, `core/modes/auditor/shopper-*.md`
 
 ## Vakalar (sabit, jenerik ürünler)
 
@@ -32,13 +32,13 @@ Her vakanın girdisi, beklenen kapıları ve yasaklı çıktı desenleri `vakala
 | kanit_ani_sizinti | koşucu | vaka `kanit_ani` çekim talimatı site metnine cümle ya da iç etiket olarak girmemiş |
 | mobil_ekran | `core/tools/mobile_capture.py kontrol ekran/<ad>.html ekran/<ad>-390.png` | çıkış 0 (390 px iframe düzeniyle aynı, taşma yok); çift yoksa ya da Chrome yoksa `olculemedi` |
 | hiz_cwv · erisim_wcag | `core/tools/web_audit.py hiz\|erisim <ekran/*.html ya da site/*.html ya da canli-url.txt>` | yerel Lighthouse + axe; eşikler `web_audit.py`'dedir, burada gevşetilmez. `yerel` etiketi laboratuvardır, canlı mağaza sayısı değildir; araç/Chrome yoksa `olculemedi` |
-| arama_merchant · donusum_kullanilabilirlik | (betik yok) | `olculemedi`: probe `arama` canlı sayfa, shopper `donusum` ajan yargısı ister |
+| arama_merchant · donusum_kullanilabilirlik | (betik yok) | `olculemedi`: `auditor` mod `probe-search` canlı sayfa, `auditor` mod `shopper-conversion` ajan yargısı ister |
 
 Bir vaka, bütün kapıları GEÇTİ ise geçer. `olculemedi` ve `bekliyor` geçti sayılmaz (çıkış 3). Boş ya da eksik klasör KALDI'dır.
 
 ## ii. Kör jüri şartı
 
-Mod `teslim`; öge = `ekran/` görselleri (referanslar `tur=site`). `juri.py` hattı (kör jüri). Pano `tools/exam_runner.py` tarafından adsız hazırlanır (`juri/pano`, eşleşme `juri/_esleme.json` jüriye kapalı). `viral-urun-ekibi:jury` ajanı 3 bağımsız kopya çalışır (`juri/KOR-1.json … KOR-3.json`); koşucu yeniden koşunca hüküm verir.
+Mod `teslim`; öge = `ekran/` görselleri (referanslar `tur=site`). `juri.py` hattı (kör jüri). Pano `tools/exam_runner.py` tarafından adsız hazırlanır (`juri/pano`, eşleşme `juri/_esleme.json` jüriye kapalı). `viral-urun-ekibi:jury` ajanı (mod `video`) 3 bağımsız kopya çalışır (`juri/KOR-1.json … KOR-3.json`); koşucu yeniden koşunca hüküm verir.
 **Geçme şartı (ikisi birden):** bizim çıktının jüri toplamı ≥ referansların toplam medyanı − 1 **ve** `juri.py birlestir` kendi kapısı GEÇTİ (toplam ≥ 7 · hiçbir alan < 5 · medyan sırada sonuncu değil; eşikler `juri.py`'dedir, burada gevşetilmez). ≥ 3 pazar-uyumlu referans yoksa kapı `olculemedi` kalır (sahte geçti yok). Pazar uyumu: ABD→ABD; AB/UK→AB/UK/ABD (eşik ABD'nin yarısı, `pazar-katmani.md`); TR→yalnız TR.
 
 ## iii. Referans yuvaları

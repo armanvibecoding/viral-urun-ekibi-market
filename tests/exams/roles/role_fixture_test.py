@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Rol fikstürlerinin dosya/şema testi (ajan koşturmaz, kredi harcamaz).
+"""Ajan/mod fikstürlerinin dosya/şema testi (ajan koşturmaz, kredi harcamaz).
 
-Doğrular: her ajan dosyasının (agents/*.md) bir fikstür klasörü var; her modun en az
-bir sabit girdisi ve bir "eksik girdi" vakası var; eksik girdi vakası `dur` bekler;
-modlar ajan tanımındaki mod tablosuyla aynı; ortak sözleşme eksik girdide durmayı yazıyor.
+Düzen: roles/<ajan>/<mod>.json (3 ajan, her mod için bir dosya: bir sabit girdi + bir "eksik girdi" vakası).
+Doğrular: her ajan dosyasının (agents/*.md) bir fikstür klasörü var; fikstür modları ajan tanımındaki mod tablosuyla
+aynı; her modun bir sabit girdisi ve bir "eksik girdi" vakası var; brief'in ilk satırı `mod: <ad>`; eksik girdi vakası
+`dur` bekler; ortak sözleşme eksik girdide durmayı yazıyor.
 Çıkış: 0 hepsi tamam · 1 hata.
 """
 import json, re, sys
@@ -17,53 +18,53 @@ def hata(m):
     hatalar.append(m)
 
 ajanlar = sorted(p.stem for p in (KOK / "agents").glob("*.md"))
-klasorler = sorted(p.name for p in ROLLER.iterdir() if p.is_dir())
+klasorler = sorted(p.name for p in ROLLER.iterdir() if p.is_dir() and not p.name.startswith("__"))
 if ajanlar != klasorler:
     hata(f"ajan/klasör farkı: yalnız ajanda {sorted(set(ajanlar)-set(klasorler))} · yalnız klasörde {sorted(set(klasorler)-set(ajanlar))}")
 
-def ajan_modlari(rol):
-    govde = (KOK / "agents" / f"{rol}.md").read_text(encoding="utf-8")
-    modlar = re.findall(r"^\| (\w+) \| `[^`]*core/modes/", govde, flags=re.M)
-    if modlar:
-        return set(modlar)
-    if re.search(r"`mod:`|mod: gorsel|`gorsel`", govde) and rol == "copy":
-        return {"gorsel", "site"}
-    return {None}
+def ajan_modlari(ajan):
+    govde = (KOK / "agents" / f"{ajan}.md").read_text(encoding="utf-8")
+    return set(re.findall(r"^\| ([a-z]+(?:-[a-z]+)*) \| `[^`]*core/modes/" + re.escape(ajan) + r"/", govde, flags=re.M))
 
-for rol in klasorler:
-    f = ROLLER / rol / "vaka.json"
-    if not f.exists():
-        hata(f"{rol}: vaka.json yok"); continue
-    ham = f.read_text(encoding="utf-8")
-    if re.search("/" + "Users/|/" + "home/", ham):
-        hata(f"{rol}: mutlak ev yolu")
-    try:
-        d = json.loads(ham)
-    except Exception as e:
-        hata(f"{rol}: JSON bozuk ({e})"); continue
-    if d.get("rol") != rol:
-        hata(f"{rol}: rol alanı yanlış")
-    if not {"vaka", "urun", "pazar"} <= set(d.get("sabit_urun", {})):
-        hata(f"{rol}: sabit_urun eksik")
-    moduller = d.get("moduller") or []
-    if not moduller:
-        hata(f"{rol}: sabit girdi yok")
-    for m in moduller:
-        b = m.get("beklenen", {})
-        if not m.get("brief") or not b.get("cikti_dosyasi") or not b.get("zorunlu_bolumler"):
-            hata(f"{rol}/{m.get('mod')}: brief/çıktı/zorunlu bölüm eksik")
-    eksikler = d.get("eksik_girdi") or []
-    for e in eksikler:
+sabit_say = eksik_say = mod_say = 0
+for ajan in klasorler:
+    dosyalar = sorted((ROLLER / ajan).glob("*.json"))
+    bulunan = {f.stem for f in dosyalar}
+    beklenen = ajan_modlari(ajan) if ajan in ajanlar else set()
+    if not beklenen:
+        hata(f"{ajan}: ajan tanımında mod tablosu yok")
+    if bulunan != beklenen:
+        hata(f"{ajan}: fikstür modları {sorted(bulunan)} ≠ ajan tanımı {sorted(beklenen)}")
+    for f in dosyalar:
+        ad = f"{ajan}/{f.stem}"
+        ham = f.read_text(encoding="utf-8")
+        if re.search("/" + "Users/|/" + "home/", ham):
+            hata(f"{ad}: mutlak ev yolu")
+        try:
+            d = json.loads(ham)
+        except Exception as e:
+            hata(f"{ad}: JSON bozuk ({e})"); continue
+        if d.get("ajan") != ajan or d.get("mod") != f.stem:
+            hata(f"{ad}: ajan/mod alanı dosya yoluyla uyuşmuyor")
+        if not {"vaka", "urun", "pazar"} <= set(d.get("sabit_urun", {})):
+            hata(f"{ad}: sabit_urun eksik")
+        s = d.get("sabit_girdi") or {}
+        b = s.get("beklenen", {})
+        if not s.get("brief") or not b.get("cikti_dosyasi") or not b.get("zorunlu_bolumler"):
+            hata(f"{ad}: sabit girdi brief/çıktı/zorunlu bölüm eksik")
+        e = d.get("eksik_girdi") or {}
         if e.get("beklenen") != "dur" or "dur" not in (e.get("ilk_satir_icerir") or []):
-            hata(f"{rol}/{e.get('mod')}: eksik girdi vakası `dur` beklemiyor")
+            hata(f"{ad}: eksik girdi vakası `dur` beklemiyor")
         if not e.get("yasak"):
-            hata(f"{rol}/{e.get('mod')}: yasak (uydurma) listesi boş")
-    kume = lambda l: {x.get("mod") for x in l}
-    if kume(moduller) != kume(eksikler):
-        hata(f"{rol}: sabit girdi modları {kume(moduller)} ≠ eksik girdi modları {kume(eksikler)}")
-    beklenen = ajan_modlari(rol)
-    if kume(moduller) != beklenen:
-        hata(f"{rol}: fikstür modları {kume(moduller)} ≠ ajan tanımı {beklenen}")
+            hata(f"{ad}: yasak (uydurma) listesi boş")
+        for ad2, v in (("sabit girdi", s), ("eksik girdi", e)):
+            if v.get("mod") != f.stem:
+                hata(f"{ad}: {ad2} modu {v.get('mod')} ≠ {f.stem}")
+            if not str(v.get("brief", "")).startswith(f"mod: {f.stem}"):
+                hata(f"{ad}: {ad2} brief'i `mod: {f.stem}` ile başlamıyor")
+        sabit_say += 1 if s else 0
+        eksik_say += 1 if e else 0
+        mod_say += 1
 
 sozlesme = (KOK / "core" / "rules" / "role-contract.md").read_text(encoding="utf-8")
 if "Girdi eksikse dur" not in sozlesme:
@@ -74,5 +75,4 @@ if hatalar:
     for h in hatalar:
         print(" -", h)
     sys.exit(1)
-vaka = sum(len(json.loads((ROLLER / r / 'vaka.json').read_text(encoding='utf-8'))['moduller']) for r in klasorler)
-print(f"GEÇTİ: {len(klasorler)} rol · {vaka} sabit girdi · {vaka} eksik girdi vakası")
+print(f"GEÇTİ: {len(klasorler)} ajan · {mod_say} mod · {sabit_say} sabit girdi · {eksik_say} eksik girdi vakası")

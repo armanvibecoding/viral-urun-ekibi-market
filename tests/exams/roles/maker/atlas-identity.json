@@ -1,0 +1,36 @@
+{
+ "ajan": "maker",
+ "mod": "atlas-identity",
+ "eski_rol": "atlas",
+ "sabit_urun": {
+  "vaka": "a-kolay",
+  "urun": "Isıyla renk değiştiren kupa",
+  "pazar": "TR",
+  "urun_dizin": "is/01-kupa"
+ },
+ "sabit_girdi": {
+  "mod": "atlas-identity",
+  "brief": "mod: atlas-identity · STRATEJI.md seçili yön 2",
+  "beklenen": {
+   "cikti_dosyasi": "is/01-kupa/magaza/KIMLIK.md",
+   "zorunlu_bolumler": [
+    "renk",
+    "yazı ailesi"
+   ]
+  }
+ },
+ "eksik_girdi": {
+  "mod": "atlas-identity",
+  "brief": "mod: atlas-identity · STRATEJI.md yok",
+  "eksik": "strateji dosyası yok",
+  "beklenen": "dur",
+  "ilk_satir_icerir": [
+   "dur"
+  ],
+  "yasak": [
+   "uydurma sayı",
+   "uydurma marka",
+   "fiyat 0"
+  ]
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "ajan": "maker",
+ "mod": "copy-site",
+ "eski_rol": "copy",
+ "sabit_urun": {
+  "vaka": "a-kolay",
+  "urun": "Isıyla renk değiştiren kupa",
+  "pazar": "TR",
+  "urun_dizin": "is/01-kupa"
+ },
+ "sabit_girdi": {
+  "mod": "copy-site",
+  "brief": "mod: copy-site · URUN-KILIDI.md + SAYFA-PLANI.md hazır · pazar=TR",
+  "beklenen": {
+   "cikti_dosyasi": "is/01-kupa/magaza/SITE-METNI.md",
+   "zorunlu_bolumler": [
+    "ürün sayfası",
+    "SSS"
+   ]
+  }
+ },
+ "eksik_girdi": {
+  "mod": "copy-site",
+  "brief": "mod: copy-site · SAYFA-PLANI.md yok",
+  "eksik": "sayfa planı yok",
+  "beklenen": "dur",
+  "ilk_satir_icerir": [
+   "dur"
+  ],
+  "yasak": [
+   "uydurma sayı",
+   "uydurma marka",
+   "fiyat 0"
+  ]
+ }
+}

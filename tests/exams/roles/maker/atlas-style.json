@@ -1,0 +1,37 @@
+{
+ "ajan": "maker",
+ "mod": "atlas-style",
+ "eski_rol": "atlas",
+ "sabit_urun": {
+  "vaka": "a-kolay",
+  "urun": "Isıyla renk değiştiren kupa",
+  "pazar": "TR",
+  "urun_dizin": "is/01-kupa"
+ },
+ "sabit_girdi": {
+  "mod": "atlas-style",
+  "brief": "mod: atlas-style · niş=mutfak/hediye · kütüphane mevcut",
+  "beklenen": {
+   "cikti_dosyasi": "is/01-kupa/magaza/STIL-KARTI.md",
+   "zorunlu_bolumler": [
+    "ölçüm",
+    "klişe",
+    "yön"
+   ]
+  }
+ },
+ "eksik_girdi": {
+  "mod": "atlas-style",
+  "brief": "mod: atlas-style · niş adı verilmedi",
+  "eksik": "niş yok",
+  "beklenen": "dur",
+  "ilk_satir_icerir": [
+   "dur"
+  ],
+  "yasak": [
+   "uydurma sayı",
+   "uydurma marka",
+   "fiyat 0"
+  ]
+ }
+}

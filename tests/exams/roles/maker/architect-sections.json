@@ -1,0 +1,38 @@
+{
+ "ajan": "maker",
+ "mod": "architect-sections",
+ "eski_rol": "architect",
+ "sabit_urun": {
+  "vaka": "a-kolay",
+  "urun": "Isıyla renk değiştiren kupa",
+  "pazar": "TR",
+  "urun_dizin": "is/01-kupa"
+ },
+ "sabit_girdi": {
+  "mod": "architect-sections",
+  "brief": "mod: architect-sections · ürün=kupa · pazar=TR · kaynak: kütüphane + KANIT",
+  "beklenen": {
+   "cikti_dosyasi": "is/01-kupa/magaza/SAYFA-PLANI.md",
+   "zorunlu_bolumler": [
+    "sıra",
+    "bölüm",
+    "satış görevi",
+    "kanıt"
+   ]
+  }
+ },
+ "eksik_girdi": {
+  "mod": "architect-sections",
+  "brief": "mod: architect-sections · ürün=kupa · KANIT/kütüphane dosyası verilmedi",
+  "eksik": "kütüphane ve KANIT yok",
+  "beklenen": "dur",
+  "ilk_satir_icerir": [
+   "dur"
+  ],
+  "yasak": [
+   "uydurma sayı",
+   "uydurma marka",
+   "fiyat 0"
+  ]
+ }
+}

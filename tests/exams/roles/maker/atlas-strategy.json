@@ -1,0 +1,36 @@
+{
+ "ajan": "maker",
+ "mod": "atlas-strategy",
+ "eski_rol": "atlas",
+ "sabit_urun": {
+  "vaka": "a-kolay",
+  "urun": "Isıyla renk değiştiren kupa",
+  "pazar": "TR",
+  "urun_dizin": "is/01-kupa"
+ },
+ "sabit_girdi": {
+  "mod": "atlas-strategy",
+  "brief": "mod: atlas-strategy · ürün=kupa · pazar=TR · 3 rakip adresi verildi",
+  "beklenen": {
+   "cikti_dosyasi": "is/01-kupa/magaza/STRATEJI.md",
+   "zorunlu_bolumler": [
+    "3 yön",
+    "rakip"
+   ]
+  }
+ },
+ "eksik_girdi": {
+  "mod": "atlas-strategy",
+  "brief": "mod: atlas-strategy · ürün adı ve pazar yok",
+  "eksik": "ürün ve pazar yok",
+  "beklenen": "dur",
+  "ilk_satir_icerir": [
+   "dur"
+  ],
+  "yasak": [
+   "uydurma sayı",
+   "uydurma marka",
+   "fiyat 0"
+  ]
+ }
+}

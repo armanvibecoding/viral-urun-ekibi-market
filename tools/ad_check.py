@@ -4,11 +4,11 @@
   python3 tools/ad_check.py                 → kapıları koşar (çıkış 0 temiz · 1 hata)
   python3 tools/ad_check.py --kendini-sina  → her kapıyı geçici kopyada kırar; kırılmayan kapı yeşil sayılmaz
 
-Kapılar: a) beceri klasör adı = name = haritadaki yeni ad (alias hariç) · b) agents/ = haritadaki 17 ajan ·
+Kapılar: a) beceri klasör adı = name = haritadaki yeni ad (alias hariç) · b) agents/ = haritadaki 3 ajan (maker, auditor, jury) ·
 c) beceri ve ajan adları tek havuzda benzersiz · d) `alias=var` eski ad için yalnız SKILL.md içeren alias klasörü;
 `alias=kaldirildi` eski adın klasörü YOK (0.6.0: 0.5.0'da kaldırılacağı duyurulan 8 eski ad silindi) ·
 e) eski kimlikler izinli yerler dışında geçmiyor · f) description "<Kod adı> (" ile başlar ·
-g) birleşen ajanın her modu için core/modes/<kod>/<mod>.md var.
+g) her mod için core/modes/<ajan>/<mod>.md var; core/modes/ altındaki her dosya haritada; ajan dosyasının mod tablosu haritadaki her modu içerir.
 """
 import os
 import re
@@ -98,6 +98,19 @@ def denetle(kok):
     for ad in sorted(b_yeni & a_yeni):
         hata.append("c) beceri ve ajan havuzunda çakışan ad: " + ad)
 
+    modlar = [(r["yeni"], r["mod"]) for r in ajan if r["mod"]]
+    if len(modlar) != len(set(modlar)):
+        hata.append("c) (ajan, mod) çifti haritada tekrar ediyor: %s" % sorted({m for m in modlar if modlar.count(m) > 1}))
+    for k, m in modlar:
+        if not re.fullmatch(r"[a-z]+(-[a-z]+)*", m):
+            hata.append("c) mod adı [a-z-]+ değil: %s/%s" % (k, m))
+    tum_mod = [m for _, m in modlar]
+    for m in sorted({x for x in tum_mod if tum_mod.count(x) > 1}):
+        hata.append("c) mod adı iki ajanda birden: " + m)
+    for ad in sorted(b_yeni):
+        if ad in tum_mod:
+            hata.append("c) mod adı beceri adıyla çakışıyor: " + ad)
+
     # d)
     for r in beceri:
         if r["eski"] == "-":
@@ -157,10 +170,24 @@ def denetle(kok):
     for r in ajan:
         if r["mod"]:
             modlu.setdefault(r["yeni"], []).append(r["mod"])
-    for k, modlar in sorted(modlu.items()):
-        for m in modlar:
+    for k, modlar_ in sorted(modlu.items()):
+        for m in modlar_:
             if not os.path.isfile(os.path.join(kok, PLUG, "core", "modes", k, m + ".md")):
                 hata.append("g) core/modes/%s/%s.md yok" % (k, m))
+        ajan_yol = os.path.join(agents, k + ".md")
+        govde = oku(ajan_yol) if os.path.isfile(ajan_yol) else ""
+        for m in modlar_:
+            if "core/modes/%s/%s.md" % (k, m) not in govde:
+                hata.append("g) agents/%s.md mod tablosunda %s yok" % (k, m))
+    modes_dizin = os.path.join(kok, PLUG, "core", "modes")
+    if os.path.isdir(modes_dizin):
+        for d in sorted(os.listdir(modes_dizin)):
+            dd = os.path.join(modes_dizin, d)
+            if not os.path.isdir(dd):
+                continue
+            for f in sorted(os.listdir(dd)):
+                if f.endswith(".md") and (d, f[:-3]) not in set(modlar):
+                    hata.append("g) core/modes/%s/%s haritada yok" % (d, f))
     return hata
 
 
@@ -198,7 +225,7 @@ def kendini_sina():
     b0 = next(r for r in h if r["tur"] == "beceri" and r["eski"] != "-" and r["eski"] != r["yeni"] and r["mod"] == ""
               and r.get("alias", "var") == "var")
     bk = next((r for r in h if r["tur"] == "beceri" and r.get("alias") == "kaldirildi"), None)
-    a0 = next(r for r in h if r["tur"] == "ajan" and not r["mod"])
+    a0 = next(r for r in h if r["tur"] == "ajan")
     am = next(r for r in h if r["tur"] == "ajan" and r["mod"])
     skills = os.path.join(gecici, PLUG, "skills")
     agents = os.path.join(gecici, PLUG, "agents")
@@ -242,6 +269,11 @@ def kendini_sina():
         os.rename(gizli, modyol)
     else:
         sonuc.append(("g) mod dosyası yok → HATA (dosya zaten yok)", any(x.startswith("g)") for x in denetle(gecici))))
+    kir("g) haritada olmayan mod dosyası → HATA", os.path.join(gecici, PLUG, "core", "modes", am["yeni"], "fazlalik.md"), lambda t: "x\n", "g")
+    kir("g) ajan mod tablosunda mod eksik → HATA", os.path.join(agents, am["yeni"] + ".md"),
+        lambda t: t.replace("core/modes/%s/%s.md" % (am["yeni"], am["mod"]), "core/modes/yok.md"), "g")
+    kir("c) aynı (ajan, mod) çifti iki kez → HATA", os.path.join(gecici, HARITA),
+        lambda t: t.rstrip("\n") + "\n" + "\t".join(am[k] for k in am) + "\n", "c")
     sonuc.append(("geri alınca yine temiz", not denetle(gecici)))
     shutil.rmtree(gecici, ignore_errors=True)
     for ad, ok in sonuc:

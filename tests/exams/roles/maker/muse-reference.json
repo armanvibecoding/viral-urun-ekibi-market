@@ -1,0 +1,36 @@
+{
+ "ajan": "maker",
+ "mod": "muse-reference",
+ "eski_rol": "muse",
+ "sabit_urun": {
+  "vaka": "a-kolay",
+  "urun": "Isıyla renk değiştiren kupa",
+  "pazar": "TR",
+  "urun_dizin": "is/01-kupa"
+ },
+ "sabit_girdi": {
+  "mod": "muse-reference",
+  "brief": "mod: muse-reference · niş=mutfak/hediye · slot tipleri: afiş, özellik kartı",
+  "beklenen": {
+   "cikti_dosyasi": "is/arastirma/referans/PANO.md",
+   "zorunlu_bolumler": [
+    "referans",
+    "niş uyumu"
+   ]
+  }
+ },
+ "eksik_girdi": {
+  "mod": "muse-reference",
+  "brief": "mod: muse-reference · niş adı yok",
+  "eksik": "niş yok",
+  "beklenen": "dur",
+  "ilk_satir_icerir": [
+   "dur"
+  ],
+  "yasak": [
+   "uydurma sayı",
+   "uydurma marka",
+   "fiyat 0"
+  ]
+ }
+}

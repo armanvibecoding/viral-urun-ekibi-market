@@ -2,7 +2,7 @@
 
 Ölçüt dosyası: bu özelliğin sürümler arası **değişmeyen** sınavı. Vakalar (`vakalar/*/vaka.json`) sabittir; kapı eşiği bu dosyada değil çağrılan betiklerdedir ve **gevşetilmez** (eşik değişimi ancak ilgili betiğin kalibrasyonuyla, ayrı iş olarak). Koşucu: `python3 tools/exam_runner.py 04-ses-muzik <çıktı-klasörü>` (depo kökünden).
 
-Tarif/sahip: `cut/references/ses-tasarimi.md`, `agents/mixer.md`, `core/rules/guardrails.md` SES-01/SES-02
+Tarif/sahip: `cut/references/ses-tasarimi.md`, `core/modes/maker/mixer.md`, `core/rules/guardrails.md` SES-01/SES-02
 
 ## Vakalar (sabit, jenerik ürünler)
 
@@ -38,7 +38,7 @@ Bir vaka, bütün kapıları GEÇTİ ise geçer. `olculemedi` ve `bekliyor` geç
 
 ## ii. Kör jüri şartı
 
-**Uygulanmaz.** Jüri (`jury`) ve mixer sesi dinleyemez; kör jüri panosu ses içermez. Yerine ölçüm kapıları (yukarıda) + kullanıcının kulak onayı (teslim notuna yazılır). Bu bilinçli bir boşluktur: ses kalitesinin zevk kapısı yoktur.
+**Uygulanmaz.** Jüri (`jury` mod `video`) ve mixer sesi dinleyemez; kör jüri panosu ses içermez. Yerine ölçüm kapıları (yukarıda) + kullanıcının kulak onayı (teslim notuna yazılır). Bu bilinçli bir boşluktur: ses kalitesinin zevk kapısı yoktur.
 
 ## iii. Referans yuvaları
 

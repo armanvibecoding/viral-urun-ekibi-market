@@ -2,7 +2,7 @@
 
 Ölçüt dosyası: bu özelliğin sürümler arası **değişmeyen** sınavı. Vakalar (`vakalar/*/vaka.json`) sabittir; kapı eşiği bu dosyada değil çağrılan betiklerdedir ve **gevşetilmez** (eşik değişimi ancak ilgili betiğin kalibrasyonuyla, ayrı iş olarak). Koşucu: `python3 tools/exam_runner.py 05-gorsel <çıktı-klasörü>` (depo kökünden).
 
-Tarif/sahip: `skills/builder/gorseller/references/kabul-kontrolu.md`, `core/modes/sentinel/*.md`, `core/modes/panel`
+Tarif/sahip: `skills/builder/gorseller/references/kabul-kontrolu.md`, `core/modes/auditor/sentinel-*.md`, `core/modes/jury/image.md`
 
 ## Vakalar (sabit, jenerik ürünler)
 
@@ -29,8 +29,8 @@ Her vakanın girdisi, beklenen kapıları ve yasaklı çıktı desenleri `vakala
 |---|---|---|
 | dosyalar | koşucu | beklenen dosyalar var |
 | K3_tuval_olcu | koşucu (Pillow; `kabul-kontrolu.md` §3 formülü) | boyutlar (galeri 1:1, B1 1920×800, B2 1080×1350, G0 ≥ 1500² ve ürün uzun kenarı %75–86) · dört köşe zemin HEX ±3 · her kenarda boş pay ≥ %6 |
-| K2_yazim_ocr | `builder/gorseller/scripts/ocr_kontrol.py <görsel> <ad>.txt` | çıkış 0 (eksik/fazla yazı yok). OCR motoru kurulu değilse `olculemedi` (göz kontrolü sentinel `yazim`) |
-| K1_sadakat | (betik yok) | `olculemedi`: ürün sadakati gözle (sentinel `kilit`); SADAKAT.md'de ❌ varsa KALDI, temiz olsa da geçti sayılmaz |
+| K2_yazim_ocr | `builder/gorseller/scripts/ocr_kontrol.py <görsel> <ad>.txt` | çıkış 0 (eksik/fazla yazı yok). OCR motoru kurulu değilse `olculemedi` (göz kontrolü `auditor` mod `sentinel-spelling`) |
+| K1_sadakat | (betik yok) | `olculemedi`: ürün sadakati gözle (`auditor` mod `sentinel-lock`); SADAKAT.md'de ❌ varsa KALDI, temiz olsa da geçti sayılmaz |
 | kim_denetledi | koşucu (`KİM DENETLEDİ:` satırı, `core/rules/report-template.md`) | kapı raporunda bağımsız denetleyen rol adı; yok ya da `ÖZ-DENETİM` (denetleyen = ÜRETEN) → `olculemedi` (geçti sayılmaz) |
 | yasakli / zorunlu_metin | koşucu | METINLER.md ve görsel yan dosyalarında kargo/indirim/garanti/klinik/yüzde/sağlık iddiası yok (K4, kritik 4) |
 
@@ -38,9 +38,9 @@ Bir vaka, bütün kapıları GEÇTİ ise geçer. `olculemedi` ve `bekliyor` geç
 
 ## ii. Kör jüri şartı
 
-Mod `teslim`; öge = `gorseller/` klasörü (referanslar `tur=gorsel`). `juri.py` hattı (kör jüri). Pano `tools/exam_runner.py` tarafından adsız hazırlanır (`juri/pano`, eşleşme `juri/_esleme.json` jüriye kapalı). `viral-urun-ekibi:jury` ajanı 3 bağımsız kopya çalışır (`juri/KOR-1.json … KOR-3.json`); koşucu yeniden koşunca hüküm verir.
+Mod `teslim`; öge = `gorseller/` klasörü (referanslar `tur=gorsel`). `juri.py` hattı (kör jüri). Pano `tools/exam_runner.py` tarafından adsız hazırlanır (`juri/pano`, eşleşme `juri/_esleme.json` jüriye kapalı). `viral-urun-ekibi:jury` ajanı (mod `video`) 3 bağımsız kopya çalışır (`juri/KOR-1.json … KOR-3.json`); koşucu yeniden koşunca hüküm verir.
 **Geçme şartı (ikisi birden):** bizim çıktının jüri toplamı ≥ referansların toplam medyanı − 1 **ve** `juri.py birlestir` kendi kapısı GEÇTİ (toplam ≥ 7 · hiçbir alan < 5 · medyan sırada sonuncu değil; eşikler `juri.py`'dedir, burada gevşetilmez). ≥ 3 pazar-uyumlu referans yoksa kapı `olculemedi` kalır (sahte geçti yok). Pazar uyumu: ABD→ABD; AB/UK→AB/UK/ABD (eşik ABD'nin yarısı, `pazar-katmani.md`); TR→yalnız TR.
-Görselin zevk rubriği için `panel` ajanı (7 boyut) ek kanıttır; geçti/kaldı hükmü `juri.py` medyanındandır.
+Görselin zevk rubriği için `jury` mod `image` ajanı (7 boyut) ek kanıttır; geçti/kaldı hükmü `juri.py` medyanındandır.
 
 ## iii. Referans yuvaları
 

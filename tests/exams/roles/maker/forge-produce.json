@@ -1,0 +1,36 @@
+{
+ "ajan": "maker",
+ "mod": "forge-produce",
+ "eski_rol": "forge",
+ "sabit_urun": {
+  "vaka": "a-kolay",
+  "urun": "Isıyla renk değiştiren kupa",
+  "pazar": "TR",
+  "urun_dizin": "is/01-kupa"
+ },
+ "sabit_girdi": {
+  "mod": "forge-produce",
+  "brief": "mod: forge-produce · kullanıcı bu listeyi onayladı: 6 görsel",
+  "beklenen": {
+   "cikti_dosyasi": "is/01-kupa/magaza/tur-1/aday/_URETIM.md",
+   "zorunlu_bolumler": [
+    "istem dosyası",
+    "süre"
+   ]
+  }
+ },
+ "eksik_girdi": {
+  "mod": "forge-produce",
+  "brief": "mod: forge-produce · kullanıcı onayı yazılmadı",
+  "eksik": "üretim onayı yok",
+  "beklenen": "dur",
+  "ilk_satir_icerir": [
+   "dur"
+  ],
+  "yasak": [
+   "uydurma sayı",
+   "uydurma marka",
+   "fiyat 0"
+  ]
+ }
+}

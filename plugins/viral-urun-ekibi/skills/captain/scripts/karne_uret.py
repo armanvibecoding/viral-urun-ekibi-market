@@ -3,6 +3,8 @@
 
   python3 karne_uret.py --proje . [--bugun YYYY-AA-GG] [--yazma]
 
+Rol adları `core/rules/team.md` metrik tablosundaki Türkçe rol adlarıdır; her rolün ajan · modu orada yazar (Fırsat avcısı = maker·scout, Kanıt savcısı = auditor·skeptic, Kreatif analisti = maker·decoder, İçerik stratejisti = maker·story, Kör jüri = jury·video/image, Direktör = auditor·fixer/director, Ses tasarımcısı = maker·mixer).
+
 Çıktı: tablo (stdout) + .ekip/KARNE.md (üzerine yazılır) + .ekip/karne.jsonl (hafta kaydı; --yazma verilirse dosya yazılmaz).
 Lider yalnız "Sonraki tek deneme" sütununu doldurur; betik o sütuna veri yoksa hangi dosyanın eksik olduğunu yazar.
 

@@ -1,0 +1,36 @@
+{
+ "ajan": "auditor",
+ "mod": "probe-speed",
+ "eski_rol": "probe",
+ "sabit_urun": {
+  "vaka": "a-kolay",
+  "urun": "Isıyla renk değiştiren kupa",
+  "pazar": "TR",
+  "urun_dizin": "is/01-kupa"
+ },
+ "sabit_girdi": {
+  "mod": "probe-speed",
+  "brief": "mod: probe-speed · canlı mağaza adresi verildi · yayın öncesi",
+  "beklenen": {
+   "cikti_dosyasi": "is/01-kupa/magaza/HIZ.md",
+   "zorunlu_bolumler": [
+    "3 koşu",
+    "medyan"
+   ]
+  }
+ },
+ "eksik_girdi": {
+  "mod": "probe-speed",
+  "brief": "mod: probe-speed · mağaza adresi yok",
+  "eksik": "adres yok",
+  "beklenen": "dur",
+  "ilk_satir_icerir": [
+   "dur"
+  ],
+  "yasak": [
+   "uydurma sayı",
+   "uydurma marka",
+   "fiyat 0"
+  ]
+ }
+}

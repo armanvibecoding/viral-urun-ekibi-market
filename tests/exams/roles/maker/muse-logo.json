@@ -1,0 +1,36 @@
+{
+ "ajan": "maker",
+ "mod": "muse-logo",
+ "eski_rol": "muse",
+ "sabit_urun": {
+  "vaka": "a-kolay",
+  "urun": "Isıyla renk değiştiren kupa",
+  "pazar": "TR",
+  "urun_dizin": "is/01-kupa"
+ },
+ "sabit_girdi": {
+  "mod": "muse-logo",
+  "brief": "mod: muse-logo · logo brifi verildi",
+  "beklenen": {
+   "cikti_dosyasi": "is/01-kupa/magaza/LOGO.md",
+   "zorunlu_bolumler": [
+    "ilke",
+    "10 yön"
+   ]
+  }
+ },
+ "eksik_girdi": {
+  "mod": "muse-logo",
+  "brief": "mod: muse-logo · logo brifi yok",
+  "eksik": "logo brifi yok",
+  "beklenen": "dur",
+  "ilk_satir_icerir": [
+   "dur"
+  ],
+  "yasak": [
+   "uydurma sayı",
+   "uydurma marka",
+   "fiyat 0"
+  ]
+ }
+}

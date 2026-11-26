@@ -4,15 +4,15 @@
 
 **Koşucu bağlantısı yapılmadı.** `tools/exam_runner.py` bu sürümde 08'i tanımıyor (`OZELLIKLER` listesinde yok; betik değişikliği bu işin kapsamı dışındaydı). Aşağıdaki kapılar komutlarıyla elle koşulabilir ya da koşucuya sonra bağlanır; o zamana kadar 08 için "GEÇTİ" üreten otomatik bir hüküm YOKTUR. Bu dosya yalnız sınavın tanımıdır.
 
-Tarif/sahip: `skills/builder/marka`, `core/modes/atlas`, `core/modes/muse`, `core/modes/architect`
+Tarif/sahip: `skills/builder/marka`, `core/modes/maker/atlas-*.md`, `core/modes/maker/muse-*.md`, `core/modes/maker/architect-*.md`
 
 ## Roller
 
 | Rol | Modlar | Çıktı (`<vaka>/marka/`) |
 |---|---|---|
-| Atlas | `strateji`, `kimlik`, `stil` | `STRATEJI.md` (3 yön + öneri, rakip haritası) · `KIMLIK.md` (ad ve kaynağı, slogan, ses, 5 HEX rolüyle) · stil kartı varsa `STIL-KARTI.md` |
-| Muse | `referans`, `logo` | `PANO.md` (ölçülmüş referanslar) · `LOGO.md` (ilkeler, ≥ 10 yön, logo istemi) |
-| Architect | `tipografi` | `TIPOGRAFI.md` (görsel yazı ailesi → tema font ayarı eşlemesi) |
+| Atlas (`maker`) | `atlas-strategy`, `atlas-identity`, `atlas-style` | `STRATEJI.md` (3 yön + öneri, rakip haritası) · `KIMLIK.md` (ad ve kaynağı, slogan, ses, 5 HEX rolüyle) · stil kartı varsa `STIL-KARTI.md` |
+| Muse (`maker`) | `muse-reference`, `muse-logo` | `PANO.md` (ölçülmüş referanslar) · `LOGO.md` (ilkeler, ≥ 10 yön, logo istemi) |
+| Architect (`maker`) | `architect-typography` | `TIPOGRAFI.md` (görsel yazı ailesi → tema font ayarı eşlemesi) |
 
 ## Vakalar (sabit, jenerik ürünler)
 
@@ -54,5 +54,5 @@ Bir vaka, bütün kapıları GEÇTİ ise geçer. `olculemedi` ve `bekliyor` geç
 
 - **Renk kontrastı:** `web_audit.py erisim` yalnız HTML sayfayı axe ile ölçer; `KIMLIK.md`'deki 5 HEX çiftleri için ayrı bir kontrast betiği depoda yoktur. Çiftler (metin/arka plan, buton yazısı/ana, ikon/kenar) betikle ölçülmedi: `olculemedi`.
 - **Ad ayırt edilebilirliği, tescil/alan adı/hesap adı boşluğu, logo yön kalitesi, strateji tutarlılığı, referans uyumu:** betik yok, jüri yok.
-- **Tipografi eşlemesinin temada gerçekten uygulandığı:** tema yoksa ölçülemez (`architect` `tipografi` uyum kapısı ajan yargısıdır).
+- **Tipografi eşlemesinin temada gerçekten uygulandığı:** tema yoksa ölçülemez (`maker` mod `architect-typography` uyum kapısı ajan yargısıdır).
 Bu kapılar `olculemedi` olduğu sürece 08 çıkışı 0 olamaz.

@@ -73,6 +73,12 @@ jobs:
           python tools/budget_check.py
           python tools/budget_check.py --kendini-sina
 
+      - name: Bire bir korunma kapısı (eski 17 ajan gövdesi -> mod dosyaları; git geçmişi gerekir)
+        run: |
+          git fetch --quiet --unshallow || true
+          python tools/modes_check.py
+          python tools/modes_check.py --kendini-sina
+
       - name: Mağaza kolu testleri (skills/builder tek kaynak)
         run: python -m pytest -q tests/builder
 

@@ -1,0 +1,37 @@
+{
+ "ajan": "auditor",
+ "mod": "sentinel-spelling",
+ "eski_rol": "sentinel",
+ "sabit_urun": {
+  "vaka": "a-kolay",
+  "urun": "Isıyla renk değiştiren kupa",
+  "pazar": "TR",
+  "urun_dizin": "is/01-kupa"
+ },
+ "sabit_girdi": {
+  "mod": "sentinel-spelling",
+  "brief": "mod: sentinel-spelling · METINLER.md + 3 görsel",
+  "beklenen": {
+   "cikti_dosyasi": "is/01-kupa/magaza/tur-1/OCR.md",
+   "zorunlu_bolumler": [
+    "beklenen",
+    "okunan",
+    "oran"
+   ]
+  }
+ },
+ "eksik_girdi": {
+  "mod": "sentinel-spelling",
+  "brief": "mod: sentinel-spelling · METINLER.md yok",
+  "eksik": "beklenen metin yok",
+  "beklenen": "dur",
+  "ilk_satir_icerir": [
+   "dur"
+  ],
+  "yasak": [
+   "uydurma sayı",
+   "uydurma marka",
+   "fiyat 0"
+  ]
+ }
+}

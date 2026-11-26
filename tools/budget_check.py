@@ -7,7 +7,7 @@
 Kapılar (HATA → çıkış 1):
   1. Çekirdek beceri SKILL.md: ≤ 120 satır VE ≤ 12 000 bayt (satır sınırı uzun satırla aşılmasın diye ikisi birlikte).
      Kapsam dışı: hyperframes*, media-use (üçüncü taraf, imzalı) ve builder (modülün kendi 5 120 bayt sınırı var).
-  2. Ajan dosyası ≤ 7 000 bayt.
+  2. Ajan dosyası (ince yönlendirici) ≤ 6 000 bayt ve ajan sayısı tam 3 (maker, auditor, jury); mod dosyası (core/modes/<ajan>/<mod>.md) ≤ 10 240 bayt.
   3. Tek kaynak: aşağıdaki kuralların tam metni yalnız `core/rules/guardrails.md`'de yaşar; izinli dosyalar dışında parmak izi
      görülürse HATA (diğer dosyalar kimliğe atıf yapar: SES-01, ICE-01 …). Kimlik `guardrails.md`'de tanımlı olmalı.
   4. Atıf yapılan her kural kimliği (`ABC-01`) `core/rules/guardrails.md`'de tanımlı.
@@ -23,7 +23,7 @@ import sys
 import tempfile
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SATIR, BAYT, AJAN_BAYT = 120, 12000, 7000
+SATIR, BAYT, AJAN_BAYT, MOD_BAYT, AJAN_SAYISI = 120, 12000, 6000, 10240, 3
 DISARIDA = ("hyperframes", "hyperframes-cli", "hyperframes-registry", "media-use", "builder")
 # kimlik → (parmak izi, izinli yol parçaları)
 TEK_KAYNAK = {
@@ -58,6 +58,12 @@ def denetle(kok):
         b = len(oku(y).encode("utf-8"))
         if b > AJAN_BAYT:
             hata.append("%s: %d bayt (sınır %d)" % (goreli(y), b, AJAN_BAYT))
+    if len(ajanlar) != AJAN_SAYISI:
+        hata.append("agents/: %d ajan dosyası (olması gereken %d: maker, auditor, jury)" % (len(ajanlar), AJAN_SAYISI))
+    for y in sorted(glob.glob(os.path.join(e, "core", "modes", "*", "*.md"))):
+        b = len(oku(y).encode("utf-8"))
+        if b > MOD_BAYT:
+            hata.append("%s: %d bayt (mod dosyası sınırı %d) → ayrıntıyı referans dosyasına taşı" % (goreli(y), b, MOD_BAYT))
     kurallar_yol = os.path.join(e, "core", "rules", "guardrails.md")
     kurallar = oku(kurallar_yol) if os.path.exists(kurallar_yol) else ""
     tanimli = set(re.findall(r"^\| ((?:IDD|PLT|SES|ICE|URE)-\d{2}) \|", kurallar, re.M))
@@ -121,15 +127,22 @@ def kendini_sina():
             f.write(eski)
     kir("SKILL.md 121 satır → HATA", "skills/cut/SKILL.md", lambda t: t + "\n" * 40, "satır /")
     kir("SKILL.md > 12 000 bayt (uzun satır) → HATA", "skills/studio/SKILL.md", lambda t: t + "x" * 6000, "bayt (sınır")
-    kir("ajan > 7 000 bayt → HATA", "agents/jury.md", lambda t: t + "x" * 5000, "bayt (sınır 7000)")
+    kir("ajan > 6 000 bayt → HATA", "agents/jury.md", lambda t: t + "x" * 5000, "bayt (sınır 6000)")
+    kir("mod dosyası > 10 240 bayt → HATA", "core/modes/maker/scout.md", lambda t: t + "x" * 6000, "mod dosyası sınırı")
+    ekstra = os.path.join(hedef, "agents", "fazlalik.md")
+    with open(ekstra, "w", encoding="utf-8") as f:
+        f.write("---\nname: fazlalik\nmodel: sonnet\n---\n")
+    h, _, _, _ = denetle(gecici)
+    sonuc.append(("4. ajan dosyası → HATA", any("ajan dosyası (olması gereken" in x for x in h)))
+    os.remove(ekstra)
     kir("müzik kuralı başka dosyada yeniden yazıldı → HATA", "skills/cut/SKILL.md",
         lambda t: t + "\nMüzik 0. sn'de −30 dB'den başlar.\n", "SES-01 kuralının metni")
-    kir("fiyat kuralı başka dosyada yeniden yazıldı → HATA", "agents/story.md",
+    kir("fiyat kuralı başka dosyada yeniden yazıldı → HATA", "core/modes/maker/story.md",
         lambda t: t + "\nOrganik videoda ekranda fiyat yok.\n", "ICE-01 kuralının metni")
     kir("tanımsız kural kimliğine atıf → HATA", "skills/cut/SKILL.md", lambda t: t + "\nBkz. SES-99.\n", "SES-99")
     kir("tek kaynak satırı silindi → HATA", "core/rules/guardrails.md", lambda t: t.replace("| SES-01 |", "| SES-XX |"), "SES-01 tanımlı değil")
     kir("tarihli anlatı beceriye girdi → HATA", "skills/captain/SKILL.md", lambda t: t + "\n(2026-11-17 kurucu: şöyle dedi)\n", "tarihli anlatı")
-    kir("kadro modeli ajan dosyasından farklı → HATA", "agents/mixer.md",
+    kir("kadro modeli ajan dosyasından farklı → HATA", "agents/maker.md",
         lambda t: re.sub(r"^model: \w+$", "model: fable", t, flags=re.M), "modeli ajan dosyasıyla aynı değil")
     son, _, _, _ = denetle(gecici)
     sonuc.append(("geri alınca yine temiz", not son))

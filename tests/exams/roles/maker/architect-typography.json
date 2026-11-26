@@ -1,0 +1,37 @@
+{
+ "ajan": "maker",
+ "mod": "architect-typography",
+ "eski_rol": "architect",
+ "sabit_urun": {
+  "vaka": "a-kolay",
+  "urun": "Isıyla renk değiştiren kupa",
+  "pazar": "TR",
+  "urun_dizin": "is/01-kupa"
+ },
+ "sabit_girdi": {
+  "mod": "architect-typography",
+  "brief": "mod: architect-typography · STIL-KARTI yazı sistemi hazır",
+  "beklenen": {
+   "cikti_dosyasi": "is/01-kupa/magaza/TIPOGRAFI.md",
+   "zorunlu_bolumler": [
+    "aile",
+    "handle",
+    "uyum kapısı"
+   ]
+  }
+ },
+ "eksik_girdi": {
+  "mod": "architect-typography",
+  "brief": "mod: architect-typography · STIL-KARTI.md yok",
+  "eksik": "stil kartı yok",
+  "beklenen": "dur",
+  "ilk_satir_icerir": [
+   "dur"
+  ],
+  "yasak": [
+   "uydurma sayı",
+   "uydurma marka",
+   "fiyat 0"
+  ]
+ }
+}

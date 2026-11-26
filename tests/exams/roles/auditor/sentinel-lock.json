@@ -1,0 +1,36 @@
+{
+ "ajan": "auditor",
+ "mod": "sentinel-lock",
+ "eski_rol": "sentinel",
+ "sabit_urun": {
+  "vaka": "a-kolay",
+  "urun": "Isıyla renk değiştiren kupa",
+  "pazar": "TR",
+  "urun_dizin": "is/01-kupa"
+ },
+ "sabit_girdi": {
+  "mod": "sentinel-lock",
+  "brief": "mod: sentinel-lock · tedarikçi fotoğrafı + üretilen aday",
+  "beklenen": {
+   "cikti_dosyasi": "is/01-kupa/magaza/tur-1/SADAKAT.md",
+   "zorunlu_bolumler": [
+    "K1",
+    "ürün kilidi"
+   ]
+  }
+ },
+ "eksik_girdi": {
+  "mod": "sentinel-lock",
+  "brief": "mod: sentinel-lock · tedarikçi fotoğrafı yok",
+  "eksik": "referans fotoğraf yok",
+  "beklenen": "dur",
+  "ilk_satir_icerir": [
+   "dur"
+  ],
+  "yasak": [
+   "uydurma sayı",
+   "uydurma marka",
+   "fiyat 0"
+  ]
+ }
+}
