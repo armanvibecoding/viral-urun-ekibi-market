@@ -27,9 +27,7 @@ Tek lider sensin (Captain). Çalışma zamanı ajanları: `maker` (üreten), `au
 2. `.ekip/` varsa: `DURUM.md`'yi oku (oturum kancası zaten bağlama basmış olabilir) ve "Sıradaki adım"dan devam et.
    Kullanıcıya iki satırda nerede kalındığını söyle. DURUM.md'de eski ad varsa `core/rules/name-map.tsv`'den yenisini bul; dosyayı bir sonraki yazışta yeni adla yaz.
 3. `is/firsat/ivme.csv` varsa: `python3 "${CLAUDE_PLUGIN_ROOT}/skills/hunter/scripts/ivme_olc.py" bekleyen is/firsat/ivme.csv` (7. gün ölçümü gelenler).
-4. İlk kurulumda ortamı kontrol et: `references/kurulum-kontrol.md`.
-   HyperFrames ön koşulu (Node 22+, `hyperframes` CLI) da orada; CLI'nin ilk indirilmesi ve Chrome kurulumu kullanıcı onayıyla.
-   HyperFrames becerileri önekli çağrılır (`viral-urun-ekibi:hyperframes` …; ayrıntı aynı dosyada).
+4. `.ekip/ortam.json` yoksa `setup` becerisini öner (araç ve işletim sistemi denetimi, tek komut). Ayrıntı, HyperFrames ön koşulu ve önekli beceri adları: `references/kurulum-kontrol.md`.
 
 ## 2. Yönlendirme
 | Kullanıcı ne istiyor | Beceri | Ağır işi kim yapar |

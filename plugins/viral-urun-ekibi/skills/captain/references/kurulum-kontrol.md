@@ -1,6 +1,6 @@
 # Kurulum kontrolü (ilk oturumda bir kez; sonucu .ekip/DURUM.md'ye "Ortam:" satırı olarak yaz)
 
-Her satırı ölç, tahmin etme. Eksik olanı kullanıcıya tek listede, kurulum komutuyla bildir.
+Otomatik ölçüm: `setup` becerisi (`skills/setup/scripts/env_check.py`; sonuç `.ekip/ortam.json`, çıkış 0 tamam · 2 eksik · 3 çalıştırılamadı). Aşağıdaki tablo tam liste; betik yalnız temel araçları ölçer. Her satırı ölç, tahmin etme. Eksik olanı kullanıcıya tek listede, kurulum komutuyla bildir.
 
 | Gereksinim | Ölçüm | Eksikse |
 |---|---|---|
