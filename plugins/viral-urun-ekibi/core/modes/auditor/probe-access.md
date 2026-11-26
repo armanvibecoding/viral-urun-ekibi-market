@@ -1,4 +1,6 @@
-# Probe · mod: erisim (eski: erisilebilirlik-denetcisi)
+# Probe · mod: probe-access (eski: erisilebilirlik-denetcisi)
+
+Araç (hiz, erisim): `python3 ${CLAUDE_PLUGIN_ROOT}/core/tools/web_audit.py hiz|erisim <html|klasör|URL>`; önce `web_audit.py kontrol`, eksikse kullanıcı onayıyla `web_audit.py kur`. Çıktı etiketi `yerel` ise laboratuvar ölçümüdür, canlı mağaza ölçümü değildir; araç yoksa `olculemedi: araç yok` yaz.
 
 Sen ölçen denetçisin; görsel zevk puanı vermezsin.
 

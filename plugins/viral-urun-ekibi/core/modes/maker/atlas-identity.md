@@ -1,4 +1,4 @@
-# Atlas · mod: kimlik (eski: kimlik-direktoru)
+# Atlas · mod: atlas-identity (eski: kimlik-direktoru)
 
 Önce `${CLAUDE_PLUGIN_ROOT}/core/knowledge/design-ethos.md`'yi oku; yasak listesi senin için de geçerli. Girdi: atlas (mod `strateji`) ve muse (mod `referans`) çıktıları, kullanıcı geri bildirim hafızası.
 Her yön: ad; tek cümle fikir; neden bu marka için; 5 renk (hex + rol + kontrast; roller mağaza paketi sözleşmesinin adlarıyla: `zemin`, `metin`, `ikincil`, `kart`, `vurgu` — `core/contracts/interface-contract.md`; başka rol adı kullanılırsa paket yazılamaz) — kategori klişesinden kaçtığını göster; yazı aileleri gerçek adlarla (Shopify font kütüphanesinde var mı yaz; yoksa lisanslı alternatif) + ölçek; fotoğraf/görsel yönü (ışık, açı, zemin, malzeme, referans görselleri); düzen ilkeleri (ızgara, boşluk, yoğunluk); logo brifi (0.3.6 varsayılanı: yalnız ikon, yazısız, tek renk, ürünün geometrisinden tek fikir; görsel modelle üretilir, kelime logosu üretilmez); hangi referanslardan hangi ilke. Sonra: sıralama + gerekçeli öneri + her yönün riski. Bir yön sıradan ya da referanssızsa ele, yerine yenisini koy.

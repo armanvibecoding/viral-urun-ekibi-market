@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Bire bir korunma kapısı (v1 Faz 2: 17 ajan -> 3 ajan + mod dosyaları). Geliştirici betiği; eklentiye yüklenmez.
+
+  python3 tools/modes_check.py                 -> eski 17 ajanın her gövde satırı yeni mod dosyalarında var mı
+  python3 tools/modes_check.py --fark          -> ek olarak "değişen/bölünen satır" listesini basar (rapor için)
+  python3 tools/modes_check.py --kendini-sina  -> kapıyı geçici kopyada kırar; kırılmayan kapı yeşil sayılmaz
+  python3 tools/modes_check.py --rev <git-rev> -> karşılaştırma tabanı (varsayılan: v1 Faz 2 öncesi son commit)
+
+Kural: eski ajan gövdesi (frontmatter hariç) boş olmayan her satırı, o ajanın yeni mod dosyalarında bulunmalı.
+Karşılaştırma kelime düzeyindedir (büyük/küçük harf ve noktalama yok sayılır) ve yalnız ad/yol değişimini yok sayar:
+eski ajan adları, eski ve yeni mod adları, `viral-urun-ekibi:<ajan>` ve mod dosyası yolları tek bir işaretle (@) maskelenir.
+Yönlendirici satırlar (başlık, "Kullanıcıya ... diye anılırsın", ortak sözleşme/yol atfı, `mod:` tablosu) ayrı sınıfta sayılır.
+Çıkış: 0 hiç satır kaybolmadı · 1 kayıp var.
+"""
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PLUG = os.path.join("plugins", "viral-urun-ekibi")
+REV = "23f7644"
+
+# eski ajan -> yeni mod dosyaları (core/modes/ altında, uzantısız)
+ESLEME = {
+    "scout": ["maker/scout"], "story": ["maker/story"], "decoder": ["maker/decoder"], "mixer": ["maker/mixer"],
+    "atlas": ["maker/atlas-strategy", "maker/atlas-identity", "maker/atlas-style"],
+    "muse": ["maker/muse-reference", "maker/muse-logo"],
+    "copy": ["maker/copy-image", "maker/copy-site"],
+    "forge": ["maker/forge-prompt", "maker/forge-produce"],
+    "architect": ["maker/architect-sections", "maker/architect-typography"],
+    "skeptic": ["auditor/skeptic"], "fixer": ["auditor/fixer"], "director": ["auditor/director"],
+    "sentinel": ["auditor/sentinel-lock", "auditor/sentinel-spelling", "auditor/sentinel-series"],
+    "probe": ["auditor/probe-speed", "auditor/probe-access", "auditor/probe-search"],
+    "shopper": ["auditor/shopper-conversion", "auditor/shopper-voice"],
+    "jury": ["jury/video"], "panel": ["jury/image"],
+}
+ESKI_MOD = ["strateji", "kimlik", "stil", "referans", "logo", "istem", "uretim", "kilit", "yazim", "seri", "hiz", "erisim",
+            "arama", "donusum", "ses", "bolum", "tipografi", "gorsel", "site"]
+AD = set(ESLEME) | set(ESKI_MOD) | {"maker", "auditor"} | {m.split("/")[1] for v in ESLEME.values() for m in v}
+
+YONLENDIRICI = [
+    re.compile(r"^<!--\s*kol:"),
+    re.compile(r"^# \w+( · .*)?$"),
+    re.compile(r"anılırsın"),
+    re.compile(r"^Ortak sözleşme ve rapor şablonu"),
+    re.compile(r"^Yollar, çıktı yerleri ve eksik dosya kuralı"),
+    re.compile(r"^Brief'te `mod:` satırı vardır"),
+    re.compile(r"^\| (Mod \| Dosya|---)"),
+    re.compile(r"^\|[-| ]+\|$"),
+    re.compile(r"^\| \w+ \| `[^`]*core/modes/"),
+]
+YON_CUMLE = re.compile(r"^Brief'te(ki)? `mod:` satırı")
+KELIME = re.compile(r"[\w]+", re.U)
+
+
+def oku(yol):
+    with open(yol, encoding="utf-8") as f:
+        return f.read()
+
+
+def eski_govde(ajan, rev, kok):
+    r = subprocess.run(["git", "-C", kok, "show", "%s:%s/agents/%s.md" % (rev, PLUG.replace(os.sep, "/"), ajan)],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError("git show %s:%s/agents/%s.md başarısız: %s" % (rev, PLUG, ajan, r.stderr.strip()))
+    t = r.stdout
+    return t.split("\n---\n", 1)[1] if t.startswith("---") else t
+
+
+def norm(s):
+    """Kelime düzeyi karşılaştırma anahtarı: küçük harf, noktalama yok, ad/yol işaretleri maskeli."""
+    s = re.sub(r"viral-urun-ekibi:\w+", "@", s)
+    s = re.sub(r"core/modes/[\w/.-]+", "@", s)
+    s = s.replace("İ", "i").replace("I", "ı").lower()
+    out = []
+    for w in KELIME.findall(s):
+        out.append("@" if w in AD else w)
+    # art arda gelen maskeler (örn. "Maker · scout" <-> "Scout") tek işarete iner
+    k = []
+    for w in out:
+        if w == "@" and k and k[-1] == "@":
+            continue
+        k.append(w)
+    return " ".join(k)
+
+
+def cumleler(satir):
+    return [c.strip() for c in re.split(r"(?<=\.)\s+", satir) if c.strip()]
+
+
+def denetle(kok, rev=REV, git_kok=None):
+    sonuc = []      # (ajan, toplam, birebir, degisen, yonlendirici, kayip, degisen_listesi, kayip_listesi)
+    mod_dizin = os.path.join(kok, PLUG, "core", "modes")
+    for ajan, dosyalar in sorted(ESLEME.items()):
+        yeni_satir = []
+        for d in dosyalar:
+            y = os.path.join(mod_dizin, d + ".md")
+            if not os.path.isfile(y):
+                yeni_satir.append(None)
+                continue
+            yeni_satir += oku(y).splitlines()
+        eksik_dosya = [d for d, s in zip(dosyalar, [1] * len(dosyalar)) if not os.path.isfile(os.path.join(mod_dizin, d + ".md"))]
+        yeni_ham = {s.strip() for s in yeni_satir if s}
+        yeni_norm = {norm(s) for s in yeni_satir if s}
+        yeni_metin = " | ".join(sorted(yeni_norm))
+        govde = [s.rstrip() for s in eski_govde(ajan, rev, git_kok or kok).splitlines() if s.strip()]
+        birebir = degisen = yon = 0
+        kayip, fark = [], []
+        for s in govde:
+            st = s.strip()
+            if st in yeni_ham:
+                birebir += 1
+            elif norm(st) in yeni_norm:
+                degisen += 1
+                fark.append((st, "ad/yol maskesiyle eşleşti"))
+            elif any(p.search(st) for p in YONLENDIRICI):
+                yon += 1
+            else:
+                parcalar = cumleler(st)
+                tamam = len(parcalar) > 1
+                for c in parcalar:
+                    if YON_CUMLE.search(c) or (norm(c) and norm(c) in yeni_metin):
+                        continue
+                    tamam = False
+                if tamam:
+                    degisen += 1
+                    fark.append((st, "cümle düzeyinde eşleşti (satır bölünmüş)"))
+                else:
+                    kayip.append(st)
+        for d in eksik_dosya:
+            kayip.append("[mod dosyası yok: core/modes/%s.md]" % d)
+        sonuc.append((ajan, len(govde), birebir, degisen, yon, len(kayip), fark, kayip))
+    return sonuc
+
+
+def yazdir(sonuc, fark=False):
+    print("%-10s %6s %8s %8s %12s %6s" % ("eski ajan", "satır", "birebir", "değişen", "yönlendirici", "kayıp"))
+    top = [0, 0, 0, 0, 0]
+    for ajan, n, b, d, y, k, fl, kl in sonuc:
+        print("%-10s %6d %8d %8d %12d %6d  -> %d/%d eşleşti" % (ajan, n, b, d, y, k, b + d, n - y))
+        for i, v in enumerate((n, b, d, y, k)):
+            top[i] += v
+        for s in kl:
+            print("   KAYIP: " + s[:200])
+        if fark:
+            for s, neden in fl:
+                print("   DEĞİŞEN (%s): %s" % (neden, s[:200]))
+    print("%-10s %6d %8d %8d %12d %6d" % ("TOPLAM", *top))
+    return top[4]
+
+
+def kendini_sina():
+    gecici = tempfile.mkdtemp(prefix="modes_test_")
+    try:
+        os.makedirs(os.path.join(gecici, PLUG, "core"))
+        shutil.copytree(os.path.join(KOK, PLUG, "core", "modes"), os.path.join(gecici, PLUG, "core", "modes"))
+        # eski gövdeler gerçek depodan (git), yeni mod dosyaları kopyadan okunur
+        def koş(k):
+            return sum(x[5] for x in denetle(k, REV, KOK))
+        sonuc = [("temiz kopya -> 0 kayıp", koş(gecici) == 0)]
+        yol = os.path.join(gecici, PLUG, "core", "modes", "maker", "scout.md")
+        asil = oku(yol)
+        satirlar = asil.splitlines()
+        i = next(n for n, s in enumerate(satirlar) if s.startswith("- ") and len(s) > 40)
+        for ad, yeni in (("bir kural satırı silindi -> kayıp", satirlar[:i] + satirlar[i + 1:]),
+                         ("bir satırda kelime değişti -> kayıp", satirlar[:i] + [satirlar[i].replace(" ", " DEĞİŞTİ ", 1)] + satirlar[i + 1:])):
+            with open(yol, "w", encoding="utf-8") as f:
+                f.write("\n".join(yeni) + "\n")
+            sonuc.append((ad, koş(gecici) > 0))
+        with open(yol, "w", encoding="utf-8") as f:
+            f.write(asil)
+        jy = os.path.join(gecici, PLUG, "core", "modes", "jury", "video.md")
+        os.rename(jy, jy + ".gizli")
+        sonuc.append(("mod dosyası silindi -> kayıp", koş(gecici) > 0))
+        os.rename(jy + ".gizli", jy)
+        sonuc.append(("geri alınca yine temiz", koş(gecici) == 0))
+    finally:
+        shutil.rmtree(gecici, ignore_errors=True)
+    for ad, ok in sonuc:
+        print(("GEÇTİ " if ok else "KALDI ") + ad)
+    kalan = sum(1 for _, ok in sonuc if not ok)
+    print("TOPLAM: %d test, %d kaldı" % (len(sonuc), kalan))
+    return 1 if kalan else 0
+
+
+def main():
+    rev = REV
+    if "--rev" in sys.argv:
+        rev = sys.argv[sys.argv.index("--rev") + 1]
+    if "--kendini-sina" in sys.argv:
+        return kendini_sina()
+    try:
+        sonuc = denetle(KOK, rev)
+    except RuntimeError as e:
+        print("ÖLÇÜLEMEDİ: %s" % e)
+        return 1
+    kayip = yazdir(sonuc, "--fark" in sys.argv)
+    print("modes_check: %d eski ajan · %d kayıp satır -> %s" % (len(sonuc), kayip, "KALDI" if kayip else "GEÇTİ"))
+    return 1 if kayip else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

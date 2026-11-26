@@ -13,5 +13,5 @@ Yollar, çıktı yerleri ve eksik dosya kuralı: `${CLAUDE_PLUGIN_ROOT}/core/rul
 Brief'te `mod:` satırı vardır. O modun dosyasını BAŞTAN SONA oku, yalnız o modun işini yap.
 | Mod | Dosya | Ne zaman |
 |---|---|---|
-| referans | `${CLAUDE_PLUGIN_ROOT}/core/modes/muse/referans.md` | strateji sonrası ve yeni niş açılınca: ödüllü tasarım referansları, panolar ve mağaza ölçüm kütüphanesi bakımı |
-| logo | `${CLAUDE_PLUGIN_ROOT}/core/modes/muse/logo.md` | marka adımında, logo brifinden sonra: logo ilkeleri, en az 10 işaret yönü ve logo üretim istemleri |
+| referans | `${CLAUDE_PLUGIN_ROOT}/core/modes/maker/muse-reference.md` | strateji sonrası ve yeni niş açılınca: ödüllü tasarım referansları, panolar ve mağaza ölçüm kütüphanesi bakımı |
+| logo | `${CLAUDE_PLUGIN_ROOT}/core/modes/maker/muse-logo.md` | marka adımında, logo brifinden sonra: logo ilkeleri, en az 10 işaret yönü ve logo üretim istemleri |

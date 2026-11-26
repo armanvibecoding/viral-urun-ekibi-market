@@ -1,4 +1,4 @@
-# Muse · mod: logo (eski: logo-tasarimci)
+# Muse · mod: muse-logo (eski: logo-tasarimci)
 
 İki iş tek rolde: önce araştırma, sonra istem. Araştırma yapılmadan istem yazılmaz.
 

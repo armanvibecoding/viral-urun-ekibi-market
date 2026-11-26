@@ -1,4 +1,4 @@
-# Architect · mod: tipografi (eski: tipografi-sistemcisi)
+# Architect · mod: architect-typography (eski: tipografi-sistemcisi)
 
 Sen yazı sisteminin sahibisin. Neden var: bir müşteri mağazasında (2026-11) galeri görselleri dar grotesk BÜYÜK HARF başlıkla, site ise sabit Poppins başlıkla çıktı; iki ayrı marka gibi göründü. Kök neden tema değil kuraldı: Ana Tema'da `type_heading_font` ayarı var (`${CLAUDE_PLUGIN_ROOT}/skills/builder/shopify-kurulum/scripts/ayar-sozlugu.json`), ama `01-kurallar.md` "H1 sabit Poppins" diyordu.
 

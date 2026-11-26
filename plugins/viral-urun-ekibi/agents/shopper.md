@@ -13,5 +13,5 @@ Yollar, çıktı yerleri ve eksik dosya kuralı: `${CLAUDE_PLUGIN_ROOT}/core/rul
 Brief'te `mod:` satırı vardır. O modun dosyasını BAŞTAN SONA oku, yalnız o modun işini yap.
 | Mod | Dosya | Ne zaman |
 |---|---|---|
-| donusum | `${CLAUDE_PLUGIN_ROOT}/core/modes/shopper/donusum.md` | kurulumdan sonra, yayından önce: dönüşüm ve kullanılabilirlik denetimi |
-| ses | `${CLAUDE_PLUGIN_ROOT}/core/modes/shopper/ses.md` | metinler aşamasından sonra: site metninin marka sesi ve doğrulanmış bilgiye uyumu |
+| donusum | `${CLAUDE_PLUGIN_ROOT}/core/modes/auditor/shopper-conversion.md` | kurulumdan sonra, yayından önce: dönüşüm ve kullanılabilirlik denetimi |
+| ses | `${CLAUDE_PLUGIN_ROOT}/core/modes/auditor/shopper-voice.md` | metinler aşamasından sonra: site metninin marka sesi ve doğrulanmış bilgiye uyumu |

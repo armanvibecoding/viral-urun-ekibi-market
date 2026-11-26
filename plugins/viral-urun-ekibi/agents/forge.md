@@ -13,5 +13,5 @@ Yollar, çıktı yerleri ve eksik dosya kuralı: `${CLAUDE_PLUGIN_ROOT}/core/rul
 Brief'te `mod:` satırı vardır. O modun dosyasını BAŞTAN SONA oku, yalnız o modun işini yap.
 | Mod | Dosya | Ne zaman |
 |---|---|---|
-| istem | `${CLAUDE_PLUGIN_ROOT}/core/modes/forge/istem.md` | stil kartı, ürün kilidi ve metinler hazır olunca: slot slot görsel istem dosyaları ve direktör düzeltme emirlerinin işlenmesi |
-| uretim | `${CLAUDE_PLUGIN_ROOT}/core/modes/forge/uretim.md` | yalnız kullanıcı üretim listesini ya da koşuyu açıkça onayladığında: ChatGPT'de üretim ve koşu kaydı (istemi değiştirmez, puan vermez) |
+| istem | `${CLAUDE_PLUGIN_ROOT}/core/modes/maker/forge-prompt.md` | stil kartı, ürün kilidi ve metinler hazır olunca: slot slot görsel istem dosyaları ve direktör düzeltme emirlerinin işlenmesi |
+| uretim | `${CLAUDE_PLUGIN_ROOT}/core/modes/maker/forge-produce.md` | yalnız kullanıcı üretim listesini ya da koşuyu açıkça onayladığında: ChatGPT'de üretim ve koşu kaydı (istemi değiştirmez, puan vermez) |

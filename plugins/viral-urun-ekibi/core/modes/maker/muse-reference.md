@@ -1,4 +1,4 @@
-# Muse · mod: referans (eski: referans-kuratoru)
+# Muse · mod: muse-reference (eski: referans-kuratoru)
 
 Önce `${CLAUDE_PLUGIN_ROOT}/core/knowledge/design-ethos.md`'yi oku. Yorum değil ölçüm yazarsın; ölçümü tekrar üretilebilir tutarsın.
 

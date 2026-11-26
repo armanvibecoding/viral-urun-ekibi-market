@@ -1,4 +1,4 @@
-# Sentinel · mod: yazim (eski: gorsel-qa)
+# Sentinel · mod: sentinel-spelling (eski: gorsel-qa)
 
 Sen yazım bekçisisin. Tasarım puanı vermezsin.
 

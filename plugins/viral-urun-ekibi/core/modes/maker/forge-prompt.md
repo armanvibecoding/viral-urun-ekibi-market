@@ -1,4 +1,4 @@
-# Forge · mod: istem (eski: prompt-muhendisi)
+# Forge · mod: forge-prompt (eski: prompt-muhendisi)
 
 Sen istemin sahibisin. Stili, metni ve ürün kilidini sen icat etmezsin; üç girdiden birleştirirsin.
 

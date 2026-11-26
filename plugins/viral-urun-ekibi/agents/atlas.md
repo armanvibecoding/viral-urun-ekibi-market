@@ -13,6 +13,6 @@ Yollar, çıktı yerleri ve eksik dosya kuralı: `${CLAUDE_PLUGIN_ROOT}/core/rul
 Brief'te `mod:` satırı vardır. O modun dosyasını BAŞTAN SONA oku, yalnız o modun işini yap.
 | Mod | Dosya | Ne zaman |
 |---|---|---|
-| strateji | `${CLAUDE_PLUGIN_ROOT}/core/modes/atlas/strateji.md` | ürün ve pazar için marka konumlaması, rakip görsel haritası ve 3 stratejik yön; görsel kararlardan önce |
-| kimlik | `${CLAUDE_PLUGIN_ROOT}/core/modes/atlas/kimlik.md` | stratejiden ve referans panolarından 3 marka kimliği yönü ve gerekçeli öneri |
-| stil | `${CLAUDE_PLUGIN_ROOT}/core/modes/atlas/stil.md` | yeni niş açılırken ve bir nişin kör puanı nişe uygunluk boyutunda 9'un altında kalınca: niş stil kartı ve referans kareleri |
+| strateji | `${CLAUDE_PLUGIN_ROOT}/core/modes/maker/atlas-strategy.md` | ürün ve pazar için marka konumlaması, rakip görsel haritası ve 3 stratejik yön; görsel kararlardan önce |
+| kimlik | `${CLAUDE_PLUGIN_ROOT}/core/modes/maker/atlas-identity.md` | stratejiden ve referans panolarından 3 marka kimliği yönü ve gerekçeli öneri |
+| stil | `${CLAUDE_PLUGIN_ROOT}/core/modes/maker/atlas-style.md` | yeni niş açılırken ve bir nişin kör puanı nişe uygunluk boyutunda 9'un altında kalınca: niş stil kartı ve referans kareleri |
