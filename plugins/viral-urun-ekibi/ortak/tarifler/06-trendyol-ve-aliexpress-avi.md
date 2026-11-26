@@ -17,7 +17,7 @@ Niş/ilgi alanı ipuçları (yoksa viral-DNA'dan) · TR oran tablosu (`hunter/tr
 6. **Sınama 3/3:** her SAT adayı için 3 bağımsız kontrol (talep var · tedarik/marj tutuyor · viral değil/çürütülemedi); 3/3 geçmeyen SAT olamaz.
 7. Karar: **SAT** (3/3; okunamayan ölçüt engel değil, `neden` sütunu "Kontrol et: …" yazar) ya da **ELE** (yalnız kanıtlı engel). İZLE ve "SAT (koşullu)" yok; kullanıcıya yalnız SAT gider.
 8. 5 niş × 5 ürün tablosu → `ortak/excel_yaz.py` (tarif 07).
-9. Rapor: yalnız SAT ürünleri (`trendyol_kontrol.py ozet`); N'e ulaşılamazsa tek satır "k SAT buldum, sebep: …"; son satır: "Ben olsam: <SAT ürün> — <1 gerekçe> — risk: <1 risk>" (SAT varsa).
+9. Rapor: `trendyol_kontrol.py ozet` / `firsat_kontrol.py ozet` çıktısı (etiket değil açıklama: her ürün için "Neden güçlü" + Google'da daha önce viral oldu mu; ikisi kanıt dosyasında yoksa ürün gösterilmez); N'e ulaşılamazsa "Hedef N üründü, k buldum. Sebep: …"; son satır: "Ben olsam: <ürün> — <1 gerekçe> — risk: <1 risk>".
 
 Pazar: bu tarif TR içindir; TR verisi zayıf (1 milyon kayıt), eşikler `esikler.tsv`'de `deneme`/`varsayim` durumunda ve ilk 20 üründen sonra kalibre edilir. ABD/AB ürün avı için `radar`/`hunter`.
 

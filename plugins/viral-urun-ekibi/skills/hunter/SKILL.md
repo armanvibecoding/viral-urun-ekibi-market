@@ -106,5 +106,4 @@ veri ver. Aynı anda en fazla 2 ajan. Ajan çıktısı sınamadan geçmeden kull
 Tur sonunda: `python3 "${CLAUDE_SKILL_DIR}/scripts/excel_hazirla.py"` → `is/firsat/firsat-urunler.xlsx` (ana sayfada yalnız SAT, denetim kaydı gizli "Ayrıntı" sayfasında); çıktıda `TAMAM` görmelisin.
 
 ## Kullanıcıya özet (her tur sonunda, ≤10 satır, YALNIZ SAT)
-`python3 "${CLAUDE_SKILL_DIR}/scripts/firsat_kontrol.py" ozet is/firsat/adaylar.md --hedef N` çıktısı aynen: `SAT k/N` · her SAT için ürün, AliExpress satışı, fiyat, sıra puanı, "ilk testte kontrol et" notları · sınama sonucu (3/3) · sıradaki adım ve gereken onay.
-İZLE/ELE satırı, sayısı ve ürün adı yazılmaz. N'e ulaşılamazsa tek satır: `k SAT buldum, sebep: …` (İZLE listesi yok).
+`python3 "${CLAUDE_SKILL_DIR}/scripts/firsat_kontrol.py" ozet is/firsat/adaylar.md --hedef N` (Trendyol: `trendyol/scripts/trendyol_kontrol.py ozet`) çıktısı aynen verilir: her ürün için bilgi satırı + **Neden güçlü** (kanıt dosyasından) + **Google'da daha önce viral oldu mu** + "İlk testte bak". Kullanıcıya etiket ("SAT") değil açıklama gider; doğal, kısa, sen dili. Sonra sınama sonucu (3/3) ve sıradaki adım. Elenen/izlenen ürün adı ve sayısı yazılmaz. Son satır: `Ben olsam: <ürün> — <üründen 1 gerekçe> — risk: <1 risk>`.

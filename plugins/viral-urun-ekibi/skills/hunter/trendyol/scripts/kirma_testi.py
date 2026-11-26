@@ -233,7 +233,7 @@ def main():
         marj_sonuc_yaz(mj, karar="dogrulanamadi")
         r, k, n = genis_karar(d, marj=mj)
         kontrol("(b) marka ROAS yok (karar_marj dogrulanamadi) -> SAT-ADAYI", k == "SAT-ADAYI", (k, r.stdout))
-        kontrol("(b) ... ve not düşer: 'marka ROAS'", n is not None and "marka ROAS" in n, n)
+        kontrol("(b) ... ve not düşer: 'ROAS'", n is not None and "ROAS" in n, n)
         marj_sonuc_yaz(mj, karar="SAT")
         r, k, n = genis_karar(d, marj=mj)
         kontrol("(b) marka ROAS iyi -> SAT-ADAYI, ROAS notu yok", k == "SAT-ADAYI" and "ROAS" not in (n or ""), n)
@@ -273,7 +273,10 @@ def main():
         kok = os.path.join(d, "ozet")
         os.makedirs(os.path.join(kok, "trendyol"))
         os.makedirs(os.path.join(kok, "kanit"))
-        open(os.path.join(kok, "kanit", "01-iyi-urun.md"), "w", encoding="utf-8").write("kanit\n")
+        KANIT_IYI = ("# 01 — İyi ürün — Karar: SAT\n"
+                     "Neden güçlü: Tüy toplama anı tek planda gösterilir; Trendyol'da yüksek yorumlu ama reklamı az bir ürün.\n"
+                     "Google viral: yok · arama: \"iyi ürün tiktok viral\" · kanıt: yok · 2026-11-26\n")
+        open(os.path.join(kok, "kanit", "01-iyi-urun.md"), "w", encoding="utf-8").write(KANIT_IYI)
         ay = os.path.join(kok, "trendyol", "adaylar.tsv")
         genis_yaz(ay, [genis_aday(no="1", urun="İyi ürün", trendyol_link="https://www.trendyol.com/a-p-1", viral_db=""),
                        genis_aday(no="2", urun="Zayıf talep ürünü", trendyol_link="https://www.trendyol.com/b-p-2", yorum="20"),
@@ -286,11 +289,40 @@ def main():
         kontrol("(f) özette SAT ürünü var", "İyi ürün" in c, c)
         kontrol("(f) özette İZLE/ELE kelimesi ve elenen ürün adı yok",
                 not re.search(r"İZLE|IZLE|\bELE\b", c) and "Zayıf talep" not in c and "Vetolu" not in c and "Eski izle" not in c, c)
-        kontrol("(f) hedef 5, 1 SAT -> 'k SAT buldum, sebep:' tek satır", len(re.findall(r"^1 SAT buldum, sebep: .+$", c, re.M)) == 1, c)
+        kontrol("(f) hedef 5, 1 ürün -> 'Hedef 5 üründü, 1 buldum. Kalanlar şu yüzden elendi:' tek satır, tekrar yok", len(re.findall(r"^Hedef 5 üründü, 1 buldum\. Kalanlar şu yüzden elendi: .+$", c, re.M)) == 1 and "eşiği geçmedi eşiği" not in c, c)
         kontrol("(f) özet <= 10 satır", len(c.strip().splitlines()) <= 10, c)
-        kontrol("(f) özette 3 satırlık etiket sözlüğü (SAT = kanıt var, garanti değil)", "Etiket sözlüğü: SAT" in c and "garantisi DEĞİL" in c, c)
+        kontrol("(f) özet etiket değil açıklama: 'SAT' kelimesi yok, 'Neden güçlü' + Google cümlesi var (kurucu 2026-11-26)",
+                not re.search(r"\bSAT\b", c) and "Neden güçlü: Tüy toplama anı" in c and "viral olduğuna dair iz bulamadım" in c and "iyi ürün tiktok viral" in c, c)
         r = kos(KONTROL, ["ozet", ay, "--hedef", "1"])
-        kontrol("(f) hedef 1 ulaşıldı -> 'SAT buldum, sebep' satırı yok", "sebep" not in r.stdout and "İyi ürün" in r.stdout, r.stdout)
+        kontrol("(f) hedef 1 ulaşıldı -> 'Sebep' satırı yok", "elendi" not in r.stdout and "İyi ürün" in r.stdout, r.stdout)
+        # Google viral ve 'Neden güçlü' kapısı (kurucu 2026-11-26: "googledan kesin bakmalı")
+        ky = os.path.join(kok, "kanit", "01-iyi-urun.md")
+        for ad_, metin_, bekle_goster, parca_ in (
+                ("Google satırı yok -> gösterilmez, eksik sebebi yazılır", KANIT_IYI.splitlines()[0] + "\n" + KANIT_IYI.splitlines()[1] + "\n", False, "Google viral"),
+                ("Google 'dogrulanamadi' -> gösterilmez", KANIT_IYI.replace("Google viral: yok", "Google viral: dogrulanamadi"), False, "geçersiz"),
+                ("'Neden güçlü' yok -> gösterilmez", KANIT_IYI.replace(KANIT_IYI.splitlines()[1] + "\n", ""), False, "Neden güçlü"),
+                ("Google 'var' (aynı ürün viral olmuş) -> elenir, gösterilmez", KANIT_IYI.replace("Google viral: yok", "Google viral: var").replace("kanıt: yok", "kanıt: https://www.tiktok.com/@x/video/1"), False, None),
+                ("Google 'aile' + link -> gösterilir, talep cümlesi", KANIT_IYI.replace("Google viral: yok", "Google viral: aile").replace("kanıt: yok", "kanıt: https://www.tiktok.com/@x/video/1"), True, "Benzer bir ürün daha önce viral olmuş"),
+                ("Google 'aile' ama link yok -> gösterilmez", KANIT_IYI.replace("Google viral: yok", "Google viral: aile"), False, "kanıt linki yok")):
+            open(ky, "w", encoding="utf-8").write(metin_)
+            c2 = kos(KONTROL, ["ozet", ay, "--hedef", "5"]).stdout
+            ok_ = (("İyi ürün" in c2) == bekle_goster) and (parca_ is None or parca_ in c2)
+            kontrol("kart: " + ad_, ok_, c2)
+        # ELE gerekçesi: kanıt dosyasındaki "Neden elendi" tek cümle özetteki "Kalanlar şu yüzden elendi" satırında aynen çıkar
+        genis_yaz(ay, [genis_aday(no="1", urun="İyi ürün", trendyol_link="https://www.trendyol.com/a-p-1", viral_db=""),
+                       genis_aday(no="2", urun="Doygun ürün", trendyol_link="https://www.trendyol.com/b-p-2", karar="ELE")])
+        open(os.path.join(kok, "kanit", "02-doygun-urun.md"), "w", encoding="utf-8").write(
+            "# 02 — Doygun ürün — Karar: ELE\nNeden elendi: Aynı model 6 mağazada satılıyor ve en ucuzu hedef fiyatımızın altında. | Ayrıntı: link\n")
+        c3 = kos(KONTROL, ["ozet", ay, "--hedef", "5"]).stdout
+        kontrol("kart: ELE gerekçesi özette aynen (tek cümle, 'Ayrıntı' kesilir, '.;' yok)",
+                "Kalanlar şu yüzden elendi: Aynı model 6 mağazada satılıyor ve en ucuzu hedef fiyatımızın altında" in c3 and "Ayrıntı" not in c3 and ".;" not in c3 and "kontrolde elendi" not in c3, c3)
+        os.remove(os.path.join(kok, "kanit", "02-doygun-urun.md"))
+        open(ky, "w", encoding="utf-8").write(KANIT_IYI)
+        genis_yaz(ay, [genis_aday(no="1", urun="İyi ürün", trendyol_link="https://www.trendyol.com/a-p-1", viral_db=""),
+                       genis_aday(no="2", urun="Zayıf talep ürünü", trendyol_link="https://www.trendyol.com/b-p-2", yorum="20"),
+                       genis_aday(no="3", urun="Vetolu ürün", trendyol_link="https://www.trendyol.com/c-p-3", veto="riskli-kargo"),
+                       genis_aday(no="4", urun="Eski izle ürünü", trendyol_link="https://www.trendyol.com/d-p-4", karar="İZLE")])
+        kos(KONTROL, ["denetle", ay])
         # excel hazırlayıcı: Ürünler yalnız SAT
         sys.path.insert(0, BURADA)
         import excel_hazirla as eh
@@ -301,7 +333,7 @@ def main():
         kontrol("excel_hazirla: kullanıcı sayfasına yalnız SAT satırı (1 satır, karar SAT)", n_ == 1 and len(ur) == 2 and ur[1][8] == "SAT" and ur[1][0] == "İyi ürün", ur)
         kontrol("excel_hazirla: SAT kartında 'Kontrol et' notu (viral)", "Kontrol et" in ur[1][9] and "viral" in ur[1][9], ur[1][9])
         os.remove(os.path.join(kok, "kanit", "01-iyi-urun.md"))
-        kontrol("(f) KIRMA SAT yoksa (kanıt dosyası silindi) sözlük basılmaz", "Etiket sözlüğü" not in kos(KONTROL, ["ozet", ay, "--hedef", "1"]).stdout)
+        kontrol("(f) KIRMA kanıt dosyası silinince ürün gösterilmez", "İyi ürün" not in kos(KONTROL, ["ozet", ay, "--hedef", "1"]).stdout)
         n_ = eh.hazirla(os.path.join(kok, "trendyol"), None, uy)
         kontrol("kanıt dosyası yoksa SAT kullanıcıya gitmez (0 satır)", n_ == 0, n_)
 

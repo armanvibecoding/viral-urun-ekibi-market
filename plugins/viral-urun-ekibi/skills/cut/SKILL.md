@@ -89,7 +89,7 @@ Caption, hashtag, AI etiketi, DM otomasyonu, 48. saat ölçüm eşikleri: `${CLA
 Mağaza kurulduysa teslimde `video-paketi.json` yazılır: `python3 "${CLAUDE_PLUGIN_ROOT}/ortak/paket.py" video-yaz is/NN/teslim
 --cikti is/NN/magaza/video-paketi.json [--pdp VNN] [--hero VNN] --dil <tr|en|yok>` (işaretlenmeyen = `reklam`; yalnız `pdp-galeri`
 ve `hero` mağazaya yüklenir; hangi video nereye: `teslim.md`). Çıkış 0 olmadan mağaza koluna devredilmez.
-Teslim raporu: yeniden üretilen/kırpılan klipler (saniyesiyle), harcanan kredi, kalan kusurlar, varsayımlar.
+Teslim raporu (dil: `${CLAUDE_PLUGIN_ROOT}/ortak/kullanici-dili.md`; "izleyici testi 7/10, ilk 2 sn düzeltildi" gibi cümle, kapı/jüri/KALDI terimi yok): yeniden üretilen/kırpılan klipler (saniyesiyle), harcanan kredi, kalan kusurlar, varsayımlar.
 Sesi dinleyemediysen bunu açıkça yaz.
 
 ## Sınırlar

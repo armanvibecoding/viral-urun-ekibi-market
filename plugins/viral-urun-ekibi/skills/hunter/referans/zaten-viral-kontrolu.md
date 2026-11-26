@@ -14,6 +14,9 @@ Tanım: `ortak/sozluk.md` → "Tutmamış", "Zaten viral". Her satıra üç sonu
 - WebSearch özetinde Amazon çoğu zaman görünmez → "Amazon'da yok" denmez, **"bulunamadı"** denir.
 - Yokluk ≠ talep yok. Pazar mağazasında hiç olmaması fırsat da olabilir, talep yokluğu da; karar kanıt dosyasında verilir.
 
+## 1b. Google: daha önce viral olmuş mu? (ZORUNLU, kurucu kararı 2026-11-26)
+Her kısa liste adayı için Google'da en az iki sorgu: `"<ürün adı>" viral` ve `<ürün adı> tiktok` (pazarın dilinde; TR'de Türkçe ad). Haber, "viral ürün" listeleri, TikTok/Instagram video sonuçları okunur. Sonuç kanıt dosyasının ikinci satırına: `Google viral: yok|aile|var · arama: "…" · kanıt: <URL|yok> · tarih`. `var` (aynı ürün bu pazarda viral olmuş) = ELE; `aile` = olumlu talep notu. Google açılamazsa satır yazılmaz ve ürün kullanıcıya gitmez; tahmin yazılmaz.
+
 ## 2. Video kontrolü (≥500 bin izlenme var mı?)
 - WebSearch: `"<ürün mekanizması>" tiktok OR instagram`, `"<ürün>" viral`, `"<ürün>" site:tiktok.com`.
 - Aynı ürünün ≥500 bin izlenmeli videosu bulunursa → **zaten viral** (ELE). Benzer ürünün videosu sayılmaz (benzer ≠ aynı); not olarak yazılır.

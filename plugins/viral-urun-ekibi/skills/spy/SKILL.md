@@ -23,7 +23,7 @@ Python: macOS/Linux `python3`, Windows `py -3`. Betikler yalnız standart kütü
 - **Tarama yalnız lider oturumunda** (Chrome). Alt ajana tarayıcı işi verilmez; alt ajan yalnız TSV'lerden sentez/çürütme yapar.
 - Sayı uydurma yok; okunamayan alan `görünmüyor`. Etiket (`OLCEKLENIYOR` / `TEST` / `ESKI-KAZANAN`) yalnız betikten; eşikler **DENEME**.
 - Kozmetik/sağlık **ELE KAPISI**: taranır ama ürün önerilmez, eşlenmez. Gizli pencere, IP değiştirme, CAPTCHA atlatma yok.
-- Uzun tablo sohbete yazılmaz; sohbete özet + dosya yolu.
+- Uzun tablo sohbete yazılmaz; sohbete özet + dosya yolu. Kullanıcı dili: `${CLAUDE_PLUGIN_ROOT}/ortak/kullanici-dili.md` (OLCEKLENIYOR/TEST gibi etiket değil: "şu mağaza son 30 günde N yeni reklam açtı, yani para koyuyor").
 
 ## Hafıza protokolü
 | Ne zaman | Ne yapılır |

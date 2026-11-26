@@ -42,7 +42,7 @@ Değişkenli yol çözülmemişse brief'te verilen yolu kullan.
 - Fiyatlar gün içinde oynuyor; her fiyatın yanına okuma tarihini yaz.
 
 ## Çıktı — `is/firsat/kanit/NN-urun-adi.md`
-`kanit-ve-karar.md` §3 şablonuyla. Önerilen hüküm: SAT / ELE (§2 kuralına göre). Mekanizma, zaten-viral, marka ROAS, numune gibi doğrulanamayanlar kanıt dosyasında "İlk testte kontrol et" başlığı altında listelenir ve SAT'ı engellemez (eski `SAT-KOŞULLU: <eksik>` yazımı SAT sayılır).
+`kanit-ve-karar.md` §3 şablonuyla; başlığın altındaki iki satır zorunlu: `Neden güçlü:` (kullanıcıya aynen gider, ürüne özgü tek cümle, etiket değil) ve `Google viral:` (Google'da en az iki sorgu, `zaten-viral-kontrolu.md` §1b; aranamadıysa satırı yazma, ürün kullanıcıya gitmez). Karar ELE ise üçüncü satır `Neden elendi:` (ürüne özgü tek cümle, kanıtla). Önerilen hüküm: SAT / ELE (§2 kuralına göre). Mekanizma, zaten-viral, marka ROAS, numune gibi doğrulanamayanlar kanıt dosyasında "İlk testte kontrol et" başlığı altında listelenir ve SAT'ı engellemez (eski `SAT-KOŞULLU: <eksik>` yazımı SAT sayılır).
 Bulamadığın veri "bulunamadı/doğrulanamadı" yazılır, tahminle doldurulmaz. Sayı uydurmak yasak.
 Satın alma, numune, ücretli araç yok; TrendTrack kullanılmaz. CAPTCHA çözülmez.
 

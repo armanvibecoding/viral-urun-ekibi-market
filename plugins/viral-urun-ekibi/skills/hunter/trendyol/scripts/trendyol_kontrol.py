@@ -33,6 +33,7 @@ import sys
 BURADA = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(BURADA, "..", "..", "..", "..", "ortak"))
 import profil as profil_mod  # noqa: E402  (danışanın işletme profili: .ekip/isletme-profili.tsv)
+import kanit_kart  # noqa: E402  (kanıt dosyasının kullanıcı kartı: Neden güçlü + Google viral)
 
 PROFIL_YOLU = None  # --profil ile verilirse; yoksa profil.yol_bul()
 PROFIL_NOTU = []    # esik üstüne yazan profil anahtarları (denetle çıktısında "profil kullanıldı" satırı)
@@ -176,16 +177,16 @@ def satir_karari(r, esik, marj=None, marj_verildi=False):
         # Canlı rol sınavı 2026-11-25: arama sonucu/benzer ürün fiyatı alis_tl'ye yazılmış, kat 0,47 → ELE olmuştu.
         # Aynı ürünün tedarikçi SAYFASI yoksa alış kanıt değildir: kat ölçülmez, ELE verilmez.
         notlar.append("kat=dogrulanamadi not")
-        kontrol.append("alış aynı ürünün tedarikçi sayfasından değil (arama/benzer ürün): kat ölçülemedi")
+        kontrol.append("alış fiyatı benzer üründen okunmuş, aynı ürünün tedarikçisi bulunamadı: kâr katı bilinmiyor")
         alis = None
     elif alis is None:
         notlar.append("kat=dogrulanamadi not")
-        kontrol.append("tedarikçi bulunamadı (alış ve kat ölçülemedi)")
+        kontrol.append("tedarikçi bulunamadı: alış fiyatı ve kâr katı bilinmiyor")
     if alis is None:
         pass
     elif not satis:
         notlar.append("kat=dogrulanamadi not")
-        kontrol.append("hedef satış fiyatı yazılmamış (kat ölçülemedi)")
+        kontrol.append("hedef satış fiyatı yazılmamış: kâr katı bilinmiyor")
     else:
         kat = satis / alis if alis else 0
         k = olcut_karari(esik["kat"], kat)
@@ -200,7 +201,7 @@ def satir_karari(r, esik, marj=None, marj_verildi=False):
     fiyat = satis or rakip
     if alis is None and fiyat and fiyat < float(esik["satis_tl_min"]["sat"]):
         # canlı rol sınavı 2026-11-25: kat ölçülemediğinde satış alt sınırı da denetlenmiyordu (324 TL ürün notsuz SAT oldu)
-        kontrol.append("satış fiyatı %g TL, SAT için en az %s TL: set/paketle fiyatı yükselt" % (fiyat, esik["satis_tl_min"]["sat"]))
+        kontrol.append("satış fiyatı %g TL, kârlı olması için en az %s TL: set/paketle fiyatı yükselt" % (fiyat, esik["satis_tl_min"]["sat"]))
     if rakip and satis and rakip < satis:
         kontrol.append("Trendyol'da aynı ürün %g TL, hedef satışın (%g TL) altında" % (rakip, satis))
     viral = (r["viral_db"] or "").strip() or DOGRULANAMADI
@@ -212,11 +213,11 @@ def satir_karari(r, esik, marj=None, marj_verildi=False):
         notlar.append("viral_db=%s SAT" % viral)
     else:
         notlar.append("viral_db=%s not" % viral)
-        kontrol.append("viral doğrulanamadı (viral veritabanı yok; vekil: Meta reklam + satıcı sayısı)")
+        kontrol.append("viral tablosuna bakılamadı: Meta reklam sayısı ve satıcı sayısıyla karar verildi")
     # Instagram/TikTok girişsiz bakılamadıysa engel DEĞİL: karar analiz.db + Meta ile verilir.
     if (r.get("viral_video") or "").strip().lower().startswith("dogrulanamadi"):
         notlar.append("ig_tt=dogrulanamadi-giris RİSK: Instagram/TikTok girişsiz bakılamadı, karar analiz.db + Meta ile")
-        kontrol.append("Instagram/TikTok bakılamadı")
+        kontrol.append("Instagram/TikTok'ta bakılamadı (giriş gerekiyor)")
     veto = (r.get("veto") or "").strip()
     if veto.lower() not in OLUMSUZ_VETO:
         notlar.append("veto=%s ELE" % veto)
@@ -224,7 +225,7 @@ def satir_karari(r, esik, marj=None, marj_verildi=False):
     # marj (tr_marj.py sonucu): kanıtlı negatif katkı → ELE; marka ROAS yok → not; ROAS hesabı tr_marj.py'de kalır
     if marj_verildi:
         if not marj:
-            kontrol.append("marj hesaplanmadı (tr_marj.py)")
+            kontrol.append("net kâr hesaplanmadı")
         else:
             try:
                 katki = float(marj.get("katki", ""))
@@ -239,10 +240,10 @@ def satir_karari(r, esik, marj=None, marj_verildi=False):
                 ele.append("marj: marka ROAS başabaşın altında")
             elif km == "İZLE":
                 notlar.append("marj_roas=sınırda not")
-                kontrol.append("marka ROAS başabaşa yakın (sınırda)")
+                kontrol.append("reklam getirin bu ürünün başabaş noktasına çok yakın")
             elif km in ("", DOGRULANAMADI):
                 notlar.append("marj_roas=dogrulanamadi not")
-                kontrol.append("marka ROAS yok (başabaş ROAS doğrulanamadı)")
+                kontrol.append("reklam getirini (ROAS) bilmiyorum: ilk testte ölç")
             else:
                 notlar.append("marj_roas=%s SAT" % km)
     return ("ELE" if ele else "SAT-ADAYI"), notlar, kontrol, ele
@@ -273,10 +274,23 @@ def marj_oku(klasor, yol=None):
     return {r.get("urun", "").strip().lower(): r for r in (dict(zip(satirlar[0], s)) for s in satirlar[1:])}, True
 
 
-def kanit_var(klasor, no):
+def kanit_yolu(klasor, no):
     n = re.sub(r"\D", "", no or "").zfill(2)
     kd = os.path.join(os.path.dirname(os.path.abspath(klasor)), "kanit")
-    return bool(glob.glob(os.path.join(kd, n + "-*.md")))
+    g = sorted(glob.glob(os.path.join(kd, n + "-*.md")))
+    return g[0] if g else None
+
+
+def kanit_var(klasor, no):
+    return kanit_yolu(klasor, no) is not None
+
+
+def kart(klasor, no):
+    """Kanıt dosyasının kullanıcı kartı (Neden güçlü + Google viral); kanıt yoksa None."""
+    y = kanit_yolu(klasor, no)
+    if not y:
+        return None
+    return kanit_kart.oku(y)
 
 
 def nihai(r, klasor):
@@ -288,7 +302,12 @@ def nihai(r, klasor):
         return "DISI"          # eski İZLE vb.: denetim kaydında kalır, kullanıcıya gitmez
     if not karar and r["on_karar"] != "SAT-ADAYI":
         return "DISI"
-    return "SAT" if kanit_var(klasor, r["no"]) else "KANIT-BEKLIYOR"
+    k = kart(klasor, r["no"])
+    if k is None:
+        return "KANIT-BEKLIYOR"
+    if k.get("google_durum") == "var":
+        return "ELE"           # Google: aynı ürün daha önce viral olmuş (kanıtlı "zaten viral")
+    return "KANIT-BEKLIYOR" if k["eksik"] else "SAT"
 
 
 def link_anahtari(link):
@@ -552,7 +571,8 @@ def denetle(yol, elenenlere_yaz=False, marj_yolu=None):
 
 # ------------------------------------------------------------------ ozet
 def ozet(yol, args):
-    """Kullanıcı özeti: YALNIZ SAT. Elenen/izlenen satır, sayı ve ürün adı basılmaz (denetim dosyada kalır)."""
+    """Kullanıcı özeti (kurucu kararı 2026-11-26): etiket değil açıklama. Yalnız gösterilecek ürünler; her biri için
+    neden güçlü (kanıt dosyasından) + Google'da daha önce viral oldu mu. Elenen/izlenen satır, sayı ve ürün adı basılmaz."""
     hedef, sebep_arg = 5, None
     if "--hedef" in args:
         hedef = int(args[args.index("--hedef") + 1])
@@ -566,44 +586,50 @@ def ozet(yol, args):
         return 1
     klasor = os.path.dirname(os.path.abspath(yol))
     marj, marj_verildi = marj_oku(klasor)
-    sat, bekleyen, sebepler = [], 0, {}
+    sat, bekleyen, eksikler, sebepler = [], 0, [], {}
     for r in satirlar:
         h = nihai(r, klasor)
         _, _, kontrol, ele = satir_karari(r, esik, marj.get(r["urun"].lower()), marj_verildi)
+        k = kart(klasor, r["no"])
         if h == "SAT":
-            sat.append((r, kontrol))
+            sat.append((r, kontrol, k))
         elif h == "KANIT-BEKLIYOR":
             bekleyen += 1
+            if k is not None and k["eksik"]:
+                eksikler.append((r["no"], k["eksik"]))
         elif h == "ELE":
+            if k is not None and k.get("google_durum") == "var":
+                ele = ["daha önce viral olmuş (Google)"]
+            elif not ele and k is not None and k.get("elenme"):
+                ele = ["\x00" + k["elenme"]]
             for e in ele or ["yazılı karar eşiği geçmedi"]:
-                anahtar = re.split(r"\s[\d(]", e)[0].split(":")[0].strip()
+                anahtar = e if e.startswith("\x00") else re.split(r"\s[\d(]", e)[0].split(":")[0].strip()
                 sebepler[anahtar] = sebepler.get(anahtar, 0) + 1
-    print("SAT %d/%d · %d aday tarandı" % (len(sat), hedef, len(satirlar)))
     if sat:
-        print("Etiket sözlüğü: SAT = kanıt dosyası var ve kanıtlı engel yok (satış garantisi DEĞİL; ilk test şart).")
-        print("  'ilk testte kontrol et' = ölçülemeyen ölçüt; engel değil, ilk testte bak.")
-        print("  Alış = tedarikçi fiyatı; Trendyol fiyatı yalnız hedef satışı/rakip fiyatını gösterir.")
-    for n, (r, kontrol) in enumerate(sat[:8], 1):
-        puan = r["puan"]
-        parca = ["%d. %s" % (n, r["urun"]), "%s yorum · %s puan" % (r["yorum"] or "?", puan or "?")]
+        print("%d aday arasından %d ürün öne çıktı:" % (len(satirlar), len(sat)))
+    for n, (r, kontrol, k) in enumerate(sat[:8], 1):
+        bilgi = ["%s yorum" % (r["yorum"] or "?"), "%s puan" % (r["puan"] or "?")]
         a, sa = sayi(r["alis_tl"]), sayi(r["onerilen_satis_tl"])
         if a and sa:
-            parca.append("alış %g TL (tedarikçi) → satış %g TL (%.1f×)" % (a, sa, sa / a))
+            bilgi.insert(0, "alış %g TL → satış %g TL (%.1f kat)" % (a, sa, sa / a))
         elif sa:
-            parca.append("satış %g TL (tedarikçi alışı yok)" % sa)
+            bilgi.insert(0, "Trendyol'da %g TL" % sa)
+        print("%d. %s · %s" % (n, r["urun"], " · ".join(bilgi)))
+        print("   Neden güçlü: %s" % k["guclu"])
+        print("   %s." % kanit_kart.google_cumle(k))
         if kontrol:
-            parca.append("ilk testte kontrol et: " + "; ".join(kontrol))
-        print(" · ".join(parca))
+            print("   İlk testte bak: %s." % "; ".join(kontrol))
     if len(sat) > 8:
-        print("+%d SAT daha: urunler.xlsx" % (len(sat) - 8))
+        print("+%d ürün daha: urunler.xlsx" % (len(sat) - 8))
     if bekleyen:
-        print("%d aday kanıt dosyası bekliyor (kanıt yazılınca SAT olarak görünür)" % bekleyen)
+        print("%d aday daha kontrol bekliyor (kanıt dosyası ya da Google viral araması eksik; tamamlanınca burada görünür)." % bekleyen)
+        for no, e in eksikler[:5]:
+            print("   #%s: %s" % (no, "; ".join(e)))
     if len(sat) < hedef:
-        sebep = sebep_arg or (", ".join(k for k, _ in sorted(sebepler.items(), key=lambda x: -x[1])[:2]) + " eşiği geçmedi"
-                              if sebepler else "tarama sınırı ya da engel sinyali")
-        print("%d SAT buldum, sebep: %s" % (len(sat), sebep))
+        sebep = sebep_arg or ("; ".join(k_[1:] if k_.startswith("\x00") else kanit_kart.sebep_dili(k_) for k_, _ in sorted(sebepler.items(), key=lambda x: -x[1])[:3])
+                              if sebepler else "tarama sınırına ya da engel sinyaline takıldım")
+        print("Hedef %d üründü, %d buldum. Kalanlar şu yüzden elendi: %s." % (hedef, len(sat), sebep))
     return 0
-
 
 # ------------------------------------------------------------------ viral
 def fold(s):

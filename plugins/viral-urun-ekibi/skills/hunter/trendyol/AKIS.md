@@ -61,7 +61,6 @@ Eşikler ve her ölçütün durumu (`deneme` / `varsayim` / `varsayilan` / `prof
 | `${CLAUDE_SKILL_DIR}/trendyol/scripts/kirma_testi.py` | betiklerin kendi testi (her kapı önce kırılır); şema: eski 19 alan ya da + `rakip_tl`, `alis_kaynak`, `veto` (22 alan, `${CLAUDE_SKILL_DIR}/trendyol/sablon/adaylar.tsv`) |
 
 ## Kullanıcıya özet (≤ 10 satır, YALNIZ SAT)
-`python3 "${CLAUDE_SKILL_DIR}/trendyol/scripts/trendyol_kontrol.py" ozet is/firsat/trendyol/adaylar.tsv --hedef N` çıktısı aynen verilir: `SAT k/N` · her SAT için ürün, yorum · puan, alış (tedarikçi) → satış (kat), "ilk testte kontrol et" notları · kanıt dosyası yolu · Excel yolu.
-İZLE/ELE satırı, sayısı ve ürün adı kullanıcıya yazılmaz. N'e ulaşılamazsa tek satır: `k SAT buldum, sebep: …` (İZLE listesi yok). Son satır tek cümle risk: Trendyol yorum sayısı satış adedi değildir (talep vekilidir); eşiklerin yarısı varsayımdır, ilk 20 üründe karar DENEME; TR reklam maliyeti ölçülmedi.
+`python3 "${CLAUDE_SKILL_DIR}/trendyol/scripts/trendyol_kontrol.py" ozet is/firsat/trendyol/adaylar.tsv --hedef N` çıktısı aynen verilir (her ürün: bilgi satırı + Neden güçlü + Google'da daha önce viral oldu mu + İlk testte bak) · Excel yolu. Etiket değil açıklama; elenen/izlenen ürün adı ve sayısı yazılmaz. Son satır tek cümle risk: Trendyol yorum sayısı satış adedi değildir (talep vekilidir); eşiklerin yarısı varsayımdır, ilk 20 üründe karar DENEME; TR reklam maliyeti ölçülmedi.
 
-**Zorunlu son satır (SAT varsa):** `Ben olsam: <SAT ürün> — <üründen 1 gerekçe> — risk: <1 risk>`. SAT yoksa yalnız `0 SAT buldum, sebep: …`.
+**Zorunlu son satır (ürün varsa):** `Ben olsam: <ürün> — <üründen 1 gerekçe> — risk: <1 risk>`. Ürün yoksa yalnız betiğin `Hedef N üründü, 0 buldum. Sebep: …` satırı.

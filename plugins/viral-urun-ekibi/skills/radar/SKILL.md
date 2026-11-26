@@ -70,9 +70,9 @@ Yeni oturumda "devam et" = DURUM.md'deki "Sıradaki adım"dan sürdür; listeyi 
 
 ## 5. Bitiş
 Hedef adede ulaşınca ya da kullanıcı durdurunca: `excel_yap.py` → çıktıda `TAMAM` ve sayılar →
-hafıza dosyalarını güncelle → kullanıcıya en fazla 10 satır: toplam ve AL/YEDEK/ELE dağılımı, en güçlü
-5 ürün (izlenme + paylaşım + marka skoru ile), sezon aciliyeti, Excel yolu. Doğrulayamadığın sayıyı
-"doğrulanamadı" diye yaz; tahmini ölçüm gibi sunma.
+hafıza dosyalarını güncelle → kullanıcıya en fazla 10 satır (dil: `${CLAUDE_PLUGIN_ROOT}/ortak/kullanici-dili.md`): taranan ürün sayısı, en güçlü
+5 ürün (her biri için izlenme, paylaşım ve NEDEN öne çıktığı tek cümleyle), sezon aciliyeti, Excel yolu; AL/YEDEK/ELE
+etiketi ve dağılımı yazılmaz. Okuyamadığın sayıyı "okuyamadım, çünkü …" diye yaz; tahmini ölçüm gibi sunma.
 
 ## Dosyalar
 | Yol | İş |

@@ -182,11 +182,11 @@ def oneri_hesapla(k):
     abcd = [sayi(k.get(x, "")) for x in ("a", "b", "c", "d")]
     sira = int(sum(abcd)) if all(x is not None for x in abcd) else None
     if not sutun(k, "dna").strip():
-        kontrol.append("DNA puanı eksik")
+        kontrol.append("viral özellik puanı yazılmamış")
     elif dna < DNA_ESIK:
         ele.append("DNA<4")
     if sira is None:
-        kontrol.append("sıra puanı (A-D) eksik")
+        kontrol.append("sıra puanı yazılmamış")
     elif sira < SAT_ESIK:
         ele.append("sıra puanı %d (SAT için ≥%d)" % (sira, SAT_ESIK))
     veto = sutun(k, "veto").strip()
@@ -198,15 +198,15 @@ def oneri_hesapla(k):
         if "zarar" in marj or "negatif" in marj or (mv is not None and mv <= 1.0):
             ele.append("marj: kanıtlı negatif katkı")
     else:
-        kontrol.append("marj hesaplanmadı")
+        kontrol.append("net kâr hesaplanmadı")
     zv = sutun(k, "zaten").strip().lower()
     if zv.startswith("zaten viral"):
         ele.append("aynı ürün zaten viral")
     elif not zv.startswith("tutmam"):
-        kontrol.append("zaten viral doğrulanamadı (vekil: Meta reklam sayısı + satıcı sayısı)")
+        kontrol.append("pazarda zaten satılıyor mu bakılamadı: Meta reklam ve satıcı sayısıyla karar verildi")
     sat = sutun(k, "satış", "satis").strip().lower()
     if not sat or sat.startswith("doğrulanamadı") or sat.startswith("dogrulanamadi"):
-        kontrol.append("ürün satışı doğrulanamadı")
+        kontrol.append("AliExpress satış sayısı ürün sayfasından okunamadı")
     return ("ELE (%s)" % "; ".join(ele)) if ele else "SAT adayi (kanit dosyasi sart)", ele, kontrol, sira, dna
 
 
@@ -218,40 +218,69 @@ def nihai(k, proje):
         return "ELE"
     if not durum.startswith("SAT"):
         return "DISI"
+    kk = kart(k, proje)
+    if kk is None:
+        return "KANIT-BEKLIYOR"
+    if kk.get("google_durum") == "var":
+        return "ELE"           # Google: aynı ürün daha önce viral olmuş (kanıtlı "zaten viral")
+    return "KANIT-BEKLIYOR" if kk["eksik"] else "SAT"
+
+
+def kart(k, proje):
+    """Kanıt dosyasının kullanıcı kartı (Neden güçlü + Google viral; ortak/kanit_kart.py); kanıt yoksa None."""
     m = KANIT_RE.search(" ".join(v for a, v in k.items() if not a.startswith("_")))
-    return "SAT" if m and os.path.isfile(os.path.join(proje, m.group(1))) else "KANIT-BEKLIYOR"
+    if not (m and os.path.isfile(os.path.join(proje, m.group(1)))):
+        return None
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "ortak"))
+    import kanit_kart
+    return kanit_kart.oku(os.path.join(proje, m.group(1)))
 
 
 def ozet(yol, hedef, proje):
+    """Kullanıcı özeti (kurucu kararı 2026-11-26): etiket değil açıklama; her ürün için neden güçlü + Google viral cümlesi."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "ortak"))
+    import kanit_kart
     baslik, kayitlar = tablo_oku(yol)
     kayitlar = [k for k in kayitlar if "_hata" not in k]
-    sat, bekleyen, sebepler = [], 0, {}
+    sat, bekleyen, eksikler, sebepler = [], 0, [], {}
     for k in kayitlar:
         h = nihai(k, proje)
         oneri, ele, kontrol, sira, _ = oneri_hesapla(k)
+        kk = kart(k, proje)
         if h == "SAT":
-            sat.append((k, kontrol, sira))
+            sat.append((k, kontrol, sira, kk))
         elif h == "KANIT-BEKLIYOR":
             bekleyen += 1
+            if kk is not None and kk["eksik"]:
+                eksikler.append((sutun(k, "ürün", "urun")[:40], kk["eksik"]))
         elif h == "ELE":
+            if kk is not None and kk.get("google_durum") == "var":
+                ele = ["daha önce viral olmuş (Google)"]
+            elif not ele and kk is not None and kk.get("elenme"):
+                ele = ["\x00" + kk["elenme"]]
             for e in ele or ["yazılı karar eşiği geçmedi"]:
-                anahtar = re.split(r"\s[\d(]", e)[0].split(":")[0].strip()
+                anahtar = e if e.startswith("\x00") else re.split(r"\s[\d(]", e)[0].split(":")[0].strip()
                 sebepler[anahtar] = sebepler.get(anahtar, 0) + 1
-    print(f"SAT {len(sat)}/{hedef} · {len(kayitlar)} aday tarandı")
-    for n, (k, kontrol, sira) in enumerate(sat[:8], 1):
-        parca = [f"{n}. {sutun(k, 'ürün', 'urun')[:60]}", f"AliExpress satış {sutun(k, 'satış', 'satis')[:40]}", f"fiyat {sutun(k, 'fiyat')[:30]}"]
+    if sat:
+        print(f"{len(kayitlar)} aday arasından {len(sat)} ürün öne çıktı:")
+    for n, (k, kontrol, sira, kk) in enumerate(sat[:8], 1):
+        bilgi = [f"AliExpress'te {sutun(k, 'satış', 'satis')[:40]} satış", f"fiyat {sutun(k, 'fiyat')[:30]}"]
         if sira is not None:
-            parca.append(f"sıra {sira}/11")
+            bilgi.append(f"sıra puanı {sira}/11")
+        print(f"{n}. {sutun(k, 'ürün', 'urun')[:60]} · " + " · ".join(bilgi))
+        print(f"   Neden güçlü: {kk['guclu']}")
+        print(f"   {kanit_kart.google_cumle(kk)}.")
         if kontrol:
-            parca.append("ilk testte kontrol et: " + "; ".join(kontrol))
-        print(" · ".join(parca))
+            print("   İlk testte bak: " + "; ".join(kontrol) + ".")
     if len(sat) > 8:
-        print(f"+{len(sat) - 8} SAT daha: firsat-urunler.xlsx")
+        print(f"+{len(sat) - 8} ürün daha: firsat-urunler.xlsx")
     if bekleyen:
-        print(f"{bekleyen} aday kanıt dosyası bekliyor (kanıt yazılınca SAT olarak görünür)")
+        print(f"{bekleyen} aday daha kontrol bekliyor (kanıt dosyası ya da Google viral araması eksik; tamamlanınca burada görünür).")
+        for ad, e in eksikler[:5]:
+            print(f"   {ad}: " + "; ".join(e))
     if len(sat) < hedef:
-        sebep = (", ".join(a for a, _ in sorted(sebepler.items(), key=lambda x: -x[1])[:2]) + " eşiği geçmedi") if sebepler else "tarama sınırı ya da engel sinyali"
-        print(f"{len(sat)} SAT buldum, sebep: {sebep}")
+        sebep = "; ".join(a[1:] if a.startswith("\x00") else kanit_kart.sebep_dili(a) for a, _ in sorted(sebepler.items(), key=lambda x: -x[1])[:3]) if sebepler else "tarama sınırına ya da engel sinyaline takıldım"
+        print(f"Hedef {hedef} üründü, {len(sat)} buldum. Kalanlar şu yüzden elendi: {sebep}.")
     return 0
 
 

@@ -18,9 +18,9 @@ Toplam 0–11. Eşitlikte B büyük olan önde. Ölçülemeyen eksen (B "ana otu
 Kullanıcıya yalnız SAT ürünleri gider. İZLE ve SAT-KOŞULLU ayrı sınıf değildir; İZLE listesi kullanıcıya sunulmaz.
 - **SAT:** kanıt dosyası var **ve** KANITLANMIŞ olumsuz engel yok: veto (lisans/marka görünümü, tehlikeli/yasaklı, riskli kargo) · kanıtlı negatif katkı (marj) · kanıtlı doygunluk ya da "aynı ürün zaten viral" kanıtı (satıcı sayısı eşiğin üstü, ≥500 bin izlenmeli aynı ürün videosu) · eşiğin altında ölçülmüş talep/sıra (sıra <8, DNA <4) · mekanizma çalışmıyor kanıtı (alıcı videosunda/yorumda ürün sözünü tutmuyor; satıcı videosu AI ve ürün kareden kareye değişiyor).
 - **Doğrulanamayanlar engel değil nottur:** zaten-viral kontrolü yapılamadı (Amazon/TikTok Shop/Meta), marj/ROAS hesaplanmadı, numune/alıcı videosu yok, sıra puanı eksik, TR gönderim belirsiz → SAT yazılır; durum satırına `SAT-KOŞULLU: <ilk testte kontrol edilecek>` (eski yazım, SAT sayılır) ya da kart notu olarak yazılır ve Excel/özet kartında "ilk testte kontrol et" olur. Ders (mekanizma doğrulanmadan 30 video üretildi) bu yüzden kalkmadı: not kartın en üstündedir, kurucu ilk testte bunu görür.
-- **ELE:** yukarıdaki kanıtlı engellerden biri. Sebep ürüne özgü tek cümle → `is/firsat/elenenler.md` (denetim kaydı; kullanıcıya listelenmez).
+- **ELE:** yukarıdaki kanıtlı engellerden biri ya da `Google viral: var` (aynı ürün daha önce viral olmuş). Sebep ürüne özgü tek cümle → `is/firsat/elenenler.md` (denetim kaydı; kullanıcıya listelenmez).
 - Fiyat: Trendyol'daki fiyat hedef satış/rakip fiyatıdır; alış (`marj.csv` `urun_maliyeti`) tedarikçiden gelir. "Aynı ürün başka yerde daha ucuz" tedarikçi için marjdır, ELE sebebi değildir; yalnız pazar mağazasında aynı ürün BİZİM hedef satışımızın altında çok satıcıdaysa (doygunluk kanıtı) ELE.
-- **Kota:** hedef "N SAT bulana kadar" (varsayılan N=5, kullanıcı değiştirebilir); arama/sayfa sayısı üst güvenlik sınırıdır. N'e ulaşılamazsa kullanıcıya tek satır: `k SAT buldum, sebep: …` (İZLE listesi yok). `firsat_kontrol.py ozet adaylar.md --hedef N` bu özeti üretir.
+- **Kota:** hedef "N SAT bulana kadar" (varsayılan N=5, kullanıcı değiştirebilir); arama/sayfa sayısı üst güvenlik sınırıdır. N'e ulaşılamazsa kullanıcıya tek satır: `Hedef N üründü, k buldum. Sebep: …` (İZLE listesi yok). `firsat_kontrol.py ozet adaylar.md --hedef N` bu özeti üretir.
 - Gerekçe ürüne özgü olmalı ("güzel ürün" değil, "aynı ürün Walmart'ta 24 $, bizim maliyet 22 $ → marj yok").
 
 **Ders (kaynak çalışma):** en yüksek puanlı aday seçildi, satıcı videosu AI'dı ve ürün kareden kareye değişiyordu; mekanizma hiç doğrulanmadan 30 video üretildi ve kullanılamadı.
@@ -29,7 +29,9 @@ Kullanıcıya yalnız SAT ürünleri gider. İZLE ve SAT-KOŞULLU ayrı sınıf 
 ## 3. Kanıt dosyası şablonu — `is/firsat/kanit/NN-urun-adi.md`
 ```
 # NN — <ürün adı> — Karar: SAT | ELE
-Tek cümle gerekçe (ürüne özgü).
+Neden güçlü: <ürüne özgü tek cümle; kullanıcıya AYNEN gider: kim, hangi derdi için alır ve neden bu ürün>
+Google viral: <yok|aile|var> · arama: "<Google sorgusu>" · kanıt: <URL|yok> · YYYY-AA-GG
+(Karar ELE ise üçüncü satır: Neden elendi: <ürüne özgü tek cümle, kanıtla; kullanıcıya aynen gider>)
 Pazar: <TR/ABD/…> · Tarih: YYYY-AA-GG · Aday satırı: is/firsat/adaylar.md #N
 
 ## Çürütme denemeleri (önce bunlar; her biri bulgu + URL)
@@ -56,6 +58,8 @@ UYARI satırları (doğrulanmamış oran) "Bulunamayan veri"ye aynen yazılır.
 ## Bulunamayan veri
 ```
 Bulunamayan veri "bulunamadı/doğrulanamadı" yazılır, tahminle doldurulmaz.
+
+**Kullanıcı kartı (kurucu kararı 2026-11-26; `ortak/kanit_kart.py`):** ilk iki satır zorunludur. `Neden güçlü` etiket değil açıklamadır ("SAT", "güçlü ürün" yazılmaz; ölçülmüş bir şey söyler). `Google viral` için Google'da EN AZ iki sorgu yapılır (ürün adı + "viral"/"tiktok"; pazarın dilinde) ve sonuç yazılır: `yok` = aynı ürünün viral olduğuna dair iz yok · `aile` = benzer ürün viral olmuş (talep işareti, kanıt linki şart) · `var` = AYNI ürün bu pazarda daha önce viral olmuş (kanıt linki şart) → ELE. Google açılamadıysa satır yazılmaz: ürün kullanıcıya gitmez ("kontrol bekliyor").
 
 ## 4. Sınama (ajan çıktısı kabulünden önce, zorunlu)
 1. `python3 "<beceri klasörü>/scripts/firsat_kontrol.py" sinama is/firsat/adaylar.md` → rastgele 3 satır.

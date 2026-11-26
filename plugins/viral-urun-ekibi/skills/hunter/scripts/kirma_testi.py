@@ -17,6 +17,9 @@ IB = "urun,pazar,olcum,tarih,reklam_sayisi,yorum_sayisi,bsr,trendyol_degerlendir
 SONUC = []
 
 
+KANIT_ORNEK = ("# 01 — İyi ürün — Karar: SAT\nNeden güçlü: Mekanizma 3 saniyede gösterilir, AliExpress satışı yüksek ama TR/ABD mağazalarında yok.\n"
+               "Google viral: yok · arama: \"iyi ürün tiktok viral\" · kanıt: yok · 2026-11-26\n")
+
 def kos(betik, args, icerik, klasor, ad="girdi.csv", env=None):
     yol = os.path.join(klasor, ad)
     with open(yol, "w", encoding="utf-8") as f:
@@ -125,7 +128,7 @@ def main():
         proje = os.path.join(k2, "proje")
         os.makedirs(os.path.join(proje, "is", "firsat", "kanit"))
         with open(os.path.join(proje, "is", "firsat", "kanit", "01.md"), "w", encoding="utf-8") as f:
-            f.write("kanit\n")
+            f.write(KANIT_ORNEK)
         ad_ = os.path.join(k2, "a.md")
         for durum, beklenen, parca in (("SAT-KOŞULLU: numune — is/firsat/kanit/01.md", "SAT", "Kontrol et: numune"),
                                        ("SAT-KOŞULLU — is/firsat/kanit/01.md", "SAT", ""), ("SAT-KOŞULLU: numune", None, ""),
@@ -149,7 +152,7 @@ def main():
         os.makedirs(os.path.join(firsat, "kanit"))
         for n_ in ("01-iyi.md", "02-vetolu.md"):
             with open(os.path.join(firsat, "kanit", n_), "w", encoding="utf-8") as f:
-                f.write("kanit\n")
+                f.write(KANIT_ORNEK)
         BASLIK = "| # | ürün | link | satış | fiyat | dna | a | b | c | d | zaten viral? | veto | marj (kat) | durum |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n"
 
         def satir(no="1", urun="İyi ürün", fiyat="12.99 USD normal", dna="1111100", abcd="2 | 2 | 2 | 2", zaten="doğrulanamadı", veto="yok", marj="2.4",
@@ -170,11 +173,20 @@ def main():
 
         kod, c, y = denetle_md(satir())
         bekle("(a) tüm ölçütler iyi ama zaten viral=doğrulanamadı -> SAT adayı, denetle 0", kod, c, 0, ["oneri: SAT adayi"])
-        bekle("(a) ... ve not düşer: 'zaten viral doğrulanamadı' (eskiden İZLE'ye düşerdi)", 0 if "zaten viral doğrulanamadı" in c else 1, c, 0)
+        bekle("(a) ... ve not düşer: 'zaten satılıyor mu bakılamadı' (eskiden İZLE'ye düşerdi)", 0 if "zaten satılıyor mu bakılamadı" in c else 1, c, 0)
         kod, c = ozet_md(y)
-        bekle("(a) özet: SAT satırı listelenir (1 SAT)", kod, c, 0, ["SAT 1/5", "İyi ürün"])
+        bekle("(a) özet: ürün listelenir, etiket yok, Neden güçlü + Google cümlesi var", kod, c, 0, ["1 ürün öne çıktı", "İyi ürün", "Neden güçlü: Mekanizma", "viral olduğuna dair iz bulamadım"])
+        bekle("(a) özette 'SAT' kelimesi yok (kurucu 2026-11-26: etiket değil açıklama)", 0 if not re.search(r"\bSAT\b", c) else 1, c, 0)
+        kp = os.path.join(firsat, "kanit", "01-iyi.md")
+        open(kp, "w", encoding="utf-8").write(KANIT_ORNEK.replace("Google viral: yok", "Google viral: dogrulanamadi"))
+        kod, c = ozet_md(y)
+        bekle("(a) KIRMA Google'da bakılamadı -> ürün gösterilmez, eksik sebebi yazılır", 0 if "İyi ürün ·" not in c and "geçersiz" in c else 1, c, 0)
+        open(kp, "w", encoding="utf-8").write(KANIT_ORNEK.replace("Google viral: yok", "Google viral: var").replace("kanıt: yok", "kanıt: https://www.tiktok.com/@x/video/1"))
+        kod, c = ozet_md(y)
+        bekle("(a) KIRMA Google: aynı ürün viral olmuş -> gösterilmez (elenir)", 0 if "İyi ürün ·" not in c else 1, c, 0)
+        open(kp, "w", encoding="utf-8").write(KANIT_ORNEK)
         kod, c, y = denetle_md(satir(marj=""))
-        bekle("(b) marj/ROAS hesaplanmamış -> SAT adayı + not (engel değil)", kod, c, 0, ["oneri: SAT adayi", "marj hesaplanmadı"])
+        bekle("(b) marj/ROAS hesaplanmamış -> SAT adayı + not (engel değil)", kod, c, 0, ["oneri: SAT adayi", "net kâr hesaplanmadı"])
         kod, c, y = denetle_md(satir(marj="zarar"))
         bekle("(c) kanıtlı negatif katkı + durum SAT -> HATA (ELE)", kod, c, 1, ["oneri: ELE", "marj: kanıtlı negatif"])
         kod, c, y = denetle_md(satir(marj="0.8", durum="ELE"))
@@ -192,17 +204,17 @@ def main():
         bekle("(f) özet: İyi ürün var", kod, c, 0, ["İyi ürün"])
         bekle("(f) özette İZLE/ELE kelimesi ve elenen ürün adı yok",
               0 if not re.search(r"İZLE|IZLE|\bELE\b", c) and "Vetolu" not in c and "Eski izle" not in c else 1, c, 0)
-        bekle("(f) hedef 5, 1 SAT -> '1 SAT buldum, sebep:' tek satır", 0 if len(re.findall(r"^1 SAT buldum, sebep: .+$", c, re.M)) == 1 else 1, c, 0)
+        bekle("(f) hedef 5, 1 ürün -> 'Hedef 5 üründü, 1 buldum. Kalanlar şu yüzden elendi:' tek satır", 0 if len(re.findall(r"^Hedef 5 üründü, 1 buldum\. Kalanlar şu yüzden elendi: .+$", c, re.M)) == 1 else 1, c, 0)
         bekle("(f) özet <= 10 satır", 0 if len(c.strip().splitlines()) <= 10 else 1, c, 0)
         kod, c = ozet_md(y, "--hedef", "1")
-        bekle("(f) hedef 1 ulaşıldı -> 'sebep' satırı yok", 0 if "sebep" not in c else 1, c, 0)
+        bekle("(f) hedef 1 ulaşıldı -> 'Sebep' satırı yok", 0 if "elendi" not in c else 1, c, 0)
         # Excel hazırlayıcı: Ürünler yalnız SAT
         import excel_hazirla as eh2
         out = os.path.join(k3, "u3.tsv")
         n = eh2.hazirla(y, None, proje, out)
         with open(out, encoding="utf-8") as f:
             rows = list(csv.reader(f, delimiter="\t"))
-        bekle("excel_hazirla: kullanıcı sayfasına yalnız SAT (1 satır) + 'Kontrol et' notu", 0 if n == 1 and rows[1][8] == "SAT" and "Kontrol et" in rows[1][9] and "zaten viral" in rows[1][9] else 1, str(rows), 0)
+        bekle("excel_hazirla: kullanıcı sayfasına yalnız SAT (1 satır) + 'Kontrol et' notu", 0 if n == 1 and rows[1][8] == "SAT" and "Kontrol et" in rows[1][9] and "zaten satılıyor" in rows[1][9] else 1, str(rows), 0)
     for ad, tamam, kod, bk in SONUC:
         print(f"{'GECTI' if tamam else 'KALDI'} | {ad} | cikis {kod} (beklenen {bk})")
     kalan = sum(1 for x in SONUC if not x[1])

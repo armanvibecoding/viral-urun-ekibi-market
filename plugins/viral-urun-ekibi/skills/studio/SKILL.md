@@ -103,4 +103,4 @@ Betik DUR/❌ verirse düzelt ve tekrar koştur; geçmeden sonraki aşamaya geç
   (Chrome eklentisi modunda ChatGPT Flow'a dosya yükleyemez; bulut tarayıcısında Google girişi kullanıcıdadır).
 
 ## Rapor (aşama sonunda, ≤6 satır)
-Ne çıktı (dosya yolu) · kontrol sonucu (sayıyla) · harcanan/onaylı kredi · kalan kusurlar · sıradaki adım · varsa tek soru.
+Ne çıktı (dosya yolu) · kontrol sonucu (sayıyla; KALDI/GEÇTİ değil, hangi şey neden olmadı) · harcanan/onaylı kredi · kalan kusurlar · sıradaki adım · varsa tek soru. Dil: `${CLAUDE_PLUGIN_ROOT}/ortak/kullanici-dili.md`.
