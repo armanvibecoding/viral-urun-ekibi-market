@@ -20,7 +20,7 @@ Biçim `adhd-style.md`'dedir; bu dosya **dili** belirler. Kullanıcı etiket de�
 | kapı · kırma testi · KONTRAT · çıkış 0/1/3 | kontrol · yazılmaz · yazılmaz · yazılmaz |
 | kör jüri / jüri medyanı | "kör izleyici testi" · "izleyici puanı 7/10" |
 | sınıf: kurgu · kare · hikâye · malzeme · tavan | "kurgu sorunu" · "görüntü sorunu" · "hikâye sorunu" · "elimizdeki çekim yetmiyor" · "bu ürünle daha iyisi zor" |
-| kod adları (captain, scout, skeptic, jury …) | yalnız durum satırında; cümlede "ekip", "kontrol eden" |
+| kod adları (captain, maker, auditor, jury, scout, skeptic …) | yalnız durum satırında; cümlede "ekip", "kontrol eden" |
 | `is/NN-urun/...` iç yollar | yalnız kullanıcının açacağı dosyanın yolu (Excel, video, rapor) |
 
 ## Kalıplar

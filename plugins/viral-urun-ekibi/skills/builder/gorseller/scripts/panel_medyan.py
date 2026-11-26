@@ -4,13 +4,13 @@
 
   python3 panel_medyan.py TUR_KLASORU [--esleme pano/_esleme.json] [--md PUAN.md] [--json PUAN.json]
 
-Girdi: TUR_KLASORU/KOR-1.json … KOR-3.json (ya da kopya-<n>/KOR-<n>.json). Her dosya (Panel ajanı yazar):
+Girdi: TUR_KLASORU/KOR-1.json … KOR-3.json (ya da kopya-<n>/KOR-<n>.json). Her dosya (Jury ajanı, mod `image`, yazar):
   {"puanlar": {"A": {"tipografi": 7, "renk": 8, "kompozisyon": 6, "urun": 7, "metin": 6, "nise": 8, "mobil": 7}, "B": {…}, …},
    "sira": ["B", "A", "D", "C"],            1. en iyi; bütün kodların tek tek sıralaması
    "yapay": ["C"],                         "hangisi yapay zekâ üretimi olabilir" (boş olabilir)
    "ajans": {"A": true, "B": false, …},    "üst düzey ajans yayınlar mıydı"
    "pano_sorunu": ""}                      dolu ise (hesap adı, çerçeve farkı, kimlik sızıntısı) o kopya GEÇERSİZ
-Eşleşme (`--esleme`): {"A": "bizim", "B": "referans-1", …} ya da {"kodlar": {…}} (Sentinel `seri` yazar, Panel'e KAPALI); verilirse bizim görsel
+Eşleşme (`--esleme`): {"A": "bizim", "B": "referans-1", …} ya da {"kodlar": {…}} (`auditor` mod `sentinel-series` yazar, jüriye KAPALI); verilirse bizim görsel
 işaretlenir. Çıktı: boyut medyanı, toplam (7 boyut medyanının ortalaması), medyan sıra, yapay oyu, ajans evet oyu, kopyalar arası > 2 puan ayrışan
 boyutlar. Aynı girdi → bayt bayt aynı çıktı (zaman damgası yok). Çıkış: 0 tamam · 1 geçersiz/yetersiz kopya (< 3 geçerli) · 2 kullanım.
 """

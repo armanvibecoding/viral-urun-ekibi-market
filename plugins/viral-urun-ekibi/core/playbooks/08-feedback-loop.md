@@ -15,7 +15,7 @@ WhatsApp ve benzeri mesajlaşma uygulamaları **yalnız okunur** (yazma, yanıtl
 3. Aynı kusur anahtarı ikinci kez (başka ürün/video) görülünce eklenti dosyasında yerinde düzelt (kural, tarif ya da betik varsayılanı). Tarif varsa tarifin "Sık hata" bölümüne bir satır, betikte varsayılan değişikliği ayrı commit.
 4. `geri_bildirim_kontrol.py` (captain/scripts) çalıştır → çıkış 0.
 5. Düzeltmeyi uygula, yeni sürümü üret; kullanıcıya "şu 3 madde artık varsayılan" diye tek mesaj.
-6. **Hüküm hattı** (video): referans ≥ 3 → `juri.py pano --mod teslim` → `jury` 3 kopya → `juri.py birlestir`; kalırsa `fixer` kök neden + tek değişkenli emir. Referans < 3 → iş durmaz; "jüri yapılamadı (referans < 3)" notuyla teslim edilir, referans bulma ayrı iş olarak DURUM.md'ye yazılır.
+6. **Hüküm hattı** (video): referans ≥ 3 → `juri.py pano --mod teslim` → `jury` mod `video` 3 kopya → `juri.py birlestir`; kalırsa `auditor` mod `fixer` kök neden + tek değişkenli emir. Referans < 3 → iş durmaz; "jüri yapılamadı (referans < 3)" notuyla teslim edilir, referans bulma ayrı iş olarak DURUM.md'ye yazılır.
 
 ## Kalite çıtası
 Her geri bildirim maddesi 24 saat içinde kontrata ya da derslere yazılmış · aynı madde ikinci kez gelmemiş (gelirse eklenti kuralı eksik demektir) · kullanıcıya soru yok, karar + gerekçe var.

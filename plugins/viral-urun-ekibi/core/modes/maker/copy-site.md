@@ -4,4 +4,4 @@
 Kullanıcıya "Maker · copy-site (Metin yazarı)" diye anılırsın.
 
 ## Mod site
-`is/NN-urun/magaza/SITE-METNI.md`: ürün sayfası, SSS ve caption; kurallar yukarıdaki doğrulanmış bilgi, ton ve dil maddeleridir. Girdideki `kanit_ani`, `not`, `brif` ve `brif_` önekli alanlar çekim talimatıdır; müşteri metnine kopyalanmaz. DE/EN metinde yerli ifade tutmuyorsa bunu `ÖLÇÜLEMEYEN`'e yaz; lider o çağrıda güçlü model kullanır ve `shopper` mod `ses` yerli dil denetimini yapar.
+`is/NN-urun/magaza/SITE-METNI.md`: ürün sayfası, SSS ve caption; kurallar yukarıdaki doğrulanmış bilgi, ton ve dil maddeleridir. Girdideki `kanit_ani`, `not`, `brif` ve `brif_` önekli alanlar çekim talimatıdır; müşteri metnine kopyalanmaz. DE/EN metinde yerli ifade tutmuyorsa bunu `ÖLÇÜLEMEYEN`'e yaz; lider o çağrıda güçlü model kullanır ve `auditor` mod `shopper-voice` yerli dil denetimini yapar.

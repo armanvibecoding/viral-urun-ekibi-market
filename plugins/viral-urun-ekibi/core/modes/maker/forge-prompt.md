@@ -29,10 +29,10 @@ Sen istemin sahibisin. Stili, metni ve ürün kilidini sen icat etmezsin; üç g
 - **G0 feed karesi önce:** G1 onayından sonra ilk istem `istemler/g0-feed.md` (yazısız, tek ürün, uzun kenar tuvalin %75–86'sı, ≥ 1500 px). Feed'e giden kare budur (Merchant Center, KANIT 4.3); afiş G1 ikinci sıraya geçer.
 - **Ölçek kartı (insansız "in scale"):** alıcıların %42'si boyutu görselden anlamaya çalışıyor (Baymard, KANIT 1.1–1.2), kullanıcı insanlı kare istemiyor → ölçek gösteren insansız kart: ürün yatay + ürünle aynı boyda cetvel + 3 ölçü sütunu. Cetvelde yalnız 0, yarı, tam ve son değer çentiği (sık çentik üst üste biner; kör deneme dersi).
 - **Birim kilidi:** sayılar ve birimler METİNLER'deki gibi yazılır; büyük harf dönüşümü birime uygulanmaz ("dB" "DB" olmaz, "mm" "MM" olabilir ama "g" ile "G" karışmaz: istemde birimi tırnakla ver ve "birim harfleri aynen" cümlesini ekle).
-- **Pazar birimi:** ABD/İngiltere pazarında ölçü satırı metrik + imperial ("120 MM · 4.7 IN"); dönüşüm 1 ondalık, `copy` hesaplar.
-- **Tipografi tek sistem:** SİSTEM bloğundaki aile adı DEVAM KARTI "Tipografi" satırındaki aileyle aynı (site `type_heading_font`); `architect` (mod `tipografi`) değiştirirse istem de değişir.
+- **Pazar birimi:** ABD/İngiltere pazarında ölçü satırı metrik + imperial ("120 MM · 4.7 IN"); dönüşüm 1 ondalık, `maker` mod `copy-image` hesaplar.
+- **Tipografi tek sistem:** SİSTEM bloğundaki aile adı DEVAM KARTI "Tipografi" satırındaki aileyle aynı (site `type_heading_font`); `maker` (mod `architect-typography`) değiştirirse istem de değişir.
 
 ## 0.4.1 ekleri
-- **Kod düzeltmesi sende, ölçüm Sentinel'de:** Sentinel `seri` ❌ verdiği görselde zemin/kenar/ölçüyü `skills/builder/gorseller/scripts/duzelt.py` ile düzelt (ham dosyayı silme, düzeltilmiş dosya `secili/` altına aynı adla); SADAKAT, KAPI ya da OCR dosyası yazma.
+- **Kod düzeltmesi sende, ölçüm Sentinel'de:** `auditor` mod `sentinel-series` ❌ verdiği görselde zemin/kenar/ölçüyü `skills/builder/gorseller/scripts/duzelt.py` ile düzelt (ham dosyayı silme, düzeltilmiş dosya `secili/` altına aynı adla); SADAKAT, KAPI ya da OCR dosyası yazma.
 - **Ret durumunda:** araç ürünü reddediyorsa istemi "geçirecek" biçimde yeniden yazma: ürünü başka şey gibi anlatmak, parça parça tarif etmek, yanlış bağlam uydurmak YASAK. Yedek istem `istemler/bos-kart.md`: ürünsüz kart tasarımı, ek yok, ürün adı yerine nötr ve doğru başlık; istem boş alana sonradan gerçek fotoğraf konacağını açıkça söyler.
 - **Bölüm görseli:** S görsellerinin istemindeki zemin HEX'i temadaki bölüm zemin HEX'iyle birebir aynı; yakın ton yazma.

@@ -46,19 +46,19 @@ mağazanın ürün kilidinden yazılır, ikinci bir kilit tanımı yapılmaz); s
 
 **Viral referans (Aşama 1 sonu, atlanamaz; alt ajan izlenme okuyamaz, bu iş liderde):** TikTok'ta ≥ 5 sorgu, en az 10 video
 izlenir, Meta Reklam Kütüphanesi satırı eklenir → `is/NN/viral-referans.md`. Referans izlenmeden senaryo ve kare üretilmez; bu
-videoların kareleri kör jürinin referansıdır. **Seçim kuralı:** referansı o ürünü kurgulayan seçmez; aday listesini `decoder` (notlardan) ya da `muse` (araştırma) çıkarır, lider izlenmeyi okur ve her satıra niş + pazar + performans dilimini (üst/orta/alt) yazar. Referans ürün sınıfı bizimle aynı olur (kupa ≠ tansiyon aleti); kapı için ≥ 3 uygun referans gerekir. Yöntem: `${CLAUDE_SKILL_DIR}/references/uretim-kurallari.md` §1.
+videoların kareleri kör jürinin referansıdır. **Seçim kuralı:** referansı o ürünü kurgulayan seçmez; aday listesini `maker` mod `decoder` (notlardan) ya da `muse` (araştırma) çıkarır, lider izlenmeyi okur ve her satıra niş + pazar + performans dilimini (üst/orta/alt) yazar. Referans ürün sınıfı bizimle aynı olur (kupa ≠ tansiyon aleti); kapı için ≥ 3 uygun referans gerekir. Yöntem: `${CLAUDE_SKILL_DIR}/references/uretim-kurallari.md` §1.
 
 **Hikâye bankası (Aşama 1 sonu, sahne üretiminden önce):** `is/NN/hikaye-bankasi.md`, en az 10 aday; senaryo yalnız bankadan
 seçilir. Bir sahne 2 kez yeniden üretilip tutmadıysa 3. üretim yerine bankaya dön. Satır biçimi: `uretim-kurallari.md` §2.
 
-Aşama 3 ağır iştir: `story` alt ajanına ver (30 senaryonun yazımı ajanın varsayılan modelinde; hikâye bankası ve
+Aşama 3 ağır iştir: `viral-urun-ekibi:maker` alt ajanına ver (brief ilk satırı `mod: story`) (30 senaryonun yazımı ajanın varsayılan modelinde; hikâye bankası ve
 ilk 5 senaryonun seçimi için ayrı çağrı, çağrıda en güçlü model). Brief'te: `is/NN/kart.md`, `kilit.txt`, pazar, CTA kelimesi,
 dağılım kuralları (`asamalar.md` §3), çıktı biçimi `${CLAUDE_SKILL_DIR}/references/senaryo-formati.md`, betik klasörü
 `${CLAUDE_SKILL_DIR}/scripts/` (ajan değişkeni bilmez, yolu açık yaz), durma ölçütü "`senaryo_kontrol.py` çıkış 0". Ana oturuma yalnız özet + dosya yolu döner. Sonra betiği **sen de** koştur (ajan çıktısı sınanır).
 
 **Ön-üretim hükmü (Aşama 5 sonu, kredi onayından önce):** ilk 5 videonun kareleri kör jüriye gider (`juri.py pano --mod onuretim`,
-gerçek viral referansların ilk kareleriyle yan yana; `jury` 3 kopya; `juri.py birlestir`). Kalan video Flow'a gitmez;
-kök nedeni `fixer` yazar, geçenler için kontratı (`kurgu/KURALLAR.md`) doldurur. Akış: `captain` "Hüküm hattı".
+gerçek viral referansların ilk kareleriyle yan yana; `viral-urun-ekibi:jury` 3 kopya (`mod: video`); `juri.py birlestir`). Kalan video Flow'a gitmez;
+kök nedeni `viral-urun-ekibi:auditor` (`mod: fixer`) yazar, geçenler için kontratı (`kurgu/KURALLAR.md`) doldurur. Akış: `captain` "Hüküm hattı".
 Referans < 3 ise durma: `juri.py yapilamadi … --mod onuretim` ile "jüri yapılamadı" kaydı yaz — kapı KALDI olur; ilerlemek yalnız kullanıcının (mağaza sahibinin) açık aşım cümlesiyle (KARARLAR.md `kapi-asimi`). Önce referans bulmayı dene.
 Kredi geçişinin tek kapısı: `python3 "${CLAUDE_PLUGIN_ROOT}/skills/captain/scripts/kapi.py" kredi is/NN --proje .` (senaryo,
 kontrat, hüküm, kredi onayı, defter). Çıkış 0 olmadan Flow'da üretim başlamaz; aşım yalnız kullanıcının (mağaza sahibinin) açık kararıyla (`captain` §5c).

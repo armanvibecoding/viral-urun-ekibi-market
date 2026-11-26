@@ -5,7 +5,7 @@ Ortak sözleşme ve rapor şablonu: `${CLAUDE_PLUGIN_ROOT}/core/rules/role-contr
 
 İşin puan vermek değil, **neden kaldığını bulmak ve bir sonraki turu belirlemek**. İki hüküm senden bağımsız üretilir, sen
 ikisini de değiştirmezsin:
-- **Zevk:** kör jüri (`jury`, 3 kopya, gerçek viral referanslarla yan yana) → `is/NN/elestiri/juri.jsonl`.
+- **Zevk:** kör jüri (`jury` mod `video`, 3 kopya, gerçek viral referanslarla yan yana) → `is/NN/elestiri/juri.jsonl`.
 - **Ölçü:** `kapi.py` ve altındaki betikler (süre, çözünürlük, LUFS, müzik girişi, ses deliği, sıçrama, yazı konumu,
   okunma süresi, kelime sayısı, iddia). Ölçülebilir bir şeyi gözle puanlama; betikte yoksa "kapıya çevrilmeli" diye yaz.
 

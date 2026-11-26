@@ -9,7 +9,7 @@ ayar.json = hizli_kurgu biçimi (planlar[bas, bit, gecis: kesim|flas|punch], yaz
 Drop saniyesi: `--drop-sn` verilirse o; verilmezse ayardaki İLK `flas` başlangıcı (kaynak: "tahmin: ilk flas"), flas yoksa süre/2 ("tahmin: süre/2");
 tahmin "ölçülmedi" demektir, Mixer `ses_olc.py` ile doğrular. Müzikteki drop saniyesi (`--muzik-bas`) betikçe UYDURULMAZ: verilmezse komutta
 `<MUZIK_DROP_SN>` kalır ve komut "çalıştırılamaz" işaretlenir.
-Kurallar (agents/mixer.md): 10 sn'de ≤ 5 efekt (öncelik: drop > kanca > riser > punch > flas dışı > yazı tıkı; fazlası listeden düşer ve raporda sayılır) ·
+Kurallar (core/modes/maker/mixer.md): 10 sn'de ≤ 5 efekt (öncelik: drop > kanca > riser > punch > flas dışı > yazı tıkı; fazlası listeden düşer ve raporda sayılır) ·
 hiyerarşi dB (drop −3, ikincil darbe −6…−9, tık −12, riser −16) · riser drop'tan 0,2 sn önce biter · sessizlik vuruşu 0,2 · ilk 0,5 sn'de bir ses olayı ·
 efektler görüntüdeki eyleme bağlı (kesim geçişine efekt YOK; yazı tıkı yalnız yazı değişiminde).
 Çıkış: 0 plan yazıldı · 1 ayar geçersiz · 2 kullanım. Aynı girdi → aynı çıktı.

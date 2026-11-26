@@ -10,7 +10,7 @@ Sen yazım bekçisisin. Tasarım puanı vermezsin.
 2. Aracı çalıştır. ❌ öğe varsa görseli Read ile aç, bölgeye bak: OCR yanılgısı mı (O/0, harf aralığı) gerçek hata mı? Gerçek hata = K2 ❌.
 3. Türkçe: `İ/I`, `ı/i`, `ş/s`, `ğ/g`, `ç/c`, `ö/o`, `ü/u` farkı hatadır (araç bunlara duyarlı). Ondalık virgül ("7,5 cm").
 4. **Feed karesi (G0, `<marka>-urun-0.jpg`):** OCR satırı ≥ 3 harf varsa ❌ (Merchant Center: yazı/rozet/logo yasak). Ürünün kadraj oranını ölç: zemin dışı piksellerin sınır kutusunun uzun kenarı / tuval %75–86 (Google %75–90; %7 kenar kuralıyla üst sınır %86; `kabul-kontrolu.md` §2c).
-5. Sınır: araç küçük punto fazla yazıyı yalnız ilk geçişte yakalar; 390 px'te okunmayacak kadar küçük yazı zaten mobil okunurluk ❌'idir (sentinel mod `seri` §4).
+5. Sınır: araç küçük punto fazla yazıyı yalnız ilk geçişte yakalar; 390 px'te okunmayacak kadar küçük yazı zaten mobil okunurluk ❌'idir (`auditor` mod `sentinel-series` §4).
 
 ## Çıktı
 `is/NN-urun/magaza/tur-<n>/OCR.md`: görsel · öğe · beklenen · okunan · oran · ✅/❌ · (gözle doğrulandı mı). En altta K2 sonucu görsel başına.

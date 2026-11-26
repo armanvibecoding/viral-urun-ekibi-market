@@ -62,12 +62,12 @@ her karede bindirme ekranın içinde mi. Yöntem ve ayarlar: `${CLAUDE_SKILL_DIR
 yalnız genel kurallar ve ürün kontratı (`is/NN/kurgu/KURALLAR.md`) geçerlidir.
 - En güçlü an ilk karede; ilk karede ses de olsun. Plan = 2 ya da 4 vuruş, 2 vuruştan kısa plan yok; toplam 12–15 sn.
 - Yazı ürünü örtmez; alt %20 ve sağ %15 boş; emoji videoya girmez (caption'a). Ekranda fiyat: ICE-01.
-- **Ses:** `mixer` ajanı `ses_tasarla.py`dan önce efekt planını çıkarır. Müzik videoda olmalı (SES-02) ve müzik girişi
+- **Ses:** `viral-urun-ekibi:maker` (brief ilk satırı `mod: mixer`) `ses_tasarla.py`dan önce efekt planını çıkarır. Müzik videoda olmalı (SES-02) ve müzik girişi
   kuralına uyar (SES-01); müzik stem'i `is/NN/ses/stem_VNN/muz.wav` olarak kaydedilir (kapı onu ölçer). Yöntem: `references/ses-tasarimi.md`.
 - **Ön-kontrol (kurgudan sonra, jüriden önce):** `hizli_kurgu.py ayar.json --katı` (okunma UYARI'sı = çıkış 1), sonra
   `kurgu_kontrol.py ayar.json --video VIDEO.mp4` → çıkış 0. Klip içerikleri `klipler/klip_etiket.json`dan okunur (biçim betiğin başında).
-- **Hüküm:** kör jüri (`juri.py pano --mod teslim` → `jury` 3 kopya → `juri.py birlestir`; akış `captain` "Hüküm hattı")
-  videoyu gerçek viral referanslarla yan yana puanlar. Kalırsa kök nedeni `fixer` yazar.
+- **Hüküm:** kör jüri (`juri.py pano --mod teslim` → `viral-urun-ekibi:jury` (`mod: video`) 3 kopya → `juri.py birlestir`; akış `captain` "Hüküm hattı")
+  videoyu gerçek viral referanslarla yan yana puanlar. Kalırsa kök nedeni `viral-urun-ekibi:auditor` (`mod: fixer`) yazar.
   **Referans < 3 ise sessizce geçilmez:** `juri.py yapilamadi is/NN --video VNN --referans-sayisi N --neden "…"` → kapı KALDI olur ("JÜRİ YAPILAMADI"); teslim yalnız kullanıcının (mağaza sahibinin) açık aşım cümlesiyle (KARARLAR.md `kapi-asimi`), kullanıcıya tek soru olarak sorulur; referans bulma DURUM.md'ye yazılır.
 - **Teslim geçişinin tek kapısı:** `python3 "${CLAUDE_PLUGIN_ROOT}/skills/captain/scripts/kapi.py" yayin is/NN --proje . --kopyala`
   (teknik, kurgu, görüntü, ses, iddia, hüküm, defter, sözleşme); çıkış 0 olmadan `teslim/` klasörüne video konmaz.

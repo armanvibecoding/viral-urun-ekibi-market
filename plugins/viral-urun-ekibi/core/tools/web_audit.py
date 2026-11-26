@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Yerel web ölçümü: üretilen HTML'de Lighthouse (hız / Core Web Vitals) + axe-core (WCAG 2.2 AA). Probe `hiz` ve `erisim` modlarının ölçen betiği.
+"""Yerel web ölçümü: üretilen HTML'de Lighthouse (hız / Core Web Vitals) + axe-core (WCAG 2.2 AA). Auditor `probe-speed` ve `probe-access` modlarının ölçen betiği.
 
   python3 web_audit.py kontrol                         araç kurulu mu, sürümler sabit mi, Chrome var mı (çıkış 0 ya da 3)
   python3 web_audit.py kur                             araçları AYRI klasöre, sürümleri SABİT kurar (global kurulum yok; --ignore-scripts)

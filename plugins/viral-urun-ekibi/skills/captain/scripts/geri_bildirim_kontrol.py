@@ -10,7 +10,7 @@ Kapı (çıkış 1, hepsi listelenir):
   - İŞLENDİ/TEKRAR-DÜZELTİLDİ satırında dosya yok ya da dosya diskte yok (eklenti kökü ya da proje köküne göre).
   - İŞLENDİ satırı kurucuya bildirilmemiş (Bildirildi ≠ evet).
   - Aynı Anahtar ikinci kez görülmüş ama son satır TEKRAR-DÜZELTİLDİ değil ya da dosyası üretici dosya
-    (agents/ ya da skills/) değil — tekrar eden kusur üreticinin talimatı yerinde düzeltilmeden kapanmaz.
+    (agents/, core/modes/ ya da skills/) değil — tekrar eden kusur üreticinin talimatı yerinde düzeltilmeden kapanmaz.
   - Kural terfisi iki basamak (core/rules/guardrails.md URE-02): anahtarın İLK satırında işlenen dosya eklenti dosyasıysa
     (agents/, skills/, core/, hooks/) "tek örnekten eklenti kuralı" — ilk örnek ürün kontratına (is/NN/kurgu/KURALLAR.md)
     ya da .ekip/DERSLER.md'ye yazılır; eklentiye ancak ikinci örnekte (TEKRAR-DÜZELTİLDİ) girer.
@@ -69,9 +69,9 @@ def main():
         if k and len(rr) >= 2:
             son = rr[-1]
             yol = son["dosya"].split(":", 1)[0].strip().strip("`")
-            if not son["durum"].startswith("TEKRAR") or not yol.startswith(("agents/", "skills/")):
+            if not son["durum"].startswith("TEKRAR") or not yol.startswith(("agents/", "skills/", "core/modes/")):
                 hatalar.append(f"anahtar '{k}' {len(rr)}. kez (satır {son['no']}): son satır TEKRAR-DÜZELTİLDİ olmalı "
-                               f"ve üretici dosyayı (agents/ ya da skills/) göstermeli — şu an: {son['durum']} · {yol or 'dosya yok'}")
+                               f"ve üretici dosyayı (agents/, core/modes/ ya da skills/) göstermeli — şu an: {son['durum']} · {yol or 'dosya yok'}")
     acik = sum(1 for r in satirlar if r["durum"].startswith(("AÇIK", "ACIK")))
     print(f"defter: {len(satirlar)} satır · açık {acik} · hata {len(hatalar)}")
     for h in hatalar:

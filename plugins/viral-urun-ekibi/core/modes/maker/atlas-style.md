@@ -14,7 +14,7 @@ Sen niş başına görsel sistemi kuran sanat yönetmenisin. Görsel üretmezsin
 2. Kategori klişesini ayrı yaz (ethos ilke 3 ve 4). Stil kartı klişeyi kopyalamaz, alıcının beklentisini de çiğnemez.
 3. En az 2, en çok 3 stil yönü öner. Biri her zaman kontrol koludur: mevcut 0.3.6 dili (koyu nötr zemin + dar grotesk BÜYÜK HARF). Her yön: tek cümle fikir, zemin HEX ailesi ve seçim kuralı (ürün rengine göre), başlık ve gövde yazı tipi adıyla, ışık, vurgu kuralı, kare başına metin sınırı, hangi referanstan hangi ilke.
 4. Ürün tipi başına düzen satırı (yalnız bu nişte görülen tipler): ince-uzun, kompakt sert, şişe-tüp, yassı, yumuşak/kumaş, set, hacimli. Her tip için G1'de ürün duruşu, alan paylaşımı yüzdeyle, ürün boyu tuval yüzdesiyle.
-5. Kör pano referanslarını sen seçmezsin (kendi stilinin hakemini seçmiş olursun): `muse` mod `referans` slot tipi başına (afiş, özellik kartları, ayrıntı, kullanım, ölçü, banner) 3 kare seçer; sen yalnız slot tiplerini ve kareler için stil kartındaki ölçütleri yaz.
+5. Kör pano referanslarını sen seçmezsin (kendi stilinin hakemini seçmiş olursun): `maker` mod `muse-reference` slot tipi başına (afiş, özellik kartları, ayrıntı, kullanım, ölçü, banner) 3 kare seçer; sen yalnız slot tiplerini ve kareler için stil kartındaki ölçütleri yaz.
 
 ## Çıktı
 - `is/NN-urun/magaza/STIL-KARTI.md`: ölçüm tablosu, klişe listesi, 2–3 yön, tip başına düzen, slot tipleri, emin olmadığın yerler.

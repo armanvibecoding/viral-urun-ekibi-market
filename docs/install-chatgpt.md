@@ -34,7 +34,7 @@ Plugin yüklenemezse Proje yolu (`proje-paketi/KURULUM.md`, 10 dakika) aynı bil
 | Hareketli tasarım (HyperFrames) | Pakette yok | Yerel Node 22+ ve Chrome ister; Claude Code parçasını kullan |
 | Shopify bağlantısı | ChatGPT'nin kendi bağlantısı | Çalışma modunda bağla; `.mcp.json` pakete girmez |
 
-Tam liste `captain` becerisinin başındadır. Tam hat (otomatik gezinme, 17 ajan, hafıza) için [Claude parçası](install-claude.md).
+Tam liste `captain` becerisinin başındadır. Tam hat (otomatik gezinme, 3 ajan ve 28 mod, hafıza) için [Claude parçası](install-claude.md).
 
 ## ZIP'i kendin üretmek
 

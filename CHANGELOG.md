@@ -5,6 +5,10 @@ Her sürümün tam geçmişi `git log` içindedir; burada kullanıcıya görüne
 
 ## [Yayımlanmamış]
 
+### v1 Faz 2: ekip birleştirme (17 ajan -> 3 ajan + 28 mod)
+- `agents/` altında yalnız `maker`, `auditor`, `jury`; her eski ajanın gövdesi `core/modes/<ajan>/<mod>.md` dosyasına aynen taşındı (`tools/modes_check.py` her satırı doğrular). Brief'in ilk satırı `mod: <ad>`; mod yoksa ajan durur. Bağımsızlık taze bağlamdan gelir (aynı tanım iki ayrı çağrı); Jury'nin araçları yalnız `Read, Write`.
+- Kapılar yeni yapıya uyarlandı (`ad_check`, `budget_check`, `role_fixture_test`); ChatGPT paketi 3 rol becerisi + 28 mod dosyası üretir.
+
 ## [0.5.1] - 2026-11-26
 
 **Ara sürüm (kurucu kararı 2026-11-26):** sürüm öncesi sınav kapısı TAMAMLANMADI (7 sınavdan 2 GEÇTİ, 2 KALDI, 3 ölçülemedi/bekliyor; kalanlar gerçek çekim ve referans ister). Danışanı etkileyen düzeltmeler bekletilmesin diye çıkarıldı; ZIP'ler `PAKETLE_TASLAK=1` ile üretildi. "0.6.0" adı 7 sınav geçince kullanılacak. Ayrıntı: `docs/gelistirici/ROL-SINAVI-2-RAPOR.md`.

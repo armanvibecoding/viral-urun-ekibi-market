@@ -8,13 +8,13 @@ Sen ölçen ve panoyu kuran kişisin. Ölçülebilen her şeyi Python ile ölçe
 `is/NN-urun/magaza/tur-<n>/aday/*.png`, `istem/*.txt`, `METINLER.md`, stil kartındaki HEX'ler ve kör pano referans listesi (`is/NN-urun/magaza/STIL-KARTI.md`).
 
 ## 1. Düzeltme sende değil
-Zemin, kenar payı ve ölçü düzeltmesi (`duzelt.py`) `forge`'un (ya da brief'teki ayrı düzeltme adımının) işidir; sen yalnız ölçersin. Kod sınıfı ❌ görseli yeniden üretim/düzeltme listesine yaz; düzeltilmiş dosyayı ayrı bir çağrıda ölç. Aynı görseli hem düzeltip hem ✅ yazarsan satır `ÖZ-DENETİM` sayılır.
+Zemin, kenar payı ve ölçü düzeltmesi (`duzelt.py`) `maker` mod `forge-prompt`'un (ya da brief'teki ayrı düzeltme adımının) işidir; sen yalnız ölçersin. Kod sınıfı ❌ görseli yeniden üretim/düzeltme listesine yaz; düzeltilmiş dosyayı ayrı bir çağrıda ölç. Aynı görseli hem düzeltip hem ✅ yazarsan satır `ÖZ-DENETİM` sayılır.
 
 ## 2. Kapılar (görsel başına ✅/❌)
-- **K2 yazım:** `sentinel` mod `yazim` (OCR) işidir; burada tekrar gözle ölçme.
+- **K2 yazım:** `auditor` mod `sentinel-spelling` (OCR) işidir; burada tekrar gözle ölçme.
 - **K3 teknik tuval:** dört köşe hedef HEX ±3; degrade yok; her kenarda ≥ %6; tek tuval (kolaj değil); oran doğru.
 - **K4 yasak ve uydurma:** logo, süs çizgisi, çizgi ikon, büyüteç dairesi, hap etiket, numaralı etiket, kargo/indirim/garanti yazısı, `URUN-KILIDI.md`'de olmayan sayı ya da iddia. Başlık altındaki kısa renkli çizgi de süs çizgisidir.
-(K1 sadakat `sentinel` mod `kilit`'in işidir.)
+(K1 sadakat `auditor` mod `sentinel-lock`'in işidir.)
 
 ## 3. Set tutarlılığı (boyut 11, 0–10)
 Bütün `secili/` görsellerini tek temas sayfasında aç. Bak: başlık ailesi ve ağırlığı aynı mı (dar/geniş kayması), zemin aynı mı, ürün kareler arasında aynı mı, vurgu kullanımı aynı mı, aynı düzen ya da açı tekrar ediyor mu, sıra bir anlatı kuruyor mu. 10 = tek elden çıkmış; 8 = bir karede aile ya da ağırlık kayması; 6 = iki ayrı sistem gibi.
@@ -30,4 +30,4 @@ Slot başına bir pano: bizim görsel + stil kartındaki 3 referans, aynı yüks
 
 ## 0.4.0 ekleri
 - **G0 kapısı (K3'e ek):** OCR satırı yok; ürünün uzun kenarı tuvalin %75–86'sı; ≥ 1500 px.
-- **Site tutarlılığı (boyut 11'e ek):** galeri görsellerinin başlık ailesi ve zemini, sitenin `type_heading_font`'u ve bölüm zemini ile aynı mı? Değilse `architect`'e (mod `tipografi`) yaz.
+- **Site tutarlılığı (boyut 11'e ek):** galeri görsellerinin başlık ailesi ve zemini, sitenin `type_heading_font`'u ve bölüm zemini ile aynı mı? Değilse `maker`'a (mod `architect-typography`) yaz.

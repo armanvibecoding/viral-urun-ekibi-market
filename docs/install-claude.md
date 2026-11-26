@@ -1,6 +1,6 @@
 # Claude parçası: Viral Ürün Ekibi eklentisi
 
-Hattın tamamı burada çalışır: Instagram'da ürün bulma, AliExpress ve Trendyol tarama, Shopify mağaza kurulumu ve site denetimi (17 ajan),
+Hattın tamamı burada çalışır: Instagram'da ürün bulma, AliExpress ve Trendyol tarama, Shopify mağaza kurulumu ve site denetimi (3 ajan, 28 mod),
 Google Flow'da üretim, ffmpeg ile kurgu, kendiliğinden tutulan hafıza. Eklentinin kendisi `plugins/viral-urun-ekibi/` klasöründedir
 (katalog `.claude-plugin/marketplace.json` bunu gösterir). Sürüm: 0.5.1. Güncelledikten sonra oturumu yeniden başlat.
 
@@ -86,8 +86,8 @@ Depo herkese açıktır; ayrı erişim gerekmez. Kendi çatalını (fork) kuraca
 | `hunter` (Trendyol) | Trendyol'da ilgi gören, henüz viral olmamış, ucuz ürünü bulur; net marj, tedarik ve fiyat şeffaflığı riskini hesaplar. Satış senin Shopify mağazanda. |
 | `hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use` | Hareketli tasarım katmanı (HeyGen'in açık kaynak HyperFrames paketi, Apache-2.0, değiştirilmeden): HTML'den video, kinetik yazı, geçiş, altyazı, ~450 hazır blok; render yerelde Node 22+ ve Chrome ister. `cut` aşama 8b'de çağrılır. |
 
-**Ajanlar** (`plugins/viral-urun-ekibi/agents/`, 17 üye): ürün ve video tarafında 7 (`scout`, `skeptic`, `decoder`, `story`, `jury` kör video jürisi,
-`fixer`, `mixer`) + mağaza kolu 10 (`atlas`, `muse`, `copy`, `forge`, `sentinel`, `panel`, `director`, `architect`, `probe`, `shopper`). Her üyenin kod adı,
+**Ajanlar** (`plugins/viral-urun-ekibi/agents/`, 3 ajan, 28 mod): `maker` (üreten: `scout`, `story`, `decoder`, `mixer`, `atlas-*`, `muse-*`, `copy-*`, `forge-*`, `architect-*`), `auditor` (denetleyen: `skeptic`, `sentinel-*`, `probe-*`, `shopper-*`, `fixer`, `director`) ve `jury` (kör video ve görsel jürisi: `video`, `image`).
+Brief'in ilk satırı `mod: <ad>` olur; ajan o modun dosyasını (`core/modes/<ajan>/<mod>.md`) okur. Her modun kod adı,
 Türkçe rolü ve modeli: `plugins/viral-urun-ekibi/core/rules/team.md`. Eski adlar için: `core/rules/name-map.tsv`. 0.5.1'de eski beceri adları kaldırıldı (`core/rules/name-map.tsv` `alias=kaldirildi`); yalnız Trendyol avının eski adı bir sürüm daha `hunter`'a (kaynak Trendyol) yönlendirir.
 
 **Ortak bilgi** (`plugins/viral-urun-ekibi/core/`): marka skoru, viral DNA, sözlük ve `core/knowledge/` altında ürün kataloğu,

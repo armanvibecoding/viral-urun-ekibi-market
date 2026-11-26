@@ -16,7 +16,7 @@ Tarayıcı otomasyonu (Claude in Chrome). ChatGPT'de görsel üretme, bekleme ve
 - Her görsel ayrı sohbet; aralarında en az 4 sn; aynı anda en çok 4. Üretim sırası: logo → G1 → (onay) → G0 feed → G2–G8 → B1, B2. G0 istemi `g0-feed.md`; Ek 2 onaylı G1.
 - Çıktı: `is/NN-urun/magaza/tur-<n>/aday/<kod>.png` (ham, dokunulmamış) ve `aday/_URETIM.md`: görsel başına istem dosyası, ekler, süre, sohbet URL'si, deneme sayısı, hata.
 - Sıra garanti değil: her görseli Read ile aç, içindeki başlığa bakıp istemiyle eşleştir; yanlış eşleşeni yeniden adlandır.
-- Zemin, kenar payı ve ölçü düzeltmesi senin işin değil (`sentinel`, mod `seri`). Ham dosyayı ezme. Üretimden sonra ham dosyayı `sentinel`'e (mod `yazim`) ver.
+- Zemin, kenar payı ve ölçü düzeltmesi senin işin değil (`auditor`, mod `sentinel-series`). Ham dosyayı ezme. Üretimden sonra ham dosyayı `auditor`'a (mod `sentinel-spelling`) ver.
 
 ## Ret durumunda
 - Araç ürünü içerik politikasıyla reddederse istemi değiştirme, hile deneme, başka araca geçme. En çok 3 dürüst deneme (listede onaylıysa); sonra dur, `_URETIM.md`'ye ret metnini aynen yaz.
@@ -29,4 +29,4 @@ Tarayıcı otomasyonu (Claude in Chrome). ChatGPT'de görsel üretme, bekleme ve
 3. Her turda: gönderilen mesaj, yanıt metni, süre, üretilen görsel sayısı, akışın kendi yaptığı yeniden üretim ve gerekçesi. Kapsam: logo, G0–G8, B1, B2.
 4. Akış bir kuralı çiğnediğinde düzeltme isteme; kaydet ve devam et. Tek istisna: akış tıkanırsa kullanıcının vereceği en kısa yanıtı ver ve kaydet.
 5. Çıktı `is/NN-urun/magaza/kosu/`: `ham/`, `ss/`, `yanitlar.md` (tur tur), `KOSU.md`: sürüm, mod, sohbet URL'si, başlangıç–bitiş saati, tur sayısı, görsel başına süre ve deneme sayısı, kural uyumu tablosu ("G0 yazısız mı", "site başlık ailesi = görsel başlık ailesi mi" satırları dahil), sürtünmeler, kota durumu. Puan yazma; puanı kapı denetçileri ve kör eleştirmen verir.
-6. Kuruluma kadar giden koşuda önizleme için `probe` (mod `hiz`, `arama`, `erisim`) ölçümleri aynı klasöre eklenir (`HIZ.md`, `SEO.md`, `ERISIM.md`).
+6. Kuruluma kadar giden koşuda önizleme için `auditor` (mod `probe-speed`, `probe-search`, `probe-access`) ölçümleri aynı klasöre eklenir (`HIZ.md`, `SEO.md`, `ERISIM.md`).

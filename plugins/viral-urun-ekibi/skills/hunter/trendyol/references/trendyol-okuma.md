@@ -1,6 +1,6 @@
 # Trendyol sayfa okuma
 
-Ne zaman okunur: tarama adımında, `scout` brief'i yazılırken.
+Ne zaman okunur: tarama adımında, `maker` mod `scout` brief'i yazılırken.
 
 1. Arama: `https://www.trendyol.com/sr?q=<terim>`, sıralama "çok değerlendirilenler". Her arama öncesi `kota kaydet arama <terim>`.
 2. Sonuç kartlarından en çok değerlendirilen ilk 10 ürün seçilir. "Çok değerlendirilenler" sıralamasında bile en üstte **değerlendirme sayısı görünmeyen kartlar** (öne çıkarılmış/kuponlu) gelir — bunlar sıralamaya ait değildir, atlanır (saha 2026-11-24: "duruş düzeltici" aramasında ilk 4 kart). Değerlendirme sayısı kartta `4.4 (19465)` biçiminde okunur; her ürün sayfası öncesi `tekrar <link>` ve `kota kaydet urun <link>`.

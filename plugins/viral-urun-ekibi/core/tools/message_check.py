@@ -14,7 +14,7 @@ KURALLAR = (
     (r"\b(olculemedi|ölçülemedi|dogrulanamadi|doğrulanamadı|dogrulanamadi-giris)\b", "iç durum (\"ölçemedim, çünkü …\" yaz)"),
     (r"\b(kapı|kapısı|kırma testi|KONTRAT|çıkış [0-3])\b", "iç kontrol terimi"),
     (r"\b(is/\d{2}-[\w-]+|is/firsat|\.ekip/|core/|skills/)\S*", "iç dosya yolu (yalnız kullanıcının açacağı dosyanın yolu yazılır)"),
-    (r"\b(scout|skeptic|decoder|jury|fixer|mixer|atlas|muse|panel|probe|sentinel|forge|director|architect|shopper)\b", "rol kod adı (yalnız DURUM satırında)"),
+    (r"\b(scout|skeptic|decoder|jury|fixer|mixer|atlas|muse|panel|probe|sentinel|forge|director|architect|shopper|maker|auditor)\b", "rol kod adı (yalnız DURUM satırında)"),
     (r"\b(kör jüri|jüri medyanı|ÖZ-DENETİM|KİM DENETLEDİ)\b", "iç süreç terimi"),
 )
 

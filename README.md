@@ -39,7 +39,7 @@ AliExpress'te henüz patlamamış benzerlerini avlar, Shopify mağazanı kurar, 
 1. **Ürün bulur:** Instagram Reels/Keşfet'te viral ürün videolarını izler, ölçütlerle ayıklar, tabloya yazar.
 2. **Fırsat avlar:** viral ürünlerin ortak DNA'sından AliExpress'te henüz viral olmamış adayları bulur, "zaten viral mi" kontrolü yapar, SAT / İZLE / ELE diye sıralar.
 3. **Trendyol fırsatı avlar (`hunter`, kaynak Trendyol):** Trendyol'da ilgi gören, henüz viral olmamış ucuz ürünü bulur; net marj ve fiyat şeffaflığı riskini hesaplar.
-4. **Mağaza kurar (`builder`):** 3 aşamada: Plan (araştırma, teklif, marka, site metinleri), Görseller, Site (Shopify kurulumu ve denetim). 10 rollü kadro, toplam 17 ajan.
+4. **Mağaza kurar (`builder`):** 3 aşamada: Plan (araştırma, teklif, marka, site metinleri), Görseller, Site (Shopify kurulumu ve denetim). Mağaza kolu rolleri `maker` ve `auditor` ajanlarının modlarıdır; ekip toplam 3 ajan (maker, auditor, jury) ve 28 moddur.
 5. **Video üretir:** ürün kartı, 30 senaryo, ChatGPT ile başlangıç kareleri, Google Flow ile klipler, ffmpeg ile kurgu ve teslim.
 
 ## Güncel sürüm nasıl kontrol edilir?
@@ -138,6 +138,6 @@ ya da sonuç garantisi vermez. Veri ve gizlilik: [PRIVACY.md](PRIVACY.md).
 |---|---|
 | eklenti | Claude Code plugin'i (bu paketin kendisi) |
 | beceri | skill: tek bir işi yaptıran yönerge paketi (`skills/<ad>/SKILL.md`) |
-| ajan | alt ajan: ekibin bir rolü (`agents/<ad>.md`) |
+| ajan | alt ajan: ekibin üç ajanından biri (`agents/<ad>.md`: maker, auditor, jury); işi mod dosyasıyla (`core/modes/<ajan>/<mod>.md`) belirlenir |
 | eklenti kataloğu | marketplace: eklentiyi kurdurduğun depo |
 | hedef ülke / pazar | satış yapılan ülke (Türkiye, ABD) |

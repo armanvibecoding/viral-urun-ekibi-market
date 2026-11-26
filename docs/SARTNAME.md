@@ -9,7 +9,7 @@ Kullanıcıya görünen her metin **Türkçe**; kod, değişken, dosya adı İng
 |---|---|---|
 | eklenti | Claude Code plugin'i (`plugins/viral-urun-ekibi/`) | "plugin", "paket" (ChatGPT ZIP'i hariç: "ChatGPT paketi") |
 | beceri | skill (`skills/<ad>/SKILL.md`); kod, yol ve dosya adlarında `skill`/`skills` aynen kalır | "skill" (düz yazıda) |
-| ajan | alt ajan (`agents/<ad>.md`) | "rol" yalnız ChatGPT'de ajanın beceriye çevrilmiş hâli için |
+| ajan | alt ajan (`agents/<ad>.md`; üç ajan: maker, auditor, jury; iş mod dosyasıyla belirlenir) | "rol" yalnız ChatGPT'de ajanın beceriye çevrilmiş hâli için |
 | eklenti kataloğu | marketplace (`.claude-plugin/marketplace.json`) | "pazar" |
 | hedef ülke / pazar | satış yapılan ülke (Türkiye, ABD) | marketplace anlamında "pazar" |
 | kol | ürün, mağaza, video: köprü dosyasıyla bağlanan üç iş alanı | "hat" (yalnız `uctan-uca-hat` dosya adında) |
@@ -74,7 +74,7 @@ Bilinen ChatGPT sınırları (ölçüldü):
 - **Tek kaynak:** kalıcı kural bir kez `core/rules/guardrails.md`'ye kimlikle yazılır; başka dosyada metni tekrarlanmaz (kapı HATA verir).
 - **Kural terfisi iki basamak (URE-02):** tek örnekten eklenti kuralı çıkmaz. Yeni kural önce ürün kontratına; eklentiye aynı
   kusur ikinci kez (başka ürün/video) görülünce, kapsam etiketiyle girer. Sektöre özgü kural `references/sektor/<sektör>.md`'ye.
-- **Hüküm üç elde:** ölçü betikte (`kapi.py`), zevk kör jüride (`jury`, performans kalibrasyonlu), kök neden direktörde.
+- **Hüküm üç elde:** ölçü betikte (`kapi.py`), zevk kör jüride (`jury` mod `video`, performans kalibrasyonlu), kök neden direktörde.
   Ölçülebilir bir kuralı ajan talimatına yazma; betiğe eşik + kırma testi olarak yaz.
 - **Sağlık/sonuç dili yasak değil** (IDD-01: bilgi notu); uydurma veri yasak (IDD-02). Yeni hukuki yasak kullanıcıya sorulmadan eklenmez.
 - **Model:** en güçlü model yalnız jüri, kök neden, strateji ve aylık budamada; mekanik iş betikte ya da ucuz modelde (`core/rules/team.md`).
