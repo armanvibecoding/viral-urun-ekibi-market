@@ -41,9 +41,9 @@ Tam liste `captain` becerisinin başındadır. Tam hat (otomatik gezinme, 17 aja
 ZIP depoda tutulmaz; her sürümde Releases'a yüklenir. Kendin üretmek için (depo kökünden):
 
 ```sh
-sh scripts/paketle.sh              # iki ZIP birden: dist/viral-urun-ekibi-CLAUDE-v<sürüm>.zip ve ...-CHATGPT-v<sürüm>.zip
-sh scripts/chatgpt_paketi_yap.sh   # yalnız ChatGPT ZIP'i
-sh scripts/proje_paketi_yap.sh     # proje-paketi/yuklenecek/ dosyalarını bilgi bankasından yeniden üretir
+sh tools/package.sh              # iki ZIP birden: dist/viral-urun-ekibi-CLAUDE-v<sürüm>.zip ve ...-CHATGPT-v<sürüm>.zip
+sh tools/build_chatgpt.sh   # yalnız ChatGPT ZIP'i
+sh tools/build_project_pack.sh     # proje-paketi/yuklenecek/ dosyalarını bilgi bankasından yeniden üretir
 ```
 
 `proje-paketi/yuklenecek/` bilgi bankasının (`plugins/viral-urun-ekibi/core/`) üretilmiş kopyasıdır; elle düzenleme, betikle yeniden üret.

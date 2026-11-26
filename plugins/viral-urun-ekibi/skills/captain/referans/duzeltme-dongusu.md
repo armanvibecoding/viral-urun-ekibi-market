@@ -27,7 +27,7 @@ AÇIK satır · dosyası olmayan satır · bildirilmemiş satır · ilk örnekte
 düzeltilmemiş · defter hiç yok → geçiş kalır.
 
 ## Aylık budama (en güçlü modelle, ayda bir ya da sürüm başına)
-Depo kökünde (kurulan eklentide değil, GitHub deposunda) `python3 scripts/butce_kontrol.py` çıktısına bakılır (beceri boyutu, tekrar eden kural, tarihli anlatı). 30 gündür hiçbir defter
+Depo kökünde (kurulan eklentide değil, GitHub deposunda) `python3 tools/budget_check.py` çıktısına bakılır (beceri boyutu, tekrar eden kural, tarihli anlatı). 30 gündür hiçbir defter
 satırında ya da kapıda tetiklenmeyen ve kapıya çevrilmiş kural metinden çıkar; çıkarılan, depo dışındaki özel geliştirme arşivine kaydedilir.
 
 ## Adımlar (captain §5b'den taşındı)

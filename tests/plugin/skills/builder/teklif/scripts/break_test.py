@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""teklif_kontrol.py kirma testleri. Kullanim: python3 kirma_testi.py -> hepsi gecerse 0, biri tutmazsa 1."""
+"""teklif_kontrol.py kirma testleri. Kullanim: python3 break_test.py -> hepsi gecerse 0, biri tutmazsa 1."""
 import os
 import subprocess
 import sys

@@ -18,4 +18,4 @@ ChatGPT eklenti betiklerini (Python/ffmpeg/HyperFrames) çalıştıramaz. Bu kla
 
 **Video tarifleri (01, 02, 03, 10, 11) ilk adımda ön-üretim kartı ister** (pazar → kanca ailesi + kanıt → sahne şablonu → müzik kararı → ilk 1 sn). Kart yazılmadan sonraki adıma geçilmez.
 
-**Her sürümden önce** `exam-checklist.md` elle işaretlenir (üç sabit vaka × yedi özellik; betikli eşleniği `scripts/sinav_kos.py`).
+**Her sürümden önce** `exam-checklist.md` elle işaretlenir (üç sabit vaka × yedi özellik; betikli eşleniği `tools/exam_runner.py`).

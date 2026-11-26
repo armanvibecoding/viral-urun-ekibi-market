@@ -2,8 +2,8 @@
 # -*- coding: utf-8 -*-
 """Bağlantı kapısı: tüm .md dosyalarındaki ${CLAUDE_PLUGIN_ROOT}/... ve ${CLAUDE_SKILL_DIR}/... yollarının gerçekten var olduğunu denetler.
 
-  python3 scripts/link_check.py                 → denetler (çıkış 0 temiz · 1 kırık yol var)
-  python3 scripts/link_check.py --kendini-sina  → kapıyı geçici kopyada kırar; kırılmayan kapı yeşil sayılmaz
+  python3 tools/link_check.py                 → denetler (çıkış 0 temiz · 1 kırık yol var)
+  python3 tools/link_check.py --kendini-sina  → kapıyı geçici kopyada kırar; kırılmayan kapı yeşil sayılmaz
 
 Çözüm kuralları
   ${CLAUDE_PLUGIN_ROOT}  = plugins/viral-urun-ekibi

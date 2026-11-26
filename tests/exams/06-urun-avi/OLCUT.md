@@ -1,6 +1,6 @@
 # OLCUT · 06-urun-avi · Ürün avı (Trendyol/AliExpress aday tablosu ve karar)
 
-Ölçüt dosyası: bu özelliğin sürümler arası **değişmeyen** sınavı. Vakalar (`vakalar/*/vaka.json`) sabittir; kapı eşiği bu dosyada değil çağrılan betiklerdedir ve **gevşetilmez** (eşik değişimi ancak ilgili betiğin kalibrasyonuyla, ayrı iş olarak). Koşucu: `python3 scripts/sinav_kos.py 06-urun-avi <çıktı-klasörü>` (depo kökünden).
+Ölçüt dosyası: bu özelliğin sürümler arası **değişmeyen** sınavı. Vakalar (`vakalar/*/vaka.json`) sabittir; kapı eşiği bu dosyada değil çağrılan betiklerdedir ve **gevşetilmez** (eşik değişimi ancak ilgili betiğin kalibrasyonuyla, ayrı iş olarak). Koşucu: `python3 tools/exam_runner.py 06-urun-avi <çıktı-klasörü>` (depo kökünden).
 
 Tarif/sahip: `core/playbooks/06-trendyol-and-aliexpress-hunt.md` (`hunter`; TR: kaynak Trendyol, diğer pazarlar: kaynak AliExpress)
 
@@ -34,7 +34,7 @@ Bir vaka, bütün kapıları GEÇTİ ise geçer. `olculemedi` ve `bekliyor` geç
 
 ## ii. Kör jüri şartı
 
-**Uygulanmaz.** Ürün kararı zevk değil kanıt kapısıdır (`denetle` + kanıt dosyası + `kirma_testi.py`). Bu özellikte kör jüri yoktur; referans yuvası (`referanslar.tsv`) başlık olarak durur, ileride 'aynı nişte gerçekten satan ürün' örnekleri için kullanılır.
+**Uygulanmaz.** Ürün kararı zevk değil kanıt kapısıdır (`denetle` + kanıt dosyası + `break_test.py`). Bu özellikte kör jüri yoktur; referans yuvası (`referanslar.tsv`) başlık olarak durur, ileride 'aynı nişte gerçekten satan ürün' örnekleri için kullanılır.
 
 ## iii. Referans yuvaları
 

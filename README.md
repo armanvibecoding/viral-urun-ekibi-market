@@ -114,9 +114,9 @@ ya da sonuç garantisi vermez. Veri ve gizlilik: [PRIVACY.md](PRIVACY.md).
 ```
 .
 ├── plugins/viral-urun-ekibi/    Claude eklentisinin kendisi (beceriler, ajanlar, ortak bilgi, kancalar); katalog bunu gösterir
-├── scripts/                     doğrulama ve paket üretim betikleri (paketle.sh, anonim_kontrol, sozlesme_test ...)
-├── tests/                       eklenti dışı testler ve sınav fikstürleri (plugin/ · exams/ · builder/)
-├── tools/chatgpt/               ChatGPT parçası: overlay/ (ChatGPT'ye özel tarifler) · project-pack/ (Proje yolu için yüklenecek dosyalar)
+├── tools/                       geliştirici ve yayın araçları: kapılar (ad_check, budget_check, link_check, privacy_check.sh) · paketleme (package.sh, build_chatgpt.sh)
+│   └── chatgpt/                 ChatGPT parçası: overlay/ (ChatGPT'ye özel tarifler) · project-pack/ (Proje yolu için yüklenecek dosyalar)
+├── tests/                       eklenti dışı testler ve sınav fikstürleri (plugin/ · repo/ · exams/ · builder/)
 ├── docs/                        install-claude.md · install-chatgpt.md · SARTNAME.md (geliştirici şartnamesi) · assets/ (görseller)
 ├── .github/                     CI, issue ve PR şablonları
 └── CHANGELOG.md · CONTRIBUTING.md · SECURITY.md · PRIVACY.md · CODE_OF_CONDUCT.md · LICENSE
@@ -126,7 +126,7 @@ ya da sonuç garantisi vermez. Veri ve gizlilik: [PRIVACY.md](PRIVACY.md).
 
 - **Katkı:** yeni beceri, düzeltme ya da bilgi bankası katkısı Pull Request ile kabul edilir: [CONTRIBUTING.md](CONTRIBUTING.md) ·
   şartname ve sözlük: [docs/SARTNAME.md](docs/SARTNAME.md) · değişiklik geçmişi: [CHANGELOG.md](CHANGELOG.md).
-  PR öncesi `claude plugin validate plugins/viral-urun-ekibi`, `python3 scripts/sozlesme_test.py`, `python3 scripts/butce_kontrol.py` ve
+  PR öncesi `claude plugin validate plugins/viral-urun-ekibi`, `python3 tests/repo/contracts_test.py`, `python3 tools/budget_check.py` ve
   mağaza kolu testleri geçmeli; kişisel bilgi (ad, e-posta, mağaza, hesap, mutlak yol, API anahtarı) içermemeli.
 - **Güvenlik açığı:** herkese açık issue açma, [SECURITY.md](SECURITY.md)'deki özel kanalı kullan. Davranış kuralları: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 - **Lisans:** [MIT](LICENSE), © viral-urun-ekibi contributors.

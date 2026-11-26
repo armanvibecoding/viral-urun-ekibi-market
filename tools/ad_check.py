@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Ad sistemi kapısı (0.4.0). Tek kaynak: plugins/viral-urun-ekibi/core/rules/name-map.tsv
 
-  python3 scripts/ad_testi.py                 → kapıları koşar (çıkış 0 temiz · 1 hata)
-  python3 scripts/ad_testi.py --kendini-sina  → her kapıyı geçici kopyada kırar; kırılmayan kapı yeşil sayılmaz
+  python3 tools/ad_check.py                 → kapıları koşar (çıkış 0 temiz · 1 hata)
+  python3 tools/ad_check.py --kendini-sina  → her kapıyı geçici kopyada kırar; kırılmayan kapı yeşil sayılmaz
 
 Kapılar: a) beceri klasör adı = name = haritadaki yeni ad (alias hariç) · b) agents/ = haritadaki 17 ajan ·
 c) beceri ve ajan adları tek havuzda benzersiz · d) `alias=var` eski ad için yalnız SKILL.md içeren alias klasörü;
@@ -23,7 +23,6 @@ UCUNCU = {"hyperframes", "hyperframes-cli", "hyperframes-registry", "media-use"}
 METIN = (".md", ".py", ".sh", ".js", ".mjs", ".json", ".yml", ".yaml", ".tsv", ".csv", ".txt", ".swift", ".gitattributes")
 ATLA_DIZIN = {".git", "dist", "node_modules", "__pycache__", ".pytest_cache", "licenses"}
 ALIAS_ISARET = re.compile(r"<!--\s*alias:\s*([a-z]+)\s*-->")
-YOL_KORU = "moduller/magaza-kurucu"
 
 
 def oku(yol):
@@ -128,8 +127,6 @@ def denetle(kok):
     for dizin, altlar, dosyalar_ in os.walk(kok):
         altlar[:] = [a for a in altlar if a not in ATLA_DIZIN]
         goreli_d = os.path.relpath(dizin, kok).replace(os.sep, "/")
-        if goreli_d == "docs/gelistirici" or goreli_d.startswith("docs/gelistirici/"):
-            continue
         if dizin in alias_dizin:
             continue
         for f in dosyalar_:
@@ -146,7 +143,7 @@ def denetle(kok):
             except (UnicodeDecodeError, OSError):
                 continue
             for i, s in enumerate(satirlar, 1):
-                s2 = s.replace(YOL_KORU, "\x00").replace('"moduller", "magaza-kurucu"', "\x00")
+                s2 = s
                 if goreli.endswith("analiz_db_aktar.py") and '"kaynak"' in s:
                     continue
                 if i == 1 and "/core/modes/" in "/" + goreli and "(eski:" in s:

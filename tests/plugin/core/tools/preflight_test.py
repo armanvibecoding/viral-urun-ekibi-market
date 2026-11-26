@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""preflight.py kırma testleri. Kullanım: python3 on_ucus_test.py → 0 hepsi doğru · 1 bir kapı tutmadı.
+"""preflight.py kırma testleri. Kullanım: python3 preflight_test.py → 0 hepsi doğru · 1 bir kapı tutmadı.
 
 Bu gecenin 6 ilk-tur kaybından (V6) ön uçuşun ÜRETİMDEN ÖNCE yakalaması gerekenler (en az 4): 01 malzemesiz · 02 K14/K15 başlığı yok · 07 referans yok ·
 07 ölçüm aracı yok · 05 Tesseract yok (K2 TR ölçülemez). Her kapı önce kötü girdiyle ≠ 0 (kırma), sonra iyi girdiyle çıkış 0/3 (GEÇTİ ya da ölçülemez-liste) görülür.

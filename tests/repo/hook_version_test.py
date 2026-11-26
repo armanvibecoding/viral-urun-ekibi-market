@@ -7,7 +7,7 @@ import subprocess
 import sys
 import tempfile
 
-KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EKLENTI = os.path.join(KOK, "plugins", "viral-urun-ekibi")
 HOOK = os.path.join(EKLENTI, "hooks", "durum-yukle.sh")
 sonuc = []

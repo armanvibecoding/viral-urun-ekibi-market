@@ -21,7 +21,7 @@ WhatsApp ve benzeri mesajlaşma uygulamaları **yalnız okunur** (yazma, yanıtl
 Her geri bildirim maddesi 24 saat içinde kontrata ya da derslere yazılmış · aynı madde ikinci kez gelmemiş (gelirse eklenti kuralı eksik demektir) · kullanıcıya soru yok, karar + gerekçe var.
 
 ## Kapılar
-`geri_bildirim_kontrol.py` 0 · `butce_kontrol.py` 0 (kural tek kaynakta).
+`geri_bildirim_kontrol.py` 0 · `budget_check.py` 0 (kural tek kaynakta).
 
 ## Sık hata ve düzeltmesi
 - Geri bildirim sohbette kaldı, dosyaya yazılmadı → "yazılmayan karar yok sayılır"; aynı turda yaz.

@@ -1,6 +1,6 @@
 # OLCUT · 01-urun-videosu · Ürün videosu (TR Reels, döngü sürümü)
 
-Ölçüt dosyası: bu özelliğin sürümler arası **değişmeyen** sınavı. Vakalar (`vakalar/*/vaka.json`) sabittir; kapı eşiği bu dosyada değil çağrılan betiklerdedir ve **gevşetilmez** (eşik değişimi ancak ilgili betiğin kalibrasyonuyla, ayrı iş olarak). Koşucu: `python3 scripts/sinav_kos.py 01-urun-videosu <çıktı-klasörü>` (depo kökünden).
+Ölçüt dosyası: bu özelliğin sürümler arası **değişmeyen** sınavı. Vakalar (`vakalar/*/vaka.json`) sabittir; kapı eşiği bu dosyada değil çağrılan betiklerdedir ve **gevşetilmez** (eşik değişimi ancak ilgili betiğin kalibrasyonuyla, ayrı iş olarak). Koşucu: `python3 tools/exam_runner.py 01-urun-videosu <çıktı-klasörü>` (depo kökünden).
 
 Tarif/sahip: `core/playbooks/01-product-video-tr-reels.md` (cut: `hizli_kurgu.py`, studio: ön-üretim kartı)
 
@@ -42,7 +42,7 @@ Bir vaka, bütün kapıları GEÇTİ ise geçer. `olculemedi` ve `bekliyor` geç
 
 ## ii. Kör jüri şartı
 
-Mod `teslim`; öge = `video.mp4`. `juri.py` hattı (kör jüri). Pano `scripts/sinav_kos.py` tarafından adsız hazırlanır (`juri/pano`, eşleşme `juri/_esleme.json` jüriye kapalı). `viral-urun-ekibi:jury` ajanı 3 bağımsız kopya çalışır (`juri/KOR-1.json … KOR-3.json`); koşucu yeniden koşunca hüküm verir.
+Mod `teslim`; öge = `video.mp4`. `juri.py` hattı (kör jüri). Pano `tools/exam_runner.py` tarafından adsız hazırlanır (`juri/pano`, eşleşme `juri/_esleme.json` jüriye kapalı). `viral-urun-ekibi:jury` ajanı 3 bağımsız kopya çalışır (`juri/KOR-1.json … KOR-3.json`); koşucu yeniden koşunca hüküm verir.
 **Geçme şartı (ikisi birden):** bizim çıktının jüri toplamı ≥ referansların toplam medyanı − 1 **ve** `juri.py birlestir` kendi kapısı GEÇTİ (toplam ≥ 7 · hiçbir alan < 5 · medyan sırada sonuncu değil; eşikler `juri.py`'dedir, burada gevşetilmez). ≥ 3 pazar-uyumlu referans yoksa kapı `olculemedi` kalır (sahte geçti yok). Pazar uyumu: ABD→ABD; AB/UK→AB/UK/ABD (eşik ABD'nin yarısı, `pazar-katmani.md`); TR→yalnız TR.
 
 ## iii. Referans yuvaları

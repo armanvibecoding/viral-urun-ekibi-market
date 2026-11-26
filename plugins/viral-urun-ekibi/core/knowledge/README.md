@@ -26,7 +26,7 @@ sayıyı ve linki dosyada nasılsa öyle aktar, dosyada yoksa "kayıtta yok" de.
 | `opportunity-history.md` | 80 değerlendirilmiş aday (SAT / İZLE / ELE + gerekçe + link), Trendyol doygunluk, tedarik çarpanları |
 | `production-notes.md` | İçerik planı yazılan 4 ürün: seçilen kanca/şablon, bozulan klipler, örnek senaryolar, mağaza dersleri |
 | `lessons.md` | 68 ders: ne yapılır/yapılmaz, neden, kanıt · sonunda "Kurucu hafızasından (sansürlü)" bölümü: 25 genel ders (ürün avı, viral değerlendirme, video kalitesi, Reklam Kütüphanesi yöntemi, keyword hacmi) |
-| `viral-products.tsv` | 542 ürünün SANSÜRLÜ özeti (jenerik ad, aile, niş, pazar, izlenme, hesap/video sayıları, hüküm; hesap/link/marka yok). "Zaten viral mi?" → `../tools/viral_db.py` `ara(ürün_metni, aile)`; yeniden üretim: `scripts/bilgi_paketi.py` |
+| `viral-products.tsv` | 542 ürünün SANSÜRLÜ özeti (jenerik ad, aile, niş, pazar, izlenme, hesap/video sayıları, hüküm; hesap/link/marka yok). "Zaten viral mi?" → `../tools/viral_db.py` `ara(ürün_metni, aile)`; yeniden üretim: `tools/knowledge_pack.py` |
 
 ## Okuma kuralları
 - Kod numaraları kanıt izidir: `S063` ürün = `creative-notes.md` içinde **063** notu.

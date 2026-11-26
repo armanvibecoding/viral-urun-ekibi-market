@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""viral-products.tsv sansür testi. Kullanım: python3 scripts/bilgi_paketi_test.py [tsv] [--db analiz.db]
+"""viral-products.tsv sansür testi. Kullanım: python3 tests/repo/knowledge_pack_test.py [tsv] [--db analiz.db]
 Çıkış 0 temiz · 1 KALDI. Kara liste (~/.config/viral-urun-ekibi/yasak.txt) okunur ama içeriği HİÇBİR yere yazılmaz;
 ihlalde yalnız satır/sütun/desen sırası basılır. --db verilirse üretim iki kez koşulup bayt bayt aynılığı da ölçülür."""
 import os
@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 
-KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TSV = os.path.join(KOK, "plugins", "viral-urun-ekibi", "core", "knowledge", "viral-products.tsv")
 YASAK = os.environ.get("YASAK_DOSYASI", os.path.join(os.path.expanduser("~"), ".config", "viral-urun-ekibi", "yasak.txt"))
 BEYAZ = ["urun_id", "ad_jenerik", "aile", "nis", "pazarlar", "video_sayisi", "hesap_sayisi", "viral_hesap_sayisi",
@@ -106,7 +106,7 @@ def main(argv):
             hata.append("KIRMA TUTMADI: %s yakalanmadı" % ad)
     # determinizm
     if db:
-        betik = os.path.join(KOK, "scripts", "bilgi_paketi.py")
+        betik = os.path.join(KOK, "tools", "knowledge_pack.py")
         with tempfile.TemporaryDirectory() as d:
             a1, a2 = os.path.join(d, "a.tsv"), os.path.join(d, "b.tsv")
             for o in (a1, a2):

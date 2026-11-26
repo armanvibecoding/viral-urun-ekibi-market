@@ -10,7 +10,7 @@
   python package_validate.py zincir <urun-paketi.json> <magaza-paketi.json> [<video-paketi.json>]
 
 Kurallar bu dosyanın yanındaki *.schema.json dosyalarından okunur (tek kaynak). Tek kaynak bu klasördür
-(plugins/viral-urun-ekibi/core/contracts/); summary.json özetlerini scripts/sozlesme_test.py denetler.
+(plugins/viral-urun-ekibi/core/contracts/); summary.json özetlerini tests/repo/contracts_test.py denetler.
 Sürüm alanları: teklif (urun-paketi) ve magaza.tema_modu (magaza-paketi) sürüm 2 ile geldi; surum "1" dosyada HATA.
 Bilinmeyen değer UYDURULMAZ (denetim 2026-11-25 #17): magaza-paketi'nde marka.ad, urun.baslik, urun.fiyat, urun.para, gorseller `null` olabilir ve
 her null `eksik[]` listesinde yolu ile yazılmalıdır (null ama listede yok = HATA). fiyat 0/negatif, yer tutucu ad/dosya ("yok-yer-tutucu.jpg",

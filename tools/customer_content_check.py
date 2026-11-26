@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Müşteri içeriği kapısı: public depoda müşteri/ortak senaryosundan kalan cümle olmasın.
 Desen listesi bu dosyadadır (JENERİK ipuçları; müşteri/marka adı yazılmaz). Çıkış 0 temiz · 1 eşleşme.
-Kapıyı kırarak sınar: python3 scripts/musteri_icerik_kontrol.py --kendini-sina"""
+Kapıyı kırarak sınar: python3 tools/customer_content_check.py --kendini-sina"""
 import os, re, subprocess, sys, tempfile
 DESEN = re.compile(r"lighthouse|signal gets lost|right connection|finds the boat|hibernat|stage fright|locked door|desert bloom|find your signal|body is ready", re.I)
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

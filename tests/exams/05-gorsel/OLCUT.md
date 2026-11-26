@@ -1,6 +1,6 @@
 # OLCUT · 05-gorsel · Ürün/mağaza görselleri (ChatGPT ile üretilen set)
 
-Ölçüt dosyası: bu özelliğin sürümler arası **değişmeyen** sınavı. Vakalar (`vakalar/*/vaka.json`) sabittir; kapı eşiği bu dosyada değil çağrılan betiklerdedir ve **gevşetilmez** (eşik değişimi ancak ilgili betiğin kalibrasyonuyla, ayrı iş olarak). Koşucu: `python3 scripts/sinav_kos.py 05-gorsel <çıktı-klasörü>` (depo kökünden).
+Ölçüt dosyası: bu özelliğin sürümler arası **değişmeyen** sınavı. Vakalar (`vakalar/*/vaka.json`) sabittir; kapı eşiği bu dosyada değil çağrılan betiklerdedir ve **gevşetilmez** (eşik değişimi ancak ilgili betiğin kalibrasyonuyla, ayrı iş olarak). Koşucu: `python3 tools/exam_runner.py 05-gorsel <çıktı-klasörü>` (depo kökünden).
 
 Tarif/sahip: `skills/builder/gorseller/references/kabul-kontrolu.md`, `core/modes/sentinel/*.md`, `core/modes/panel`
 
@@ -38,7 +38,7 @@ Bir vaka, bütün kapıları GEÇTİ ise geçer. `olculemedi` ve `bekliyor` geç
 
 ## ii. Kör jüri şartı
 
-Mod `teslim`; öge = `gorseller/` klasörü (referanslar `tur=gorsel`). `juri.py` hattı (kör jüri). Pano `scripts/sinav_kos.py` tarafından adsız hazırlanır (`juri/pano`, eşleşme `juri/_esleme.json` jüriye kapalı). `viral-urun-ekibi:jury` ajanı 3 bağımsız kopya çalışır (`juri/KOR-1.json … KOR-3.json`); koşucu yeniden koşunca hüküm verir.
+Mod `teslim`; öge = `gorseller/` klasörü (referanslar `tur=gorsel`). `juri.py` hattı (kör jüri). Pano `tools/exam_runner.py` tarafından adsız hazırlanır (`juri/pano`, eşleşme `juri/_esleme.json` jüriye kapalı). `viral-urun-ekibi:jury` ajanı 3 bağımsız kopya çalışır (`juri/KOR-1.json … KOR-3.json`); koşucu yeniden koşunca hüküm verir.
 **Geçme şartı (ikisi birden):** bizim çıktının jüri toplamı ≥ referansların toplam medyanı − 1 **ve** `juri.py birlestir` kendi kapısı GEÇTİ (toplam ≥ 7 · hiçbir alan < 5 · medyan sırada sonuncu değil; eşikler `juri.py`'dedir, burada gevşetilmez). ≥ 3 pazar-uyumlu referans yoksa kapı `olculemedi` kalır (sahte geçti yok). Pazar uyumu: ABD→ABD; AB/UK→AB/UK/ABD (eşik ABD'nin yarısı, `pazar-katmani.md`); TR→yalnız TR.
 Görselin zevk rubriği için `panel` ajanı (7 boyut) ek kanıttır; geçti/kaldı hükmü `juri.py` medyanındandır.
 

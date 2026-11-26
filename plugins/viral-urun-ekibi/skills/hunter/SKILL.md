@@ -82,7 +82,7 @@ veri ver. Aynı anda en fazla 2 ajan. Ajan çıktısı sınamadan geçmeden kull
 - Ürün satışı yalnız ürün sayfasının başlık satırından okunur; mağaza toplamı ("5,000+") ve arama kartı sayısı ürün satışı değildir.
 - Marj normal fiyattan hesaplanır; yeni-müşteri/erken-kuş fiyatı ayrıca not edilir.
 - Marj **iniş maliyetiyle** (`marj_hesap.py`) hesaplanır; oran bilinmiyorsa satır hesaplanmaz, "doğrulanamadı" yazılır.
-  Betik değişirse önce `python3 "${CLAUDE_SKILL_DIR}/scripts/kirma_testi.py"` (16 test) çıkış 0 vermeli.
+  Betik değişirse önce `python3 "${CLAUDE_SKILL_DIR}/scripts/break_test.py"` (16 test) çıkış 0 vermeli.
 - Benzer ürün aynı ürün değildir: form + ana parça + mekanizma fotoğrafla eşleşmeden satış/video/yorum aktarılmaz.
 - Mekanizma gerçek alıcı fotoğrafı/videosuyla doğrulanamadıysa SAT verilir ama kartın ilk notu "ilk testte mekanizmayı doğrula" olur; mekanizmanın ÇALIŞMADIĞI kanıtlanırsa ELE.
 - Veto (lisans/marka görünümü, bebek güvenliği iddiası, riskli kargo) olan ürün puanlanmaz. Sağlık/sonuç faydası veto değildir

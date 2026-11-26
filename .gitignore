@@ -12,7 +12,7 @@ is/
 dist/chatgpt/
 .pytest_cache/
 
-# Türev paketler: ChatGPT ZIP'i Releases sayfasına yüklenir, depoda tutulmaz (sh scripts/chatgpt_paketi_yap.sh ile üretilir)
+# Türev paketler: ChatGPT ZIP'i Releases sayfasına yüklenir, depoda tutulmaz (sh tools/build_chatgpt.sh ile üretilir)
 dist/
 
 # Editör ve işletim sistemi

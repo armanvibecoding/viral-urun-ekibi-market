@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """marj_hesap.py ve ivme_olc.py kirma testleri. Gecici klasorde sahte veri kurar, betikleri cagirir.
-Kullanim: python3 kirma_testi.py   -> hepsi gecerse cikis 0, biri bile tutmazsa 1."""
+Kullanim: python3 break_test.py   -> hepsi gecerse cikis 0, biri bile tutmazsa 1."""
 import csv
 import os
 import re

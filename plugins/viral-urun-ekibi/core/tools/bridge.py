@@ -23,7 +23,7 @@ Kullanım:
   bridge.py video-sec VIDEO-PAKETI.json              mağazaya yüklenecekler (yalnız pdp-galeri ve hero)
 
 Şema ve doğrulayıcı yanındaki ../contracts/ klasöründedir (tek kaynak; summary.json özetlerini
-scripts/sozlesme_test.py denetler). Bilinmeyen alan YAZILMAZ: verilmeyen seçenek dosyaya girmez, uydurulmaz.
+tests/repo/contracts_test.py denetler). Bilinmeyen alan YAZILMAZ: verilmeyen seçenek dosyaya girmez, uydurulmaz.
 Teklif verilirse (--teklif-tsv) dosya sürüm 2 olur; verilmezse sürüm 1. Çıkış: 0 geçti, 1 hata, 2 kullanım.
 """
 import argparse

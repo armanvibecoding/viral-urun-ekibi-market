@@ -25,7 +25,7 @@ Pazar: bu tarif TR içindir; TR verisi zayıf (1 milyon kayıt), eşikler `esikl
 5 niş × 5 ürün (eksik niş belirtilir) · her satırda ürün sayfası linki · satış sayıları ürün sayfasından (arama kartından değil) · AliExpress satıcı/toplam ayrımı yazılı · öneri bölümü sayısı yok · her kararda gerekçe · uydurma oran/sayı yok.
 
 ## Kapılar
-`hunter/trendyol/scripts/trendyol_kontrol.py` 0 · `excel_writer.py` doğrulaması 0 · `hunter/trendyol/scripts/kirma_testi.py` 0.
+`hunter/trendyol/scripts/trendyol_kontrol.py` 0 · `excel_writer.py` doğrulaması 0 · `hunter/trendyol/scripts/break_test.py` 0.
 
 ## Sık hata ve düzeltmesi
 - Arama kartındaki "1B+ satış" ile ürün sayfası farklı → sayfadakini yaz.

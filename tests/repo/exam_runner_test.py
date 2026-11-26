@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""scripts/sinav_kos.py kırma testi: koşucunun KALDI/olculemedi verdiğini ve sahte geçti vermediğini kanıtlar.
+"""tools/exam_runner.py kırma testi: koşucunun KALDI/olculemedi verdiğini ve sahte geçti vermediğini kanıtlar.
 
-  python3 scripts/sinav_kos_test.py [--hizli]      # çıkış 0 = hepsi geçti; --hizli: 03 (≈1 dk gerçek hikâye hattı) atlanır
+  python3 tests/repo/exam_runner_test.py [--hizli]      # çıkış 0 = hepsi geçti; --hizli: 03 (≈1 dk gerçek hikâye hattı) atlanır
 
 Yöntem (her özellik için): önce DOĞRU sentetik çıktı kurulur ve kapıların yeşil olduğu görülür (kırılmayan kapı yeşil sayılmaz),
 sonra tek bozma yapılır ve ilgili kapının KALDI'ya döndüğü görülür. Ayrıca: boş klasör, eksik klasör, eksik dosya → KALDI (çıkış 1);
@@ -19,10 +19,10 @@ import subprocess
 import sys
 import tempfile
 
-KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EKL = os.path.join(KOK, "plugins", "viral-urun-ekibi")
 CUT = os.path.join(EKL, "skills", "cut", "scripts")
-KOS = os.path.join(KOK, "scripts", "sinav_kos.py")
+KOS = os.path.join(KOK, "tools", "exam_runner.py")
 sys.path.insert(0, CUT)
 import ffaraclar as F  # noqa: E402
 

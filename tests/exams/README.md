@@ -27,11 +27,11 @@ Pazar vakalar arasında dağıtılır (TR / ABD / AB=DE), özellikten özelliğe
 
 ## Koşu
 ```
-python3 scripts/sinav_kos.py <ozellik> <cikti_klasoru> [--referans-kok KLASOR]
+python3 tools/exam_runner.py <ozellik> <cikti_klasoru> [--referans-kok KLASOR]
 # <cikti_klasoru>/a-kolay · b-zor · c-tuzak  (her birinde özelliğin çıktısı; şema OLCUT.md "Çıktı klasörü şeması")
 ```
 Çıkış 0 = hepsi GEÇTİ · 1 = KALDI var · 3 = KALDI yok ama `olculemedi`/`bekliyor` var. `SONUC.md` çıktı klasörüne yazılır. Boş/eksik klasör KALDI'dır. Ölçemediği kapıya sahte geçti vermez.
-Kırma testi: `python3 scripts/sinav_kos_test.py` (bozuk çıktıyla koşucunun KALDI verdiğini kanıtlar).
+Kırma testi: `python3 tests/repo/exam_runner_test.py` (bozuk çıktıyla koşucunun KALDI verdiğini kanıtlar).
 
 ## Referans yuvaları (`referanslar.tsv`)
 Kolonlar: `id, pazar, hesap, kaynak_url, olcum(izlenme/yayın_gün), tur, kare_panosu_yolu, not`. `tur`: `video` · `kanca` · `gorsel` · `site`. `kare_panosu_yolu` depoya göreli yazılır (mutlak ev dizini yazılmaz); `--referans-kok` ya da `SINAV_REFERANS_KOK` altında çözülür. Yalnız herkese açık hesap adı + ölçüm; kişi/müşteri adı yok. Kör jüri için ≥ 3 pazar-uyumlu satır şart; yoksa jüri kapısı `olculemedi` kalır.

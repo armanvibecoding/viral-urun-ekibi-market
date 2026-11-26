@@ -25,7 +25,7 @@ Kod bilmeyen bir e-ticaret girişimcisi eklentiyi kurar ve şu 4 işi Claude'a y
 ## 2. Klasör sözleşmesi
 ```
 plugins/viral-urun-ekibi/
-  skills/<beceri>/SKILL.md      ← ≤ 120 satır VE ≤ 12 000 bayt, ≤ 40 talimat. Ayrıntı referans dosyalara. (kapı: scripts/butce_kontrol.py)
+  skills/<beceri>/SKILL.md      ← ≤ 120 satır VE ≤ 12 000 bayt, ≤ 40 talimat. Ayrıntı referans dosyalara. (kapı: tools/budget_check.py)
   skills/<beceri>/referans/*.md ← gerektiğinde okunur (SKILL.md hangi durumda hangisini okuyacağını söyler)
   skills/<beceri>/scripts/      ← çalıştırılabilir yardımcılar
   agents/<ajan>.md              ← frontmatter: name, description, tools, model; ≤ 7 000 bayt; model core/rules/team.md ile aynı
@@ -56,7 +56,7 @@ is/NN-urun-adi/    ← her ürünün tüm çıktıları; içinde DURUM.md (o ür
 ## 4. Platform desteği
 - **macOS:** tam (iPhone Yansıtma yalnız Mac; Swift araçları kaynak olarak gelir, ilk kurulumda `swiftc` ile derlenir).
 - **Windows:** iPhone yerine Chrome'da instagram.com/reels (Claude in Chrome eklentisi). Betikler Python 3 veya POSIX sh (Windows'ta Git Bash). ffmpeg bulma sırası: `shutil.which("ffmpeg")` → `imageio_ffmpeg.get_ffmpeg_exe()` → kurulum talimatı (winget install Gyan.FFmpeg / brew install ffmpeg).
-- Mutlak yol, kişisel e-posta, hesap/mağaza adı, oturum klasörü YASAK. Teslimden önce `sh scripts/anonim_kontrol.sh` 0 ile çıkmalı (kara liste depo dışında, hazırlayanın bilgisayarında).
+- Mutlak yol, kişisel e-posta, hesap/mağaza adı, oturum klasörü YASAK. Teslimden önce `sh tools/privacy_check.sh` 0 ile çıkmalı (kara liste depo dışında, hazırlayanın bilgisayarında).
 
 ## 5. ChatGPT desteği
 Her beceri için `tools/chatgpt/overlay/<beceri>.md`: ChatGPT (Çalışma modu / Proje talimatı) için tek parça, kopyala-yapıştır sürüm.
@@ -96,19 +96,19 @@ hunter (SAT) ──urun-paketi.json──▶ builder ──magaza-paketi.json─
                                                    └────────────── video-paketi.json ────────┘
 ```
 - Sözleşmenin tek kaynağı `plugins/viral-urun-ekibi/core/contracts/` klasörüdür (şemalar, `ornek/`, `package_validate.py`,
-  `interface-contract.md`; ikinci kopya yok). `summary.json` dosya özetlerini tutar, `python3 scripts/sozlesme_test.py` denetler.
+  `interface-contract.md`; ikinci kopya yok). `summary.json` dosya özetlerini tutar, `python3 tests/repo/contracts_test.py` denetler.
   Sürüm 2 alanları: `teklif` (urun), `magaza.tema_modu`.
 - Betik `core/tools/bridge.py`: `dogrula`, `urun-yaz` (SAT ürünü; `--teklif-tsv` verilirse sürüm 2, `--nis-kodu` `core/knowledge/niche-map.tsv`
   ile çevrilir), `fiyat` (fiyatın tek kaynağı), `magaza-oku` (`marka-kilidi.md` + `--cikti-dizin` ile `video-ayar.json`,
   `onayli-iddialar.txt`), `iddia-kontrol` (kurgu_kontrol.py da kullanır), `video-yaz`, `video-sec`. Yazmadan önce şemadan geçirir;
   hata varsa dosya yazılmaz.
-- Test (PR öncesi zorunlu): `python3 scripts/sozlesme_test.py` — kopya denetimi, örnekler, kırma testleri ve üretim yapmadan
+- Test (PR öncesi zorunlu): `python3 tests/repo/contracts_test.py` — kopya denetimi, örnekler, kırma testleri ve üretim yapmadan
   uçtan uca zincir. Çıkış 0 olmalı.
 
 ## 9. Commit öncesi kapılar (hepsi çıkış 0)
-`sh scripts/anonim_kontrol.sh` · `sh scripts/proje_paketi_yap.sh` · `sh scripts/chatgpt_paketi_yap.sh` · `sh scripts/paketle.sh` (iki ZIP) · `claude plugin validate plugins/viral-urun-ekibi` ·
-`python3 scripts/sozlesme_test.py` · `python3 scripts/butce_kontrol.py` (+ `--kendini-sina`) · `python3 -m pytest -q tests/builder` ·
+`sh tools/privacy_check.sh` · `sh tools/build_project_pack.sh` · `sh tools/build_chatgpt.sh` · `sh tools/package.sh` (iki ZIP) · `claude plugin validate plugins/viral-urun-ekibi` ·
+`python3 tests/repo/contracts_test.py` · `python3 tools/budget_check.py` (+ `--kendini-sina`) · `python3 -m pytest -q tests/builder` ·
 eklenti içi: `skills/captain/scripts/kapi_test.py`, `karne_test.py` · `skills/cut/scripts/kendini_test.py`, `juri_test.py` ·
-`skills/spy/scripts/kendini_test.py`, `toplayici_test.py` · `skills/builder/teklif/scripts/kirma_testi.py` ·
-`skills/hunter/scripts/kirma_testi.py` · `skills/hunter/trendyol/scripts/kirma_testi.py` · `core/excel_test.py` · `python3 scripts/ad_testi.py` (+ `--kendini-sina`). Aylık budama ve çıkarılanlar kayıtları depo dışında, özel geliştirme arşivindedir.
+`skills/spy/scripts/kendini_test.py`, `toplayici_test.py` · `skills/builder/teklif/scripts/break_test.py` ·
+`skills/hunter/scripts/break_test.py` · `skills/hunter/trendyol/scripts/break_test.py` · `core/excel_writer_test.py` · `python3 tools/ad_check.py` (+ `--kendini-sina`). Aylık budama ve çıkarılanlar kayıtları depo dışında, özel geliştirme arşivindedir.
 - Alan adı değişmez; yeni alan `core/contracts/` içinde eklenir, `surum` artar, `summary.json` yenilenir.

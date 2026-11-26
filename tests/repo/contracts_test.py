@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Arayüz sözleşmesi testi + uçtan uca kuru deneme (görsel/video üretmeden, geçici klasörde).
 
-  python3 scripts/sozlesme_test.py        # çıkış 0 = hepsi geçti
+  python3 tests/repo/contracts_test.py        # çıkış 0 = hepsi geçti
 
 Zincir: ürün bulundu -> bridge.py urun-yaz -> urun-paketi.json -> (Mağaza Kurucu; burada örnek magaza-paketi.json)
         -> bridge.py magaza-oku -> marka-kilidi.md -> bridge.py video-yaz -> video-paketi.json -> zincir doğrulaması.
@@ -19,7 +19,7 @@ import subprocess
 import sys
 import tempfile
 
-KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ORTAK = os.path.join(KOK, "plugins", "viral-urun-ekibi", "core")
 PAKET = os.path.join(ORTAK, "tools", "bridge.py")
 SOZ = os.path.join(ORTAK, "contracts")
@@ -61,7 +61,7 @@ def teklif_satir(baslik, **k):
 
 
 def yerel_testler(k):
-    """Birleşmede yerel köprüden (eski plugins/viral-urun-ekibi/sozlesme/kirma_testi.py) taşınan kapılar."""
+    """Birleşmede yerel köprüden (eski plugins/viral-urun-ekibi/sozlesme/break_test.py) taşınan kapılar."""
     dog = os.path.join(SOZ, "package_validate.py")
     u = json.loads(oku(os.path.join(SOZ, "examples", "product-package.json")))
     m = json.loads(oku(os.path.join(SOZ, "examples", "store-package.json")))

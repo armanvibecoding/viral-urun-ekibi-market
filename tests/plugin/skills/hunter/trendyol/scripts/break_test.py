@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Trendyol kaynağı kırma testleri. Kullanım: python3 kirma_testi.py → hepsi geçerse 0, biri tutmazsa 1.
+"""Trendyol kaynağı kırma testleri. Kullanım: python3 break_test.py → hepsi geçerse 0, biri tutmazsa 1.
 
 Her kapı önce bozuk girdiyle ≠ 0 görülür, sonra doğru girdiyle 0 (kırılmayan kapı yeşil sayılmaz).
 """

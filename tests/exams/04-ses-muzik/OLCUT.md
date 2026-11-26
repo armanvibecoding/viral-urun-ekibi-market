@@ -1,6 +1,6 @@
 # OLCUT · 04-ses-muzik · Ses, efekt ve müzik
 
-Ölçüt dosyası: bu özelliğin sürümler arası **değişmeyen** sınavı. Vakalar (`vakalar/*/vaka.json`) sabittir; kapı eşiği bu dosyada değil çağrılan betiklerdedir ve **gevşetilmez** (eşik değişimi ancak ilgili betiğin kalibrasyonuyla, ayrı iş olarak). Koşucu: `python3 scripts/sinav_kos.py 04-ses-muzik <çıktı-klasörü>` (depo kökünden).
+Ölçüt dosyası: bu özelliğin sürümler arası **değişmeyen** sınavı. Vakalar (`vakalar/*/vaka.json`) sabittir; kapı eşiği bu dosyada değil çağrılan betiklerdedir ve **gevşetilmez** (eşik değişimi ancak ilgili betiğin kalibrasyonuyla, ayrı iş olarak). Koşucu: `python3 tools/exam_runner.py 04-ses-muzik <çıktı-klasörü>` (depo kökünden).
 
 Tarif/sahip: `cut/referans/ses-tasarimi.md`, `agents/mixer.md`, `core/rules/guardrails.md` SES-01/SES-02
 

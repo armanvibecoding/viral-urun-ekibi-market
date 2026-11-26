@@ -12,7 +12,7 @@ Betik yolları `${CLAUDE_PLUGIN_ROOT}/…`; her tarif aynı iskelet: Amaç → G
 | [04 seslendirme ElevenLabs](04-voiceover-elevenlabs.md) | sahnelere VO gerekli | Chrome + `hikaye/alici.py` + `ses.py` (`ses.vo`) | `ses_olc --kapi` 0, kredi tablosu | `ses/voNN.mp3` + karışmış video |
 | [05 Flow klibi](05-flow-clip.md) | gerçek kareden kısa klip | Flow (Chrome) + `klip_qc.py` | `klip_qc` 0, defter toplamı ≤ tavan | `flow/klipler/*.mp4` + `DEFTER.md` |
 | [06 Trendyol + AliExpress avı](06-trendyol-and-aliexpress-hunt.md) | TR'de satılacak ürün bulma | `hunter/trendyol/scripts/*` + oran turu | `trendyol_kontrol` · `kirma_testi` 0 | 5 niş × 5 ürün + tek öneri |
-| [07 Excel teslim](07-excel-handoff.md) | ürün listesini dosya olarak ver | `core/tools/excel_writer.py … --kopya <dosya.xlsx>` | `excel_yaz` · `excel_test` 0 | `.xlsx` (3 sayfa) |
+| [07 Excel teslim](07-excel-handoff.md) | ürün listesini dosya olarak ver | `core/tools/excel_writer.py … --kopya <dosya.xlsx>` | `excel_yaz` · `excel_writer_test` 0 | `.xlsx` (3 sayfa) |
 | [08 geri bildirim döngüsü](08-feedback-loop.md) | kullanıcı/ortak geri bildirimi geldi | kontrata/derslere yaz → eklenti kuralı | `geri_bildirim_kontrol` 0 | kalıcı kural, ikinci kez gelmeyen madde |
 | [09 limit ve devam](09-limit-and-resume.md) | limit/bağlam/ağ kesintisi | `DURUM.md` + `schedule`/`CronCreate` | devam sonrası `ls` + kapı çıktısı | güncel DURUM.md + devam zamanlayıcısı |
 | [10 kanca varyasyon testi](10-hook-variation-test.md) | aynı çekimden 10+ kanca sürümü (+ tekrar yayın deneyi) | `cut/scripts/kanca_varyasyon.py ayar.json kancalar.json --render` | `kanca_varyasyon_test` 0 + tarif 01 kapıları | N video + yayın planı + kayıt tablosu |
@@ -25,11 +25,11 @@ Betik yolları `${CLAUDE_PLUGIN_ROOT}/…`; her tarif aynı iskelet: Amaç → G
 2. Komutlar kopyala-yapıştır çalışmalı; kapılar çıkış koduyla ölçülür.
 3. Betik varsa kırma testi yaz (kapıyı bozup çıkış ≠ 0 gör).
 
-## Her sürümden önce: `sinav_kos` (sabit sınav seti)
+## Her sürümden önce: `exam_runner` (sabit sınav seti)
 Sürüm etiketi/paket çıkarmadan önce yedi özelliğin sınavı koşulur; hangisi KALDI ise sürüm çıkmaz, `olculemedi` kalanlar sürüm notuna "ölçülemedi" diye yazılır (geçti sayılmaz).
 1. Üretimi sınav vakalarıyla yap: her özellik için `a-kolay` · `b-zor` · `c-tuzak` (`tests/exams/<özellik>/vakalar/*/vaka.json` girdisi) → `<çıktı>/<özellik>/{a-kolay,b-zor,c-tuzak}/`.
-2. Depo kökünde (kurulan eklentide değil): `python3 scripts/sinav_kos.py <özellik> <çıktı>/<özellik> --referans-kok <referans kareleri klasörü>` — özellikler: 01-urun-videosu · 02-kanca-senaryo · 03-hikaye-videosu · 04-ses-muzik · 05-gorsel · 06-urun-avi · 07-site.
+2. Depo kökünde (kurulan eklentide değil): `python3 tools/exam_runner.py <özellik> <çıktı>/<özellik> --referans-kok <referans kareleri klasörü>` — özellikler: 01-urun-videosu · 02-kanca-senaryo · 03-hikaye-videosu · 04-ses-muzik · 05-gorsel · 06-urun-avi · 07-site.
 3. Kör jüri (01, 02, 03, 05, 07): koşucu adsız panoyu hazırlar (`juri/`); `jury` ajanı 3 bağımsız kopya (`KOR-1..3.json`) yazar; koşucu yeniden koşunca hüküm verir (bizim ≥ referans medyanı − 1 ve `juri.py` eşikleri).
 4. Çıkış 0 değilse `SONUC.md`'deki KALDI satırı düzeltilir (tarif 08 döngüsü); eşik gevşetilmez.
-5. Koşucunun kendisi bozulduysa: `python3 scripts/sinav_kos_test.py` (kırma testi) yeşil olmadan koşucu sürümde kullanılmaz.
+5. Koşucunun kendisi bozulduysa: `python3 tests/repo/exam_runner_test.py` (kırma testi) yeşil olmadan koşucu sürümde kullanılmaz.
 Ayrıntı ve vaka tanımı: `tests/exams/README.md`; ChatGPT sürümünde betik yok: `tools/chatgpt/overlay/playbooks/exam-checklist.md` (elle liste).

@@ -58,7 +58,7 @@ Eşikler ve her ölçütün durumu (`deneme` / `varsayim` / `varsayilan` / `prof
 | `${CLAUDE_SKILL_DIR}/trendyol/referans/tedarik-ve-fatura.md` | A/B/C tedarik kademeleri, fatura |
 | `${CLAUDE_SKILL_DIR}/trendyol/referans/fiyat-seffafligi.md` | müşteri aynı ürünü Trendyol'da bulur riski, puan 0–3 |
 | `${CLAUDE_SKILL_DIR}/trendyol/referans/esikler.tsv`, `${CLAUDE_SKILL_DIR}/trendyol/referans/tr-oranlari.tsv` | eşikler ve TR oranları (betikler buradan okur) |
-| `${CLAUDE_SKILL_DIR}/trendyol/scripts/kirma_testi.py` | betiklerin kendi testi (her kapı önce kırılır); şema: eski 19 alan ya da + `rakip_tl`, `alis_kaynak`, `veto` (22 alan, `${CLAUDE_SKILL_DIR}/trendyol/sablon/adaylar.tsv`) |
+| `${CLAUDE_SKILL_DIR}/trendyol/scripts/break_test.py` | betiklerin kendi testi (her kapı önce kırılır); şema: eski 19 alan ya da + `rakip_tl`, `alis_kaynak`, `veto` (22 alan, `${CLAUDE_SKILL_DIR}/trendyol/sablon/adaylar.tsv`) |
 
 ## Kullanıcıya özet (≤ 10 satır, YALNIZ SAT)
 `python3 "${CLAUDE_SKILL_DIR}/trendyol/scripts/trendyol_kontrol.py" ozet is/firsat/trendyol/adaylar.tsv --hedef N` çıktısı aynen verilir (her ürün: bilgi satırı + Neden güçlü + Google'da daha önce viral oldu mu + İlk testte bak) · Excel yolu. Etiket değil açıklama; elenen/izlenen ürün adı ve sayısı yazılmaz. Son satır tek cümle risk: Trendyol yorum sayısı satış adedi değildir (talep vekilidir); eşiklerin yarısı varsayımdır, ilk 20 üründe karar DENEME; TR reklam maliyeti ölçülmedi.

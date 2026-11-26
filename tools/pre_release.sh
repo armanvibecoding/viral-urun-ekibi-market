@@ -1,6 +1,6 @@
 #!/bin/sh
 # Sürüm öncesi tek kapı (denetim 2026-11-25 #11): birim testleri + 7 sınav (--hepsi) + anonimlik. Hepsi GEÇMEDEN paket çıkmaz.
-# Kullanım: sh scripts/surum_oncesi.sh [SINAV_CIKTI_KOK] [--referans-kok KLASOR]
+# Kullanım: sh tools/pre_release.sh [SINAV_CIKTI_KOK] [--referans-kok KLASOR]
 #   SINAV_CIKTI_KOK   <kök>/<özellik>/<tur>/<vaka>/ düzeninde 7 sınavın çıktı kökü (ortam değişkeni de olur). Yoksa çıkış 2: ölçülmeyen sınav yeşil sayılmaz.
 #   --referans-kok    referanslar.tsv yollarının çözüleceği klasör (ortam: SINAV_REFERANS_KOK)
 #   FFMPEG_DIZIN      ffmpeg/ffprobe'un durduğu klasör (PATH'te yoksa); OCR ortamı ~/.local/share/viral-urun-ekibi/ocr-venv varsa kullanılır.
@@ -18,8 +18,8 @@ if [ -z "$SINAV_KOK" ] || [ ! -d "$SINAV_KOK" ]; then
 fi
 GECTI=0; KALDI=0; OLCULEMEDI=0; LISTE=""
 TMP="$(mktemp)"
-find "$KOK" \( -name '*_test.py' -o -name 'kirma_testi.py' -o -name 'test_hikaye.py' \) \
-  -not -path '*/dist/*' -not -path '*/node_modules/*' -not -path '*/moduller/*' -not -path '*/media-use/*' -not -path '*/hf-sablonlar/*' -not -name 'geri_test.py' | sort > "$TMP"
+find "$KOK" \( -name '*_test.py' -o -name 'break_test.py' -o -name 'test_hikaye.py' \) \
+  -not -path '*/dist/*' -not -path '*/node_modules/*' -not -path '*/media-use/*' -not -path '*/hf-sablonlar/*' -not -name 'geri_test.py' | sort > "$TMP"
 while read -r T; do
   ( cd "$(dirname "$T")" && python3 "$(basename "$T")" >/dev/null 2>&1 </dev/null ); RC=$?
   case $RC in
@@ -32,8 +32,8 @@ rm -f "$TMP"
 echo "BİRİM TESTLERİ: GEÇTİ $GECTI · KALDI $KALDI · ölçülemedi $OLCULEMEDI"
 [ -n "$LISTE" ] && printf "$LISTE\n"
 HEPSI_ARG=""; [ -n "$REF" ] && HEPSI_ARG="--referans-kok $REF"
-python3 "$KOK/scripts/sinav_kos.py" --hepsi "$SINAV_KOK" $HEPSI_ARG; SRC=$?
-sh "$KOK/scripts/anonim_kontrol.sh" >/dev/null 2>&1; ARC=$?
+python3 "$KOK/tools/exam_runner.py" --hepsi "$SINAV_KOK" $HEPSI_ARG; SRC=$?
+sh "$KOK/tools/privacy_check.sh" >/dev/null 2>&1; ARC=$?
 echo "ANONİMLİK: $([ $ARC -eq 0 ] && echo GEÇTİ || echo "KALDI (çıkış $ARC)")"
 CIKIS=0
 [ "$KALDI" -gt 0 ] || [ "$SRC" -eq 1 ] || [ "$SRC" -eq 2 ] || [ "$ARC" -ne 0 ] && CIKIS=1

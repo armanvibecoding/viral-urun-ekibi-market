@@ -130,7 +130,7 @@ flowchart LR
 4. `pdp-galeri` / `hero` işaretli videolar ürün sayfası galerisine girer; `reklam` işaretliler mağazaya yüklenmez.
 
 Üç dosyanın şeması ve doğrulayıcısı: `plugins/viral-urun-ekibi/core/contracts/` (alan tablosu: `interface-contract.md`).
-Üretim yapmadan uçtan uca deneme: `python3 scripts/sozlesme_test.py`.
+Üretim yapmadan uçtan uca deneme: `python3 tests/repo/contracts_test.py`.
 
 ## Kullanım örnekleri
 

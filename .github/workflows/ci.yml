@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, v1]
   pull_request:
 
 permissions:
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   testler:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -53,56 +53,52 @@ jobs:
       - name: Anonimlik denetimi (kara liste yoksa atlanır)
         run: |
           if [ -s "$HOME/.config/viral-urun-ekibi/yasak.txt" ]; then
-            sh scripts/anonim_kontrol.sh
+            bash tools/privacy_check.sh
           else
-            echo "atlandı: kişisel kara liste depo dışında durur, bu çalıştırıcıda yok (yerelde: sh scripts/anonim_kontrol.sh)"
+            echo "atlandı: kişisel kara liste depo dışında durur, bu çalıştırıcıda yok (yerelde: bash tools/privacy_check.sh)"
           fi
 
-      - name: Arayüz sözleşmesi
-        run: python scripts/sozlesme_test.py
+      - name: Bağlantı kapısı (${CLAUDE_PLUGIN_ROOT} / ${CLAUDE_SKILL_DIR} yolları gerçekten var mı)
+        run: |
+          python tools/link_check.py
+          python tools/link_check.py --kendini-sina
 
       - name: Ad sistemi kapısı
         run: |
-          python scripts/ad_testi.py
-          python scripts/ad_testi.py --kendini-sina
+          python tools/ad_check.py
+          python tools/ad_check.py --kendini-sina
 
       - name: Talimat bütçesi kapısı
         run: |
-          python scripts/butce_kontrol.py
-          python scripts/butce_kontrol.py --kendini-sina
+          python tools/budget_check.py
+          python tools/budget_check.py --kendini-sina
 
-      - name: Mağaza kolu (üretilen klasör kaynakla aynı mı + testler)
-        run: |
-          python moduller/magaza-kurucu/tools/build.py --check
-          python -m pytest -q moduller/magaza-kurucu/tests
+      - name: Mağaza kolu testleri (skills/builder tek kaynak)
+        run: python -m pytest -q tests/builder
 
-      - name: Ekip lideri kapıları
+      - name: Depo testleri (sözleşme, bilgi paketi, kanca sürümü, sınav koşucusu)
         run: |
-          python plugins/viral-urun-ekibi/skills/captain/scripts/kapi_test.py
-          python plugins/viral-urun-ekibi/skills/captain/scripts/karne_test.py
+          python tests/repo/contracts_test.py
+          python tests/repo/knowledge_pack_test.py
+          python tests/repo/hook_version_test.py
+          python tests/repo/exam_runner_test.py
+          python tests/exams/roles/role_fixture_test.py
 
-      - name: Video kurgu testleri
+      - name: Eklenti testleri (tests/plugin: ortak araçlar, beceri betikleri, kırma testleri)
         run: |
-          python plugins/viral-urun-ekibi/skills/cut/scripts/kendini_test.py
-          python plugins/viral-urun-ekibi/skills/cut/scripts/juri_test.py
+          # çıkış 0 geçti · 3 ölçülemedi (araç yok; geçti sayılmaz ama bu çalıştırıcıda engel değil) · diğerleri KALDI
+          kaldi=0
+          for t in $(find tests/plugin -name '*_test.py' -o -name 'break_test.py' -o -name 'test_hikaye.py' | grep -v -E 'geri_test.py|hf-templates' | sort); do
+            ( cd "$(dirname "$t")" && python "$(basename "$t")" >/dev/null 2>&1 ); rc=$?
+            if [ "$rc" -eq 0 ]; then echo "GEÇTİ $t"
+            elif [ "$rc" -eq 3 ]; then echo "ölçülemedi $t"
+            else echo "KALDI ($rc) $t"; kaldi=$((kaldi+1)); fi
+          done
+          [ "$kaldi" -eq 0 ]
 
-      - name: Reklam kütüphanesi toplayıcı testleri
+      - name: Taslak paketler üretilebiliyor mu (Claude ZIP + ChatGPT ZIP) ve Claude ZIP'inde test yok
         run: |
-          python plugins/viral-urun-ekibi/skills/spy/scripts/kendini_test.py
-          python plugins/viral-urun-ekibi/skills/spy/scripts/toplayici_test.py
-
-      - name: Teklif ve ürün avı (AliExpress, Trendyol) kırma testleri
-        run: |
-          python plugins/viral-urun-ekibi/skills/builder/teklif/scripts/kirma_testi.py
-          python plugins/viral-urun-ekibi/skills/hunter/scripts/kirma_testi.py
-          python plugins/viral-urun-ekibi/skills/hunter/trendyol/scripts/kirma_testi.py
-
-      - name: Ortak Excel yazıcısı (openpyxl gerekir)
-        run: |
-          python -m pip install openpyxl
-          python plugins/viral-urun-ekibi/core/excel_test.py
-
-      - name: Yükleme paketleri üretilebiliyor mu (Claude ZIP + ChatGPT ZIP)
-        run: |
-          sh scripts/proje_paketi_yap.sh
-          sh scripts/paketle.sh
+          PAKETLE_TASLAK=1 sh tools/package.sh
+          if unzip -Z1 dist/viral-urun-ekibi-CLAUDE-v*.zip | grep -E '_test\.py|kirma_testi|break_test|exams/|(^|/)tests/|\.pytest_cache'; then
+            echo "HATA: Claude ZIP'inde test/sınav dosyası var"; exit 1
+          fi

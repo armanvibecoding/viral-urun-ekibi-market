@@ -3,9 +3,9 @@
 """Sınav koşucusu: bir özelliğin sabit 3 vakasının çıktısını mekanik kapılardan geçirir, yasaklı çıktıyı tarar,
 kör jüri panosunu hazırlar ve SONUC.md yazar. Her sürümden önce koşulur (core/playbooks/README.md).
 
-  python3 scripts/sinav_kos.py <ozellik> <cikti_klasoru> [--referans-kok KLASOR] [--vaka a-kolay ...] [--sonuc YOL]
-  python3 scripts/sinav_kos.py --liste
-  python3 scripts/sinav_kos.py --hepsi <cikti_koku> [--tur tur3] [--referans-kok KLASOR]   7 sınavın hepsi, tek satır özet + çıkış kodu
+  python3 tools/exam_runner.py <ozellik> <cikti_klasoru> [--referans-kok KLASOR] [--vaka a-kolay ...] [--sonuc YOL]
+  python3 tools/exam_runner.py --liste
+  python3 tools/exam_runner.py --hepsi <cikti_koku> [--tur tur3] [--referans-kok KLASOR]   7 sınavın hepsi, tek satır özet + çıkış kodu
                    (<cikti_koku>/<özellik>/<tur>/<vaka>/; tur verilmezse her özelliğin en son turu; çıktısı olmayan özellik KALDI)
 
 <ozellik>        01-urun-videosu · 02-kanca-senaryo · 03-hikaye-videosu · 04-ses-muzik · 05-gorsel · 06-urun-avi · 07-site
@@ -700,7 +700,7 @@ def sonuc_yaz(yol, ozellik, cikti, sonuclar, genel):
     ref = referanslar(ozellik)
     dolu = [r for r in ref if (r.get("kare_panosu_yolu") or "").strip()]
     s = ["# Sınav sonucu · %s" % ozellik, "",
-         "Tarih: %s · çıktı klasörü: `%s` · koşucu: `scripts/sinav_kos.py`" % (datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), cikti),
+         "Tarih: %s · çıktı klasörü: `%s` · koşucu: `tools/exam_runner.py`" % (datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), cikti),
          "Genel durum: **%s** (0 = hepsi GEÇTİ · 1 = KALDI var · 3 = KALDI yok ama olculemedi/bekliyor var)" % genel, "",
          "| Vaka | Pazar | Durum |", "|---|---|---|"]
     for vid, v, kapilar in sonuclar:

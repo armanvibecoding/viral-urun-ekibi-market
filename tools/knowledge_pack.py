@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """analiz.db -> plugins/viral-urun-ekibi/core/knowledge/viral-products.tsv (SANSÜRLÜ, deterministik).
 
-Kullanım: python3 scripts/bilgi_paketi.py <analiz.db> [--cikti DOSYA]
+Kullanım: python3 tools/knowledge_pack.py <analiz.db> [--cikti DOSYA]
 
 Beyaz liste: yalnız aşağıdaki sütunlar çıkar. url, hesap, hesap_id, kaynak_ref, not_dosyasi, sayilar_ham, yorum metni,
 reklam_mi ve ham urun_id (hesap adı taşıyabilir) ASLA alınmaz. Ürün kimliği ad kökünden türetilen kısa özettir.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""excel_writer.py kırma testleri. Kullanım: python3 excel_test.py → hepsi geçerse 0, biri tutmazsa 1, openpyxl yoksa 3.
+"""excel_writer.py kırma testleri. Kullanım: python3 excel_writer_test.py → hepsi geçerse 0, biri tutmazsa 1, openpyxl yoksa 3.
 
 Her red önce bozuk girdiyle ≠ 0 görülür; doğru girdi ayrıca ayrı bir okuyucu (openpyxl) ile yeniden ölçülür.
 """

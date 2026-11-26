@@ -1,6 +1,6 @@
 #!/bin/sh
 # claude.ai / ChatGPT Projesi'ne yüklenecek dosyaları core/ altından kopyalar (tek klasör, düz yapı).
-# Kullanım: sh scripts/proje_paketi_yap.sh   (depo kökünden)
+# Kullanım: sh tools/build_project_pack.sh   (depo kökünden)
 set -e
 KOK="$(cd "$(dirname "$0")/.." && pwd)"
 E="$KOK/plugins/viral-urun-ekibi"

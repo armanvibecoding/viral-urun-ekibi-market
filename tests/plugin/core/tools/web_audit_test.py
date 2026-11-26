@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""web_audit.py kırma testleri (Lighthouse + axe). Kullanım: python3 web_olcum_test.py → 0 hepsi doğru · 1 bir kapı tutmadı · 3 araç/Chrome yok (ölçülemedi).
+"""web_audit.py kırma testleri (Lighthouse + axe). Kullanım: python3 web_audit_test.py → 0 hepsi doğru · 1 bir kapı tutmadı · 3 araç/Chrome yok (ölçülemedi).
 
 Kırma: kontrastı bilerek bozuk sayfa KALDI, temiz sayfa GEÇTİ; ana iş parçacığını kilitleyen sayfa hız KALDI, hafif sayfa GEÇTİ;
 araç yok / sürüm sabit değil → "olculemedi" (çıkış 3), asla GEÇTİ. Ağ yok: sayfalar yerel 127.0.0.1 sunucusundan açılır.

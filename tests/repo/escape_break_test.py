@@ -2,10 +2,10 @@
 """KAÇAK kırma testi (denetim 2026-11-25 #12): 24–25 Kasım gecesi kapıların kaçırıp lider gözünün yakaladığı 4 kusur, yeni kapılar
 tarafından ESKİ çıktılarda yakalanmalı (KALDI), iyi çıktıda GEÇTİ vermeli. Eski çıktılar <referans-kok>/sinav-kosu/ altındadır.
 
-  python3 scripts/kacak_kirma_test.py --referans-kok <referans-kok>      (ya da ortam değişkeni SINAV_REFERANS_KOK)
+  python3 tests/repo/escape_break_test.py --referans-kok <referans-kok>      (ya da ortam değişkeni SINAV_REFERANS_KOK)
   (a) 01 tur2/b-zor  yanlış ürün klibi        kurgu_kontrol [malzeme]    ↔ iyi: 01 tur3/b-zor (gerçek tedarikçi klibi) GEÇTİ
   (b) 01 tur3/a-kolay ilk 2 sn durağan         kurgu_kontrol [ilk2sn]     ↔ iyi: 01 tur3/b-zor GEÇTİ
-  (c) 07 tur1 b-zor + c-tuzak kanıt anı sızıntısı  sinav_kos kanit_ani_sizinti ↔ iyi: aynı metin iç terimler silinince GEÇTİ
+  (c) 07 tur1 b-zor + c-tuzak kanıt anı sızıntısı  exam_runner kanit_ani_sizinti ↔ iyi: aynı metin iç terimler silinince GEÇTİ
   (d) 07 tur1 mobil ekran taşması/yöntem hatası   mobile_capture.py kontrol  ↔ iyi: mobile_capture.py ekran ile yeniden alınan ekran GEÇTİ
 Çıkış: 0 hepsi beklenen gibi · 1 en az bir kapı kaçağı yakalamadı ya da iyi çıktıyı reddetti · 3 referans kökü/araç yok (ölçülemedi; geçti sayılmaz).
 """
@@ -18,11 +18,11 @@ import subprocess
 import sys
 import tempfile
 
-KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EKL = os.path.join(KOK, "plugins", "viral-urun-ekibi")
 KURGU = os.path.join(EKL, "skills", "cut", "scripts", "kurgu_kontrol.py")
 MOBIL = os.path.join(EKL, "core", "tools", "mobile_capture.py")
-SINAV_KOS = os.path.join(KOK, "scripts", "sinav_kos.py")
+SINAV_KOS = os.path.join(KOK, "tools", "exam_runner.py")
 SONUC, OLCULEMEDI = [], []
 
 

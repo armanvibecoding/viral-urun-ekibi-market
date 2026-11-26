@@ -33,15 +33,15 @@ Araç ön koşulları (ffmpeg, Python paketleri, Chrome eklentisi) için [docs/i
 - Yol yazımı: beceri içinden `${CLAUDE_SKILL_DIR}/referans/x.md`, eklenti kökünden `${CLAUDE_PLUGIN_ROOT}/core/x.md`.
   **Mutlak yol (ev klasörünü ya da sürücü harfini içeren yol) yazma.** Bu değişkenler yalnız markdown gövdesinde açılır; Bash ortamında yoktur.
 - Yeni ajan: `plugins/viral-urun-ekibi/agents/<ajan>.md` (frontmatter: `name`, `description`, `tools`).
-  Kimlik tek kelimelik küçük harfli İngilizce kod adıdır (`[a-z]+`); beceri ve ajan adları tek havuzda benzersizdir. Açıklama `Kod adı (Türkçe rol). Tek satır İngilizce görev.` ile başlar; üye `core/rules/name-map.tsv` ve `core/rules/team.md` tablosuna eklenir (`python3 scripts/ad_testi.py` çıkış 0). Mağaza kolu
+  Kimlik tek kelimelik küçük harfli İngilizce kod adıdır (`[a-z]+`); beceri ve ajan adları tek havuzda benzersizdir. Açıklama `Kod adı (Türkçe rol). Tek satır İngilizce görev.` ile başlar; üye `core/rules/name-map.tsv` ve `core/rules/team.md` tablosuna eklenir (`python3 tools/ad_check.py` çıkış 0). Mağaza kolu
   ajanında frontmatter'dan sonraki ilk satır `<!-- kol: magaza -->` olur (ChatGPT paketine rol becerisi olarak girmez).
 - Mağaza kolu (`skills/builder/`) tek kaynaktır (üretici kalktı); doğrudan düzenlenir. Değişiklikten sonra
   `python3 -m pytest -q tests/builder`. Her bölüm SKILL.md ≤ 5.120 bayt (3 aşama, 6 bölüm).
 - Köprü dosyalarının (`urun-paketi.json`, `magaza-paketi.json`, `video-paketi.json`) alanı değişirse üçü birlikte güncellenir:
   kaynak `plugins/viral-urun-ekibi/core/contracts/` (şemalar, `examples/`, `package_validate.py`, `interface-contract.md`; tek kaynak);
-  `surum` artar, alan silinmez, `summary.json` özetleri yenilenir. Sonra `python3 scripts/sozlesme_test.py` çıkış 0 olmalı. Betik: `core/tools/bridge.py`.
+  `surum` artar, alan silinmez, `summary.json` özetleri yenilenir. Sonra `python3 tests/repo/contracts_test.py` çıkış 0 olmalı. Betik: `core/tools/bridge.py`.
 - Ortak bilgi (`core/`) birden çok becerinin kullandığı bilgidir. Bilgi bankasını (`core/knowledge/`) değiştirdiysen
-  claude.ai/ChatGPT proje paketini yeniden üret: `sh scripts/proje_paketi_yap.sh` (çıktı `tools/chatgpt/project-pack/yuklenecek/`). Yükleme ZIP'lerini `sh scripts/paketle.sh` üretir.
+  claude.ai/ChatGPT proje paketini yeniden üret: `sh tools/build_project_pack.sh` (çıktı `tools/chatgpt/project-pack/yuklenecek/`). Yükleme ZIP'lerini `sh tools/package.sh` üretir.
 - Kullanıcıya görünen metin **Türkçe**; kod, değişken ve dosya adları İngilizce ya da ASCII Türkçe olabilir.
 - Kullanıcı verisi eklentiye yazılmaz; çalışma çıktısı kullanıcının proje klasöründe (`.ekip/`, `is/`) durur.
 - Davranışı değiştiren her PR'da `plugins/viral-urun-ekibi/.claude-plugin/plugin.json` içindeki `version`'ı artır ve `CHANGELOG.md`'ye bir satır ekle.
@@ -61,7 +61,7 @@ anlaşması bilgilerini ekleme — bu depo herkese açıktır.
    ```
    İkisi de `Validation passed` demeli.
 2. **Python betikleri** değiştiyse en az bir kez çalıştır; `cut` için `python3 plugins/viral-urun-ekibi/skills/cut/scripts/kendini_test.py`.
-3. **Arayüz sözleşmesi** (Mağaza Kurucu ile dosya alışverişi): `python3 scripts/sozlesme_test.py` çıkış 0 vermeli.
+3. **Arayüz sözleşmesi** (Mağaza Kurucu ile dosya alışverişi): `python3 tests/repo/contracts_test.py` çıkış 0 vermeli.
    `plugins/viral-urun-ekibi/core/contracts/` elle düzenlenmez (kaynağı Mağaza Kurucu deposu; `docs/SARTNAME.md` §8).
 4. **Anonimlik ve güvenlik kontrolü** (aşağıda).
 5. PR açıklamasına neyi neden değiştirdiğini ve nasıl denediğini yaz.
@@ -74,7 +74,7 @@ bilgisayarındaki mutlak yollar (ev klasörü adını içeren her yol), API anah
 
 ### Kişisel kara liste (önerilir)
 
-`scripts/anonim_kontrol.sh`, **senin bilgisayarında, depo dışında** duran bir kara listeyle tüm dosyaları tarar.
+`tools/privacy_check.sh`, **senin bilgisayarında, depo dışında** duran bir kara listeyle tüm dosyaları tarar.
 Liste depoya girmez (girerse kendisi kimliğini ele verir).
 
 ```sh
@@ -88,12 +88,12 @@ magazam
 LISTE
 chmod 600 ~/.config/viral-urun-ekibi/yasak.txt
 
-sh scripts/anonim_kontrol.sh          # depo kökünü tarar; temizse 0, eşleşme varsa dosya:satır basar ve 1 döner
+sh tools/privacy_check.sh          # depo kökünü tarar; temizse 0, eşleşme varsa dosya:satır basar ve 1 döner
 ```
 
 - Betik ayrıca her `*.myshopify.com` alan adını işaretler. Bilgi bankasında bilerek tutulan **başka** mağazaların alt
   alan adlarını `~/.config/viral-urun-ekibi/myshopify-izin.txt` içine `a|b|c` biçiminde yazarak izinli yapabilirsin.
-- Liste yolunu değiştirmek için `YASAK_DOSYASI=... IZIN_DOSYASI=... sh scripts/anonim_kontrol.sh`.
+- Liste yolunu değiştirmek için `YASAK_DOSYASI=... IZIN_DOSYASI=... sh tools/privacy_check.sh`.
 - Commit'lerin yazar bilgisi de kimlik taşır. İstersen GitHub'ın `<id>+<kullanici>@users.noreply.github.com`
   adresini kullan.
 - Gizli bilgi (anahtar, şifre, `.env`) asla commit'lenmez; `.gitignore` bunları dışarıda bırakır. Yanlışlıkla

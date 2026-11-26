@@ -1,8 +1,8 @@
 #!/bin/sh
 # Viral Ürün Ekibi eklentisinden ChatGPT'ye yüklenebilir plugin ZIP'i üretir. Kaynağa DOKUNMAZ.
 # Çıktı: dist/chatgpt/viral-urun-ekibi/ (dönüştürülmüş kopya) + dist/viral-urun-ekibi-CHATGPT-v<sürüm>.zip
-# ZIP git içinde TUTULMAZ (dist/ .gitignore'da): her sürümde GitHub Releases sayfasına yüklenir (scripts/paketle.sh iki ZIP'i de üretir).
-# Kullanım: sh scripts/chatgpt_paketi_yap.sh   (depo kökünden ya da herhangi bir yerden)
+# ZIP git içinde TUTULMAZ (dist/ .gitignore'da): her sürümde GitHub Releases sayfasına yüklenir (tools/package.sh iki ZIP'i de üretir).
+# Kullanım: sh tools/build_chatgpt.sh   (depo kökünden ya da herhangi bir yerden)
 # Dönüşüm özeti:
 #   - hooks/ ve agents/ pakete girmez; hook'un işi captain SKILL.md başına talimat olur.
 #   - HyperFrames becerileri (hyperframes, hyperframes-cli, hyperframes-registry, media-use) pakete GİRMEZ:
@@ -141,7 +141,7 @@ OZEL = {
     "hunter": [
         "Trendyol kaynağı (`trendyol/AKIS.md`): Trendyol sayfalarını **kullanıcı açar** ve ürün sayfası metnini ya da ekran görüntüsünü yükler (Trendyol düz isteği engeller; tarayıcı otomasyonu burada yok). `trendyol_kontrol.py`, `tr_marj.py` ve `excel_hazirla.py` kod yorumlayıcıda koşulabilir (Excel için openpyxl gerekir).",
         "AliExpress / Trendyol / Amazon / Meta Reklam Kütüphanesi sayfalarını **kullanıcı açar** ve ürün sayfası metnini ya da ekran görüntüsünü yükler (ajan modu sınanmadı). Görmediğin satış sayısını yazma: `doğrulanamadı`.",
-        "`firsat_kontrol.py`, `marj_hesap.py`, `ivme_olc.py`, `kirma_testi.py` kod yorumlayıcıda koşulabilir.",
+        "`firsat_kontrol.py`, `marj_hesap.py`, `ivme_olc.py`, `break_test.py` kod yorumlayıcıda koşulabilir.",
         "`urun-paketi.json` (mağaza kolunun girdisi) `skills/ekip-bilgi/references/tools/bridge.py urun-yaz` ile kod yorumlayıcıda yazılır ve indirilebilir dosya olarak verilir; mağaza işi aynı paketteki `builder` becerisiyle bu dosyadan başlar.",
     ],
     "studio": [
@@ -419,7 +419,7 @@ for ad in tum_beceri + ["ekip-bilgi"]:
     satirlar.append("| `%s` | %s |" % (ad, "rol" if ad in ajanlar else ("bilgi" if ad == "ekip-bilgi" else "iş akışı")))
 yaz(os.path.join(hedef, "README.md"), """# Viral Ürün Ekibi — ChatGPT paketi
 
-Bu klasör `scripts/chatgpt_paketi_yap.sh` ile üretildi; elle düzenleme (bir sonraki üretimde silinir).
+Bu klasör `tools/build_chatgpt.sh` ile üretildi; elle düzenleme (bir sonraki üretimde silinir).
 Başlangıç: sohbette "ekibi başlat" yaz → `captain` becerisi devreye girer. Hafıza her cevabın sonundaki DURUM bloğudur.
 
 | Beceri | Tür |

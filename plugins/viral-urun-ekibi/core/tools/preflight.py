@@ -191,7 +191,7 @@ def arac(icin):
         if sorun:
             bildir("arac:web-olcum", EKSIK, "; ".join(sorun) + " — 07 hiz_cwv/erisim_wcag olculemedi kalır", "python3 core/tools/web_audit.py kur  (sürümler sabit, ayrı klasör)")
     if "openpyxl" in grup and not (py_modul("openpyxl") or venvde_var("excel-venv", "openpyxl")):
-        bildir("arac:openpyxl", EKSIK, "openpyxl yok (Excel çıktısı yazılamaz; excel_test olculemedi)",
+        bildir("arac:openpyxl", EKSIK, "openpyxl yok (Excel çıktısı yazılamaz; excel_writer_test olculemedi)",
                "python3 -m venv ~/.local/share/viral-urun-ekibi/excel-venv && …/bin/python -m pip install --only-binary=:all: openpyxl==3.1.5 et-xmlfile==2.0.0")
 
 

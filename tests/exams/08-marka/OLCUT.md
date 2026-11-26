@@ -2,7 +2,7 @@
 
 Ölçüt dosyası: bu özelliğin sürümler arası **değişmeyen** sınavı. Vakalar (`vakalar/*/vaka.json`) sabittir; kapı eşiği bu dosyada değil çağrılan betiklerdedir ve **gevşetilmez**.
 
-**Koşucu bağlantısı yapılmadı.** `scripts/sinav_kos.py` bu sürümde 08'i tanımıyor (`OZELLIKLER` listesinde yok; betik değişikliği bu işin kapsamı dışındaydı). Aşağıdaki kapılar komutlarıyla elle koşulabilir ya da koşucuya sonra bağlanır; o zamana kadar 08 için "GEÇTİ" üreten otomatik bir hüküm YOKTUR. Bu dosya yalnız sınavın tanımıdır.
+**Koşucu bağlantısı yapılmadı.** `tools/exam_runner.py` bu sürümde 08'i tanımıyor (`OZELLIKLER` listesinde yok; betik değişikliği bu işin kapsamı dışındaydı). Aşağıdaki kapılar komutlarıyla elle koşulabilir ya da koşucuya sonra bağlanır; o zamana kadar 08 için "GEÇTİ" üreten otomatik bir hüküm YOKTUR. Bu dosya yalnız sınavın tanımıdır.
 
 Tarif/sahip: `skills/builder/marka`, `core/modes/atlas`, `core/modes/muse`, `core/modes/architect`
 
