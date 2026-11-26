@@ -10,7 +10,7 @@ Kontroller (biri tutmazsa çıkış 1, dosya yazılmaz):
   - Yasak görsel kelimeleri (8k, hyperrealistic, cinematic, masterpiece, perfect)
 Uyarı: belirsiz yön kelimesi (under, near, around) — yeri adıyla tarif et.
 
-Girdi: senaryolar.json (referans/senaryo-formati.md) + kilit.txt:
+Girdi: senaryolar.json (references/senaryo-formati.md) + kilit.txt:
     PRODUCT: <İngilizce tek paragraf ürün kilidi>
     MECHANISM: <isteğe bağlı: sonuç YALNIZ nereden çıkar, neye basılmazsa olmaz>
     SCREEN: <isteğe bağlı: ekranlı üründe "screen keeps exactly the start-frame content, no new image/text, no flicker">

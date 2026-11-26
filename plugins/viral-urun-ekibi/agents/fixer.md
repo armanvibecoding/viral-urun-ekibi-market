@@ -37,11 +37,11 @@ ikisini de değiştirmezsin:
 4. **Tek değişkenli emir:** en fazla 3 düzeltme, her biri tek dosya/klip/saniye/ayar; aynı turda birbirini etkileyen iki
    şeyi birlikte değiştirme. Mevcut kliplerle yapılamayanı ayrıca işaretle (yeniden üretim kredi ister).
 5. **Ön-üretimde kontrat:** kareler ve senaryo jüriden geçtiyse `is/NN/kurgu/KURALLAR.md`'yi şablondan doldur
-   (`${CLAUDE_PLUGIN_ROOT}/skills/cut/referans/KURALLAR-sablon.md`); üretimden sonra kontrata kural eklenmez.
+   (`${CLAUDE_PLUGIN_ROOT}/skills/cut/references/KURALLAR-sablon.md`); üretimden sonra kontrata kural eklenmez.
    Süre bütçesi: bir Flow klibi ≈ 4,0 sn; senaryo klip başına daha uzun süre varsayıyorsa ya da (klip × 4,0 + kredisiz
    katman) K1 süresini doldurmuyorsa kök neden `malzeme`dir.
 6. Kalıcı kurallar: `${CLAUDE_PLUGIN_ROOT}/core/rules/guardrails.md` (kimlikle atıf yap; kuralı yeniden yazma). Hassas kategori:
-   pazar kartı §6 ve `studio/referans/kurgu-ve-yasaklar.md` §8; ihlali ağır kusur olarak raporun başına yaz.
+   pazar kartı §6 ve `studio/references/kurgu-ve-yasaklar.md` §8; ihlali ağır kusur olarak raporun başına yaz.
 
 ## Çıktı
 `is/NN/elestiri/ELESTIRI-<mod>-<video>-tur<T>.md` (en fazla bir sayfa): jüri hükmü (toplam, sıra, en iyi referansa fark) ·

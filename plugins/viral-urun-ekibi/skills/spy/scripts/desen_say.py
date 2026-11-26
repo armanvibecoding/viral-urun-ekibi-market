@@ -3,7 +3,7 @@
 
   python3 desen_say.py is/kesfet/kreatif/kayit.csv [--cikti is/meta/desen-<tarih>.md] [--kaynak META-reklam]
 
-Girdi: virgül ya da sekme ayrılmış, başlıklı tablo (şema: referans/kayit-semasi.md §kayit.csv). `kazanan` E/H'yi betik HESAPLAR:
+Girdi: virgül ya da sekme ayrılmış, başlıklı tablo (şema: references/kayit-semasi.md §kayit.csv). `kazanan` E/H'yi betik HESAPLAR:
   META-reklam / TTCC-topads : reklam_gun ≥30 ve kopya ≥3                                (DENEME)
   organik (IG/TT/YT/BIZ)    : izlenme/hesap_medyan ≥4,7 ve paylasim/izlenme ≥%0,61     (AB pazarında beğeni/izlenme ≥%1,01)
   Gerekli sayı görünmüyorsa satır "bilinmiyor" sayılır, karşılaştırmaya girmez.

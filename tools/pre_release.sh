@@ -19,7 +19,7 @@ fi
 GECTI=0; KALDI=0; OLCULEMEDI=0; LISTE=""
 TMP="$(mktemp)"
 find "$KOK" \( -name '*_test.py' -o -name 'break_test.py' -o -name 'test_hikaye.py' \) \
-  -not -path '*/dist/*' -not -path '*/node_modules/*' -not -path '*/media-use/*' -not -path '*/hf-sablonlar/*' -not -name 'geri_test.py' | sort > "$TMP"
+  -not -path '*/dist/*' -not -path '*/node_modules/*' -not -path '*/media-use/*' -not -path '*/hf-templates/*' -not -name 'geri_test.py' | sort > "$TMP"
 while read -r T; do
   ( cd "$(dirname "$T")" && python3 "$(basename "$T")" >/dev/null 2>&1 </dev/null ); RC=$?
   case $RC in

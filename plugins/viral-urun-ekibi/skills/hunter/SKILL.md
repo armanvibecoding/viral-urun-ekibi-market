@@ -28,7 +28,7 @@ Terimler (aday, kanıt, tutmamış, tutabilir, SAT/ELE) yalnız sözlükteki anl
 ## Hafıza protokolü (her aşamada)
 | Ne zaman | Ne yapılır |
 |---|---|
-| Başlarken | `.ekip/DURUM.md` ve `.ekip/KARARLAR.md` okunur. `is/firsat/` yoksa `${CLAUDE_SKILL_DIR}/referans/dosya-sablonlari.md`'ye göre kurulur. |
+| Başlarken | `.ekip/DURUM.md` ve `.ekip/KARARLAR.md` okunur. `is/firsat/` yoksa `${CLAUDE_SKILL_DIR}/references/dosya-sablonlari.md`'ye göre kurulur. |
 | Başlarken (ivme) | `is/firsat/ivme.csv` varsa `python3 "${CLAUDE_SKILL_DIR}/scripts/ivme_olc.py" bekleyen is/firsat/ivme.csv` → t7 günü gelen ürünler önce ölçülür. |
 | Pazar | KARARLAR.md'de `\| pazar \|` satırı varsa o kullanılır. Yoksa kullanıcıya **bir kez** sorulur (TR / ABD / diğer: hangi ülke) ve `- YYYY-AA-GG \| pazar \| <cevap>` eklenir. Alt ajan ya da sınav modunda pazar brifte/vaka dosyasında verildiyse sorulmaz, o kullanılır. |
 | Her terim aranmadan önce | `is/firsat/aramalar.md`'de var mı bakılır; aranan terim aynı satıra sonucuyla yazılır. |
@@ -47,17 +47,17 @@ Uzun tablo sohbete yazılmaz, dosyaya yazılır. Sohbete yalnız özet + dosya y
 2. **DNA ölçütü** — `viral-dna.md` §3'ten 3–5 mekanizma seç; yüksek paylaşımlı (M14, M11, M7, M8, M6) ve
    yüksek izlenmeli (M3, M2) gruplardan en az birer tane. Kullanıcının kendi keşif notları (`radar` çıktısı) varsa
    onlardaki milyonluk ürünler akraba olarak eklenir.
-3. **Arama terimleri** — mekanizmadan üretilir, ürün adından değil: `${CLAUDE_SKILL_DIR}/referans/aliexpress-okuma.md` §2.
+3. **Arama terimleri** — mekanizmadan üretilir, ürün adından değil: `${CLAUDE_SKILL_DIR}/references/aliexpress-okuma.md` §2.
 4. **Aday listesi** — ağır tarama `scout` ajanına verilir. Her aday: ürün sayfası linki, normal fiyat,
    **ürün sayfasındaki** satış, görsele bakıldı mı, mekanizma + akraba not no, DNA. Hedef varsayılan 20–30 aday.
-5. **Zaten viral mi** — `${CLAUDE_SKILL_DIR}/referans/zaten-viral-kontrolu.md` (TR: Trendyol; ABD: Amazon + TikTok Shop; ayrıca video ve Meta Reklam Kütüphanesi).
+5. **Zaten viral mi** — `${CLAUDE_SKILL_DIR}/references/zaten-viral-kontrolu.md` (TR: Trendyol; ABD: Amazon + TikTok Shop; ayrıca video ve Meta Reklam Kütüphanesi).
 6. **Denetim + sınama** — `firsat_kontrol.py denetle is/firsat/adaylar.md` hatasız dönmeli; sonra `sinama` ile rastgele 3 satır
-   ürün sayfasından açılıp kontrol edilir (`${CLAUDE_SKILL_DIR}/referans/kanit-ve-karar.md` §4).
+   ürün sayfasından açılıp kontrol edilir (`${CLAUDE_SKILL_DIR}/references/kanit-ve-karar.md` §4).
 7. **Kanıt dosyası** — sıra puanı en yüksek ≤5 aday `skeptic` ajanına (son 3 adayda çağrıda en güçlü model); `is/firsat/kanit/NN-urun-adi.md`.
    Kısa listeye giren her aday için aynı gün: `is/firsat/marj.csv` satırı (iniş maliyeti: gümrük/tarife, aracı, ödeme,
    iade/COD reddi, teslim günü) ve `is/firsat/ivme.csv` `t0` satırı. `marj_hesap.py` çıkış 0 olmadan marj yazılmaz;
    7 gün sonra `t7` ölçülür, `ivme_olc.py bant` → ERKEN DALGA / BOŞ / DOYMUŞ. Kanıt dosyasına 10 ölçütlü puan (0–20) tablosu
-   girer: `${CLAUDE_SKILL_DIR}/referans/marj-ivme-puan.md`.
+   girer: `${CLAUDE_SKILL_DIR}/references/marj-ivme-puan.md`.
 8. **Karar** — SAT ya da ELE (`kanit-ve-karar.md` §2). ELE olanlar sebebiyle `is/firsat/elenenler.md`'ye (kullanıcıya gösterilmez). Hedef "N SAT bulana kadar" (varsayılan N=5, kullanıcı değiştirebilir); arama/sayfa sayısı yalnız üst güvenlik sınırıdır.
    SAT olan ürün için `is/NN-urun-adi/DURUM.md` açılır; kullanıcı onaylarsa KARARLAR.md'ye yazılır.
 9. **Ürün paketi** — mağaza kurulacaksa onaylanan SAT ürünü için lider `is/NN-urun-adi/magaza/urun-paketi.json` yazar (mağaza kolunun
@@ -82,7 +82,7 @@ veri ver. Aynı anda en fazla 2 ajan. Ajan çıktısı sınamadan geçmeden kull
 - Ürün satışı yalnız ürün sayfasının başlık satırından okunur; mağaza toplamı ("5,000+") ve arama kartı sayısı ürün satışı değildir.
 - Marj normal fiyattan hesaplanır; yeni-müşteri/erken-kuş fiyatı ayrıca not edilir.
 - Marj **iniş maliyetiyle** (`marj_hesap.py`) hesaplanır; oran bilinmiyorsa satır hesaplanmaz, "doğrulanamadı" yazılır.
-  Betik değişirse önce `python3 "${CLAUDE_SKILL_DIR}/scripts/break_test.py"` (16 test) çıkış 0 vermeli.
+  Betik değişirse önce `python3 tests/plugin/skills/hunter/scripts/break_test.py` (16 test; depoda) çıkış 0 vermeli.
 - Benzer ürün aynı ürün değildir: form + ana parça + mekanizma fotoğrafla eşleşmeden satış/video/yorum aktarılmaz.
 - Mekanizma gerçek alıcı fotoğrafı/videosuyla doğrulanamadıysa SAT verilir ama kartın ilk notu "ilk testte mekanizmayı doğrula" olur; mekanizmanın ÇALIŞMADIĞI kanıtlanırsa ELE.
 - Veto (lisans/marka görünümü, bebek güvenliği iddiası, riskli kargo) olan ürün puanlanmaz. Sağlık/sonuç faydası veto değildir
@@ -94,12 +94,12 @@ veri ver. Aynı anda en fazla 2 ajan. Ajan çıktısı sınamadan geçmeden kull
 ## Referanslar (gerektiğinde oku)
 | Dosya | Ne zaman |
 |---|---|
-| `${CLAUDE_SKILL_DIR}/referans/aliexpress-okuma.md` | Terim üretme, ürün sayfası okuma, satış/fiyat/görsel tuzakları |
-| `${CLAUDE_SKILL_DIR}/referans/zaten-viral-kontrolu.md` | Pazara göre mağaza, video, reklam kontrolü |
-| `${CLAUDE_SKILL_DIR}/referans/kanit-ve-karar.md` | Sıra puanı, kanıt dosyası şablonu, SAT/ELE, sınama |
-| `${CLAUDE_SKILL_DIR}/referans/dosya-sablonlari.md` | `is/firsat/` ve `.ekip/` dosya biçimleri |
-| `${CLAUDE_SKILL_DIR}/referans/marj-ivme-puan.md` | İniş maliyeti (marj.csv), 7 günlük ivme (ivme.csv), 10 ölçütlü puan |
-| `${CLAUDE_SKILL_DIR}/referans/pazar-oranlari.tsv` | Pazar başına gümrük eşiği/KDV — tarihli, kaynaklı; değişince güncelle |
+| `${CLAUDE_SKILL_DIR}/references/aliexpress-okuma.md` | Terim üretme, ürün sayfası okuma, satış/fiyat/görsel tuzakları |
+| `${CLAUDE_SKILL_DIR}/references/zaten-viral-kontrolu.md` | Pazara göre mağaza, video, reklam kontrolü |
+| `${CLAUDE_SKILL_DIR}/references/kanit-ve-karar.md` | Sıra puanı, kanıt dosyası şablonu, SAT/ELE, sınama |
+| `${CLAUDE_SKILL_DIR}/references/dosya-sablonlari.md` | `is/firsat/` ve `.ekip/` dosya biçimleri |
+| `${CLAUDE_SKILL_DIR}/references/marj-ivme-puan.md` | İniş maliyeti (marj.csv), 7 günlük ivme (ivme.csv), 10 ölçütlü puan |
+| `${CLAUDE_SKILL_DIR}/references/pazar-oranlari.tsv` | Pazar başına gümrük eşiği/KDV — tarihli, kaynaklı; değişince güncelle |
 | `${CLAUDE_PLUGIN_ROOT}/core/knowledge/brand-score.md` | Akraba ürün hesabının örnek alınabilir marka olup olmadığı |
 | `${CLAUDE_PLUGIN_ROOT}/core/contracts/interface-contract.md` | `urun-paketi.json` alanları (mağaza koluyla dosya sözleşmesi) |
 

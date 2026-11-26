@@ -10,8 +10,8 @@ description: Spy (Reklam kütüphanesi taraması). Scans the Meta Ad Library for
 **Bitiş durumu:** günün sorguları `is/meta/aramalar.tsv`'de (kontrol sonucu dahil); `reklamlar.tsv` / `sayfalar.tsv` / `magazalar.tsv`
 güncel ve `kayit_denetle.py` temiz; haftalık turda `nis-raporu-<tarih>.md`; en çok 3 kreatif notu; `.ekip/DURUM.md` "Sıradaki adım".
 
-Önce oku: `${CLAUDE_SKILL_DIR}/referans/erisim.md` (tarayıcı ve sınırlar), `${CLAUDE_SKILL_DIR}/referans/kayit-semasi.md` (dosyalar,
-sinyaller, etiketler), `${CLAUDE_SKILL_DIR}/referans/nisler.md` (12 niş × 6 ülke kelime aileleri). Terimler `${CLAUDE_PLUGIN_ROOT}/core/rules/glossary.md`.
+Önce oku: `${CLAUDE_SKILL_DIR}/references/erisim.md` (tarayıcı ve sınırlar), `${CLAUDE_SKILL_DIR}/references/kayit-semasi.md` (dosyalar,
+sinyaller, etiketler), `${CLAUDE_SKILL_DIR}/references/nisler.md` (12 niş × 6 ülke kelime aileleri). Terimler `${CLAUDE_PLUGIN_ROOT}/core/rules/glossary.md`.
 
 Python: macOS/Linux `python3`, Windows `py -3`. Betikler yalnız standart kütüphane. `S="${CLAUDE_SKILL_DIR}/scripts"` kısaltması aşağıda.
 
@@ -89,8 +89,8 @@ puanlamak; en iyi N (öneri 300) sayfa **derin analiz kuyruğu**na girer. Ayrın
 Tur sonunda: `python3 "${CLAUDE_SKILL_DIR}/scripts/excel_hazirla.py"` → `is/meta/reklam-urunler.xlsx`; çıktıda `TAMAM` görmelisin.
 
 ## Kendini sınama
-`python3 "$S/kendini_test.py" [--gercek-ozet <eski-ozet.tsv>]` — 7 kırma testi; her kapı önce bozuk girdiyle ≠0 görülür, sonra geçer.
+`python3 tests/plugin/skills/spy/scripts/kendini_test.py [--gercek-ozet <eski-ozet.tsv>]` (depoda) — 7 kırma testi; her kapı önce bozuk girdiyle ≠0 görülür, sonra geçer.
 Betik değiştiyse bu test çıkış 0 vermeden kullanılmaz.
-Toplayıcı: `python3 "$S/toplayici_test.py"` — 9 test (kuyruk, tavan, bozuk JSON, engel kilidi, tekilleştirme, Shopify tek istek/
+Toplayıcı: `python3 tests/plugin/skills/spy/scripts/toplayici_test.py` — 9 test (kuyruk, tavan, bozuk JSON, engel kilidi, tekilleştirme, Shopify tek istek/
 429, puan kapısı, adaptör, pilot uçtan uca). Adaptörü de sınamak için `REKLAMAVI_ANALIZ_MODUL=<proje>/veri/db.py`. Tarayıcı tarafı (`*.js`) bu testle **sınanmaz**: her yeni Meta arayüzünde
 ilk 5 kart ekranla elle karşılaştırılır (`erisim.md` §3).

@@ -16,7 +16,7 @@ Aynı nişte tutmuş 1 referans video (izlenme kaydı: sayı + tarih) · kendi �
 3. **Ürünü yerleştir:** her satıra kendi ürününün gerçek çekimini koy. Sahne sırası aynı, görüntü senin.
 4. **Tek değişken:** referanstan yalnız BİR şeyi değiştir (ürün, ya da test kuralı, ya da kanca sorusu). İkisini birden değiştirme; tutarsa neden tuttuğu okunabilsin.
 5. **Kanca = senin sorun:** ilk yazı izleyicinin durumundan/sorusundan başlar (R4), tek soru + cevap anı (A); marka ile açılmaz.
-6. Üret: tarif 01 (reklam) ya da tarif 02 (hikâye); HyperFrames şablonları: R1 `ikili_kiyas`, R2 `deneme_sayaci` (`skills/cut/hf-sablonlar/README.md`).
+6. Üret: tarif 01 (reklam) ya da tarif 02 (hikâye); HyperFrames şablonları: R1 `ikili_kiyas`, R2 `deneme_sayaci` (`skills/cut/hf-templates/README.md`).
 7. **Kayıt:** `is/NN/bicim-kaydi.tsv` → kütüphaneye satır ekle (aşağıda).
 
 ## Biçim kütüphanesi (fikir avı disiplini)

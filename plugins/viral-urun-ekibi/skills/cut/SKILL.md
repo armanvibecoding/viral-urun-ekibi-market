@@ -8,10 +8,10 @@ description: "Cut (Video kurgu). Edits clips into the final video: text, sound, 
 Klipten teslim edilebilir MP4'e: 1080×1920, 30 fps, H.264 + AAC, +faststart, 8–15 sn. Kullanıcıyla dil **Türkçe**;
 ekran yazısı ve CTA **pazarın dilinde** (`.ekip/KARARLAR.md`'deki son `| pazar |` satırı; betik kendisi okur).
 Betikler `${CLAUDE_SKILL_DIR}/scripts/` altında; Python komutu: macOS/Linux `python3`, Windows `py -3` (Windows'ta `python3` yazmak Microsoft Store'u açar).
-Gereken: Python 3.8+, Pillow, ffmpeg (PATH ya da `imageio-ffmpeg` paketi). Kurulum: `${CLAUDE_SKILL_DIR}/referans/kurulum.md`.
+Gereken: Python 3.8+, Pillow, ffmpeg (PATH ya da `imageio-ffmpeg` paketi). Kurulum: `${CLAUDE_SKILL_DIR}/references/kurulum.md`.
 **Varsayılan kurgu tarifi:** `${CLAUDE_PLUGIN_ROOT}/core/playbooks/01-product-video-tr-reels.md` (ayarda `"yazi_stil": "kutulu"`; ekransız üründe `"urun_tipi": "ekransiz"`). 25 sn organik hikâye: tarif 02, betikler `scripts/hikaye/` (`uret.py ayar.json`).
 **Her video önce ön-üretim kartı ister** (`studio/scripts/on_uretim_karti.py`; kart yoksa kutulu `hizli_kurgu` ve `hikaye_kur` çalışmaz). Aynı çekimden 10+ kanca: tarif 10 (`scripts/kanca_varyasyon.py`). VO'lu videoda ses kapısı `ses_olc.py --vo` (sıçrama müzik katmanında).
-İlk kullanımda öz-testi koştur (kredi harcamaz): `python3 "${CLAUDE_SKILL_DIR}/scripts/kendini_test.py" --klasor kurgu_testi`
+İlk kullanımda öz-testi koştur (kredi harcamaz; depoda, kurulu eklentide yok): `python3 tests/plugin/skills/cut/scripts/kendini_test.py --klasor kurgu_testi`
 → son satırlar GEÇTİ ve `ara_kare_10sn.png`'de Türkçe harfler doğru olmalı.
 
 ## Hafıza protokolü
@@ -38,13 +38,13 @@ Ekran içeriği karede üretilir, değişim kesimdedir (`studio` "Kare ve klip k
 üretilemeyen hareketli içerik içindir ve elips/perspektif, cam yansıması, kumlanma eşlemesi ister:
 `ekran_bindir.py klip --kareler` ile ilk/son kareyi çıkar, ekran merkezini ve iç genişliğini ölç, sonra
 `ekran_bindir.py klip anim.mp4 cikti.mp4 --x0 --y0 --d0 [--x1 --y1 --d1]`. Ardından çıktıya tekrar `klip_qc.py --pano`:
-her karede bindirme ekranın içinde mi. Yöntem ve ayarlar: `${CLAUDE_SKILL_DIR}/referans/ekran-bindirme.md`.
+her karede bindirme ekranın içinde mi. Yöntem ve ayarlar: `${CLAUDE_SKILL_DIR}/references/ekran-bindirme.md`.
 
 ## Aşama 8 — Kurgu
 0. Mağaza kurulduysa (`is/NN/magaza/magaza-paketi.json`): `is/NN/kurgu/video-ayar.json` (`core/tools/bridge.py magaza-oku --cikti-dizin` çıktısı) yazı
    ailesini, renkleri ve linki verir; ekran yazısı ve altyazı mağazayla aynı aile ve renkle kurulur. Kurgu ön-kontrolüne
    `--magaza-paketi is/NN/magaza/magaza-paketi.json` eklenir: onaylı listede olmayan iddia = HATA `[iddia]`, gevşetilmez.
-1. `is/NN/kurgu/VNN.json` ayar dosyasını yaz (alanlar `kurgu.py` başındaki açıklamada ve `referans/kurgu-kurallari.md`).
+1. `is/NN/kurgu/VNN.json` ayar dosyasını yaz (alanlar `kurgu.py` başındaki açıklamada ve `references/kurgu-kurallari.md`).
 2. Koştur: `python3 "${CLAUDE_SKILL_DIR}/scripts/kurgu.py" is/NN/kurgu/VNN.json --proje .`
    Betik kapıları kendisi uygular (720p altı, sıçrama); geçmezse kurgu yapılmaz.
 3. Çıktı satırını oku: süre KURALLAR.md K1 aralığında (kontrat yoksa ürün gösterimi 8–15 sn, hikâye 20–30 sn), 1080×1920,
@@ -57,13 +57,13 @@ her karede bindirme ekranın içinde mi. Yöntem ve ayarlar: `${CLAUDE_SKILL_DIR
    KURALLAR.md'deki kredisiz her K maddesini tek tek işaretle (✓ / ✗ + kanıt: dosya, saniye); işaretsiz madde varsa
    video eleştiriye GÖNDERİLMEZ.
 **Viral (hızlı) kurgu — varsayılan reklam kurgusu:** `hizli_kurgu.py ayar.json` (alanlar betiğin başında). Kurgu kuralları
-(kanca ilk karede, vuruşa oturan plan, yazı biçimi ve konumu, ses, müzik, drop, döngü): `${CLAUDE_SKILL_DIR}/referans/kurgu-kurallari.md`
-— kurgudan önce oku. Sektöre özgü kurallar ayrı ektedir (ör. `referans/sektor/arac-aksesuar.md`); ürünün sektör eki yoksa
+(kanca ilk karede, vuruşa oturan plan, yazı biçimi ve konumu, ses, müzik, drop, döngü): `${CLAUDE_SKILL_DIR}/references/kurgu-kurallari.md`
+— kurgudan önce oku. Sektöre özgü kurallar ayrı ektedir (ör. `references/sektor/arac-aksesuar.md`); ürünün sektör eki yoksa
 yalnız genel kurallar ve ürün kontratı (`is/NN/kurgu/KURALLAR.md`) geçerlidir.
 - En güçlü an ilk karede; ilk karede ses de olsun. Plan = 2 ya da 4 vuruş, 2 vuruştan kısa plan yok; toplam 12–15 sn.
 - Yazı ürünü örtmez; alt %20 ve sağ %15 boş; emoji videoya girmez (caption'a). Ekranda fiyat: ICE-01.
 - **Ses:** `mixer` ajanı `ses_tasarla.py`dan önce efekt planını çıkarır. Müzik videoda olmalı (SES-02) ve müzik girişi
-  kuralına uyar (SES-01); müzik stem'i `is/NN/ses/stem_VNN/muz.wav` olarak kaydedilir (kapı onu ölçer). Yöntem: `referans/ses-tasarimi.md`.
+  kuralına uyar (SES-01); müzik stem'i `is/NN/ses/stem_VNN/muz.wav` olarak kaydedilir (kapı onu ölçer). Yöntem: `references/ses-tasarimi.md`.
 - **Ön-kontrol (kurgudan sonra, jüriden önce):** `hizli_kurgu.py ayar.json --katı` (okunma UYARI'sı = çıkış 1), sonra
   `kurgu_kontrol.py ayar.json --video VIDEO.mp4` → çıkış 0. Klip içerikleri `klipler/klip_etiket.json`dan okunur (biçim betiğin başında).
 - **Hüküm:** kör jüri (`juri.py pano --mod teslim` → `jury` 3 kopya → `juri.py birlestir`; akış `captain` "Hüküm hattı")
@@ -75,17 +75,17 @@ yalnız genel kurallar ve ürün kontratı (`is/NN/kurgu/KURALLAR.md`) geçerlid
 ## Aşama 8b — Hareketli tasarım katmanı (HyperFrames; her reklam videosunda)
 Kinetik tipografi, geçiş, ilerleme/sayaç, UI kartı, önce/sonra silmesi. ffmpeg temel kurguyu yapar; hareketli katmanı
 HyperFrames üretir. Ön koşul: Node 22+ ve `npx hyperframes doctor --json` → `ok`. Adımlar (registry'de ara, proje kur, temel video
-yazısız, kontrol ve render, saydam bindirme, sonra aynı ön-kontrol kapısı): `${CLAUDE_SKILL_DIR}/referans/hareketli-tasarim.md`.
+yazısız, kontrol ve render, saydam bindirme, sonra aynı ön-kontrol kapısı): `${CLAUDE_SKILL_DIR}/references/hareketli-tasarim.md`.
 Yazı metni ve zamanı tek kaynaktan gelir (`is/NN/kurgu/VNN.json`); yeni metin uydurulmaz. Katman kurulamıyorsa yazı
 `hizli_kurgu.py` ile kalır ve raporda yazılır. ChatGPT'de bu aşama yok.
 
 **Kanca + tipografi + geçiş + SFX paketi (0.6.0):** altı yazı şablonu (IG kutu, kalın kontur, karaoke, tepki, yorum-anahtar CTA rozeti, rakam sayacı),
-kanca ↔ CTA dönüşümü, whip/punch geçişleri, bölünmüş ekran/donmuş kare/yakın çekim ve olay→SFX eşleme: `${CLAUDE_SKILL_DIR}/hf-sablonlar/README.md`
-(kanca türü K1–K15 → şablon tablosu). Kurallar ve ölçüler: `${CLAUDE_SKILL_DIR}/referans/tipografi-ve-kanca-gorseli.md`. Hat: `scripts/hikaye/uret.py` (6–10 sn döngü ve 25 sn hikâye).
+kanca ↔ CTA dönüşümü, whip/punch geçişleri, bölünmüş ekran/donmuş kare/yakın çekim ve olay→SFX eşleme: `${CLAUDE_SKILL_DIR}/hf-templates/README.md`
+(kanca türü K1–K15 → şablon tablosu). Kurallar ve ölçüler: `${CLAUDE_SKILL_DIR}/references/tipografi-ve-kanca-gorseli.md`. Hat: `scripts/hikaye/uret.py` (6–10 sn döngü ve 25 sn hikâye).
 
 ## Aşama 9 — Teslim
 `is/NN/teslim/` altına: MP4 + kontrol karesi + caption metni (+ istenirse kareler, klipler, senaryo tablosu .zip).
-Caption, hashtag, AI etiketi, DM otomasyonu, 48. saat ölçüm eşikleri: `${CLAUDE_SKILL_DIR}/referans/teslim.md`.
+Caption, hashtag, AI etiketi, DM otomasyonu, 48. saat ölçüm eşikleri: `${CLAUDE_SKILL_DIR}/references/teslim.md`.
 Mağaza kurulduysa teslimde `video-paketi.json` yazılır: `python3 "${CLAUDE_PLUGIN_ROOT}/core/tools/bridge.py" video-yaz is/NN/teslim
 --cikti is/NN/magaza/video-paketi.json [--pdp VNN] [--hero VNN] --dil <tr|en|yok>` (işaretlenmeyen = `reklam`; yalnız `pdp-galeri`
 ve `hero` mağazaya yüklenir; hangi video nereye: `teslim.md`). Çıkış 0 olmadan mağaza koluna devredilmez.

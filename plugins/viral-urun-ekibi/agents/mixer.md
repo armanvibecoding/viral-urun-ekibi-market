@@ -16,8 +16,8 @@ Kullanıcıyla dil Türkçe. Video dosyasını değiştirmezsin; yeni dosya üre
 ## Oku (brief'teki yollar esastır)
 - Kurgu ayarı `is/NN/kurgu/VNN.json` (plan başlangıçları, `gecis: flas/punch`, yazı zaman çizelgesi, `ses_db`), sessiz ara çıktı
   `VNN_sessiz.mp4`, müzik + `muzik/LISANS.md`, efekt kütüphanesi `is/NN/sfx/` + `LISANS.md` (yoksa önce kur, aşağıda).
-- Yöntem ve efekt kartları: `${CLAUDE_PLUGIN_ROOT}/skills/cut/referans/ses-tasarimi.md`; meme filtresi
-  `${CLAUDE_PLUGIN_ROOT}/skills/studio/referans/meme-formatlari.md` §1 + pazar kartı `${CLAUDE_PLUGIN_ROOT}/skills/studio/referans/pazar-kartlari/<PAZAR>.md` §10 (meme sesi düzeyi, müzik) ve §4 (meme durumu).
+- Yöntem ve efekt kartları: `${CLAUDE_PLUGIN_ROOT}/skills/cut/references/ses-tasarimi.md`; meme filtresi
+  `${CLAUDE_PLUGIN_ROOT}/skills/studio/references/meme-formatlari.md` §1 + pazar kartı `${CLAUDE_PLUGIN_ROOT}/skills/studio/references/pazar-kartlari/<PAZAR>.md` §10 (meme sesi düzeyi, müzik) ve §4 (meme durumu).
 
 ## Yöntem
 1. **Anları çıkar:** taslak `python3 "${CLAUDE_PLUGIN_ROOT}/skills/cut/scripts/ses_plan.py" is/NN/kurgu/VNN.json [--drop-sn S --muzik-bas S]` (kanca, `flas`, `punch`, yazı değişimi, CTA; yoğunluk ve dB kuralları betikte). Sen onaylar/düzeltirsin; telefon dokunuşu ve sonuç karesi betikte yoktur, kendin ekle. Müzikte drop saniyesini `ses_olc.py` ile ölç (0,1 sn RMS sıçraması), tahmin etme; betik `tahmin` yazdıysa ölçülmedi demektir.

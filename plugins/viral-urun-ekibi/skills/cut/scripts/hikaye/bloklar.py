@@ -10,8 +10,8 @@ from kit import hazirla, vid, yaz, tema_css  # noqa: E402,F401
 P, T = [], []
 t = T.append
 STIL = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "stil.css"), encoding="utf-8").read()
-# kanca + tipografi + geçiş paketi (skills/cut/hf-sablonlar): altı yazı şablonu, donusum, klip geçişleri
-HF_SABLON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hf-sablonlar")
+# kanca + tipografi + geçiş paketi (skills/cut/hf-templates): altı yazı şablonu, donusum, klip geçişleri
+HF_SABLON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hf-templates")
 sys.path.insert(0, HF_SABLON)
 import tipografi as TP  # noqa: E402
 TP.baglan(P, T)

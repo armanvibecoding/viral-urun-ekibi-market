@@ -1,6 +1,6 @@
 # Kanca · sahne · pazar özeti (kompakt, kanıt numaralı; betiksiz)
 
-Kaynak: milyon izlenen ürün videolarının saha incelemesi (kayıt numaraları köşeli parantezde, ör. [037]; S24 = 2026-11-24 Keşfet turu, [S24-G1x04]). Etiket: KURAL ≥3 kanıt · ADAY 2 · GÖZLEM 1. Tam metin: `skills/studio/referans/kanca-kutuphanesi.md`, `sahne-sablonlari.md`, `pazar-katmani.md`. **Kartta yalnız bu özetteki numaraları göster; olmayan numara uydurma.**
+Kaynak: milyon izlenen ürün videolarının saha incelemesi (kayıt numaraları köşeli parantezde, ör. [037]; S24 = 2026-11-24 Keşfet turu, [S24-G1x04]). Etiket: KURAL ≥3 kanıt · ADAY 2 · GÖZLEM 1. Tam metin: `skills/studio/references/kanca-kutuphanesi.md`, `sahne-sablonlari.md`, `pazar-katmani.md`. **Kartta yalnız bu özetteki numaraları göster; olmayan numara uydurma.**
 
 ## Önce oku (N2)
 Kanca tek başına milyon getirmiyor; 9 hesapta aynı ürünün yasak/zorunluluk kancalı sürümü 565–35,8B'de kaldı. Kanca = paylaşım çarpanı; durduran şey **görüntü** (tepki, dönüşüm, gag, tatmin anı).

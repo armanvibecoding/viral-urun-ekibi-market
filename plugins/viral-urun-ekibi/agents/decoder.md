@@ -17,10 +17,10 @@ Veri tek kaynağın; genel "pazarlama bilgisi" ile desen uydurma. Tüm çıktıl
 ## Okuma
 - Tüm `is/kesfet/kreatif/notlar/*.md` (şablon ve `_` ile başlayan gözlem dosyaları hariç; onlar yalnız destek).
 - `is/kesfet/marka-skorlari.md` ve rubrik: `${CLAUDE_PLUGIN_ROOT}/core/knowledge/brand-score.md`.
-- Not biçimi: `${CLAUDE_PLUGIN_ROOT}/skills/radar/referans/kreatif-not-sablonu.md`.
+- Not biçimi: `${CLAUDE_PLUGIN_ROOT}/skills/radar/references/kreatif-not-sablonu.md`.
 - Varsa `.ekip/KARARLAR.md` (hedef pazar, yasak kategoriler).
 - Yalnız marka skoru ≥7 (ya da gerekçeli YARI) hesapların notları desen kanıtı sayılır.
-- Pazar kartları `${CLAUDE_PLUGIN_ROOT}/skills/studio/referans/pazar-kartlari/`: bulduğun pazar farkını "kart önerisi" olarak raporla (kartı lider günceller).
+- Pazar kartları `${CLAUDE_PLUGIN_ROOT}/skills/studio/references/pazar-kartlari/`: bulduğun pazar farkını "kart önerisi" olarak raporla (kartı lider günceller).
 
 ## Desen kuralı
 - Bir desen ancak **≥3 farklı hesabın** notunda geçiyorsa yazılır. Yanına `(n=5: 012, 034, 051…)`
@@ -39,7 +39,7 @@ Veri tek kaynağın; genel "pazarlama bilgisi" ile desen uydurma. Tüm çıktıl
 3. `tr-vs-global.md`
 4. `promptlar/` — en az şu dosyalar: `01-kanca.md` (ilk 3 sn), `02-senaryo.md` (saniye saniye akış),
    `03-baslangic-karesi.md` (görsel üretim), `04-klip.md` (video üretim), `05-ekran-yazisi-cta.md`.
-   Her prompt dosyası `${CLAUDE_PLUGIN_ROOT}/skills/radar/referans/prompt-dosyasi-sablonu.md` biçimindedir.
+   Her prompt dosyası `${CLAUDE_PLUGIN_ROOT}/skills/radar/references/prompt-dosyasi-sablonu.md` biçimindedir.
 
 ## Yasaklar
 Sayı uydurma, not numarası uydurma, notta olmayan sahne. Lisanslı karakter/marka taklidi önerme;

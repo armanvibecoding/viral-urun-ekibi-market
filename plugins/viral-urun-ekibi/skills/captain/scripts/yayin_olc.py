@@ -6,8 +6,8 @@ lessons.md'ye YAZMAZ: eklenecek 3-5 satırlık öneriyi ekrana basar; lider/kuru
 
 Girdi:
   olcum.csv  sütunlar: video,platform,saat,izlenme,ort_izlenme_sn,tutma_yuzde,begeni,yorum,cta_yorum,paylasim,kaydetme
-             (şablon: ../sablon/olcum.csv; yalnız saat=48 satırları kullanılır, saat boşsa 48 sayılır)
-  --plan PLAN.md  (şablon: ../sablon/yayin-PLAN.md) -> kanca ailesi, giriş türü, CTA kelimesi; eksik ölçüm sayımı
+             (şablon: ../templates/olcum.csv; yalnız saat=48 satırları kullanılır, saat boşsa 48 sayılır)
+  --plan PLAN.md  (şablon: ../templates/yayin-PLAN.md) -> kanca ailesi, giriş türü, CTA kelimesi; eksik ölçüm sayımı
 
 Eşikler (kaynak: ai-video-kiti/olcum-ve-test-plani.md §3, 48. saat; milyon görmüş videoların dağılımından):
   izlenme < 2000                        -> BEKLE (veri yok; 7. günde yeniden bak, öldürülmez)

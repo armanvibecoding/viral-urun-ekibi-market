@@ -7,7 +7,7 @@ Girdi sütunları (CSV, virgül ya da sekme):
   urun, satis_fiyati, alis_fiyati, alis_kdv_dahil(E/H), fatura_kurumsal(E/H), kdv_yuzde, tedarik_kargo, musteri_kargo,
   odeme_yuzde, odeme_sabit, kapida_odeme_orani_yuzde, kapida_ek_ucret, iade_orani_yuzde, iade_birim_maliyet,
   reklam_payi_yuzde, kaynak_notu
-Boş hücre → referans/tr-oranlari.tsv varsayılanı; o da boşsa yerleşik TEMKİNLİ varsayılan (aşağıdaki TEMKINLI, "varsayim" etiketiyle
+Boş hücre → references/tr-oranlari.tsv varsayılanı; o da boşsa yerleşik TEMKİNLİ varsayılan (aşağıdaki TEMKINLI, "varsayim" etiketiyle
 oran_kaynaklari sütununa yazılır): hesap oran yüzünden durmaz (kurucu kararı 2026-11-25). reklam_payi_yuzde boşsa net_kar hesaplanmaz.
 
   net_gelir = satis / (1 + kdv) · alis_net = alis / (1 + kdv) (alis_kdv_dahil=E ve fatura_kurumsal=E; değilse alis aynen)
@@ -28,8 +28,8 @@ BURADA = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(BURADA, "..", "..", "..", "..", "core", "tools"))
 import business_profile as profil_mod  # noqa: E402  (danışanın işletme profili: .ekip/isletme-profili.tsv)
 
-ORAN_YOLU = os.path.join(BURADA, "..", "referans", "tr-oranlari.tsv")
-ESIK_YOLU = os.path.join(BURADA, "..", "referans", "esikler.tsv")
+ORAN_YOLU = os.path.join(BURADA, "..", "references", "tr-oranlari.tsv")
+ESIK_YOLU = os.path.join(BURADA, "..", "references", "esikler.tsv")
 SUTUNLAR = ["urun", "satis_fiyati", "alis_fiyati", "alis_kdv_dahil", "fatura_kurumsal", "kdv_yuzde", "tedarik_kargo",
             "musteri_kargo", "odeme_yuzde", "odeme_sabit", "kapida_odeme_orani_yuzde", "kapida_ek_ucret",
             "iade_orani_yuzde", "iade_birim_maliyet", "reklam_payi_yuzde", "kaynak_notu"]

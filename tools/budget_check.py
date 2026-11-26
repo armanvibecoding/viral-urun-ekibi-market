@@ -27,9 +27,9 @@ SATIR, BAYT, AJAN_BAYT = 120, 12000, 7000
 DISARIDA = ("hyperframes", "hyperframes-cli", "hyperframes-registry", "media-use", "builder")
 # kimlik → (parmak izi, izinli yol parçaları)
 TEK_KAYNAK = {
-    "SES-01": (re.compile(r"[−-] ?30 dB"), ("core/rules/guardrails.md", "/scripts/", "core/knowledge/", "referans/ses-tasarimi.md", "ekler/")),
+    "SES-01": (re.compile(r"[−-] ?30 dB"), ("core/rules/guardrails.md", "/scripts/", "core/knowledge/", "references/ses-tasarimi.md", "ekler/")),
     "ICE-01": (re.compile(r"organik[^.|\n]{0,40}fiyat (yok|yazıl)|organikte fiyat", re.I),
-               ("core/rules/guardrails.md", "/scripts/", "core/knowledge/", "core/tools/bridge.py", "ekler/", "referans/agir-kusurlar.md")),
+               ("core/rules/guardrails.md", "/scripts/", "core/knowledge/", "core/tools/bridge.py", "ekler/", "references/agir-kusurlar.md")),
 }
 KIMLIK = re.compile(r"\b(?:IDD|PLT|SES|ICE|URE)-\d{2}\b")
 ANLATI = re.compile(r"20\d\d-\d\d-\d\d[^|\n]{0,25}kurucu|kurucu[^|\n]{0,25}20\d\d-\d\d-\d\d")
@@ -92,10 +92,10 @@ def denetle(kok):
             hata.append("core/rules/team.md: `%s` satırı yok" % ad)
         elif "| %s |" % m.group(1) not in satir[0] and "| %s (" % m.group(1) not in satir[0]:
             hata.append("core/rules/team.md: `%s` modeli ajan dosyasıyla aynı değil (dosya: %s)" % (ad, m.group(1)))
-    anlati = sum(len(ANLATI.findall(oku(y))) for y in metinler if "/referans/" in y.replace(os.sep, "/"))
+    anlati = sum(len(ANLATI.findall(oku(y))) for y in metinler if "/references/" in y.replace(os.sep, "/"))
     if anlati:
         uyari.append("referans dosyalarında %d tarihli anlatı cümlesi (sonraki budamada lessons.md'ye taşınır)" % anlati)
-    buyuk = [(goreli(y), os.path.getsize(y)) for y in metinler if "/referans/" in y.replace(os.sep, "/") and os.path.getsize(y) >= 10240]
+    buyuk = [(goreli(y), os.path.getsize(y)) for y in metinler if "/references/" in y.replace(os.sep, "/") and os.path.getsize(y) >= 10240]
     if buyuk:
         uyari.append("≥ 10 KB referans: " + ", ".join("%s (%d)" % b for b in sorted(buyuk, key=lambda x: -x[1])[:8]))
     return hata, uyari, len(beceriler), len(ajanlar)

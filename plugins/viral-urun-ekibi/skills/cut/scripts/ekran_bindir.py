@@ -2,7 +2,7 @@
 """İSTİSNA aracı: karede üretilemeyen hareketli ekran içeriğini kurguda bindirir.
 
 Varsayılan kural: ekran içeriği başlangıç karesinde üretilir, klipte SCREEN LOCK ile sabit kalır, değişim kesimde
-(referans/ekran-bindirme.md). Bu betik animasyonu (video ya da görsel) daire/elips/dikdörtgen maskeyle ekranın içine
+(references/ekran-bindirme.md). Bu betik animasyonu (video ya da görsel) daire/elips/dikdörtgen maskeyle ekranın içine
 koyar; cam yansıması eklemez (ayrı katman gerekir).
 Kamera yalnız sabit / yavaş doğrusal hareket olmalı: konum ve boyut ilk kare -> son kare arasında doğrusal
 enterpolasyonla izlenir. Koordinatlar KLİBİN kendi pikselinde (ilk/son kareyi PNG çıkarıp ölç).

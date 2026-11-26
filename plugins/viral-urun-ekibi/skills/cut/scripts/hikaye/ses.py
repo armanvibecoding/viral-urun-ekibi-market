@@ -79,8 +79,8 @@ def main():
     r([FF, "-v", "error", "-y", "-i", os.path.join(D, video), "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-vf", "tpad=stop_mode=clone:stop_duration=2",
        "-t", sure + 2, "-c:v", "libx264", "-crf", "16", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", pad])
     drop, muzik_bas = float(s["drop"]), float(s["muzik_bas"])
-    if s.get("sfx_otomatik"):   # HyperFrames olaylarından (kesme/yazı/CTA/kanıt) SFX eşlemesi: cut/hf-sablonlar/sfx_esle.py
-        sys.path.insert(0, os.path.join(CUT, "..", "hf-sablonlar"))
+    if s.get("sfx_otomatik"):   # HyperFrames olaylarından (kesme/yazı/CTA/kanıt) SFX eşlemesi: cut/hf-templates/sfx_esle.py
+        sys.path.insert(0, os.path.join(CUT, "..", "hf-templates"))
         import sfx_esle
         sfx_esle.klasor_hazirla(sfx_klasor)
         ol = json.load(open(os.path.join(D, "hf", "olaylar.json"), encoding="utf-8"))

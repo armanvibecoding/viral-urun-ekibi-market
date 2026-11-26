@@ -11,7 +11,7 @@ Betik yolları `${CLAUDE_PLUGIN_ROOT}/…`; her tarif aynı iskelet: Amaç → G
 | [03 müşteri senaryosu A+B](03-customer-script-faithful-and-review.md) | müşteri/ortak kendi senaryosunu verdi | tarif 02 iki kez (A sonra B) | tarif 02 kapıları, "Değişenler" listesi | `_A-sadik.mp4` + `_B-yorum.mp4` |
 | [04 seslendirme ElevenLabs](04-voiceover-elevenlabs.md) | sahnelere VO gerekli | Chrome + `hikaye/alici.py` + `ses.py` (`ses.vo`) | `ses_olc --kapi` 0, kredi tablosu | `ses/voNN.mp3` + karışmış video |
 | [05 Flow klibi](05-flow-clip.md) | gerçek kareden kısa klip | Flow (Chrome) + `klip_qc.py` | `klip_qc` 0, defter toplamı ≤ tavan | `flow/klipler/*.mp4` + `DEFTER.md` |
-| [06 Trendyol + AliExpress avı](06-trendyol-and-aliexpress-hunt.md) | TR'de satılacak ürün bulma | `hunter/trendyol/scripts/*` + oran turu | `trendyol_kontrol` · `kirma_testi` 0 | 5 niş × 5 ürün + tek öneri |
+| [06 Trendyol + AliExpress avı](06-trendyol-and-aliexpress-hunt.md) | TR'de satılacak ürün bulma | `hunter/trendyol/scripts/*` + oran turu | `trendyol_kontrol` · `break_test` 0 | 5 niş × 5 ürün + tek öneri |
 | [07 Excel teslim](07-excel-handoff.md) | ürün listesini dosya olarak ver | `core/tools/excel_writer.py … --kopya <dosya.xlsx>` | `excel_yaz` · `excel_writer_test` 0 | `.xlsx` (3 sayfa) |
 | [08 geri bildirim döngüsü](08-feedback-loop.md) | kullanıcı/ortak geri bildirimi geldi | kontrata/derslere yaz → eklenti kuralı | `geri_bildirim_kontrol` 0 | kalıcı kural, ikinci kez gelmeyen madde |
 | [09 limit ve devam](09-limit-and-resume.md) | limit/bağlam/ağ kesintisi | `DURUM.md` + `schedule`/`CronCreate` | devam sonrası `ls` + kapı çıktısı | güncel DURUM.md + devam zamanlayıcısı |

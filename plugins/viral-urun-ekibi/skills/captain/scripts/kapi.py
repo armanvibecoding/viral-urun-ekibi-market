@@ -160,7 +160,7 @@ def k_kredi_onayi(proje):
     return KALDI, "KARARLAR.md'de tarihli ve tutarlı `| kredi |` / `| bütçe |` satırı yok"
 
 
-KONTRAT_ZORUNLU = ("K1", "K2", "K9", "K10")   # iskelet · kanca · ses · malzeme (cut/referans/KURALLAR-sablon.md)
+KONTRAT_ZORUNLU = ("K1", "K2", "K9", "K10")   # iskelet · kanca · ses · malzeme (cut/references/KURALLAR-sablon.md)
 YER_TUTUCU = re.compile(r"<[^<>|]{0,60}>|TODO")
 
 

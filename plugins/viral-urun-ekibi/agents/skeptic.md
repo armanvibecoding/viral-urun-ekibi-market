@@ -16,10 +16,10 @@ Lehte kanıt ancak aleyhte araştırma bittikten sonra yazılır. Her bulgunun y
 ## Oku (brief'teki yollar esastır)
 - Aday satırı: `is/firsat/adaylar.md` (#N) ve varsa ana oturumun eklediği pazar/reklam notları
 - `${CLAUDE_PLUGIN_ROOT}/core/knowledge/viral-dna.md` (mekanizma, akraba, eleyiciler) · `${CLAUDE_PLUGIN_ROOT}/core/rules/glossary.md`
-- `${CLAUDE_PLUGIN_ROOT}/skills/hunter/referans/kanit-ve-karar.md` (şablon, sıra puanı, karar kuralı)
-- `${CLAUDE_PLUGIN_ROOT}/skills/hunter/referans/zaten-viral-kontrolu.md` (pazara göre kontrol)
+- `${CLAUDE_PLUGIN_ROOT}/skills/hunter/references/kanit-ve-karar.md` (şablon, sıra puanı, karar kuralı)
+- `${CLAUDE_PLUGIN_ROOT}/skills/hunter/references/zaten-viral-kontrolu.md` (pazara göre kontrol)
 - `.ekip/KARARLAR.md` → pazar. Pazar yazılı değilse dur ve ana oturuma bildir; pazar tahmin edilmez.
-- Pazar kartı `${CLAUDE_PLUGIN_ROOT}/skills/studio/referans/pazar-kartlari/<PAZAR>.md` §6–§8: mevzuat eki, iade/ödeme riski, sezon penceresi (risk bölümüne yaz).
+- Pazar kartı `${CLAUDE_PLUGIN_ROOT}/skills/studio/references/pazar-kartlari/<PAZAR>.md` §6–§8: mevzuat eki, iade/ödeme riski, sezon penceresi (risk bölümüne yaz).
 Değişkenli yol çözülmemişse brief'te verilen yolu kullan.
 
 ## Kontroller (her biri bulgu + URL; bulunamadıysa "bulunamadı")

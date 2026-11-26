@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """30 senaryonun kod kontrolü + tablo üretimi. Elle "kontrol ettim" yerine ölçüm.
 
-Girdi: is/NN-urun/senaryolar.json (biçim: referans/senaryo-formati.md).
+Girdi: is/NN-urun/senaryolar.json (biçim: references/senaryo-formati.md).
 Çıktı: senaryolar.md (tablo) + senaryolar.csv (Excel açar) aynı klasöre; ekrana sayılarla rapor.
 Çıkış kodu 0 = geçti · 1 = en az bir ❌ (düzelt, tekrar koş).
 

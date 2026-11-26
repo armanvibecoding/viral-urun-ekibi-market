@@ -29,8 +29,8 @@ Araç ön koşulları (ffmpeg, Python paketleri, Chrome eklentisi) için [docs/i
 
 - Yeni beceri: `plugins/viral-urun-ekibi/skills/<beceri-adi>/SKILL.md` (frontmatter'da `name` ve `description` zorunlu).
   - `description` becerinin **ne zaman** çağrılacağını söyler; tetikleyici cümleleri buraya yaz.
-  - `SKILL.md` kısa kalır (≤ 120 satır). Ayrıntı `referans/*.md` dosyalarına, çalıştırılabilir yardımcılar `scripts/`'e.
-- Yol yazımı: beceri içinden `${CLAUDE_SKILL_DIR}/referans/x.md`, eklenti kökünden `${CLAUDE_PLUGIN_ROOT}/core/x.md`.
+  - `SKILL.md` kısa kalır (≤ 120 satır). Ayrıntı `references/*.md` dosyalarına, çalıştırılabilir yardımcılar `scripts/`'e.
+- Yol yazımı: beceri içinden `${CLAUDE_SKILL_DIR}/references/x.md`, eklenti kökünden `${CLAUDE_PLUGIN_ROOT}/core/x.md`.
   **Mutlak yol (ev klasörünü ya da sürücü harfini içeren yol) yazma.** Bu değişkenler yalnız markdown gövdesinde açılır; Bash ortamında yoktur.
 - Yeni ajan: `plugins/viral-urun-ekibi/agents/<ajan>.md` (frontmatter: `name`, `description`, `tools`).
   Kimlik tek kelimelik küçük harfli İngilizce kod adıdır (`[a-z]+`); beceri ve ajan adları tek havuzda benzersizdir. Açıklama `Kod adı (Türkçe rol). Tek satır İngilizce görev.` ile başlar; üye `core/rules/name-map.tsv` ve `core/rules/team.md` tablosuna eklenir (`python3 tools/ad_check.py` çıkış 0). Mağaza kolu
@@ -60,7 +60,7 @@ anlaşması bilgilerini ekleme — bu depo herkese açıktır.
    claude plugin validate .
    ```
    İkisi de `Validation passed` demeli.
-2. **Python betikleri** değiştiyse en az bir kez çalıştır; `cut` için `python3 plugins/viral-urun-ekibi/skills/cut/scripts/kendini_test.py`.
+2. **Python betikleri** değiştiyse en az bir kez çalıştır; `cut` için `python3 tests/plugin/skills/cut/scripts/kendini_test.py`.
 3. **Arayüz sözleşmesi** (Mağaza Kurucu ile dosya alışverişi): `python3 tests/repo/contracts_test.py` çıkış 0 vermeli.
    `plugins/viral-urun-ekibi/core/contracts/` elle düzenlenmez (kaynağı Mağaza Kurucu deposu; `docs/SARTNAME.md` §8).
 4. **Anonimlik ve güvenlik kontrolü** (aşağıda).

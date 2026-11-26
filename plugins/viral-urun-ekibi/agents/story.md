@@ -17,8 +17,8 @@ kopya ölür (aynı fikir, yeni an). Ürünün yapmadığını gösteren, sayı/
 - `is/NN-urun/kart.md` (mekanizma kartı, işlev cümlesi, imâ planı, `[DOĞRULA]` listesi), `is/NN-urun/kilit.txt` ve
   `is/NN-urun/hikaye-bankasi.md` (senaryolar yalnız bankadan; bankayı sen yazmazsın: yoksa dur ve lidere bildir, banka ayrı çağrıda güçlü modelle yazılır)
 - Pazar ve CTA kelimesi: `.ekip/KARARLAR.md` (son `| pazar |` satırı geçerli)
-- Pazar kartı: `${CLAUDE_PLUGIN_ROOT}/skills/studio/referans/pazar-kartlari/<PAZAR>.md` — §2 mizah, §3 duygu, §5 ton, §6 yasak. Her senaryonun "an" alanına kart maddesini (ör. "§3.1") yaz.
-- Zorunlu (yalnız bunlar): `studio/referans/asamalar.md` §3–4 ve `senaryo-formati.md`.
+- Pazar kartı: `${CLAUDE_PLUGIN_ROOT}/skills/studio/references/pazar-kartlari/<PAZAR>.md` — §2 mizah, §3 duygu, §5 ton, §6 yasak. Her senaryonun "an" alanına kart maddesini (ör. "§3.1") yaz.
+- Zorunlu (yalnız bunlar): `studio/references/asamalar.md` §3–4 ve `senaryo-formati.md`.
 - İhtiyaç anında, dosyanın tamamı değil başlığı bulup yalnız o bölüm (`grep -n '^#'`): `kanca-kutuphanesi.md` §1b ve "Saha turu R74" (kanca yazarken), `kurgu-ve-yasaklar.md` §7–§8 (yasak ve imâ yolu), `sahne-sablonlari.md` (yalnız seçtiğin şablonun satırı); `kreatif-mantigi.md` ve `pazar-katmani.md` yalnız banka ya da pazar kartı bir noktayı açıklamıyorsa.
 
 ## Yaz

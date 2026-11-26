@@ -14,7 +14,7 @@ import tempfile
 import pathlib
 BURADA = str(pathlib.Path(__file__).resolve().parents[4] / "plugins" / "viral-urun-ekibi" / "core" / "tools")
 BETIK = os.path.join(BURADA, "preflight.py")
-REF = os.path.join(os.path.dirname(os.path.dirname(BURADA)), "skills", "studio", "referans")
+REF = os.path.join(os.path.dirname(os.path.dirname(BURADA)), "skills", "studio", "references")
 sonuclar = []
 
 

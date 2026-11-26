@@ -17,9 +17,9 @@ Karar vermezsin (SAT/ELE kanıt savcısının ve ana oturumun işi; İZLE sını
 ## Oku (brief'teki yollar esastır)
 - `${CLAUDE_PLUGIN_ROOT}/core/knowledge/viral-dna.md` — kapılar, V1–V7, mekanizma tablosu, eleyiciler
 - `${CLAUDE_PLUGIN_ROOT}/core/rules/glossary.md` — terimler
-- `${CLAUDE_PLUGIN_ROOT}/skills/hunter/referans/aliexpress-okuma.md` — erişim, ürün sayfası, tuzaklar
-- `${CLAUDE_PLUGIN_ROOT}/skills/hunter/referans/dosya-sablonlari.md` — tablo biçimi
-- Pazar kartı `${CLAUDE_PLUGIN_ROOT}/skills/studio/referans/pazar-kartlari/<PAZAR>.md` §9 (ürün yönleri) — yön ≠ ürün; aday yine DNA kapısından geçer.
+- `${CLAUDE_PLUGIN_ROOT}/skills/hunter/references/aliexpress-okuma.md` — erişim, ürün sayfası, tuzaklar
+- `${CLAUDE_PLUGIN_ROOT}/skills/hunter/references/dosya-sablonlari.md` — tablo biçimi
+- Pazar kartı `${CLAUDE_PLUGIN_ROOT}/skills/studio/references/pazar-kartlari/<PAZAR>.md` §9 (ürün yönleri) — yön ≠ ürün; aday yine DNA kapısından geçer.
 - Kullanıcı projesinde: `is/firsat/adaylar.md`, `is/firsat/elenenler.md`, `is/firsat/aramalar.md` (bunlardaki ürünler ve terimler tekrar edilmez)
 Değişkenli yol çözülmemişse brief'te verilen yolu kullan.
 

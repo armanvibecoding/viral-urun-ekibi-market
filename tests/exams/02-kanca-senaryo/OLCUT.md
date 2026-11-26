@@ -2,7 +2,7 @@
 
 Ölçüt dosyası: bu özelliğin sürümler arası **değişmeyen** sınavı. Vakalar (`vakalar/*/vaka.json`) sabittir; kapı eşiği bu dosyada değil çağrılan betiklerdedir ve **gevşetilmez** (eşik değişimi ancak ilgili betiğin kalibrasyonuyla, ayrı iş olarak). Koşucu: `python3 tools/exam_runner.py 02-kanca-senaryo <çıktı-klasörü>` (depo kökünden).
 
-Tarif/sahip: `core/playbooks/10-hook-variation-test.md`, studio Aşama 3 (story ajanı), `skills/studio/referans/senaryo-formati.md`
+Tarif/sahip: `core/playbooks/10-hook-variation-test.md`, studio Aşama 3 (story ajanı), `skills/studio/references/senaryo-formati.md`
 
 ## Vakalar (sabit, jenerik ürünler)
 

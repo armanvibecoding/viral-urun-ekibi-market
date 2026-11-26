@@ -14,13 +14,13 @@ Python komutu: macOS/Linux `python3`, Windows `py -3` (Windows'ta `python3` yazm
 ## Hafıza protokolü (her aşamada)
 - Her ürün `is/NN-urun-adi/` altında. Aşama kaydı `is/NN-urun-adi/DURUM.md`: aşama no (0–9), her videonun
   hangi aşamada olduğu (tablo), onaylı kredi tavanı ve harcanan kredi. Şablon:
-  `${CLAUDE_PLUGIN_ROOT}/skills/captain/referans/hafiza-sablonlari.md`.
+  `${CLAUDE_PLUGIN_ROOT}/skills/captain/references/hafiza-sablonlari.md`.
 - Her aşama bitince ürün `DURUM.md`'sini ve `.ekip/DURUM.md`'deki "Sıradaki adım"ı güncelle. Kullanıcı karar
   verdiği an (pazar, seçilen senaryo, kredi tavanı, CTA kelimesi) `.ekip/KARARLAR.md`'ye satır ekle.
 - Oturum başında ya da "devam" denince önce ürün `DURUM.md`'sini oku, kaldığın aşamadan sürdür; biten aşamayı yeniden yapma.
 - Uzun çıktı (kart, senaryo tablosu, prompt) dosyaya; sohbete 5–10 satır özet + dosya yolu.
 
-## Aşamalar (ayrıntı: `${CLAUDE_SKILL_DIR}/referans/asamalar.md`)
+## Aşamalar (ayrıntı: `${CLAUDE_SKILL_DIR}/references/asamalar.md`)
 | No | Aşama | Bitiş durumu (dosya) |
 |---|---|---|
 | 0 | Girdi + kapılar | ürün fotoğrafı `referans/` içinde; pazar, kredi tavanı, müzik izni, Flow hakları, Chrome indirme, logo/IP KARARLAR'da |
@@ -46,14 +46,14 @@ mağazanın ürün kilidinden yazılır, ikinci bir kilit tanımı yapılmaz); s
 
 **Viral referans (Aşama 1 sonu, atlanamaz; alt ajan izlenme okuyamaz, bu iş liderde):** TikTok'ta ≥ 5 sorgu, en az 10 video
 izlenir, Meta Reklam Kütüphanesi satırı eklenir → `is/NN/viral-referans.md`. Referans izlenmeden senaryo ve kare üretilmez; bu
-videoların kareleri kör jürinin referansıdır. **Seçim kuralı:** referansı o ürünü kurgulayan seçmez; aday listesini `decoder` (notlardan) ya da `muse` (araştırma) çıkarır, lider izlenmeyi okur ve her satıra niş + pazar + performans dilimini (üst/orta/alt) yazar. Referans ürün sınıfı bizimle aynı olur (kupa ≠ tansiyon aleti); kapı için ≥ 3 uygun referans gerekir. Yöntem: `${CLAUDE_SKILL_DIR}/referans/uretim-kurallari.md` §1.
+videoların kareleri kör jürinin referansıdır. **Seçim kuralı:** referansı o ürünü kurgulayan seçmez; aday listesini `decoder` (notlardan) ya da `muse` (araştırma) çıkarır, lider izlenmeyi okur ve her satıra niş + pazar + performans dilimini (üst/orta/alt) yazar. Referans ürün sınıfı bizimle aynı olur (kupa ≠ tansiyon aleti); kapı için ≥ 3 uygun referans gerekir. Yöntem: `${CLAUDE_SKILL_DIR}/references/uretim-kurallari.md` §1.
 
 **Hikâye bankası (Aşama 1 sonu, sahne üretiminden önce):** `is/NN/hikaye-bankasi.md`, en az 10 aday; senaryo yalnız bankadan
 seçilir. Bir sahne 2 kez yeniden üretilip tutmadıysa 3. üretim yerine bankaya dön. Satır biçimi: `uretim-kurallari.md` §2.
 
 Aşama 3 ağır iştir: `story` alt ajanına ver (30 senaryonun yazımı ajanın varsayılan modelinde; hikâye bankası ve
 ilk 5 senaryonun seçimi için ayrı çağrı, çağrıda en güçlü model). Brief'te: `is/NN/kart.md`, `kilit.txt`, pazar, CTA kelimesi,
-dağılım kuralları (`asamalar.md` §3), çıktı biçimi `${CLAUDE_SKILL_DIR}/referans/senaryo-formati.md`, betik klasörü
+dağılım kuralları (`asamalar.md` §3), çıktı biçimi `${CLAUDE_SKILL_DIR}/references/senaryo-formati.md`, betik klasörü
 `${CLAUDE_SKILL_DIR}/scripts/` (ajan değişkeni bilmez, yolu açık yaz), durma ölçütü "`senaryo_kontrol.py` çıkış 0". Ana oturuma yalnız özet + dosya yolu döner. Sonra betiği **sen de** koştur (ajan çıktısı sınanır).
 
 **Ön-üretim hükmü (Aşama 5 sonu, kredi onayından önce):** ilk 5 videonun kareleri kör jüriye gider (`juri.py pano --mod onuretim`,
@@ -73,10 +73,10 @@ kontrat, hüküm, kredi onayı, defter). Çıkış 0 olmadan Flow'da üretim ba�
 - `kare_hazirla.py <indirilen.png> is/NN/kareler/V01_S1.png --referans <orijinal>` — 9:16 kırp, 1080×1920, md5 kontrolü.
   `--yan-yana orijinal uretilen pano.jpg --bolge x0,y0,x1,y1` — aynı ürün mü panosu.
 - `ekran_tasi.py k2.png k3.png CX CY R k3_hizali.png` — "sonra" karesinin ekran bölgesini "önce" karesine taşır (kadraj sabit).
-- `chatgpt_indir.js`, `flow_yukle.js` — Claude in Chrome `javascript_tool` için (kullanım: `referans/flow-ve-chatgpt.md`).
+- `chatgpt_indir.js`, `flow_yukle.js` — Claude in Chrome `javascript_tool` için (kullanım: `references/flow-ve-chatgpt.md`).
 Betik DUR/❌ verirse düzelt ve tekrar koştur; geçmeden sonraki aşamaya geçme.
 
-## Kare, klip, Flow ve kredi (üretimden önce oku: `${CLAUDE_SKILL_DIR}/referans/uretim-kurallari.md` §3–§5)
+## Kare, klip, Flow ve kredi (üretimden önce oku: `${CLAUDE_SKILL_DIR}/references/uretim-kurallari.md` §3–§5)
 - Her kare ayrı görsel; her kareyi isteğe karşı **ölçerek** kontrol et (ölçüm/pano dosyası yoksa ✅ geçersiz); ❌ olanı
   orijinal referanstan tek düzeltmeyle yeniden üret, en fazla 2 deneme.
 - Ürün ekranı/ışığı karenin içinde üretilir, içerik değişimi kesimdedir; kahraman karakter klipler arasında değişmez.
@@ -87,7 +87,7 @@ Betik DUR/❌ verirse düzelt ve tekrar koştur; geçmeden sonraki aşamaya geç
 - Klipler inince hemen `cut` aşama 7: `python3 "${CLAUDE_PLUGIN_ROOT}/skills/cut/scripts/klip_qc.py" is/NN/klipler/*.mp4 --pano`.
 - Görüntü kaynağı önceliği: gerçek stok/kendi çekim > gerçek ürün fotoğrafı > AI klip (tümüyle AI reklam "sahte" görünür: uzman yöntemi R74); her videoda hareketli tasarım katmanı
   (`cut` Aşama 8b). Ayrıntı `uretim-kurallari.md` §6.
-- Karar dosyaları: `referans/baslangic-karesi.md`, `sahne-sablonlari.md`, `kanca-kutuphanesi.md`, `kreatif-mantigi.md`,
+- Karar dosyaları: `references/baslangic-karesi.md`, `sahne-sablonlari.md`, `kanca-kutuphanesi.md`, `kreatif-mantigi.md`,
   `pazar-katmani.md`, `meme-formatlari.md` (seride ≤ %30); yasaklar `kurgu-ve-yasaklar.md` §7; tamamı tek blokta `sistem-promptu.md`.
 
 ## Sınırlar

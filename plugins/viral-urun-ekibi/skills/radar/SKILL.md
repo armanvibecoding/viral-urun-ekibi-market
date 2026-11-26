@@ -21,10 +21,10 @@ sen çalıştırırsın, ona yalnız sonuç ve gerekirse tek bir yapması gereke
 2. Dosyaları hazırla: `sh "${CLAUDE_SKILL_DIR}/scripts/baslat.sh"` (var olana dokunmaz).
 3. Modu seç — **kullanıcıya sorma**: `sh "${CLAUDE_SKILL_DIR}/scripts/platform.sh"` → `iphone` | `tarayici`.
    Kullanıcı açıkça "Chrome'la yap" dediyse `tarayici`.
-4. `iphone` ise `${CLAUDE_SKILL_DIR}/referans/iphone.md`'yi oku. `.ekip/arac/tikla` yoksa
+4. `iphone` ise `${CLAUDE_SKILL_DIR}/references/iphone.md`'yi oku. `.ekip/arac/tikla` yoksa
    `sh "${CLAUDE_SKILL_DIR}/scripts/kur.sh"`; sonra her oturumda `sh .ekip/arac/kalibre.sh` ve ip.png'yi aç. **Kalibrasyon uyarısı:** varsayılan koordinatlar tek bir iPhone'da ölçüldü; ilk çalıştırmada ip.png'de noktaları doğrula, farklıysa konum.env'yi düzelt (yanlış noktaya tıklamasın).
    Kurulum/izin/pencere hatası çözülemiyorsa sebebi kullanıcıya söyle ve `tarayici` moduna geç.
-5. `tarayici` ise `${CLAUDE_SKILL_DIR}/referans/tarayici.md`'yi oku.
+5. `tarayici` ise `${CLAUDE_SKILL_DIR}/references/tarayici.md`'yi oku.
 6. Hedefi belirle: kullanıcı adet/pazar/kategori dediyse onu, demediyse 20 yeni ürün; KARARLAR.md'ye yaz.
 
 ## 2. Tarama döngüsü (bir video = bir aday)
@@ -32,7 +32,7 @@ Her aday için şu bitiş durumuna ulaş:
 - **Gördün:** videodan en az bir kare/kontakt sayfası (iPhone: `izle.sh AD`; tarayıcı: ekran görüntüleri).
   Görmediğin ürünü yazma.
 - **Okudun:** izlenme, beğeni, paylaşım, hesap; profil: takipçi, gönderi, bio linki. Görünmeyen sayı = "görünmüyor".
-- **Ayıkladın:** `${CLAUDE_SKILL_DIR}/referans/urun-tanima.md` ölçütleriyle Al / Atla / Ele-ama-not.
+- **Ayıkladın:** `${CLAUDE_SKILL_DIR}/references/urun-tanima.md` ölçütleriyle Al / Atla / Ele-ama-not.
 - **Tekrar değil:** `sh "${CLAUDE_SKILL_DIR}/scripts/kontrol.sh" @hesap "ayırt edici kelime"` → `YENİ` değilse
   listeye ekleme; aynı ürün başka satıcıdaysa `is/kesfet/rakipler.md`'ye satıcıyı yaz.
 - **Kaydettin:** `sh "${CLAUDE_SKILL_DIR}/scripts/ekle.sh" "ürün|@hesap|izlenme|beğeni|profil notu|site / fiyat|KARAR|neden"`.
@@ -40,10 +40,10 @@ Her aday için şu bitiş durumuna ulaş:
 
 Marka skoru: AL adayının profilinde Reels ızgarasına bak, `${CLAUDE_PLUGIN_ROOT}/core/knowledge/brand-score.md`
 rubriğiyle puanla, `is/kesfet/marka-skorlari.md`'ye satır ekle (DROP-MARKA / GERÇEK-MARKA / DENEYİCİ).
-Skoru ≥7 hesabın çok izlenen videosu için `${CLAUDE_SKILL_DIR}/referans/kreatif-not-sablonu.md` ile
+Skoru ≥7 hesabın çok izlenen videosu için `${CLAUDE_SKILL_DIR}/references/kreatif-not-sablonu.md` ile
 `is/kesfet/kreatif/notlar/`'a not yaz — kullanıcı kreatif analiz istiyorsa ya da hedefte varsa.
 
-**Profil derin tarama:** ≥ 1MN'lik ürün videosunda profile gir → takipçi/gönderi/bio/link → Reels izlenme dağılımı (medyan vs hit) → hit videoyu tam izle → kanca varyasyonları listesi → kalıcı profil notu. Adımlar ve şablon: `${CLAUDE_SKILL_DIR}/referans/profil-notu.md` (kullanıcı adı yazma; kanıt kodu).
+**Profil derin tarama:** ≥ 1MN'lik ürün videosunda profile gir → takipçi/gönderi/bio/link → Reels izlenme dağılımı (medyan vs hit) → hit videoyu tam izle → kanca varyasyonları listesi → kalıcı profil notu. Adımlar ve şablon: `${CLAUDE_SKILL_DIR}/references/profil-notu.md` (kullanıcı adı yazma; kanıt kodu).
 
 Akış reklama veya tek kategoriye kayarsa Keşfet'e dön/yenile. Aynı aileden 3. ürünü eklemeden önce düşün:
 liste çeşitli olmalı.
@@ -81,7 +81,7 @@ etiketi ve dağılımı yazılmaz. Okuyamadığın sayıyı "okuyamadım, çünk
 | `${CLAUDE_SKILL_DIR}/scripts/kontrol.sh` · `ekle.sh` | Tekrar kontrolü · numaralı satır ekleme (8 alan, hesap tekrarını reddeder) |
 | `${CLAUDE_SKILL_DIR}/scripts/excel_yap.py` | md → ortak Excel (Ürünler / Ayrıntı / Nasıl okunur; `core/tools/excel_writer.py`); openpyxl gerekir. Marka skorları ve rakip notları `.md` dosyalarında kalır |
 | `${CLAUDE_SKILL_DIR}/scripts/kur.sh` | Yalnız macOS: Swift araçlarını derler → `.ekip/arac/` |
-| `${CLAUDE_SKILL_DIR}/referans/` | iphone.md · tarayici.md · urun-tanima.md · kreatif-not-sablonu.md |
+| `${CLAUDE_SKILL_DIR}/references/` | iphone.md · tarayici.md · urun-tanima.md · kreatif-not-sablonu.md |
 
 Python komutu: macOS/Linux `python3`, Windows `py -3` (Windows'ta `python3` yazmak Microsoft Store'u açar). `sh` komutları Windows'ta Git Bash ile çalışır.
 openpyxl yoksa betiğin yazdığı kurulum komutunu çalıştır (ücretsiz paket), sonra tekrar dene.

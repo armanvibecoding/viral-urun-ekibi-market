@@ -2,7 +2,7 @@
 """Geri bildirim defteri kapısı (.ekip/GERI-BILDIRIM.md) — teslimden ÖNCE koşulur.
 
 Kullanım: python3 geri_bildirim_kontrol.py .ekip/GERI-BILDIRIM.md [--eklenti <eklenti kökü>]
-Satır biçimi (tablo, şablon: referans/hafiza-sablonlari.md):
+Satır biçimi (tablo, şablon: references/hafiza-sablonlari.md):
   | # | Tarih | Kaynak | Anahtar | Geri bildirim / kusur | İşlenen dosya:bölüm | Durum | Bildirildi |
 Durum: AÇIK · İŞLENDİ · TEKRAR-DÜZELTİLDİ · REDDEDİLDİ (gerekçe "Geri bildirim" sütununda).
 Kapı (çıkış 1, hepsi listelenir):
@@ -30,7 +30,7 @@ def main():
     ap.add_argument("--eklenti", default=os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")))
     a = ap.parse_args()
     if not os.path.exists(a.defter):
-        print(f"defter yok: {a.defter} (şablon: skills/captain/referans/hafiza-sablonlari.md)")
+        print(f"defter yok: {a.defter} (şablon: skills/captain/references/hafiza-sablonlari.md)")
         return 0
     proje = os.path.dirname(os.path.dirname(os.path.abspath(a.defter)))
     satirlar = []

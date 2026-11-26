@@ -4,12 +4,12 @@
 Kullanim:
   marj_hesap.py MARJ.csv [--oranlar EK.tsv] [--cikti SONUC.tsv] [--bugun YYYY-AA-GG] [--profil DOSYA]
 
-Oranlar: once eklentideki referans/pazar-oranlari.tsv okunur; sonra (varsa) projedeki
+Oranlar: once eklentideki references/pazar-oranlari.tsv okunur; sonra (varsa) projedeki
 is/firsat/pazar-oranlari.tsv ve --oranlar dosyasi ustune yazilir (kullanici degeri kazanir).
 Oran kodda yoktur; hepsi tarihli TSV'dedir.
 Danışan profili (.ekip/isletme-profili.tsv): TR pazarında kapida_odeme_orani_yuzde x kapida_ek_ucret inişe eklenir; profil yoksa 0 (eklenti varsayılanı).
 
-Satir sutunlari (sablon/marj.csv):
+Satir sutunlari (templates/marj.csv):
   urun, pazar, para, satis_fiyati, urun_maliyeti, kargo, gumruk_orani_yuzde, tarife_kalemi,
   araci_sabit, odeme_yuzde, odeme_sabit, iade_orani_yuzde, iade_birim_maliyet, teslim_gun, kaynak_notu
 Bos hucre -> oranlar dosyasindaki varsayilan; o da yoksa HATA (tahmin yapilmaz).
@@ -37,7 +37,7 @@ sys.path.insert(0, os.path.join(BURADA, "..", "..", "..", "core", "tools"))
 import business_profile as profil_mod  # noqa: E402  (danışanın işletme profili: .ekip/isletme-profili.tsv)
 
 PROFIL = {}  # main() doldurur; yalnız TR pazarında kapıda ödeme maliyeti için okunur
-VARSAYILAN_ORAN = os.path.join(BURADA, "..", "referans", "pazar-oranlari.tsv")
+VARSAYILAN_ORAN = os.path.join(BURADA, "..", "references", "pazar-oranlari.tsv")
 PROJE_ORAN = os.path.join("is", "firsat", "pazar-oranlari.tsv")
 PAZARLAR = {"US", "TR", "UK", "DE", "FR", "ES"}
 SUTUNLAR = ["urun", "pazar", "para", "satis_fiyati", "urun_maliyeti", "kargo", "gumruk_orani_yuzde",
@@ -203,7 +203,7 @@ def main(argv):
         okuyucu = csv.DictReader(f, delimiter=ayrac)
         eksik = [c for c in SUTUNLAR if c not in (okuyucu.fieldnames or [])]
         if eksik:
-            print(f"HATA: eksik sutun: {', '.join(eksik)} (sablon/marj.csv basligini kullan)")
+            print(f"HATA: eksik sutun: {', '.join(eksik)} (templates/marj.csv basligini kullan)")
             return 1
         satirlar = list(okuyucu)
     if not satirlar:

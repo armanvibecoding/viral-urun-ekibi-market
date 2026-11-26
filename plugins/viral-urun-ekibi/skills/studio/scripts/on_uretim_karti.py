@@ -23,7 +23,7 @@ import re
 import sys
 
 KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))  # eklenti kökü
-REF = os.path.join(KOK, "skills", "studio", "referans")
+REF = os.path.join(KOK, "skills", "studio", "references")
 PAZARLAR = ("US", "UK", "DE", "FR", "ES", "TR")
 AB = ("UK", "DE", "FR", "ES")
 DAYANAK = ("kural-rampa", "muzik-kutuphanesi", "kullanici-dosyasi")

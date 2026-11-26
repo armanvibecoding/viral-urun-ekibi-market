@@ -35,7 +35,7 @@ for _a in (sys.stdout, sys.stderr):
 BURASI = os.path.dirname(os.path.abspath(__file__))
 EKL = os.path.dirname(os.path.dirname(BURASI))
 SINAV = os.path.abspath(os.path.join(BURASI, "..", "..", "..", "..", "tests", "exams"))  # sınav fikstürleri yalnız depoda (eklentiyle gitmez)
-REF = os.environ.get("ON_UCUS_REF") or os.path.join(EKL, "skills", "studio", "referans")   # ON_UCUS_REF yalnız kırma testi için
+REF = os.environ.get("ON_UCUS_REF") or os.path.join(EKL, "skills", "studio", "references")   # ON_UCUS_REF yalnız kırma testi için
 HOME = os.path.expanduser("~")
 OZELLIKLER = {"01": ("01-urun-videosu", "video", "video"), "02": ("02-kanca-senaryo", "kanca", "video"), "03": ("03-hikaye-videosu", "video", "video"),
               "04": ("04-ses-muzik", None, "ses"), "05": ("05-gorsel", "gorsel", "gorsel"), "06": ("06-urun-avi", None, "urun-avi"),
@@ -200,7 +200,7 @@ def kutuphane():
     def oku(ad):
         y = os.path.join(REF, ad)
         if not os.path.isfile(y):
-            bildir("kutuphane", EKSIK, "dosya yok: skills/studio/referans/%s" % ad, "eklenti dosyası eksik: yeniden kur")
+            bildir("kutuphane", EKSIK, "dosya yok: skills/studio/references/%s" % ad, "eklenti dosyası eksik: yeniden kur")
             return ""
         with open(y, encoding="utf-8") as f:
             return f.read()

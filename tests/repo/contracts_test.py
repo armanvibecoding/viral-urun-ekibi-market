@@ -119,7 +119,7 @@ def yerel_testler(k):
 
     # urun-yaz: ekibin dosyalarından paket; fiyatın TEK kaynağı
     tb = oku(os.path.join(EKLENTI, "skills", "builder", "teklif", "assets", "teklif.tsv"))
-    mb = oku(os.path.join(EKLENTI, "skills", "hunter", "sablon", "marj.csv"))
+    mb = oku(os.path.join(EKLENTI, "skills", "hunter", "templates", "marj.csv"))
     rakip = teklif_satir(tb, tur="rakip", kaynak_url="https://www.ornek-magaza.example/products/rampa", fiyat="44.95")
     teklif = yaz(k, "teklif.tsv", tb + rakip + teklif_satir(tb))
     marj = yaz(k, "marj.csv", mb.rstrip("\n") + "\nkatlanır kedi rampası,US,USD,39.99,11.40,4.2,0,-,0,2.9,0.3,5,6,8,ornek\n")

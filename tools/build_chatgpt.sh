@@ -101,10 +101,10 @@ TERIM = [
     ("alt ajan", "yardımcı rol"),
 ]
 
-BECERI_ON = re.compile(r"(?<![\w/.-])((?:studio|hunter|cut|radar|captain|spy)/(?:referans|scripts|sablon)\b)")
+BECERI_ON = re.compile(r"(?<![\w/.-])((?:studio|hunter|cut|radar|captain|spy)/(?:references|scripts|templates)\b)")
 
 def onek_ekle(s):
-    """`studio/referans/x.md` gibi öneksiz beceri yolunu paket köküne bağlar (yalnız markdown)."""
+    """`studio/references/x.md` gibi öneksiz beceri yolunu paket köküne bağlar (yalnız markdown)."""
     return BECERI_ON.sub(r"skills/\1", s)
 
 def terim_cevir(s):
@@ -126,7 +126,7 @@ GENEL_NOT = """> **ChatGPT'de çalışma notu** (paket dönüştürücüsü ekle
 
 OZEL = {
     "captain": [
-        "Bu paketteki bütün ekip becerileri ve roller aşağıdaki tabloda; ortam kontrolü (`referans/kurulum-kontrol.md`) yerine ChatGPT'de yalnız şunu sor: kod yorumlayıcı ve dosya yükleme açık mı.",
+        "Bu paketteki bütün ekip becerileri ve roller aşağıdaki tabloda; ortam kontrolü (`references/kurulum-kontrol.md`) yerine ChatGPT'de yalnız şunu sor: kod yorumlayıcı ve dosya yükleme açık mı.",
         "**Kullanıcının elle yaptığı adımlar** (ilk oturumda bir kez söyle): (1) Instagram/Reels taraması → ekran görüntüsü, link ya da hesap adı yükler · (2) AliExpress, Trendyol, Amazon, Meta Reklam Kütüphanesi, rakip mağaza → sayfayı açar, metnini ya da ekran görüntüsünü yükler · (3) Google Flow klip üretimi → kendisi üretir (kredi = önce onay), sen promptu dosya olarak verirsin · (4) müzik → kendisi indirir ve yükler · (5) yeni sohbete geçerken son DURUM bloğunu yapıştırır.",
         "**Kod yorumlayıcıda senin yaptıkların:** Python betikleri, ffmpeg kurgusu, Excel/CSV/TSV dosyaları. Tarayıcı JS betikleri (`*.js`) ve macOS/iPhone araçları (`*.swift`, iPhone `.sh` betikleri) burada çalışmaz.",
         "`scripts/yayin_olc.py` (48. saat ölçümü) kod yorumlayıcıda koşulur; içgörü sayılarını kullanıcı girer.",
@@ -141,7 +141,7 @@ OZEL = {
     "hunter": [
         "Trendyol kaynağı (`trendyol/AKIS.md`): Trendyol sayfalarını **kullanıcı açar** ve ürün sayfası metnini ya da ekran görüntüsünü yükler (Trendyol düz isteği engeller; tarayıcı otomasyonu burada yok). `trendyol_kontrol.py`, `tr_marj.py` ve `excel_hazirla.py` kod yorumlayıcıda koşulabilir (Excel için openpyxl gerekir).",
         "AliExpress / Trendyol / Amazon / Meta Reklam Kütüphanesi sayfalarını **kullanıcı açar** ve ürün sayfası metnini ya da ekran görüntüsünü yükler (ajan modu sınanmadı). Görmediğin satış sayısını yazma: `doğrulanamadı`.",
-        "`firsat_kontrol.py`, `marj_hesap.py`, `ivme_olc.py`, `break_test.py` kod yorumlayıcıda koşulabilir.",
+        "`firsat_kontrol.py`, `marj_hesap.py`, `ivme_olc.py` kod yorumlayıcıda koşulabilir.",
         "`urun-paketi.json` (mağaza kolunun girdisi) `skills/ekip-bilgi/references/tools/bridge.py urun-yaz` ile kod yorumlayıcıda yazılır ve indirilebilir dosya olarak verilir; mağaza işi aynı paketteki `builder` becerisiyle bu dosyadan başlar.",
     ],
     "studio": [

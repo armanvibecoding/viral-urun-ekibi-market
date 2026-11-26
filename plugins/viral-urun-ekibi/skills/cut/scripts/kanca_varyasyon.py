@@ -8,7 +8,7 @@ KANCALAR.json  [{"id": "V01", "aile": "K1", "yazi": "DO NOT show this to a DOG M
 Kapılar (HATA → çıkış 1): ≥ --en-az (10) kanca · kimlikler ve kanca yazıları benzersiz · her aile K<n> ve kanıt numarası kanca-kutuphanesi.md'de ·
   TR ayarında kanca ≤ 8 kelime · yalnız KANCA değişir (diğer her alan aynı çekimden gelir).
 --render: her varyasyonu hizli_kurgu.py ile üretir (kart kapısı orada da işler).
-Karar eşikleri ve 48. saat kuralı: studio/referans/olcum-ve-test-plani.md §3.
+Karar eşikleri ve 48. saat kuralı: studio/references/olcum-ve-test-plani.md §3.
 """
 import argparse
 import copy
@@ -19,7 +19,7 @@ import subprocess
 import sys
 
 B = os.path.dirname(os.path.abspath(__file__))
-KUT = os.path.join(B, "..", "..", "studio", "referans", "kanca-kutuphanesi.md")
+KUT = os.path.join(B, "..", "..", "studio", "references", "kanca-kutuphanesi.md")
 
 
 def dogrula(kancalar, pazar, en_az):
@@ -92,7 +92,7 @@ def main():
                 return 1
         satirlar.append((k, n))
     with open(os.path.join(out, "yayin-plani.md"), "w", encoding="utf-8") as f:
-        f.write("# Yayın planı (%d varyasyon, aynı çekim)\n\nAralık: %d saat. Ölçüm: yayından 24 s / 48 s / 7 gün (`studio/referans/olcum-ve-test-plani.md` §3–4). Karar 48. saatte, ≥ 2.000 izlenmede.\n\n| Sıra | Video | Aile | Kanca | Kanıt | Yayın (gün/saat) |\n|---|---|---|---|---|---|\n" % (len(kancalar), a.sira_saat))
+        f.write("# Yayın planı (%d varyasyon, aynı çekim)\n\nAralık: %d saat. Ölçüm: yayından 24 s / 48 s / 7 gün (`studio/references/olcum-ve-test-plani.md` §3–4). Karar 48. saatte, ≥ 2.000 izlenmede.\n\n| Sıra | Video | Aile | Kanca | Kanıt | Yayın (gün/saat) |\n|---|---|---|---|---|---|\n" % (len(kancalar), a.sira_saat))
         for k, n in satirlar:
             f.write("| %d | %s | %s | %s | %s | T+%d sa |\n" % (n + 1, k["id"], k["aile"], k.get("yazi", "").replace("|", "/"), " ".join(k["kanit"]), n * a.sira_saat))
         f.write("\nParti kararı: hiçbiri DEVAM değilse görüntüyü değiştir (kancayı değil), yeni klip setiyle 2. parti. Kazanan: aynı kanca + yeni sahne ya da aynı görüntü + 3 yeni kanca.\n")

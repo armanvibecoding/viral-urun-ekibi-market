@@ -5,10 +5,10 @@ Kullanim:
   ivme_olc.py bant     IVME.csv [--esikler ESIK.tsv]
   ivme_olc.py bekleyen IVME.csv [--bugun YYYY-AA-GG]     (t7 olcum gunu gelmis urunleri listeler)
 
-Sutunlar (sablon/ivme.csv): urun, pazar, olcum (t0|t7), tarih, reklam_sayisi, yorum_sayisi, bsr,
+Sutunlar (templates/ivme.csv): urun, pazar, olcum (t0|t7), tarih, reklam_sayisi, yorum_sayisi, bsr,
   trendyol_degerlendirme, tiktok_satilan, yeni_magaza, perakende_satici, akraba_kanit (E|H), kaynak_notu
 reklam_sayisi zorunlu (Meta Reklam Kutuphanesi, hedef pazar, aktif). Diger sinyaller bos olabilir = olculmedi.
-Esikler kodda degil: referans/ivme-esikleri.tsv (oneri, olculmedi).
+Esikler kodda degil: references/ivme-esikleri.tsv (oneri, olculmedi).
 
 Bant kurali (t7 degerleriyle):
   DOYMUS      perakende_satici >= doymus_satici_min  veya  reklam_sayisi >= doymus_reklam_min
@@ -25,7 +25,7 @@ import os
 import sys
 
 BURADA = os.path.dirname(os.path.abspath(__file__))
-ESIK_DOSYASI = os.path.join(BURADA, "..", "referans", "ivme-esikleri.tsv")
+ESIK_DOSYASI = os.path.join(BURADA, "..", "references", "ivme-esikleri.tsv")
 PAZARLAR = {"US", "TR", "UK", "DE", "FR", "ES"}
 SUTUNLAR = ["urun", "pazar", "olcum", "tarih", "reklam_sayisi", "yorum_sayisi", "bsr", "trendyol_degerlendirme",
             "tiktok_satilan", "yeni_magaza", "perakende_satici", "akraba_kanit", "kaynak_notu"]
@@ -54,7 +54,7 @@ def oku(yol):
         r = csv.DictReader(f, delimiter=ayrac)
         eksik = [c for c in SUTUNLAR if c not in (r.fieldnames or [])]
         if eksik:
-            return None, [f"eksik sutun: {', '.join(eksik)} (sablon/ivme.csv basligini kullan)"]
+            return None, [f"eksik sutun: {', '.join(eksik)} (templates/ivme.csv basligini kullan)"]
         kayit = {}
         for i, s in enumerate(r, 2):
             et = f"satir {i}"

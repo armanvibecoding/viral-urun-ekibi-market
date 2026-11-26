@@ -52,7 +52,7 @@ Claude Code yolunu kullan.
 | Görsel/başlangıç karesi (`studio`) | ChatGPT hesabı (oturum açık, kendi planın) | Planına bağlı; kota ChatGPT'dedir |
 | Video klip (`studio`) | Google Flow hesabı (Omni, kredi) | Kredi harcar; tavanı sen onaylarsın, aşılmaz |
 | Seslendirme (`cut`, isteğe bağlı) | ElevenLabs hesabı | Planına bağlı; yoksa müziksiz/ses efektli akış |
-| Reklam/test | Reklam hesabı ZORUNLU DEĞİL (organik test yolu: `studio/referans/olcum-ve-test-plani.md`) | — |
+| Reklam/test | Reklam hesabı ZORUNLU DEĞİL (organik test yolu: `studio/references/olcum-ve-test-plani.md`) | — |
 
 Oturum yoksa ekip girişte durur; senin yerine hesap açmaz, şifre girmez.
 

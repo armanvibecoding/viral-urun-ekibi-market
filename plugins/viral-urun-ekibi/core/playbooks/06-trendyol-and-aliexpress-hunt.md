@@ -4,7 +4,7 @@
 TR pazarında satılabilir ürün bulmak: Trendyol'da kanıtlanmış ama henüz viral olmamış, AliExpress'ten temin edilebilir ürünler. Çıktı: **N SAT bulana kadar** (varsayılan N=5) yalnız SAT'lı Excel + tek gerekçeli öneri.
 
 ## Girdi
-Niş/ilgi alanı ipuçları (yoksa viral-DNA'dan) · TR oran tablosu (`hunter/trendyol/referans/tr-oranlari.tsv`; boşsa tarif tur 0: "oran turu") · açık macOS Chrome (giriş yok, salt-okuma).
+Niş/ilgi alanı ipuçları (yoksa viral-DNA'dan) · TR oran tablosu (`hunter/trendyol/references/tr-oranlari.tsv`; boşsa tarif tur 0: "oran turu") · açık macOS Chrome (giriş yok, salt-okuma).
 
 ## Adımlar
 0. **Oranlar:** `tr-oranlari.tsv` kaynaklı varsayılanlarla dolu (KDV, sanal POS, kargo, iade, reklam payı; kapıda ödeme 0). Oran turu yalnız kullanıcı kendi oranını verdiğinde ya da kayıt eskidiğinde yinelenir; kaynak sırası kullanıcı > kaynaklı > varsayım. Uydurma oran yazılmaz.
@@ -25,7 +25,7 @@ Pazar: bu tarif TR içindir; TR verisi zayıf (1 milyon kayıt), eşikler `esikl
 5 niş × 5 ürün (eksik niş belirtilir) · her satırda ürün sayfası linki · satış sayıları ürün sayfasından (arama kartından değil) · AliExpress satıcı/toplam ayrımı yazılı · öneri bölümü sayısı yok · her kararda gerekçe · uydurma oran/sayı yok.
 
 ## Kapılar
-`hunter/trendyol/scripts/trendyol_kontrol.py` 0 · `excel_writer.py` doğrulaması 0 · `hunter/trendyol/scripts/break_test.py` 0.
+`hunter/trendyol/scripts/trendyol_kontrol.py` 0 · `excel_writer.py` doğrulaması 0 · `tests/plugin/skills/hunter/trendyol/scripts/break_test.py` 0 (depoda).
 
 ## Sık hata ve düzeltmesi
 - Arama kartındaki "1B+ satış" ile ürün sayfası farklı → sayfadakini yaz.

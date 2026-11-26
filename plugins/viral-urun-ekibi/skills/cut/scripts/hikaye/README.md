@@ -14,5 +14,5 @@ Tarif: `core/playbooks/02-organic-story-video.md`. Ayar JSON'dan çalışır; ma
 | `stok_px.py`, `stok_mk.py` | Pexels / Mixkit stok arama-indirme + lisans kaydı (Restricted indirilmez) |
 | `alici.py` | tarayıcıdan yerel dosyaya alıcı (ElevenLabs ses vb.) |
 | `sfx/sentez.py` | sentetik efektler (ilk kullanımda önbelleğe) |
-| `../../hf-sablonlar/` | altı yazı şablonu, `donusum`, whip/punch geçişleri, bölünmüş ekran/donmuş kare, SFX eşleme (`ses.sfx_otomatik`); ayar `gecisler` verilirse yeni klip katmanı |
-| `ayar-ornek.json`, `test_hikaye.py` | örnek ayar ve uçtan uca + kırma testi |
+| `../../hf-templates/` | altı yazı şablonu, `donusum`, whip/punch geçişleri, bölünmüş ekran/donmuş kare, SFX eşleme (`ses.sfx_otomatik`); ayar `gecisler` verilirse yeni klip katmanı |
+| `ayar-ornek.json` | örnek ayar (uçtan uca + kırma testi `test_hikaye.py` depoda: tests/plugin/skills/cut/scripts/hikaye/) |

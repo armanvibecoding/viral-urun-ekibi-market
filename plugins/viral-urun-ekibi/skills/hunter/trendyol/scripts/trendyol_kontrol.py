@@ -17,7 +17,7 @@ Alt komutlar (--klasor varsayılan: is/firsat/trendyol):
   sinama <adaylar.tsv> [--n 3] [--tohum N] [--kontrol OKUNAN.tsv]
                                                           rastgele satırları yeniden okutur / okunanla karşılaştırır
 
-Eşikler koddan değil referans/esikler.tsv dosyasından okunur; danışanın .ekip/isletme-profili.tsv dosyası (kat_min, satis_tl_min) bunun üstüne yazar
+Eşikler koddan değil references/esikler.tsv dosyasından okunur; danışanın .ekip/isletme-profili.tsv dosyası (kat_min, satis_tl_min) bunun üstüne yazar
 (`--profil DOSYA` ile başka dosya; profil yoksa eklenti varsayılanı ve çıktıda "PROFIL: yok" satırı). Saat testi için TRENDYOL_SIMDI=YYYY-AA-GGTSS:DD:SS.
 Çıkış: 0 tamam · 1 veri hatası (ya da DAHA ONCE GORULDU, sinama tutmadı) · 2 kullanım · 3 kilit · 4 günlük tavan ya da bekleme.
 """
@@ -37,7 +37,7 @@ import evidence_card as kanit_kart  # noqa: E402  (kanıt dosyasının kullanıc
 
 PROFIL_YOLU = None  # --profil ile verilirse; yoksa profil.yol_bul()
 PROFIL_NOTU = []    # esik üstüne yazan profil anahtarları (denetle çıktısında "profil kullanıldı" satırı)
-ESIK_YOLU = os.path.join(BURADA, "..", "referans", "esikler.tsv")
+ESIK_YOLU = os.path.join(BURADA, "..", "references", "esikler.tsv")
 # 19 alan = eski şema (kabul edilir); 22 alan = + rakip_tl (Trendyol'daki satış fiyatı, rakip/hedef) · alis_kaynak (alışın tedarikçi
 # kaynağı: AliExpress/1688 linki) · veto (lisans-marka / tehlikeli / riskli-kargo ...). alis_tl ASLA Trendyol perakende fiyatı değildir.
 TEMEL_ALANLAR = ["no", "urun", "trendyol_link", "alis_tl", "yorum", "puan", "satici_sayisi", "satici", "gorsel_bakildi",

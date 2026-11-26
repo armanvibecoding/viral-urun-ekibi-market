@@ -26,7 +26,7 @@ Kod bilmeyen bir e-ticaret girişimcisi eklentiyi kurar ve şu 4 işi Claude'a y
 ```
 plugins/viral-urun-ekibi/
   skills/<beceri>/SKILL.md      ← ≤ 120 satır VE ≤ 12 000 bayt, ≤ 40 talimat. Ayrıntı referans dosyalara. (kapı: tools/budget_check.py)
-  skills/<beceri>/referans/*.md ← gerektiğinde okunur (SKILL.md hangi durumda hangisini okuyacağını söyler)
+  skills/<beceri>/references/*.md ← gerektiğinde okunur (SKILL.md hangi durumda hangisini okuyacağını söyler)
   skills/<beceri>/scripts/      ← çalıştırılabilir yardımcılar
   agents/<ajan>.md              ← frontmatter: name, description, tools, model; ≤ 7 000 bayt; model core/rules/team.md ile aynı
   core/                         ← birden çok becerinin kullandığı çalışma zamanı dosyaları:
@@ -35,7 +35,7 @@ plugins/viral-urun-ekibi/
 (eklenti dışı, depoda) tools/chatgpt/overlay/ ← ChatGPT'ye yapıştırılacak sürümler · tests/ ← testler ve sınav fikstürleri · tools/ ← geliştirici/yayın araçları
   hooks/                        ← SessionStart hafıza yükleyici (hazır, dokunma)
 ```
-- Beceri içinden dosya yolu: `${CLAUDE_SKILL_DIR}/referans/x.md`, eklenti kökü: `${CLAUDE_PLUGIN_ROOT}/core/x.md`.
+- Beceri içinden dosya yolu: `${CLAUDE_SKILL_DIR}/references/x.md`, eklenti kökü: `${CLAUDE_PLUGIN_ROOT}/core/x.md`.
   Bu değişkenler Bash ortamında YOKTUR; yalnız markdown gövdesinde yazılır, Claude yüklerken yerine koyar.
 - Kullanıcı verisi eklentiye ASLA yazılmaz. Çalışma klasörü = kullanıcının projesi (`.ekip/` + `is/`).
 - Üst düzey `bin/` klasörü YASAK (claude.ai/Cowork kurmaz).
@@ -73,7 +73,7 @@ Bilinen ChatGPT sınırları (ölçüldü):
 - Tarih içeren kural yazma; kişiyi "kullanıcı" diye an. Kuralın hikâyesi `core/knowledge/lessons.md`'de durur.
 - **Tek kaynak:** kalıcı kural bir kez `core/rules/guardrails.md`'ye kimlikle yazılır; başka dosyada metni tekrarlanmaz (kapı HATA verir).
 - **Kural terfisi iki basamak (URE-02):** tek örnekten eklenti kuralı çıkmaz. Yeni kural önce ürün kontratına; eklentiye aynı
-  kusur ikinci kez (başka ürün/video) görülünce, kapsam etiketiyle girer. Sektöre özgü kural `referans/sektor/<sektör>.md`'ye.
+  kusur ikinci kez (başka ürün/video) görülünce, kapsam etiketiyle girer. Sektöre özgü kural `references/sektor/<sektör>.md`'ye.
 - **Hüküm üç elde:** ölçü betikte (`kapi.py`), zevk kör jüride (`jury`, performans kalibrasyonlu), kök neden direktörde.
   Ölçülebilir bir kuralı ajan talimatına yazma; betiğe eşik + kırma testi olarak yaz.
 - **Sağlık/sonuç dili yasak değil** (IDD-01: bilgi notu); uydurma veri yasak (IDD-02). Yeni hukuki yasak kullanıcıya sorulmadan eklenmez.
@@ -108,7 +108,7 @@ hunter (SAT) ──urun-paketi.json──▶ builder ──magaza-paketi.json─
 ## 9. Commit öncesi kapılar (hepsi çıkış 0)
 `sh tools/privacy_check.sh` · `sh tools/build_project_pack.sh` · `sh tools/build_chatgpt.sh` · `sh tools/package.sh` (iki ZIP) · `claude plugin validate plugins/viral-urun-ekibi` ·
 `python3 tests/repo/contracts_test.py` · `python3 tools/budget_check.py` (+ `--kendini-sina`) · `python3 -m pytest -q tests/builder` ·
-eklenti içi: `skills/captain/scripts/kapi_test.py`, `karne_test.py` · `skills/cut/scripts/kendini_test.py`, `juri_test.py` ·
+eklenti testleri (`tests/plugin/<eklentideki göreli yol>/`): `skills/captain/scripts/kapi_test.py`, `karne_test.py` · `skills/cut/scripts/kendini_test.py`, `juri_test.py` ·
 `skills/spy/scripts/kendini_test.py`, `toplayici_test.py` · `skills/builder/teklif/scripts/break_test.py` ·
-`skills/hunter/scripts/break_test.py` · `skills/hunter/trendyol/scripts/break_test.py` · `core/excel_writer_test.py` · `python3 tools/ad_check.py` (+ `--kendini-sina`). Aylık budama ve çıkarılanlar kayıtları depo dışında, özel geliştirme arşivindedir.
+`skills/hunter/scripts/break_test.py` · `skills/hunter/trendyol/scripts/break_test.py` · `core/tools/excel_writer_test.py` · `python3 tools/link_check.py` · `python3 tools/ad_check.py` (+ `--kendini-sina`). Aylık budama ve çıkarılanlar kayıtları depo dışında, özel geliştirme arşivindedir.
 - Alan adı değişmez; yeni alan `core/contracts/` içinde eklenir, `surum` artar, `summary.json` yenilenir.
