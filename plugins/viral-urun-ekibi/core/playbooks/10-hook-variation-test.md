@@ -9,7 +9,7 @@ Tamamlanmış tarif 01 ayarı (kutulu stil, ön-üretim kartı dahil) · `kancal
 ## Adımlar
 0. **Ön-üretim kartı** (tarif 01 adım 0) geçerli olmalı; varyasyonlar kartın pazar/format/sahne kararını paylaşır, yalnız kanca değişir.
 1. Kanca listesini kütüphaneden seç (`studio/references/kanca-kutuphanesi.md`): farklı ailelerden (K1 yasak, K2 zorunluluk, K14 itiraz alıntısı, K12 soru, K13 yazısız…) en az 10; aynı aileden ikiden fazla değil. Her satıra kanıt numarası.
-2. Üret: `python3 "${CLAUDE_PLUGIN_ROOT}/skills/cut/scripts/kanca_varyasyon.py" is/NN/kurgu/V01.json is/NN/kurgu/kancalar.json --render`
+2. Üret: `python3 "${CLAUDE_PLUGIN_ROOT}/skills/studio/scripts/kanca_varyasyon.py" is/NN/kurgu/V01.json is/NN/kurgu/kancalar.json --render`
    → `varyasyon_V01.json …` + `varyasyon/V01.mp4 …` + `varyasyon/yayin-plani.md` + `varyasyon/kayit.tsv`.
 3. Her videoyu tarif 01 kapılarından geçir (`kurgu_kontrol`, `--goruntu`, `ses_olc --kapi`).
 4. Yayın: plan tablosundaki sırayla (varsayılan 24 saat arayla); yayın aşamasında ses etiketi seçilir ve `kayit.tsv`'ye yazılır.
@@ -25,7 +25,7 @@ ABD güçlü veri; AB/UK paylaşım beklentisi ABD'nin yarısı (eşikle öldür
 ≥ 10 benzersiz kanca · her kancada aile + kanıt numarası · yalnız kanca değişir · her video tarif 01 kapılarından geçmiş · yayın planı + kayıt tablosu dosyada.
 
 ## Kapılar
-`kanca_varyasyon.py` çıkış 0 · `tests/plugin/skills/cut/scripts/kanca_varyasyon_test.py` 0 (depoda) · her varyasyon için tarif 01 kapıları 0.
+`kanca_varyasyon.py` çıkış 0 · `tests/plugin/skills/studio/scripts/kanca_varyasyon_test.py` 0 (depoda) · her varyasyon için tarif 01 kapıları 0.
 
 ## Sık hata ve düzeltmesi
 - 9 kanca → betik reddeder (en az 10). · Aynı kanca iki kez → reddeder. · Kütüphanede olmayan kanıt numarası → reddeder (uydurma kanıt yok).

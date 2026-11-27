@@ -1,6 +1,6 @@
 ---
 name: studio
-description: "Studio (AI video kreatifi). Prepares AI video creatives: scripts, start frames, clips. Bir ürün için AI video kreatifi hazırlar — ürünü araştırır, ürün kartı ve kilit metni yazar, 30 senaryo (kanca, şablon, sahneler) üretir, ChatGPT'de başlangıç karelerini, Google Flow'da (Omni, 9:16, 4 sn) klipleri ürettirir. \"Bu ürüne video yap\", \"30 senaryo yaz\", \"AI video kreatifi\", \"reels fikri\", \"başlangıç karesi\", \"Flow klibi üret\", \"kanca yaz\" isteklerinde çağır. Kurgu, yazı, ses ve teslim için cut becerisine geçer."
+description: "Studio (AI video kreatifi). Prepares AI video creatives: scripts, start frames, clips. Bir ürün için AI video kreatifi hazırlar — ürünü araştırır, ürün kartı ve kilit metni yazar, 30 senaryo (kanca, şablon, sahneler) üretir, ChatGPT'de başlangıç karelerini, Google Flow'da (Omni, 9:16, 4 sn) klipleri ürettirir. \"Bu ürüne video yap\", \"30 senaryo yaz\", \"AI video kreatifi\", \"reels fikri\", \"başlangıç karesi\", \"Flow klibi üret\", \"kanca yaz\" isteklerinde çağır. Klipten teslime kurgu da burada: \"Klipleri kurgula\", \"videoyu birleştir\", \"yazı ekle\", \"ses ekle\", \"klipleri kontrol et\", \"kurgu yap\", \"teslim et\", \"final videoyu çıkar\" isteklerinde de çağır (klip kalite kontrolü, ekran yazısı ve CTA, efekt ve −14 LUFS ses, kontrol karesi, caption ve teslim paketi)."
 ---
 
 # AI video kreatif
@@ -30,7 +30,7 @@ Python komutu: macOS/Linux `python3`, Windows `py -3` (Windows'ta `python3` yazm
 | 4 | Kare planı + promptlar | ilk 5 videonun `promptlar/VNN_SK_gorsel.txt` ve `_flow.txt` dosyaları |
 | 5 | Başlangıç kareleri + ön-üretim hükmü | `kareler/VNN_SK.png` (1080×1920), kabul tablosu, `elestiri/juri.jsonl` ön-üretim satırı `gecti: true`, `kapi.py kredi` çıkış 0 |
 | 6 | Flow klipleri | `klipler/VNN_SK.mp4` (720p), harcanan kredi DURUM'da |
-| 7–9 | Klip kontrolü, kurgu, teslim | `cut` becerisi |
+| 7–9 | Klip kontrolü, kurgu, teslim | `klipler/` kontrol edilmiş, `kurgu/VNN.mp4` + `kapi.py yayin` çıkış 0, `teslim/` (aşağıda "Aşama 7–9") |
 
 **Aşama 0 tek turdur:** kullanıcıya gidecek bütün kapılar (pazar, kredi tavanı, müzik kaynağı izni, Flow "kullanım
 hakları" onayı, Chrome çoklu indirme izni, logo/IP) burada tek mesajda sorulur ve KARARLAR.md'ye yazılır; sonrası
@@ -38,11 +38,7 @@ sorusuz akar (liste ve istisnalar: `asamalar.md` Aşama 0).
 
 Aşama 1'de kartı **gerçek fotoğraf ve satıcı açıklamasından** yaz (AI görselden değil). Mekanizmanın bilinmeyen kısmını
 gösterme; o anı atlayan sahne kur ve `[DOĞRULA]` etiketle. Kilit metni bir kez yazılır, her promptu betik üretir.
-**Mağaza kurulduysa** (`is/NN/magaza/magaza-paketi.json` var, Aşama 0): önce `python3 "${CLAUDE_PLUGIN_ROOT}/core/tools/bridge.py" magaza-oku
-is/NN/magaza/magaza-paketi.json --cikti-dizin is/NN/kurgu` → `is/NN/magaza/marka-kilidi.md` + `video-ayar.json` + `onayli-iddialar.txt`
-(çıkış 0 değilse dosya kullanılmaz; ayrıntı `asamalar.md` Aşama 0). Ürün referansı mağazanın yazısız G0 karesidir (`kilit.txt` ondan ve
-mağazanın ürün kilidinden yazılır, ikinci bir kilit tanımı yapılmaz); senaryoda söylenen her sayı ve sonuç cümlesi
-`onayli-iddialar.txt`'de olmalı (brief'e ekle); kapak ve son karede mağazanın renkleri ve başlık ailesi kullanılır.
+**Mağaza kurulduysa** (`is/NN/magaza/magaza-paketi.json` var): önce `bridge.py magaza-oku` (çıkış 0 değilse dosya kullanılmaz); ürün referansı mağazanın yazısız G0 karesi, senaryodaki her sayı `onayli-iddialar.txt`'de olur, kapak ve son kare mağazanın renk ve başlık ailesini kullanır. Ayrıntı: `${CLAUDE_SKILL_DIR}/references/magaza-baglantisi.md`.
 
 **Viral referans (Aşama 1 sonu, atlanamaz; alt ajan izlenme okuyamaz, bu iş liderde):** TikTok'ta ≥ 5 sorgu, en az 10 video
 izlenir, Meta Reklam Kütüphanesi satırı eklenir → `is/NN/viral-referans.md`. Referans izlenmeden senaryo ve kare üretilmez; bu
@@ -65,15 +61,8 @@ kontrat, hüküm, kredi onayı, defter). Çıkış 0 olmadan Flow'da üretim ba�
 
 Örnek video için en güçlü ve AI riski en düşük senaryoyu (mekanizması `[DOĞRULA]` olmayan) seç, gerekçeyi tek satır yaz.
 
-## Betikler (`${CLAUDE_SKILL_DIR}/scripts/`)
-- `senaryo_kontrol.py is/NN/senaryolar.json` — sebep→sonuç, tekrar, benzerlik (difflib > 0,8), dağılım, TR kanca kuralları,
-  giriş/ortam/özne çeşitliliği; tablo yazar.
-- `prompt_uret.py is/NN/senaryolar.json is/NN/kilit.txt --video 1 2 3` — görsel + Flow promptları; kilit sayımı ve
-  AUDIO ⊆ ACTION kapısı. Tek promptu panoya: `--kopyala 1 2 flow`.
-- `kare_hazirla.py <indirilen.png> is/NN/kareler/V01_S1.png --referans <orijinal>` — 9:16 kırp, 1080×1920, md5 kontrolü.
-  `--yan-yana orijinal uretilen pano.jpg --bolge x0,y0,x1,y1` — aynı ürün mü panosu.
-- `ekran_tasi.py k2.png k3.png CX CY R k3_hizali.png` — "sonra" karesinin ekran bölgesini "önce" karesine taşır (kadraj sabit).
-- `chatgpt_indir.js`, `flow_yukle.js` — Claude in Chrome `javascript_tool` için (kullanım: `references/flow-ve-chatgpt.md`).
+## Betikler
+Tam liste, komut biçimleri ve çıkış anlamları: `${CLAUDE_SKILL_DIR}/references/betikler.md` (senaryo, prompt, kare, kontrol ve kurgu betikleri `${CLAUDE_SKILL_DIR}/scripts/` altındadır).
 Betik DUR/❌ verirse düzelt ve tekrar koştur; geçmeden sonraki aşamaya geçme.
 
 ## Kare, klip, Flow ve kredi (üretimden önce oku: `${CLAUDE_SKILL_DIR}/references/uretim-kurallari.md` §3–§5)
@@ -84,11 +73,18 @@ Betik DUR/❌ verirse düzelt ve tekrar koştur; geçmeden sonraki aşamaya geç
   Bir klip ≈ 4,03 sn'dir, süre = Σ klip (URE-01).
 - **Kredi:** tavan onayı Aşama 0'da bir kez, tutarıyla KARARLAR.md'ye; tavan içinde tekrar sorma, aşacaksan DUR. Tavanı
   istemeden önce `python3 "${CLAUDE_SKILL_DIR}/scripts/malzeme_kontrol.py" <video-planı.md|json> --klip N --tavan X` → çıkış 0.
-- Klipler inince hemen `cut` aşama 7: `python3 "${CLAUDE_PLUGIN_ROOT}/skills/cut/scripts/klip_qc.py" is/NN/klipler/*.mp4 --pano`.
+- Klipler inince hemen aşama 7: `python3 "${CLAUDE_PLUGIN_ROOT}/skills/studio/scripts/klip_qc.py" is/NN/klipler/*.mp4 --pano`.
 - Görüntü kaynağı önceliği: gerçek stok/kendi çekim > gerçek ürün fotoğrafı > AI klip (tümüyle AI reklam "sahte" görünür: uzman yöntemi R74); her videoda hareketli tasarım katmanı
-  (`cut` Aşama 8b). Ayrıntı `uretim-kurallari.md` §6.
+  (Aşama 8b; viral-media yüklüyse, yoksa ffmpeg yolu). Ayrıntı `uretim-kurallari.md` §6.
 - Karar dosyaları: `references/baslangic-karesi.md`, `sahne-sablonlari.md`, `kanca-kutuphanesi.md`, `kreatif-mantigi.md`,
   `pazar-katmani.md`, `meme-formatlari.md` (seride ≤ %30); yasaklar `kurgu-ve-yasaklar.md` §7; tamamı tek blokta `sistem-promptu.md`.
+
+## Aşama 7–9 — Kurgu ve teslim (ayrıntı: `${CLAUDE_SKILL_DIR}/references/kurgu-akisi.md`, kurgudan önce oku)
+Klipten MP4'e: 1080×1920, 30 fps, H.264 + AAC, 8–15 sn; yazı ve CTA pazarın dilinde. Kayıt `is/NN/DURUM.md`; oturum kesilirse ilk "—" hücresinden devam, var olan `kurgu/VNN.mp4` yeniden üretilmez.
+- **7 Klip kontrolü (atlanamaz):** `klip_qc.py ... --pano` çıkış 0; pano karelerinin her birine bak (4 fps altına inme). Kusur klibin ortasındaysa kök nedeni yaz ve aşama 6'ya dön; "yeterince iyi" yok.
+- **8 Kurgu:** `is/NN/kurgu/VNN.json` → `hizli_kurgu.py` (varsayılan reklam kurgusu, tarif 01) ya da `kurgu.py`; ön-kontrol `hizli_kurgu.py --katı` + `kurgu_kontrol.py` + `yazi_tasma.py` çıkış 0; KURALLAR.md'deki kredisiz her K maddesi ✓/✗ kanıtla işaretlenir; sonra kör jüri (`captain`).
+- **8b Hareketli katman:** `viral-media` eklentisi yüklüyse (`references/hareketli-tasarim.md`); yoksa ffmpeg yolu: yazı `hizli_kurgu.py` ile kalır, rapora "hareketli katman yok" yazılır.
+- **9 Teslim:** `kapi.py yayin is/NN --proje . --kopyala` çıkış 0 olmadan `teslim/` klasörüne video konmaz; caption, hashtag, AI etiketi, ölçüm eşikleri `references/teslim.md`; mağaza kurulduysa `bridge.py video-yaz`. Sesi dinleyemediysen yaz.
 
 ## Sınırlar
 - Uydurma yok: ürünün yapmadığını gösterme; sayı, yorum, indirim, stok, fiyat uydurma. Emin değilsen `[DOĞRULA]`.

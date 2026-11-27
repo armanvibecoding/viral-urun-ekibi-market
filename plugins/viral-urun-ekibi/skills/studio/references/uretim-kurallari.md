@@ -30,7 +30,7 @@ yerine bankaya dön, başka hikâye seç (kredi ve tur israfı ölçüldü: ayn�
 - **Ürün ekranı/ışığı karenin İÇİNDE üretilir** (görsel model hale, cam yansıması ve perspektifi kendisi yapar); klip
   promptunda `SCREEN LOCK` ile sabit tutulur, içerik değişimi **kesimde** olur (aynı kadraj, yeni içerik = önce/sonra).
   Sonradan düz daire bindirme sahte durur (perspektif taşması, yansımasız cam) — yalnız karede üretilemeyen hareket için,
-  `cut` ekran bindirme kurallarıyla. Basit hareket (radar dönmesi) Flow'da istenebilir; 4 fps panoyla sına.
+  `ekran-bindirme.md` ekran bindirme kurallarıyla. Basit hareket (radar dönmesi) Flow'da istenebilir; 4 fps panoyla sına.
 - **Gerçek bağlam:** ürün bir araca/eşyaya takılıyorsa o nesne gerçekçi ve tanınır olmalı (araçta model rozeti, gerçekçi
   plaka + uydurma numara). Boş plaka, logosuz/markasız sahne, plastik yüz AI işaretidir.
 - **Kahraman karakter sabit:** hikâyenin kahramanı (hayvan ya da kişi) klip içinde ve klipler arasında tür, desen ya da
@@ -65,11 +65,11 @@ yerine bankaya dön, başka hikâye seç (kredi ve tur israfı ölçüldü: ayn�
 - Klip başına en fazla 3 deneme, her denemede tek değişiklik. İndirilen dosya adı sırayı taşımaz: klibi ilk karesine bakarak eşle.
 - Yükleme yöntemi, giriş, kullanım hakları onayı, indirme: `${CLAUDE_SKILL_DIR}/references/flow-ve-chatgpt.md`.
   Tarayıcı aracı yoksa promptları dosyadan kullanıcıya ver; o üretir, sen klipleri kontrol edersin.
-- Klipler inince hemen `cut` aşama 7: `python3 "${CLAUDE_PLUGIN_ROOT}/skills/cut/scripts/klip_qc.py" is/NN/klipler/*.mp4 --pano`.
+- Klipler inince hemen aşama 7: `python3 "${CLAUDE_PLUGIN_ROOT}/skills/studio/scripts/klip_qc.py" is/NN/klipler/*.mp4 --pano`.
 
 ## 6. Görüntü kaynağı önceliği
 1. İnsan, sıvı, şehir/ofis gibi gerçekçiliği zor sahnelerde önce **gerçek stok video** (ticari lisanslı, atıfsız; lisans `LISANS.md`) ya da kurucunun kendi çekimi.
 2. Ürün her zaman **gerçek ürün fotoğrafından** (kesim + hareketli tasarım) ya da ürün sadakati kanıtlı karelerden.
 3. AI klip yalnız gerçek görüntünün bulunamadığı, hikâyeye özgü sahnede. Durgun AI fotoğrafı + itme, video yerine geçmez.
    Dayanak (uzman yöntemi R74; istatistik kanıtı değil, uygulayıcı yöntemi): tümüyle yapay zekâ üretimi reklam "sahte reklam" gibi okunuyor ve üründe tutarsızlık hemen fark ediliyor (74 Reels'te iki dökümde açıkça söylenmiş); bu yüzden gerçek görüntü önce gelir.
-4. Her videoda hareketli tasarım katmanı zorunlu: kinetik tipografi (vuruşa oturan, hiyerarşili, vurgu kelimesi renkli), geçiş, ilerleme/sayaç ya da UI öğesi. Uygulandığı yer: `cut` **Aşama 8b** (HyperFrames becerileri; registry önce aranır). Düz beyaz altyazı kutusu tipografisi kullanılmaz.
+4. Her videoda hareketli tasarım katmanı zorunlu: kinetik tipografi (vuruşa oturan, hiyerarşili, vurgu kelimesi renkli), geçiş, ilerleme/sayaç ya da UI öğesi. Uygulandığı yer: **Aşama 8b** (`hareketli-tasarim.md`; viral-media yüklüyse HyperFrames becerileri, registry önce aranır; yoksa ffmpeg yolu: yazı `hizli_kurgu.py` ile kalır). Düz beyaz altyazı kutusu tipografisi kullanılmaz.

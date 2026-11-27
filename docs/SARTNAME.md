@@ -15,12 +15,11 @@ Kullanıcıya görünen her metin **Türkçe**; kod, değişken, dosya adı İng
 | kol | ürün, mağaza, video: köprü dosyasıyla bağlanan üç iş alanı | "hat" (yalnız `uctan-uca-hat` dosya adında) |
 
 ## 1. Amaç
-Kod bilmeyen bir e-ticaret girişimcisi eklentiyi kurar ve şu 4 işi Claude'a yaptırır:
-1. `radar` — Instagram'da viral ürün bulma (Mac: iPhone Yansıtma; Windows/her yer: Chrome'da instagram.com).
-2. `hunter` — viral ürünlerin ortak DNA'sından AliExpress'te henüz viral olmamış ürün bulma.
-3. `studio` — ChatGPT (görsel) + Google Flow (video) ile 30 senaryo ve örnek video.
-4. `cut` — ffmpeg ile kurgu, yazı, ses, kalite kontrolü, teslim.
-`captain` hepsini yönetir ve hafızayı tutar.
+Kod bilmeyen bir e-ticaret girişimcisi eklentiyi kurar ve şu "Üç İş"i Claude'a yaptırır (5 beceri: `captain`, `hunter`, `studio`, `builder`, `setup`):
+1. `hunter` — ürün bul. Kaynaklar: AliExpress (viral ürünlerin ortak DNA'sından henüz viral olmamış ürün), Trendyol, Instagram Reels/Keşfet (Mac: iPhone Yansıtma; Windows/her yer: Chrome'da instagram.com) ve Meta Reklam Kütüphanesi (`hunter/sources/radar`, `hunter/sources/spy`).
+2. `studio` — kreatif üret: ChatGPT (görsel) + Google Flow (video) ile 30 senaryo ve örnek video; klip kontrolü, ffmpeg kurgu, yazı, ses, teslim da burada (aşama 7–9).
+3. `builder` — mağaza kur (Shopify).
+`captain` hepsini yönetir ve hafızayı tutar; `setup` ortamı ölçer. HyperFrames hareketli tasarım katmanı isteğe bağlı ayrı eklentidir (`plugins/viral-media`).
 
 ## 2. Klasör sözleşmesi
 ```
@@ -55,7 +54,7 @@ is/NN-urun-adi/    ← her ürünün tüm çıktıları; içinde DURUM.md (o ür
 
 ## 4. Platform desteği
 - **macOS:** tam (iPhone Yansıtma yalnız Mac; Swift araçları kaynak olarak gelir, ilk kurulumda `swiftc` ile derlenir).
-- **Windows:** iPhone yerine Chrome'da instagram.com/reels (Claude in Chrome eklentisi). Çalıştırılan betikler ve oturum kancası Python 3'tür (kabuk betiği yok); kalan `.sh` dosyaları yalnız Mac iPhone modundadır (`skills/radar/scripts`). ffmpeg bulma sırası: `shutil.which("ffmpeg")` → `imageio_ffmpeg.get_ffmpeg_exe()` → kurulum talimatı (winget install Gyan.FFmpeg / brew install ffmpeg).
+- **Windows:** iPhone yerine Chrome'da instagram.com/reels (Claude in Chrome eklentisi). Çalıştırılan betikler ve oturum kancası Python 3'tür (kabuk betiği yok); kalan `.sh` dosyaları yalnız Mac iPhone modundadır (`skills/hunter/sources/radar/scripts`). ffmpeg bulma sırası: `shutil.which("ffmpeg")` → `imageio_ffmpeg.get_ffmpeg_exe()` → kurulum talimatı (winget install Gyan.FFmpeg / brew install ffmpeg).
 - Mutlak yol, kişisel e-posta, hesap/mağaza adı, oturum klasörü YASAK. Teslimden önce `sh tools/privacy_check.sh` 0 ile çıkmalı (kara liste depo dışında, hazırlayanın bilgisayarında).
 
 ## 5. ChatGPT desteği
@@ -108,7 +107,7 @@ hunter (SAT) ──urun-paketi.json──▶ builder ──magaza-paketi.json─
 ## 9. Commit öncesi kapılar (hepsi çıkış 0)
 `sh tools/privacy_check.sh` · `sh tools/build_project_pack.sh` · `sh tools/build_chatgpt.sh` · `sh tools/package.sh` (iki ZIP) · `claude plugin validate plugins/viral-urun-ekibi` ·
 `python3 tests/repo/contracts_test.py` · `python3 tools/budget_check.py` (+ `--kendini-sina`) · `python3 -m pytest -q tests/builder` ·
-eklenti testleri (`tests/plugin/<eklentideki göreli yol>/`): `skills/captain/scripts/kapi_test.py`, `karne_test.py` · `skills/cut/scripts/kendini_test.py`, `juri_test.py` ·
-`skills/spy/scripts/kendini_test.py`, `toplayici_test.py` · `skills/builder/teklif/scripts/break_test.py` ·
+eklenti testleri (`tests/plugin/<eklentideki göreli yol>/`): `skills/captain/scripts/kapi_test.py`, `karne_test.py` · `skills/studio/scripts/kendini_test.py`, `juri_test.py` ·
+`skills/hunter/sources/spy/scripts/kendini_test.py`, `toplayici_test.py` · `skills/builder/teklif/scripts/break_test.py` ·
 `skills/hunter/scripts/break_test.py` · `skills/hunter/trendyol/scripts/break_test.py` · `core/tools/excel_writer_test.py` · `python3 tools/link_check.py` · `python3 tools/ad_check.py` (+ `--kendini-sina`). Aylık budama ve çıkarılanlar kayıtları depo dışında, özel geliştirme arşivindedir.
 - Alan adı değişmez; yeni alan `core/contracts/` içinde eklenir, `surum` artar, `summary.json` yenilenir.

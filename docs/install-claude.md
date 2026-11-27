@@ -48,11 +48,11 @@ Claude Code yolunu kullan.
 
 | Kol | Hesap / oturum | Maliyet |
 |---|---|---|
-| Ürün avı (`hunter`, `spy`) | Chrome; Instagram/TikTok izlenmesi için giriş gerekebilir (girişsizse `dogrulanamadi-giris` + risk notu) | Ücretsiz; kendi hesabın kısıtlanabilir, risk senin |
+| Ürün avı (`hunter`: AliExpress, Trendyol, Instagram, Meta reklam kaynakları) | Chrome; Instagram/TikTok izlenmesi için giriş gerekebilir (girişsizse `dogrulanamadi-giris` + risk notu) | Ücretsiz; kendi hesabın kısıtlanabilir, risk senin |
 | Mağaza (`builder`) | Shopify hesabı (`/mcp` → shopify girişi) | Shopify planın |
 | Görsel/başlangıç karesi (`studio`) | ChatGPT hesabı (oturum açık, kendi planın) | Planına bağlı; kota ChatGPT'dedir |
 | Video klip (`studio`) | Google Flow hesabı (Omni, kredi) | Kredi harcar; tavanı sen onaylarsın, aşılmaz |
-| Seslendirme (`cut`, isteğe bağlı) | ElevenLabs hesabı | Planına bağlı; yoksa müziksiz/ses efektli akış |
+| Seslendirme (`studio` kurgu aşaması, isteğe bağlı) | ElevenLabs hesabı | Planına bağlı; yoksa müziksiz/ses efektli akış |
 | Reklam/test | Reklam hesabı ZORUNLU DEĞİL (organik test yolu: `studio/references/olcum-ve-test-plani.md`) | — |
 
 Oturum yoksa ekip girişte durur; senin yerine hesap açmaz, şifre girmez.
@@ -79,11 +79,8 @@ Depo herkese açıktır; ayrı erişim gerekmez. Kendi çatalını (fork) kuraca
 |---|---|
 | `captain` | Ekibin TEK lideri ve tek girişi: işi doğru kola verir, `.ekip/` hafızasını tutar, kollar arası köprü dosyalarını yazar, eksik araçları kontrol eder. |
 | `builder` | Mağaza kolu: ürün fotoğrafı + ülkeden ya da ekibin `urun-paketi.json` dosyasından Shopify mağazası (3 aşama: ① Plan = araştırma, teklif, marka, site metinleri; ② Görseller; ③ Site = kurulum ve denetim). Tema paketi yoksa temasız modda çalışır. |
-| `radar` | Instagram Reels/Keşfet'te viral ürün videolarını izler, ölçütlerle ayıklar, tabloya ve ortak şablonlu Excel'e kaydeder (Mac: iPhone Yansıtma; her yerde: Chrome). |
-| `hunter` | Viral ürünlerin ortak DNA'sından arama terimi üretir, AliExpress'te henüz viral olmamış adayları bulur ve "zaten viral mi" kontrolü yapar. |
-| `studio` | Ürün kartı, 30 senaryo, ChatGPT ile başlangıç kareleri ve Google Flow ile klip üretimi. |
-| `cut` | ffmpeg ile kurgu: klip kalite kontrolü, ekran üstü yazı, efekt, ses normalizasyonu, teslim. |
-| `spy` | Meta Reklam Kütüphanesi'nde niş niş (US/TR/AB) kazanan reklam ve ürün taraması; mağaza → AliExpress eşleme, kazanan–kaybeden desen sayımı. |
+| `hunter` | Ürün avı, tek giriş "ürün bul". Kaynaklar: AliExpress (viral DNA'dan henüz viral olmamış aday + "zaten viral mi" kontrolü), Trendyol (aşağıda), Instagram Reels/Keşfet (viral ürün videolarını izler, ölçütlerle ayıklar, Excel'e kaydeder; Mac: iPhone Yansıtma, her yerde: Chrome) ve Meta Reklam Kütüphanesi (niş niş US/TR/AB kazanan reklam ve ürün taraması; mağaza → AliExpress eşleme). |
+| `studio` | Ürün kartı, 30 senaryo, ChatGPT ile başlangıç kareleri, Google Flow ile klip üretimi ve kurgu: klip kalite kontrolü, ekran üstü yazı, efekt, ses normalizasyonu, teslim (aşama 7–9). |
 | `hunter` (Trendyol) | Trendyol'da ilgi gören, henüz viral olmamış, ucuz ürünü bulur; net marj, tedarik ve fiyat şeffaflığı riskini hesaplar. Satış senin Shopify mağazanda. |
 | `viral-media` eklentisi (isteğe bağlı): `hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use` | Hareketli tasarım katmanı (HeyGen'in açık kaynak HyperFrames paketi, Apache-2.0, değiştirilmeden): HTML'den video, kinetik yazı, geçiş, altyazı, ~450 hazır blok; render yerelde Node 22+ ve Chrome ister. `studio` aşama 8b'de, yüklüyse çağrılır; yoksa ffmpeg yolu. |
 

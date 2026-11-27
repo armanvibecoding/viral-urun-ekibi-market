@@ -1,6 +1,6 @@
 ---
 name: hunter
-description: Hunter (Ürün avı: AliExpress · Trendyol). Finds products to sell from AliExpress or Trendyol and proves the case. Tek ürün avı becerisi: AliExpress'te viral DNA'ya uyan henüz patlamamış ürünü ya da Trendyol'da ilgi gören ucuz ürünü bulur, "zaten viral mi" kontrolünü pazara göre yapar, kanıt dosyası yazar ve kullanıcıya YALNIZ SAT gösterir. "Ürün bul", "AliExpress'ten ürün bul", "Trendyol'dan ürün bul", "Trendyol fırsatı", "henüz patlamamış ürün ara", "winner ürün avı", "Türkiye'de satılacak ürün", "bu ürün tutar mı" isteklerinde çağır.
+description: Hunter (Ürün avı: AliExpress · Trendyol · Instagram · Meta reklam). Finds products to sell from AliExpress or Trendyol and proves the case. Tek ürün avı becerisi: AliExpress'te viral DNA'ya uyan henüz patlamamış ürünü, Trendyol'da ilgi gören ucuz ürünü, Instagram Reels/Keşfet'te ya da Meta Reklam Kütüphanesi'nde (niş × pazar) zaten ölçeklenen ürünü bulur, "zaten viral mi" kontrolünü pazara göre yapar, kanıt dosyası yazar ve kullanıcıya YALNIZ SAT gösterir. "Ürün bul", "AliExpress'ten ürün bul", "Trendyol'dan ürün bul", "Trendyol fırsatı", "henüz patlamamış ürün ara", "winner ürün avı", "Türkiye'de satılacak ürün", "bu ürün tutar mı", "Instagram'dan ürün bul", "Keşfet'ten viral ürün çıkar", "Reels'te ürün avı", "insta taraması yap", "viral ürün listesi", "Meta Reklam Kütüphanesi'nden niş tara", "bu nişte trend ürün ne", "rakip reklamları topla", "kazanan reklam bul", "ad library taraması", "hangi mağaza ölçekleniyor", "Shopify reklam toplayıcı", "pazar başına çok reklam topla", "derin analiz kuyruğu" isteklerinde çağır.
 ---
 
 # Ürün avı (AliExpress · Trendyol)
@@ -10,7 +10,9 @@ description: Hunter (Ürün avı: AliExpress · Trendyol). Finds products to sel
 |---|---|---|
 | "Trendyol", "Türkiye'de ucuza alıp markalı satalım", pazar TR ve kullanıcı Trendyol istedi | **Trendyol** | `${CLAUDE_SKILL_DIR}/trendyol/AKIS.md` (betikler `trendyol/scripts/`) |
 | "AliExpress", "viral olacak ürün", pazar TR dışı ya da belirtilmedi | **AliExpress** | bu dosyadaki Akış |
-Belirsizse varsayılan AliExpress; kullanıcı ikisini de isterse önce AliExpress, sonra Trendyol (ayrı `is/firsat/` ve `is/firsat/trendyol/`). Aşağıdaki Yalnız-SAT, hafıza ve brief kuralları iki kaynakta da geçerlidir.
+| "Instagram'dan / Keşfet'ten / Reels'ten ürün bul", viral ürün listesi | **Instagram keşif** | `${CLAUDE_SKILL_DIR}/sources/radar/KAYNAK.md` |
+| "Meta Reklam Kütüphanesi", niş tara, kazanan reklam, hangi mağaza ölçekleniyor | **Meta reklam** | `${CLAUDE_SKILL_DIR}/sources/spy/KAYNAK.md` |
+Belirsizse varsayılan AliExpress; kullanıcı ikisini de isterse önce AliExpress, sonra Trendyol (ayrı `is/firsat/` ve `is/firsat/trendyol/`). Instagram ve Meta kaynakları aday bulur (`is/kesfet/`, `is/meta/`); ürün AliExpress akışının kapılarından (zaten-viral, kanıt savcısı) geçmeden SAT olmaz. Aşağıdaki Yalnız-SAT, hafıza ve brief kuralları dört kaynakta da geçerlidir.
 
 ## AliExpress kaynağı
 
@@ -45,7 +47,7 @@ Uzun tablo sohbete yazılmaz, dosyaya yazılır. Sohbete yalnız özet + dosya y
 ## Akış
 1. **Pazar** — yukarıdaki kurala göre. Pazar belli olmadan "zaten viral" kontrolü yapılmaz.
 2. **DNA ölçütü** — `viral-dna.md` §3'ten 3–5 mekanizma seç; yüksek paylaşımlı (M14, M11, M7, M8, M6) ve
-   yüksek izlenmeli (M3, M2) gruplardan en az birer tane. Kullanıcının kendi keşif notları (`radar` çıktısı) varsa
+   yüksek izlenmeli (M3, M2) gruplardan en az birer tane. Kullanıcının kendi keşif notları (Instagram kaynağının çıktısı) varsa
    onlardaki milyonluk ürünler akraba olarak eklenir.
 3. **Arama terimleri** — mekanizmadan üretilir, ürün adından değil: `${CLAUDE_SKILL_DIR}/references/aliexpress-okuma.md` §2.
 4. **Aday listesi** — ağır tarama `viral-urun-ekibi:maker` ajanına verilir (brief ilk satırı `mod: scout`). Her aday: ürün sayfası linki, normal fiyat,
@@ -66,16 +68,8 @@ Uzun tablo sohbete yazılmaz, dosyaya yazılır. Sohbete yalnız özet + dosya y
    `kanit[]`, `marj.csv` satırı tedarik fiyatı olur; bu yüzden kanıt satırında URL + tarih + ölçü eksik bırakılmaz. Okunamayan alan
    verilmez (seçenek tablosu: `dosya-sablonlari.md` sonu).
 
-## Ajana iş verirken (brief)
-Brief'te beş şey olur: hedef, okunacak dosyalar (DNA, sözlük, adaylar, elenenler, aramalar), yazılacak dosya,
-durma ölçütü (aday sayısı veya CAPTCHA) ve "zaten bilinenler/elenenler" listesi. Brief'e kendi tahminini yazma;
-veri ver. Aynı anda en fazla 2 ajan. Ajan çıktısı sınamadan geçmeden kullanıcıya "bulundu" denmez.
-
-## Erişim gerçekleri (ölçülmüş)
-- AliExpress, Trendyol, Amazon ve Meta Reklam Kütüphanesi düz istekte (curl/WebFetch) CAPTCHA, engel ya da giriş sayfası döndürüyor.
-  Bunlar tarayıcıdan (Claude in Chrome) okunur. Tarayıcı yoksa sonuç "doğrulanamadı" yazılır ve kullanıcıya söylenir.
-- CAPTCHA çözülmez, atlatılmaz: tarama durur, okunan kadarı kaydedilir.
-- AliExpress'te istekler arası ≥15–20 sn; Meta Reklam Kütüphanesi'nde oturumda ≤30 arama.
+## Ajan briefi ve erişim gerçekleri
+`${CLAUDE_SKILL_DIR}/references/erisim-ve-brief.md`: brief'in beş öğesi, en fazla 2 ajan, düz istekte engel (tarayıcıdan oku), CAPTCHA çözülmez.
 
 ## Kurallar
 - Sayı uydurmak yasak. Okunamayan her alan `doğrulanamadı` yazılır; bu geçerli bir sonuçtur.

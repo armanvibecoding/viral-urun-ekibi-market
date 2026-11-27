@@ -5,6 +5,7 @@
   python3 tools/budget_check.py --kendini-sina   → kapının kendisini kırarak sınar (geçici kopyada)
 
 Kapılar (HATA → çıkış 1):
+  0. Beceri kümesi tam olarak 5 klasör: captain, hunter, studio, builder, setup (v1 Faz 2b: cut -> studio, radar + spy -> hunter).
   1. Çekirdek beceri SKILL.md: ≤ 120 satır VE ≤ 12 000 bayt (satır sınırı uzun satırla aşılmasın diye ikisi birlikte).
      Kapsam dışı: builder (modülün kendi 5 120 bayt sınırı var). Üçüncü taraf paket (plugins/viral-media) bu kapının dışındadır (ayrı eklenti, imzalı).
   2. Ajan dosyası (ince yönlendirici) ≤ 6 000 bayt ve ajan sayısı tam 3 (maker, auditor, jury); mod dosyası (core/modes/<ajan>/<mod>.md) ≤ 10 240 bayt.
@@ -25,6 +26,7 @@ import tempfile
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SATIR, BAYT, AJAN_BAYT, MOD_BAYT, AJAN_SAYISI = 120, 12000, 6000, 10240, 3
 DISARIDA = ("builder",)
+BECERILER = {"captain", "hunter", "studio", "builder", "setup"}
 # kimlik → (parmak izi, izinli yol parçaları)
 TEK_KAYNAK = {
     "SES-01": (re.compile(r"[−-] ?30 dB"), ("core/rules/guardrails.md", "/scripts/", "core/knowledge/", "references/ses-tasarimi.md", "ekler/")),
@@ -46,8 +48,11 @@ def denetle(kok):
     goreli = lambda y: os.path.relpath(y, e).replace(os.sep, "/")
     beceriler = [y for y in sorted(glob.glob(os.path.join(e, "skills", "*", "SKILL.md")))
                  if os.path.basename(os.path.dirname(y)) not in DISARIDA and "<!-- alias:" not in oku(y)]
-    if len(beceriler) < 5:
-        hata.append("çekirdek beceri sayısı %d (< 5): kapı ölçecek dosya bulamadı" % len(beceriler))
+    mevcut = {d for d in os.listdir(os.path.join(e, "skills")) if os.path.isdir(os.path.join(e, "skills", d))}
+    if mevcut != BECERILER:
+        hata.append("skills/ kümesi beklenen 5 beceri değil: fazla=%s eksik=%s" % (sorted(mevcut - BECERILER), sorted(BECERILER - mevcut)))
+    if len(beceriler) < 4:
+        hata.append("çekirdek beceri sayısı %d (< 4): kapı ölçecek dosya bulamadı" % len(beceriler))
     for y in beceriler:
         t = oku(y)
         n, b = t.count("\n"), len(t.encode("utf-8"))
@@ -125,21 +130,28 @@ def kendini_sina():
         sonuc.append((ad, any(aranan in x for x in h)))
         with open(tam, "w", encoding="utf-8") as f:   # ters değişimle geri al
             f.write(eski)
-    kir("SKILL.md 121 satır → HATA", "skills/cut/SKILL.md", lambda t: t + "\n" * 40, "satır /")
+    kir("SKILL.md 121 satır → HATA", "skills/studio/SKILL.md", lambda t: t + "\n" * 40, "satır /")
     kir("SKILL.md > 12 000 bayt (uzun satır) → HATA", "skills/studio/SKILL.md", lambda t: t + "x" * 6000, "bayt (sınır")
     kir("ajan > 6 000 bayt → HATA", "agents/jury.md", lambda t: t + "x" * 5000, "bayt (sınır 6000)")
     kir("mod dosyası > 10 240 bayt → HATA", "core/modes/maker/scout.md", lambda t: t + "x" * 6000, "mod dosyası sınırı")
+    fazla = os.path.join(hedef, "skills", "cut")
+    os.makedirs(fazla)
+    with open(os.path.join(fazla, "SKILL.md"), "w", encoding="utf-8") as f:
+        f.write("---\nname: cut\n---\n")
+    h, _, _, _ = denetle(gecici)
+    sonuc.append(("6. beceri klasörü (cut geri geldi) → HATA", any("skills/ kümesi" in x for x in h)))
+    shutil.rmtree(fazla)
     ekstra = os.path.join(hedef, "agents", "fazlalik.md")
     with open(ekstra, "w", encoding="utf-8") as f:
         f.write("---\nname: fazlalik\nmodel: sonnet\n---\n")
     h, _, _, _ = denetle(gecici)
     sonuc.append(("4. ajan dosyası → HATA", any("ajan dosyası (olması gereken" in x for x in h)))
     os.remove(ekstra)
-    kir("müzik kuralı başka dosyada yeniden yazıldı → HATA", "skills/cut/SKILL.md",
+    kir("müzik kuralı başka dosyada yeniden yazıldı → HATA", "skills/studio/SKILL.md",
         lambda t: t + "\nMüzik 0. sn'de −30 dB'den başlar.\n", "SES-01 kuralının metni")
     kir("fiyat kuralı başka dosyada yeniden yazıldı → HATA", "core/modes/maker/story.md",
         lambda t: t + "\nOrganik videoda ekranda fiyat yok.\n", "ICE-01 kuralının metni")
-    kir("tanımsız kural kimliğine atıf → HATA", "skills/cut/SKILL.md", lambda t: t + "\nBkz. SES-99.\n", "SES-99")
+    kir("tanımsız kural kimliğine atıf → HATA", "skills/studio/SKILL.md", lambda t: t + "\nBkz. SES-99.\n", "SES-99")
     kir("tek kaynak satırı silindi → HATA", "core/rules/guardrails.md", lambda t: t.replace("| SES-01 |", "| SES-XX |"), "SES-01 tanımlı değil")
     kir("tarihli anlatı beceriye girdi → HATA", "skills/captain/SKILL.md", lambda t: t + "\n(2026-11-17 kurucu: şöyle dedi)\n", "tarihli anlatı")
     kir("kadro modeli ajan dosyasından farklı → HATA", "agents/maker.md",

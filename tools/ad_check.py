@@ -7,6 +7,8 @@
 Kapılar: a) beceri klasör adı = name = haritadaki yeni ad (alias hariç) · b) agents/ = haritadaki 3 ajan (maker, auditor, jury) ·
 c) beceri ve ajan adları tek havuzda benzersiz · d) `alias=var` eski ad için yalnız SKILL.md içeren alias klasörü;
 `alias=kaldirildi` eski adın klasörü YOK (0.6.0: 0.5.0'da kaldırılacağı duyurulan 8 eski ad silindi) ·
+`alias=birlesti` (v1 Faz 2b: radar, spy -> hunter; cut -> studio) eski adın klasörü YOK ve `skills/<ad>` · `viral-urun-ekibi:<ad>` biçiminde hiçbir yerde anılmaz
+(serbest metindeki sıradan kelime olarak "cut", "radar", "spy" yasak değildir; yalnız beceri yolu/çağrı adı olarak geri dönüş yakalanır) ·
 e) eski kimlikler izinli yerler dışında geçmiyor · f) description "<Kod adı> (" ile başlar ·
 g) her mod için core/modes/<ajan>/<mod>.md var; core/modes/ altındaki her dosya haritada; ajan dosyasının mod tablosu haritadaki her modu içerir.
 """
@@ -114,9 +116,9 @@ def denetle(kok):
         if r["eski"] == "-":
             continue
         d = os.path.join(skills, r["eski"])
-        if r.get("alias", "var") == "kaldirildi":
+        if r.get("alias", "var") in ("kaldirildi", "birlesti"):
             if os.path.exists(d):
-                hata.append("d) kaldırılmış eski ad klasörü hâlâ var: skills/" + r["eski"])
+                hata.append("d) kaldırılmış/birleşmiş eski ad klasörü hâlâ var: skills/" + r["eski"])
             continue
         if not os.path.isdir(d):
             hata.append("d) alias klasörü yok: skills/" + r["eski"])
@@ -132,9 +134,11 @@ def denetle(kok):
                 hata.append("d) alias hedefi bozuk: skills/%s → %s" % (r["eski"], m.group(1)))
 
     # e)
-    eskiler = sorted({r["eski"] for r in h if r["eski"] != "-"}, key=len, reverse=True)
+    birlesen = sorted({r["eski"] for r in beceri if r.get("alias") == "birlesti"})
+    eskiler = sorted({r["eski"] for r in h if r["eski"] != "-" and r.get("alias") != "birlesti"}, key=len, reverse=True)
     desen = re.compile(r"(?<![\w-])(%s)(?![\w-])" % "|".join(re.escape(e) for e in eskiler))
-    alias_dizin = {os.path.join(skills, r["eski"]) for r in beceri if r["eski"] != "-" and r.get("alias", "var") != "kaldirildi"}
+    birlesen_desen = re.compile(r"(?:skills/|viral-urun-ekibi:)(%s)(?![\w-])" % "|".join(re.escape(e) for e in birlesen)) if birlesen else None
+    alias_dizin = {os.path.join(skills, r["eski"]) for r in beceri if r["eski"] != "-" and r.get("alias", "var") not in ("kaldirildi", "birlesti")}
     for dizin, altlar, dosyalar_ in os.walk(kok):
         altlar[:] = [a for a in altlar if a not in ATLA_DIZIN]
         goreli_d = os.path.relpath(dizin, kok).replace(os.sep, "/")
@@ -162,6 +166,10 @@ def denetle(kok):
                 for m in desen.finditer(s2):
                     hata.append("e) eski kimlik '%s': %s:%d" % (m.group(1), goreli, i))
                     break
+                if birlesen_desen:
+                    for m in birlesen_desen.finditer(s2):
+                        hata.append("e) birleşmiş beceri yolu/çağrı adı '%s': %s:%d" % (m.group(0), goreli, i))
+                        break
 
     # g)
     modlu = {}
@@ -223,6 +231,7 @@ def kendini_sina():
     b0 = next(r for r in h if r["tur"] == "beceri" and r["eski"] != "-" and r["eski"] != r["yeni"] and r["mod"] == ""
               and r.get("alias", "var") == "var")
     bk = next((r for r in h if r["tur"] == "beceri" and r.get("alias") == "kaldirildi"), None)
+    bb = next((r for r in h if r["tur"] == "beceri" and r.get("alias") == "birlesti"), None)
     a0 = next(r for r in h if r["tur"] == "ajan")
     am = next(r for r in h if r["tur"] == "ajan" and r["mod"])
     skills = os.path.join(gecici, PLUG, "skills")
@@ -257,6 +266,14 @@ def kendini_sina():
         kir("d) kaldırılmış eski ad klasörü geri geldi → HATA", os.path.join(skills, bk["eski"], "SKILL.md"), lambda t: "x\n", "d")
     kir("e) eski kimlik serbest metinde → HATA", os.path.join(gecici, "README.md"),
         lambda t: t + "\nBkz. %s becerisi.\n" % b0["eski"], "e")
+    if bb:
+        kir("d) birleşmiş eski ad klasörü geri geldi → HATA", os.path.join(skills, bb["eski"], "SKILL.md"), lambda t: "x\n", "d")
+        kir("e) birleşmiş becerinin yolu yeniden anıldı → HATA", os.path.join(gecici, "README.md"),
+            lambda t: t + "\nBkz. `skills/%s/scripts/x.py`.\n" % bb["eski"], "e")
+        kir("e) birleşmiş becerinin çağrı adı yeniden anıldı → HATA", os.path.join(gecici, "README.md"),
+            lambda t: t + "\nÇağır: viral-urun-ekibi:%s\n" % bb["eski"], "e")
+        sonuc.append(("e) birleşmiş adın sıradan kelime olarak geçmesi yasak DEĞİL (yanlış alarm yok)",
+                      not any("birleşmiş" in x for x in denetle(gecici))))
     kir("f) description kod adıyla başlamıyor → HATA", os.path.join(agents, a0["yeni"] + ".md"),
         lambda t: re.sub(r"^description: .*$", "description: Başka bir şey.", t, count=1, flags=re.M), "f")
     modyol = os.path.join(gecici, PLUG, "core", "modes", am["yeni"], am["mod"] + ".md")

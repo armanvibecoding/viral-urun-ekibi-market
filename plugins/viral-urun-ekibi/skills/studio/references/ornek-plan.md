@@ -39,7 +39,7 @@ panoyla bak, değişen ucu kırp") · sahne tablosu
 (Sahne | Ne olur, 4 sn tek eylem | Ekran içeriği) · her sahne için görsel promptu + Flow promptu (betik üretir).
 
 **Ekran ilkesi:** içerik karede üretilir (sade parlak ikon, siyah zemin; yazı/rakam yok); Flow'da SCREEN LOCK ile sabit;
-yeni içerik = aynı kadrajın yeni karesi + kesim. Bindirme yalnız istisna (`cut/references/ekran-bindirme.md`). Kamera yalnız sabit /
+yeni içerik = aynı kadrajın yeni karesi + kesim. Bindirme yalnız istisna (`studio/references/ekran-bindirme.md`). Kamera yalnız sabit /
 yavaş itme / yavaş kayma. Animasyonda kırmızı-mavi dönüşümlü yanıp sönme yok (polis ışığı çağrışımı), hız ≤ 2 Hz,
 parlaklık karedeki ışıkla uyumlu (abartı = yanıltıcı görüntü).
 

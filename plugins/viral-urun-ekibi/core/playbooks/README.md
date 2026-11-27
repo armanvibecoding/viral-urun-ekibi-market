@@ -6,8 +6,8 @@ Betik yolları `${CLAUDE_PLUGIN_ROOT}/…`; her tarif aynı iskelet: Amaç → G
 
 | Tarif | Ne zaman | Komut (özet) | Kapı | Örnek çıktı |
 |---|---|---|---|---|
-| [01 ürün videosu TR Reels](01-product-video-tr-reels.md) | tek ürün reklam videosu (VARSAYILAN) | `cut/scripts/hizli_kurgu.py ayar.json --katı` | `kurgu_kontrol` · `--goruntu` · `ses_olc --kapi` 0 | 8–15 sn MP4, kutulu yazı, güvenli alan, müzik rampası |
-| [02 hikâye videosu organik](02-organic-story-video.md) | stok + ürün fotoğrafı + kinetik yazı, 25 sn | `cut/scripts/hikaye/uret.py ayar.json` | `hikaye_kur --dogrula` · `ses_olc --kapi` · `--goruntu` 0 | 25,0 sn MP4 + 10 karelik pano + lisans tablosu |
+| [01 ürün videosu TR Reels](01-product-video-tr-reels.md) | tek ürün reklam videosu (VARSAYILAN) | `studio/scripts/hizli_kurgu.py ayar.json --katı` | `kurgu_kontrol` · `--goruntu` · `ses_olc --kapi` 0 | 8–15 sn MP4, kutulu yazı, güvenli alan, müzik rampası |
+| [02 hikâye videosu organik](02-organic-story-video.md) | stok + ürün fotoğrafı + kinetik yazı, 25 sn | `studio/scripts/hikaye/uret.py ayar.json` | `hikaye_kur --dogrula` · `ses_olc --kapi` · `--goruntu` 0 | 25,0 sn MP4 + 10 karelik pano + lisans tablosu |
 | [03 müşteri senaryosu A+B](03-customer-script-faithful-and-review.md) | müşteri/ortak kendi senaryosunu verdi | tarif 02 iki kez (A sonra B) | tarif 02 kapıları, "Değişenler" listesi | `_A-sadik.mp4` + `_B-yorum.mp4` |
 | [04 seslendirme ElevenLabs](04-voiceover-elevenlabs.md) | sahnelere VO gerekli | Chrome + `hikaye/alici.py` + `ses.py` (`ses.vo`) | `ses_olc --kapi` 0, kredi tablosu | `ses/voNN.mp3` + karışmış video |
 | [05 Flow klibi](05-flow-clip.md) | gerçek kareden kısa klip | Flow (Chrome) + `klip_qc.py` | `klip_qc` 0, defter toplamı ≤ tavan | `flow/klipler/*.mp4` + `DEFTER.md` |
@@ -15,8 +15,8 @@ Betik yolları `${CLAUDE_PLUGIN_ROOT}/…`; her tarif aynı iskelet: Amaç → G
 | [07 Excel teslim](07-excel-handoff.md) | ürün listesini dosya olarak ver | `core/tools/excel_writer.py … --kopya <dosya.xlsx>` | `excel_yaz` · `excel_writer_test` 0 | `.xlsx` (3 sayfa) |
 | [08 geri bildirim döngüsü](08-feedback-loop.md) | kullanıcı/ortak geri bildirimi geldi | kontrata/derslere yaz → eklenti kuralı | `geri_bildirim_kontrol` 0 | kalıcı kural, ikinci kez gelmeyen madde |
 | [09 limit ve devam](09-limit-and-resume.md) | limit/bağlam/ağ kesintisi | `DURUM.md` + `schedule`/`CronCreate` | devam sonrası `ls` + kapı çıktısı | güncel DURUM.md + devam zamanlayıcısı |
-| [10 kanca varyasyon testi](10-hook-variation-test.md) | aynı çekimden 10+ kanca sürümü (+ tekrar yayın deneyi) | `cut/scripts/kanca_varyasyon.py ayar.json kancalar.json --render` | `kanca_varyasyon_test` 0 + tarif 01 kapıları | N video + yayın planı + kayıt tablosu |
-| [11 biçim kopyala](11-format-clone.md) | tutmuş biçimin KARE SIRASI + kendi çekimin (başkasının görüntüsü/sesi/yüzü alınmaz) | `cut/scripts/klip_qc.py referans.mp4 --pano` (çözümleme) → tarif 01/02 | `senaryo_kontrol` 0 + tarif 01/02 kapıları | zamanlı kare sırası + video + haftalık ≥ 10 kayıtlık biçim kütüphanesi |
+| [10 kanca varyasyon testi](10-hook-variation-test.md) | aynı çekimden 10+ kanca sürümü (+ tekrar yayın deneyi) | `studio/scripts/kanca_varyasyon.py ayar.json kancalar.json --render` | `kanca_varyasyon_test` 0 + tarif 01 kapıları | N video + yayın planı + kayıt tablosu |
+| [11 biçim kopyala](11-format-clone.md) | tutmuş biçimin KARE SIRASI + kendi çekimin (başkasının görüntüsü/sesi/yüzü alınmaz) | `studio/scripts/klip_qc.py referans.mp4 --pano` (çözümleme) → tarif 01/02 | `senaryo_kontrol` 0 + tarif 01/02 kapıları | zamanlı kare sırası + video + haftalık ≥ 10 kayıtlık biçim kütüphanesi |
 
 **Video tarifleri (01, 02, 03, 10, 11) önce ön-üretim kartı ister:** `studio/scripts/on_uretim_karti.py` (pazar kartı → kanca ailesi + kanıt → sahne şablonu → müzik kararı → ilk 1 sn). Kart yoksa hat çalışmaz. Pazar ayrımı her video tarifinde: ABD güçlü veri · AB/UK eşik ABD'nin yarısı · TR verisi zayıf.
 

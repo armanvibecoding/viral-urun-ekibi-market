@@ -53,11 +53,11 @@ with tempfile.TemporaryDirectory() as d:
     # hizli_kurgu kutulu: kart olmadan çalışmaz, mesaj kartı söyler
     ay = os.path.join(d, "ayar.json")
     json.dump({"yazi_stil": "kutulu", "font": "x.ttf", "planlar": [], "cikti": "k.mp4"}, open(ay, "w"))
-    r = subprocess.run([sys.executable, os.path.join(B, "..", "..", "cut", "scripts", "hizli_kurgu.py"), ay], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, os.path.join(B, "hizli_kurgu.py"), ay], capture_output=True, text=True)
     t("kırma: hizli_kurgu kutulu + kart yok → çıkış ≠ 0, 'ÖN-ÜRETİM KARTI'", r.returncode != 0 and "ÖN-ÜRETİM KARTI" in (r.stdout + r.stderr))
     json.dump(iyi, open(os.path.join(d, "kart.json"), "w"))
     json.dump({"yazi_stil": "kutulu", "on_uretim_karti": "kart.json", "font": "x.ttf", "planlar": [], "cikti": "k.mp4"}, open(ay, "w"))
-    r = subprocess.run([sys.executable, os.path.join(B, "..", "..", "cut", "scripts", "hizli_kurgu.py"), ay], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, os.path.join(B, "hizli_kurgu.py"), ay], capture_output=True, text=True)
     t("geçerli kart: hizli_kurgu kart kapısını geçer", "ÖN-ÜRETİM KARTI" not in (r.stdout + r.stderr))
     r = subprocess.run([sys.executable, os.path.join(B, "on_uretim_karti.py"), "kontrol", os.path.join(d, "yok.json")], capture_output=True, text=True)
     t("kırma: kart dosyası yok → çıkış 1", r.returncode == 1)

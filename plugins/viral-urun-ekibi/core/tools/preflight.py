@@ -60,11 +60,11 @@ def modul(yol, ad):
 # ------------------------------------------------------------------ malzeme
 def malzeme(klasor, yayin=False):
     """Gerçek ürün görüntüsü kaydı: KAYNAK.tsv (klasörde ya da en çok 6 üstte; tedarikci/, malzeme/ altında da aranır)."""
-    mk = modul(os.path.join(EKL, "skills", "cut", "scripts", "malzeme_kaynak.py"), "malzeme_kaynak")
+    mk = modul(os.path.join(EKL, "skills", "studio", "scripts", "malzeme_kaynak.py"), "malzeme_kaynak")
     yol = mk.bul(klasor)
     if not yol:
         bildir("malzeme", EKSIK, "KAYNAK.tsv yok: gerçek ürün görüntüsü (tedarikçi klibi, kurucu çekimi) kaydı bulunamadı — malzemesiz video üretilmez (01 tur1-2'nin kaybı)",
-               "malzeme topla, KAYNAK.tsv'ye satır yaz (sütunlar: skills/cut/scripts/malzeme_kaynak.py başı)")
+               "malzeme topla, KAYNAK.tsv'ye satır yaz (sütunlar: skills/studio/scripts/malzeme_kaynak.py başı)")
         return
     satirlar = mk.oku(yol)
     kullan = [s for s in satirlar if mk.kullanilabilir(s)]

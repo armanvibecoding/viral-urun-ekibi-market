@@ -191,7 +191,7 @@ def yerel_testler(k):
     kotu3 = yaz(k, "fiyat.json", {"cta": {"satir1": "Şimdi 499"}})
     kod, c = kos(PAKET, "iddia-kontrol", mp, kotu3)
     test("kırma: mağazadakinden farklı fiyat -> 1", kod == 1 and "499" in c, c)
-    kk = os.path.join(EKLENTI, "skills", "cut", "scripts", "kurgu_kontrol.py")
+    kk = os.path.join(EKLENTI, "skills", "studio", "scripts", "kurgu_kontrol.py")
     kod, c = kos(kk, iyi, "--magaza-paketi", mp, "--yalniz-iddia")
     test("kurgu_kontrol --magaza-paketi onaylı ayar -> 0", kod == 0 and "GEÇTİ" in c, c)
     kod, c = kos(kk, kotu, "--magaza-paketi", mp, "--yalniz-iddia")

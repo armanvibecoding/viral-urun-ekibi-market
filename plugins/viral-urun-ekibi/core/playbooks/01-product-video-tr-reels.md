@@ -2,15 +2,15 @@
 
 ## Amaç
 Tek ürün için 8–15 sn, 1080×1920, Türkçe, Reels güvenli alanında, ilk turda "geri bildirim gerektirmeyen" reklam videosu.
-Bu tarif studio ve cut'ın varsayılanıdır; kullanıcı başka stil istemedikçe aşağıdaki stil uygulanır.
+Bu tarif studio'nun (üretim ve kurgu) varsayılanıdır; kullanıcı başka stil istemedikçe aşağıdaki stil uygulanır.
 
 ## Girdi
 Ürün adı + 1 gerçek ürün fotoğrafı/klibi · pazar = TR · ürün tipi (ekranlı / ekransız / sağlık) · ≥3 viral referans (yoksa 3. adım "jüri yapılamadı" notuyla geçer).
 
 ## Adımlar
 0. **Ön-üretim kartı (zorunlu, ilk adım).** `python3 "${CLAUDE_PLUGIN_ROOT}/skills/studio/scripts/on_uretim_karti.py" sablon --pazar <US|UK|DE|FR|ES|TR> > is/NN/on-uretim-karti.json`, sonra doldur: pazar kartı seçimi (`pazar-kartlari/<P>.md`) → kanca ailesi K<n> + kanca metni, kanıt numarasıyla (`studio/references/kanca-kutuphanesi.md`'den; kopyalama, numara göster) → sahne şablonu S<n> (`sahne-sablonlari.md`) → müzik/ses kararı (`muzik-kutuphanesi.md`) → ilk 1 sn'de ne görünecek. Kapı: `python3 …/on_uretim_karti.py kontrol is/NN/on-uretim-karti.json` çıkış 0. **Kart yoksa ya da geçersizse sonraki adım çalışmaz** (hikaye_kur.py ve kutulu `hizli_kurgu.py` kartı kendileri denetler; kırma testi `on_uretim_karti_test.py`).
-1. Ürün kontratı: `is/NN/kurgu/KURALLAR.md` (`cut/references/KURALLAR-sablon.md`'den). Ürün tipi ekransız ise kurgu ayarına `"urun_tipi": "ekransiz"` yaz.
-2. Klipler hazır (Flow klibi ya da gerçek çekim). Kontrol: `python3 "${CLAUDE_PLUGIN_ROOT}/skills/cut/scripts/klip_qc.py" is/NN/klipler/*.mp4 --pano`; `_qc.jpg`'yi 4 fps her kare aç.
+1. Ürün kontratı: `is/NN/kurgu/KURALLAR.md` (`studio/references/KURALLAR-sablon.md`'den). Ürün tipi ekransız ise kurgu ayarına `"urun_tipi": "ekransiz"` yaz.
+2. Klipler hazır (Flow klibi ya da gerçek çekim). Kontrol: `python3 "${CLAUDE_PLUGIN_ROOT}/skills/studio/scripts/klip_qc.py" is/NN/klipler/*.mp4 --pano`; `_qc.jpg`'yi 4 fps her kare aç.
 3. Kurgu ayarı `is/NN/kurgu/V01.json` (hizli_kurgu biçimi) — **varsayılan stil alanları**:
    ```json
    {"yazi_stil": "kutulu", "urun_tipi": "ekransiz", "font": "font/TikTokSans.ttf", "font_agirlik": "Bold",
@@ -20,7 +20,7 @@ Bu tarif studio ve cut'ın varsayılanıdır; kullanıcı başka stil istemedik�
     "cikti": "kurgu/V01.mp4"}
    ```
    Tek kelime vurgu sarı (`#FFE600`) ya da yeşil (`#22C55E`); yazı kelime kelime çıkar; kutu yarı saydam koyu, kontursuz.
-4. Koştur: `python3 "${CLAUDE_PLUGIN_ROOT}/skills/cut/scripts/hizli_kurgu.py" is/NN/kurgu/V01.json --katı`
+4. Koştur: `python3 "${CLAUDE_PLUGIN_ROOT}/skills/studio/scripts/hizli_kurgu.py" is/NN/kurgu/V01.json --katı`
 5. Sağlık ürünüyse (ürün sayfası sağlık/sonuç dili taşıyorsa) kapanış planına bilgi notu satırı: `Tıbbi tedavi amaçlı değildir` (IDD-01 bilgi notu; sağlık cümlesi elenmez).
 6. Ses: müzik ilk kareden girer (SES-01), 1,5–2 sn rampa; ani açılma yok. `ses_tasarla.py --muzik … --muzik_fade_in 1.75 --stem_klasoru is/NN/ses/stem_V01 …`; müzik kaynağı açık lisanslı ya da kullanıcının dosyası (SES-02).
 7. Kapılar (tek tek, çıkış 0): `ses_olc.py V01.mp4 --muzik_stem …/muz.wav --kapi` · `kurgu_kontrol.py is/NN/kurgu/V01.json --video kurgu/V01.mp4` · `kurgu_kontrol.py --goruntu kurgu/V01.mp4 --kesimler <plan başları>`.
@@ -59,7 +59,7 @@ Ayara `"format": "dongu"` ve `"tatmin_ani": {"bas": 3.0, "bit": 4.5}` yaz. Kurul
 
 ## Sık hata ve düzeltmesi
 - Yazı düz beyaz, küçük, üstte → `yazi_stil` yazılmamış; ayara `"yazi_stil": "kutulu"` ekle (ilk turda geri bildirim gerektiren tek büyük sebep).
-- "videoda değişmiş ekranlı plan yok" ekransız üründe → ayara `"urun_tipi": "ekransiz"`; `urun` planı yeterli (kırma testi, depoda: `tests/plugin/skills/cut/scripts/kendini_test.py`).
+- "videoda değişmiş ekranlı plan yok" ekransız üründe → ayara `"urun_tipi": "ekransiz"`; `urun` planı yeterli (kırma testi, depoda: `tests/plugin/skills/studio/scripts/kendini_test.py`).
 - Müzik bir anda açılıyor → `--muzik_fade_in 1.75`, müzik başlangıcı ses_olc `muzik_giris` ile ölç.
 - Yazı kancayı örtüyor → `konum` 0,16–0,20 (üst) ya da 0,60–0,70 (alt üçte bir); alt %20'ye inme.
 

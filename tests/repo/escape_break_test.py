@@ -20,7 +20,7 @@ import tempfile
 
 KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EKL = os.path.join(KOK, "plugins", "viral-urun-ekibi")
-KURGU = os.path.join(EKL, "skills", "cut", "scripts", "kurgu_kontrol.py")
+KURGU = os.path.join(EKL, "skills", "studio", "scripts", "kurgu_kontrol.py")
 MOBIL = os.path.join(EKL, "core", "tools", "mobile_capture.py")
 SINAV_KOS = os.path.join(KOK, "tools", "exam_runner.py")
 SONUC, OLCULEMEDI = [], []
@@ -52,7 +52,7 @@ def main():
     v1 = os.path.join(S, "01-urun-videosu")
     # (a) + (b): ffmpeg gerekir
     try:
-        sys.path.insert(0, os.path.join(EKL, "skills", "cut", "scripts"))
+        sys.path.insert(0, os.path.join(EKL, "skills", "studio", "scripts"))
         import ffaraclar as F
         F.ffmpeg_bul()
         ffmpeg_var = True

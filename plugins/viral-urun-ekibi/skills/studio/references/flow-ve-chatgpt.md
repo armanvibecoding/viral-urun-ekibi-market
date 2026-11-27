@@ -51,7 +51,7 @@ yükleme/üretim kontrollerini kullan.
 - İndirilen dosyayı `is/NN/klipler/VNN_SK.mp4` adıyla kaydet; dosya adı sırayı taşımaz, ilk karesine bakarak eşle.
 - Her klipten sonra ürün `DURUM.md`'sine harcanan krediyi ekle. Tavanı aşacaksan DUR ve yeni onay iste.
 
-## Klip kabul (cut aşama 7'ye geçmeden)
+## Klip kabul (aşama 7'ye geçmeden)
 `klip_qc.py` çıkış 0 + 4 fps panoda her kare: ürün kendi kendine çalışıyor/büyüyor/renk değiştiriyor mu · sonuç yanlış
 yerden/patiden çıkıyor mu · hayvan cins değiştiriyor mu · ışınlanma/kaybolma · fazladan pati. Hata uçtaysa KIRP
 (kredi yok). Ortadaysa kök sebebi (kare / prompt / AUDIO satırı) düzelt, tavan içinde yeniden üret. "Yeterince iyi" yok.

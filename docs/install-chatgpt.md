@@ -1,6 +1,6 @@
 # ChatGPT parçası: Viral Ürün Ekibi
 
-Aynı ekibin ChatGPT sürümü: 16 beceri (8 iş akışı + 7 ekip rolü + bilgi bankası). Mağaza kolu tam çalışır (görsel üretimi sohbette,
+Aynı ekibin ChatGPT sürümü: 9 beceri (5 iş akışı + 3 ekip rolü + bilgi bankası). Mağaza kolu tam çalışır (görsel üretimi sohbette,
 Shopify ChatGPT'nin kendi bağlantısıyla, Çalışma modu şart). Betikler kod yorumlayıcıda koşar. Sürüm: 0.5.0.
 
 ## Hangi yoldan kuracağım?
@@ -31,7 +31,7 @@ Plugin yüklenemezse Proje yolu (`proje-paketi/KURULUM.md`, 10 dakika) aynı bil
 | Google Flow ile klip üretimi | Otomatik yükleme yok | Ekip prompt verir, Flow'da sen üretirsin; klipleri sohbete yüklersin |
 | ffmpeg kurgusu | Kod yorumlayıcıda | Klipleri yükle; ffmpeg'i kullanmadan önce `ffmpeg -version` ile ölçtür |
 | Alt ajanlar, oturum kancası, otomatik `.ekip/` hafızası | Yok | Hafıza DURUM bloğu + DEVAM KARTI ile taşınır |
-| Hareketli tasarım (HyperFrames) | Pakette yok | Yerel Node 22+ ve Chrome ister; Claude Code parçasını kullan |
+| Hareketli tasarım (HyperFrames, `viral-media` eklentisi) | Pakette yok | Yerel Node 22+ ve Chrome ister; Claude Code parçasını kullan |
 | Shopify bağlantısı | ChatGPT'nin kendi bağlantısı | Çalışma modunda bağla; `.mcp.json` pakete girmez |
 
 Tam liste `captain` becerisinin başındadır. Tam hat (otomatik gezinme, 3 ajan ve 28 mod, hafıza) için [Claude parçası](install-claude.md).

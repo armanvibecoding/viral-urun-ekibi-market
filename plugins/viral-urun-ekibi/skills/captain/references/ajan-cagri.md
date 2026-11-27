@@ -12,8 +12,8 @@ Ajan yalnız o modun dosyasını (`core/modes/<ajan>/<mod>.md`) okur; `mod:` yok
 | ürün taraması (hunter) | `maker` | `scout` | sonnet |
 | kanıt savcısı (hunter) | `auditor` | `skeptic` | opus (son 3 adayda fable) |
 | 30 senaryo (studio) | `maker` | `story` | sonnet (hikâye bankası ve ilk 5 seçimi: fable) |
-| desen çıkarımı (radar) | `maker` | `decoder` | sonnet (desen yorumu: fable) |
-| ses planı (cut) | `maker` | `mixer` | sonnet |
+| desen çıkarımı (hunter Instagram notları) | `maker` | `decoder` | sonnet (desen yorumu: fable) |
+| ses planı (studio kurgu) | `maker` | `mixer` | sonnet |
 | kör video jürisi (3 ayrı çağrı) | `jury` | `video` | fable |
 | video kök neden | `auditor` | `fixer` | fable |
 | marka: strateji, kimlik, stil | `maker` | `atlas-strategy` · `atlas-identity` · `atlas-style` | fable |

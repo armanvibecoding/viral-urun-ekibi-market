@@ -2,7 +2,7 @@
 
 > Kaynak notu: bu dosya ~100 milyon izlenen ürün videosunun saha incelemesinden (kayıt numaraları köşeli parantezde, ör. [058]) ve bir dış araştırmadan derlendi. Ham veri seti eklentiye dahil değildir; sayılar o ölçümün sonucudur.
 
-Kurgu = Flow'dan (Gemini Omni) gelen 3–4 klibi (4 sn) `cut` becerisiyle (ffmpeg) ya da CapCut / Instagram editöründe birleştirmek.
+Kurgu = Flow'dan (Gemini Omni) gelen 3–4 klibi (4 sn) `kurgu-akisi.md` akışıyla (ffmpeg) ya da CapCut / Instagram editöründe birleştirmek.
 Kaynak: 97 milyon kayıt (saha veri seti). Etiket: KURAL ≥3 · ADAY 2 · GÖZLEM 1.
 
 ## 0. Üretim kuralları (canlı izleme)
@@ -13,7 +13,7 @@ Kaynak: 97 milyon kayıt (saha veri seti). Etiket: KURAL ≥3 · ADAY 2 · GÖZL
 - **Viral video ≠ bizim ürün:** kalıbı aldığın videodaki ürün ile tedarik ürünü aynı mı karşılaştır (ör. [hesap] siyah dik piyano ≠ AliExpress "PIANO FEEDER"). Video bizim tedarik ürünüyle çekilir.
 - **Kazanan tip (canlı izleme ~210 video):** hayvan/kişi ürünle şakanın kendisi olduğu an · basit gerçek görünümlü POV · problemin en net karesi. Kalıp birebir kopyası (aynı hesapta tekrar) 2–12 beğenide kaldı → aynı fikir, yeni an.
 
-- **Yazı ürünü örtmez** (2026-11-08, piyano örneği): CTA 1150 px'te tuşların üstüne bindi. Yazı katmanını son karelerde (özellikle ürün en büyük göründüğü an) kontrol et; ürün alt yarıdaysa CTA hook'un hemen altına (~460 px) gider. Kurgu: `cut` becerisi (ffmpeg + saydam PNG yazı katmanı).
+- **Yazı ürünü örtmez** (2026-11-08, piyano örneği): CTA 1150 px'te tuşların üstüne bindi. Yazı katmanını son karelerde (özellikle ürün en büyük göründüğü an) kontrol et; ürün alt yarıdaysa CTA hook'un hemen altına (~460 px) gider. Kurgu: `kurgu-akisi.md` (ffmpeg + saydam PNG yazı katmanı).
 
 ### 0.1 Kalıcı kalite kapısı (2026-11-08, 30 piyano videosunda 17 hata sonrası)
 Hata sınıfları ve kök sebebi (ölçüldü, saha dersi):
@@ -21,7 +21,7 @@ Hata sınıfları ve kök sebebi (ölçüldü, saha dersi):
 |---|---|---|---|
 | Yanlış mekanizma (kapağa basınca mama) | v10, v22, v28, v08 | Başlangıç karesinde pati kapağın ÜSTÜNDE havada → Veo patiyi kapağa indirir | Basış klibinin başlangıç karesinde pati **zaten beyaz tuşun ön kenarına değiyor** olmalı. Kare kontrol listesine madde: "pati nerede?" |
 | Mama yanlış yerden / kendiliğinden | v04, v28 k2 | Belirsiz "from under the keys"; basışsız klipte ses satırında "treat rolling" | Ürün kilidi + mekanizma kilidi **betik tarafından otomatik** eklenir (`prompt_uret.py`); basışsız klipte AUDIO satırında mama/tık sesi YAZILMAZ |
-| Sıçrama (ışınlanma, nesne kaybolması, klip içi kesme) | v14, v25, v30, v22, v28 k1, v05 | Veo 4 sn'de ara kesme üretiyor | `klip_qc.py <klip>` (cut) kurgudan ÖNCE zorunlu; işaretlenen saniye kırpılır ya da klip yeniden üretilir |
+| Sıçrama (ışınlanma, nesne kaybolması, klip içi kesme) | v14, v25, v30, v22, v28 k1, v05 | Veo 4 sn'de ara kesme üretiyor | `klip_qc.py <klip>` kurgudan ÖNCE zorunlu; işaretlenen saniye kırpılır ya da klip yeniden üretilir |
 | Yavaş morph (hayvan ırk/renk değiştiriyor) | v20, v21, v09 | Veo; ölçümle yakalanmıyor | `klip_qc.py --pano` → **4 fps** zaman damgalı pano, her kare gözle. 1,5 fps pano 17 hatanın çoğunu kaçırdı — YASAK |
 | Ses seviyesi farkı (8 dB) | v05 vs v22 | loudnorm tek geçiş | `kurgu.py` ölç-düzelt döngüsü, hedef −14 LUFS; çıktıda ölç |
 
@@ -137,7 +137,7 @@ okundu; kurucu: "ürünün asıl işlevi hissedilmiyor"). Kural: **açık söyle
 1. **Ses — vızıltıya İZİN VAR (kurucu talimatı 2026-11-17; "titreşim sesi asla" türü eski kural bunun yerine geçer):**
    platform görüntü+ses+metni birlikte değerlendirir, bu yüzden üç koşul zorunlu: (a) ses ekranda görünen masum bir
    nesneden gelir (ör. masadaki telefon), (b) motif videoda en fazla 3 kez, (c) vızıltı ürün yakın planıyla aynı anda olmaz ve ürün kadrajdayken HER karede (geçiş ve döngü kareleri dahil) kontrol arayüzü kapalı/seviye 0 gösterir (yoksa seçilen ≠ görünen); yükselen seviye → sessizlik → drop doruğu ürüne bağlanmaz (imâ 2); (d) imâ taşıyan son vızıltıda önceki vızıltıların kaynağı (telefon) kadrajda olmaz ve son vızıltı, ürünün içinde durduğu kutunun (ya da ürünün orta/uzak planda) kadrajda göründüğü planın İÇİNDE başlar (kutunun içi görünürse ürün içindedir); siyah/karanlık kare kaynak sayılmaz (kaynaksız = ağır kusur).
-   Titreşim ürününde kısa buzz motifi (`cut/references/ses-tasarimi.md` efekt kartı "Buzz"), 1–3 kez, ilk 5 sn'de bir
+   Titreşim ürününde kısa buzz motifi (`studio/references/ses-tasarimi.md` efekt kartı "Buzz"), 1–3 kez, ilk 5 sn'de bir
    kez, müziğin vuruşuna kilitli. Kaynak örnekleri: masadaki telefon, saat, kapalı kutu. Vızıltı + nefes/inleme/fısıltı
    ya da yatakta beden YOK.
 2. **İmâlı yazı:** çift anlamlı ama tek başına masum cümle; yetişkin izleyici ikinci anlamı alır. Kalıplar:
@@ -148,7 +148,7 @@ okundu; kurucu: "ürünün asıl işlevi hissedilmiyor"). Kural: **açık söyle
    tabakta tıkırdayan obje, açılan çiçek; dalgalanan su/sıvı+cam AI'da üretilmez → gerçek çekim, `baslangic-karesi.md` §6 Sıvı modülü). Metafor işlevle aynı fiili taşımalı; taşımıyorsa (kabuğundan çıkan hayvan =
    "cesaret", işlev değil) ses ve yazı işlevi taşımak zorunda.
 4. **Kontrol:** "2. izleme testi" (kör jüri `anlasilir` alanı; ICE-03) — ürünü bilmeyen hedef izleyici iki izlemede işlevi çıkarıyor mu. Çıkaramıyorsa
-   ağır kusur (`cut/references/agir-kusurlar.md`). Platform riski için caption'da da açık kelime yok; işlev ürün sayfasında.
+   ağır kusur (`studio/references/agir-kusurlar.md`). Platform riski için caption'da da açık kelime yok; işlev ürün sayfasında.
 5. Ürün kartına (`kart.md`) `işlev cümlesi:` (açık, iç kullanım) ve `imâ planı:` (ses · yazı · görüntü) satırları yazılır.
 
 ### 8.1 Platform sınırı (Instagram/Facebook öneri kuralları; dış araştırma 2026-11-17)

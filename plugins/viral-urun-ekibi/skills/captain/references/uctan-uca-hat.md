@@ -1,6 +1,6 @@
 # Uçtan uca hat (kollar arası köprü; captain SKILL.md §2b'den taşındı, içerik aynı)
 
-1. **Bul → doğrula:** `radar` / `spy` → `hunter` (SAT + kanıt dosyası).
+1. **Bul → doğrula:** `hunter` (kaynak Instagram, Meta reklam, AliExpress ya da Trendyol; SAT + kanıt dosyası).
 2. **Teklif:** `builder` Aşama 1 (`teklif` bölümü). `teklif.tsv`'de `bizim` satırı varsa fiyatın TEK kaynağı odur; yoksa mağaza aşaması sabit kuralı kullanır (2'li %10, 3'lü %18).
 3. **Ürün paketi:** `python3 "${CLAUDE_PLUGIN_ROOT}/core/tools/bridge.py" urun-yaz --cikti is/NN-urun/magaza/urun-paketi.json --ad … --nis-kodu <niş kodu> --pazar <ülke> --foto … --marj-csv is/firsat/marj.csv --teklif-tsv is/NN-urun/teklif/teklif.tsv --kanit-md is/firsat/kanit/NN-urun.md` → çıkış 0. Mağaza işi bu dosyayla başlar; kullanıcıya fiyat, rakip, kanıt yeniden sorulmaz.
 4. **Mağaza:** `builder`. Mağaza kapıları (KARARLAR'da yoksa işin başında tek turda): tema paketi var mı (yoksa **temasız mod**: ürün, metin, görsel mağazanın mevcut temasına yazılır; tema istenmez) · Shopify bağlı mı · tam modda hedef tema yayında değil mi. Her aşama sonunda DEVAM KARTI `is/NN-urun/magaza/devam-karti.md`'ye; `DURUM.md`'ye satır: `Mağaza: <aşama>`. Kurulum sonu: `bridge.py dogrula magaza is/NN-urun/magaza/magaza-paketi.json` → 0.

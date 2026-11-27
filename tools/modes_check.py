@@ -10,6 +10,7 @@ Kural (1): eski ajan gövdesi (frontmatter hariç) boş olmayan her satırı, o 
 Kural (2): önceden var olan 17 mod dosyasının (7 ince yönlendirici ajanın asıl içeriği) her satırı yeni yoldaki dosyada bulunmalı.
 Karşılaştırma kelime düzeyindedir (büyük/küçük harf ve noktalama yok sayılır) ve yalnız ad/yol değişimini yok sayar:
 eski ajan adları, eski ve yeni mod adları, `viral-urun-ekibi:<ajan>` ve mod dosyası yolları tek bir işaretle (@) maskelenir.
+Beceri birleşimi (Faz 2b) yol önekleri de maskelenir: `skills/<cut|studio|radar|spy>/…` ve `hunter/sources/<radar|spy>/…` aynı sayılır.
 Yönlendirici satırlar (başlık, "Kullanıcıya ... diye anılırsın", ortak sözleşme/yol atfı, `mod:` tablosu) ayrı sınıfta sayılır.
 Çıkış: 0 hiç satır kaybolmadı · 1 kayıp var.
 """
@@ -87,6 +88,8 @@ def eski_govde(ajan, rev, kok):
 def norm(s):
     """Kelime düzeyi karşılaştırma anahtarı: küçük harf, noktalama yok, ad/yol işaretleri maskeli."""
     s = s.replace("${CLAUDE_PLUGIN_ROOT}/", "")
+    # Faz 2b: beceri birleşimi (cut -> studio, radar/spy -> hunter/sources/*) yalnız yol önekini değiştirir; kural sözcükleri aynı kalır
+    s = re.sub(r"(?:skills/)?(?:hunter/sources/)?(?:radar|spy|cut|studio)/(?=(?:scripts|references|hf-templates)/)", "", s)
     s = re.sub(r"(`[\w-]+`)'\w+", r"\1", s)   # `ad`'e / `ad`'a gibi Türkçe ek: ad değişince ek de değişir
     s = re.sub(r"viral-urun-ekibi:\w+", "@", s)
     s = re.sub(r"core/modes/[\w/.*-]+", "@", s)

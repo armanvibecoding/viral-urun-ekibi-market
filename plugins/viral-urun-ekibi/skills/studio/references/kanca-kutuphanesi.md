@@ -147,7 +147,7 @@ Kaynak: ABD'li, 602 B takipçili, pazarlama/kanca anlatan giyim markası kurucus
 - **GİRMEZ:** "Bu video bana X getirdi" kancası (üst 3, alt 4; ortanca 235 B, hesabın ortancasının altında) · "yalnız %1 doğru karede durdurur" + DM'e ekran görüntüsü atana gizli indirim (izlenme süresi şişirme, yanıltıcı indirim, DM seli) · video başka şeymiş gibi başlayıp ürüne dönen "hileli reklam" · bilerek yanlış yapma (öfke yemi) · başkasının viral klibiyle açılış · drop tarihiyle sahte aciliyet · platform algoritması hakkında doğrulanmamış beyanlar. Görsel ev stili (masa başı + video penceresi + tek kelime altyazı) üstte ve altta aynı oranda: izlenmeyi açıklamıyor.
 
 ## 1b. Ekran yazısı — ikna eder, listelemez (2026-11-17 kurucu: "yazılar bilgi veriyor ama ikna etmiyor")
-Kanca dışındaki yazı kartları da bu kurallara uyar (yazı başına ≤ 5 kelime, `cut` biçim kuralları ayrıca).
+Kanca dışındaki yazı kartları da bu kurallara uyar (yazı başına ≤ 5 kelime, kurgu biçim kuralları (`kurgu-akisi.md`) ayrıca).
 - **Her kart bir iş yapar:** merak (açık döngü), ikna (itiraz/arzu cevabı), kimlik (izleyici kendini görür) ya da işlev imâsı.
   Düz bilgi kartı (ölçü, ağırlık, renk, malzeme, "USB rechargeable") en çok 1 tane ve bir ikna cümlesine bağlı.
 - Fiyat: ICE-01 (`core/rules/guardrails.md`). Ad+fiyat kartı yerine kapanışta merak/CTA.

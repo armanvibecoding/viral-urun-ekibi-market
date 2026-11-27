@@ -50,11 +50,11 @@ for _a in (sys.stdout, sys.stderr):
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
 EKLENTI = os.path.abspath(os.path.join(BURASI, "..", "..", ".."))
-CUT_BETIK = os.path.join(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")), "skills", "cut", "scripts")
+CUT_BETIK = os.path.join(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")), "skills", "studio", "scripts")
 BETIK = {
     "senaryo": os.path.join(EKLENTI, "skills", "studio", "scripts", "senaryo_kontrol.py"),
-    "kurgu": os.path.join(EKLENTI, "skills", "cut", "scripts", "kurgu_kontrol.py"),
-    "ses": os.path.join(EKLENTI, "skills", "cut", "scripts", "ses_olc.py"),
+    "kurgu": os.path.join(EKLENTI, "skills", "studio", "scripts", "kurgu_kontrol.py"),
+    "ses": os.path.join(EKLENTI, "skills", "studio", "scripts", "ses_olc.py"),
     "defter": os.path.join(BURASI, "geri_bildirim_kontrol.py"),
     "paket": os.path.join(EKLENTI, "core", "tools", "bridge.py"),
 }
@@ -160,7 +160,7 @@ def k_kredi_onayi(proje):
     return KALDI, "KARARLAR.md'de tarihli ve tutarlı `| kredi |` / `| bütçe |` satırı yok"
 
 
-KONTRAT_ZORUNLU = ("K1", "K2", "K9", "K10")   # iskelet · kanca · ses · malzeme (cut/references/KURALLAR-sablon.md)
+KONTRAT_ZORUNLU = ("K1", "K2", "K9", "K10")   # iskelet · kanca · ses · malzeme (studio/references/KURALLAR-sablon.md)
 YER_TUTUCU = re.compile(r"<[^<>|]{0,60}>|TODO")
 
 
@@ -227,7 +227,7 @@ def videolar(is_dizin, secim):
 
 
 def k_teknik(video):
-    sys.path.insert(0, os.path.join(EKLENTI, "skills", "cut", "scripts"))
+    sys.path.insert(0, os.path.join(EKLENTI, "skills", "studio", "scripts"))
     try:
         import ffaraclar as F
         m = F.medya_bilgi(video)

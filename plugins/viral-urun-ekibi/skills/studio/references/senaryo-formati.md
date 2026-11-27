@@ -56,7 +56,7 @@ MECHANISM: Treats appear ONLY at the moment a white key goes down, from a narrow
 WRONG: treats appearing without a key press, the lid opening by itself
 ```
 Ekranlı ürün örneği: `SCREEN: the round screen keeps exactly the content shown in the start frame - the same glowing icon on a black background, same colors, same brightness; no new image, no text, no flicker.`
-İçerik karede üretilir; değişim kesimde, aynı kadrajın yeni içerikli karesiyle (`flow-ve-chatgpt.md` "Sonra karesi"). Bindirme istisnadır (`cut/references/ekran-bindirme.md`).
+İçerik karede üretilir; değişim kesimde, aynı kadrajın yeni içerikli karesiyle (`flow-ve-chatgpt.md` "Sonra karesi"). Bindirme istisnadır (`studio/references/ekran-bindirme.md`).
 
 ## is/NN-urun/DURUM.md örneği
 ```

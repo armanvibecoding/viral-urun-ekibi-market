@@ -1,8 +1,7 @@
 # viral-urun-ekibi (eklenti)
 
-Tek liderli Türkçe e-ticaret ekibi: ürün bul → doğrula → teklif → Shopify mağazasını kur → kreatif üret → yayınla. Sekiz iş akışı
-(`captain`, `radar`, `hunter`, `spy`, `builder`, `studio`,
-`cut`), 17 alt ajan (kadro: `core/rules/team.md`), kollar arası köprü (`core/contracts/` + `core/tools/bridge.py`) ve ortak bir bilgi bankası içerir.
+Tek liderli Türkçe e-ticaret ekibi: ürün bul → doğrula → teklif → Shopify mağazasını kur → kreatif üret → yayınla. Beş beceri
+(`captain`, `hunter`, `studio`, `builder`, `setup`; "Üç İş": ürün bul, kreatif üret, mağaza kur), 3 ajan, 28 mod (kadro: `core/rules/team.md`), kollar arası köprü (`core/contracts/` + `core/tools/bridge.py`) ve ortak bir bilgi bankası içerir.
 Tek giriş `captain` becerisidir. Mağaza kolu Shopify bağlantısını (`.mcp.json`) getirir; özel tema paketi yoksa **temasız mod**da
 çalışır (ürün, metin ve görseller mağazanın mevcut temasına yazılır). `skills/builder/` mağaza kolunun tek kaynağıdır.
 Hareketli tasarım (video efekti) isteğe bağlıdır: HyperFrames becerileri ayrı `viral-media` eklentisindedir (`/plugin install viral-media@viral-urun-market`);

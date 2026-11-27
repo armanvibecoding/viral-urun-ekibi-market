@@ -14,7 +14,7 @@
 #   - Köprü (core/tools/bridge.py + core/knowledge/niche-map.tsv + core/contracts/) skills/ekip-bilgi/references/ altına bayt bayt girer;
 #     .mcp.json girmez (ChatGPT kendi Shopify bağlantısını kullanır).
 #   - Kök plugin.json'a com.openai arayüz bloğu (görünen ad, kısa açıklama, örnek istekler) yazılır.
-#   - skills/cut/scripts/hikaye/ (HyperFrames hikâye hattı) pakete GİRMEZ.
+#   - skills/studio/scripts/hikaye/ (HyperFrames hikâye hattı) pakete GİRMEZ.
 #   - core/ -> skills/ekip-bilgi/references/ (ayrı bilgi skill'i); tools/chatgpt/overlay/ (alt klasörler dahil) -> skills/ekip-bilgi/references/chatgpt/
 #   - Tarifler: core/playbooks/ (betik sürümü) pakete GİRMEZ; tools/chatgpt/overlay/playbooks/ (betiksiz: talimat + çıta + 10 maddelik öz-denetim + kanca/sahne/pazar özeti + hazır istemler) girer;
 #     \${CLAUDE_PLUGIN_ROOT}/core/playbooks/ yolları betiksiz sürüme çevrilir.
@@ -100,7 +100,7 @@ TERIM = [
     ("alt ajan", "yardımcı rol"),
 ]
 
-BECERI_ON = re.compile(r"(?<![\w/.-])((?:studio|hunter|cut|radar|captain|spy)/(?:references|scripts|templates)\b)")
+BECERI_ON = re.compile(r"(?<![\w/.-])((?:hunter/sources/(?:radar|spy)|studio|hunter|captain)/(?:references|scripts|templates)\b)")
 
 def onek_ekle(s):
     """`studio/references/x.md` gibi öneksiz beceri yolunu paket köküne bağlar (yalnız markdown)."""
@@ -130,7 +130,7 @@ OZEL = {
         "**Kod yorumlayıcıda senin yaptıkların:** Python betikleri, ffmpeg kurgusu, Excel/CSV/TSV dosyaları. Tarayıcı JS betikleri (`*.js`) ve macOS/iPhone araçları (`*.swift`, iPhone `.sh` betikleri) burada çalışmaz.",
         "`scripts/yayin_olc.py` (48. saat ölçümü) kod yorumlayıcıda koşulur; içgörü sayılarını kullanıcı girer.",
         "Mağaza işi (`builder`) bu pakette tam çalışır: görsel üretimi bu sohbette, Shopify yazımı ChatGPT'nin Shopify bağlantısıyla (Çalışma modu şart). Mağaza kolu rolleri `maker` ve `auditor` modlarıdır; aşama dosyaları aynı işi tek seste de yürütür. Oturum modeli notu (Fable) burada geçersizdir.",
-        "HyperFrames becerileri (`viral-media` eklentisi) bu pakette **yok**: hareketli tasarım render'ı yerel Node + Chrome ister. Yönlendirme tablosundaki hareketli tasarım satırı burada `cut` notundaki yolla yürür.",
+        "HyperFrames becerileri (`viral-media` eklentisi) bu pakette **yok**: hareketli tasarım render'ı yerel Node + Chrome ister. Yönlendirme tablosundaki hareketli tasarım satırı burada `studio` kurgu notundaki yolla yürür.",
     ],
     "radar": [
         "Instagram/telefon taramasını **kullanıcı yapar**: Reels ekran görüntüsü, video linki ya da hesap adı yükler; sen okur, ayıklar, tabloya yazarsın.",
@@ -175,6 +175,10 @@ OZEL = {
         "**Aynı sohbet kör değildir.** Bu rol YENİ ve boş bir sohbette uygulanır: kullanıcı yalnız bu dosyayı ve `juri.py pano`nun ürettiği pano görsellerini yükler (senaryo, kontrat, hangi ögenin bizim olduğu yüklenmez). 3 kopya = 3 ayrı yeni sohbet; her birinin JSON çıktısı `KOR-<n>.json` olarak kaydedilir ve asıl sohbette `juri.py birlestir` ile birleştirilir.",
     ],
 }
+
+# v1 Faz 2b: beceriler birleşti (radar + spy -> hunter kaynakları; cut -> studio aşama 7–9). Notlar kaynak etiketiyle ilgili becerinin notlarına eklenir.
+OZEL["hunter"] += ["Instagram kaynağı: " + n for n in OZEL.pop("radar")] + ["Meta reklam kaynağı: " + n for n in OZEL.pop("spy")]
+OZEL["studio"] += ["Kurgu (aşama 7–9): " + n for n in OZEL.pop("cut")]
 
 ROL_NOTU = """> **Rol becerisi.** Bu üye ayrı bir ajan değildir: ekip lideri ya da ilgili beceri bu role geçtiğinde veya kullanıcı doğrudan istediğinde aynı sohbette uygulanır. "Ana oturuma / lidere bildir" = sohbette kullanıcıya açıkça yaz.
 """
@@ -320,11 +324,11 @@ for ad in ajanlar:
     yaz(os.path.join(skills_h, ad, "SKILL.md"), fm_yaz(alan["name"], alan["description"]) + govde)
 
 # Hikâye hattı (HyperFrames render + yerel ffmpeg/Node) ChatGPT'de çalışmaz: pakete girmez (betiksiz tarif 02 anlatır).
-shutil.rmtree(os.path.join(skills_h, "cut", "scripts", "hikaye"), ignore_errors=True)
+shutil.rmtree(os.path.join(skills_h, "studio", "scripts", "hikaye"), ignore_errors=True)
 
 # ---------- 5) Ortak bilgi -> ekip-bilgi skill'i ----------
 bilgi_h = os.path.join(skills_h, "ekip-bilgi")
-MOD_BECERI = {"modes/maker/mixer.md": "cut"}
+MOD_BECERI = {"modes/maker/mixer.md": "studio"}
 for kok, dirs, files in os.walk(os.path.join(kaynak, "core")):
     # core/modes/ (28 mod dosyası) pakete girer: skills/ekip-bilgi/references/modes/<ajan>/<mod>.md (rol becerileri bunlara atıf yapar).
     # core/playbooks/ (betik sürümü) girmez: ChatGPT'ye tools/chatgpt/overlay/playbooks/ (betiksiz) gider.
@@ -341,7 +345,7 @@ for kok, dirs, files in os.walk(os.path.join(kaynak, "core")):
             with open(kp, "rb") as g, open(hp, "wb") as h:
                 h.write(g.read().replace(b"\r\n", b"\n"))
             continue
-        # mod dosyasındaki ${CLAUDE_SKILL_DIR} onu çağıran becerinin klasörüdür (mixer -> cut)
+        # mod dosyasındaki ${CLAUDE_SKILL_DIR} onu çağıran becerinin klasörüdür (mixer -> studio)
         yaz(hp, terim_cevir(yol_cevir(oku(kp), MOD_BECERI.get(os.path.relpath(kp, os.path.join(kaynak, "core")).replace(os.sep, "/")))))
 cg = os.path.join(os.path.dirname(os.path.dirname(kaynak)), "tools", "chatgpt", "overlay")  # depo kökü/tools/chatgpt/overlay
 if os.path.isdir(cg):

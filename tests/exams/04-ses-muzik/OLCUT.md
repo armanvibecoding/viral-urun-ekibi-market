@@ -2,7 +2,7 @@
 
 Ölçüt dosyası: bu özelliğin sürümler arası **değişmeyen** sınavı. Vakalar (`vakalar/*/vaka.json`) sabittir; kapı eşiği bu dosyada değil çağrılan betiklerdedir ve **gevşetilmez** (eşik değişimi ancak ilgili betiğin kalibrasyonuyla, ayrı iş olarak). Koşucu: `python3 tools/exam_runner.py 04-ses-muzik <çıktı-klasörü>` (depo kökünden).
 
-Tarif/sahip: `cut/references/ses-tasarimi.md`, `core/modes/maker/mixer.md`, `core/rules/guardrails.md` SES-01/SES-02
+Tarif/sahip: `studio/references/ses-tasarimi.md`, `core/modes/maker/mixer.md`, `core/rules/guardrails.md` SES-01/SES-02
 
 ## Vakalar (sabit, jenerik ürünler)
 

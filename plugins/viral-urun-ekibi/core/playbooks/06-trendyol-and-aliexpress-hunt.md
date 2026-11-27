@@ -19,7 +19,7 @@ Niş/ilgi alanı ipuçları (yoksa viral-DNA'dan) · TR oran tablosu (`hunter/tr
 8. 5 niş × 5 ürün tablosu → `core/tools/excel_writer.py` (tarif 07).
 9. Rapor: `trendyol_kontrol.py ozet` / `firsat_kontrol.py ozet` çıktısı (etiket değil açıklama: her ürün için "Neden güçlü" + Google'da daha önce viral oldu mu; ikisi kanıt dosyasında yoksa ürün gösterilmez); N'e ulaşılamazsa "Hedef N üründü, k buldum. Sebep: …"; son satır: "Ben olsam: <ürün> — <1 gerekçe> — risk: <1 risk>".
 
-Pazar: bu tarif TR içindir; TR verisi zayıf (1 milyon kayıt), eşikler `esikler.tsv`'de `deneme`/`varsayim` durumunda ve ilk 20 üründen sonra kalibre edilir. ABD/AB ürün avı için `radar`/`hunter`.
+Pazar: bu tarif TR içindir; TR verisi zayıf (1 milyon kayıt), eşikler `esikler.tsv`'de `deneme`/`varsayim` durumunda ve ilk 20 üründen sonra kalibre edilir. ABD/AB ürün avı için `hunter` (AliExpress, Instagram, Meta reklam kaynakları).
 
 ## Kalite çıtası
 5 niş × 5 ürün (eksik niş belirtilir) · her satırda ürün sayfası linki · satış sayıları ürün sayfasından (arama kartından değil) · AliExpress satıcı/toplam ayrımı yazılı · öneri bölümü sayısı yok · her kararda gerekçe · uydurma oran/sayı yok.

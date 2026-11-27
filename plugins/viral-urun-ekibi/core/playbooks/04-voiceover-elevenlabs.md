@@ -14,7 +14,7 @@ Giriş yapma, hesap açma, satın alma, plan/kredi satın alma YOK; oturum kapal
 2. Her cümleyi sayfaya yaz, üret. **Chrome tek seferde çok indirmeyi sessizce engeller** (ikinci indirmeden sonra); bu yüzden indirme düğmesi değil:
    a. Geçmiş (History) listesinde üretilen öğeye tıkla (sayfa yenilenmeden liste güncellenmeyebilir; gerekirse sayfayı yenile).
    b. Sayfadaki `<audio>` öğesinin `src` değeri bir `data:` URI'dir; `javascript_tool` ile oku.
-   c. Yerel alıcıyı arka planda aç: `python3 "${CLAUDE_PLUGIN_ROOT}/skills/cut/scripts/hikaye/alici.py" is/NN/ses 8765`; sayfada `fetch("http://127.0.0.1:8765/vo01.mp3", {method:"POST", body: document.querySelector("audio").src})` (ElevenLabs sayfası localhost'a bağlanmayı engellemez; ChatGPT sayfası engeller).
+   c. Yerel alıcıyı arka planda aç: `python3 "${CLAUDE_PLUGIN_ROOT}/skills/studio/scripts/hikaye/alici.py" is/NN/ses 8765`; sayfada `fetch("http://127.0.0.1:8765/vo01.mp3", {method:"POST", body: document.querySelector("audio").src})` (ElevenLabs sayfası localhost'a bağlanmayı engellemez; ChatGPT sayfası engeller).
    d. Alıcı `is/NN/ses/voNN.mp3` dosyasını yazar; `ffprobe` ile süresini ölç; işin sonunda alıcıyı kapat.
 3. Süre bütçesi: VO'nun sahne penceresine sığdığını kontrol et (kelime başına ≈ 0,35–0,45 sn). Sığmıyorsa cümleyi kısalt (A sürümünde kısaltma yasak → sahne süresini uzat).
 4. Karıştırma: ayar `ses.vo = [{"dosya":"ses/vo01.mp3","bas":0.3}, …]`, `vo_duck_db: -10` (−8…−12 arası). `ses.py` müziği VO altında duck eder, −14 LUFS'a çeker.

@@ -37,4 +37,4 @@ Her kısa liste adayı için Google'da en az iki sorgu: `"<ürün adı>" viral` 
 ## 5. Satıra yazılacak
 `Zaten viral?` sütunu: sonuç + en güçlü kanıt (ör. `tutmamış — Trendyol 0 aynı ürün, Meta TR 0 reklam (kontrol sorgusu dolu), video bulunamadı`).
 
-- Meta taraması varsa: `is/meta/sayfalar.tsv` etiketine bak (`spy`); ivme bandı (`ivme_olc.py`) "doymuş" ise ELE, "erken dalga" ise öncelik.
+- Meta taraması varsa: `is/meta/sayfalar.tsv` etiketine bak (`hunter` Meta reklam kaynağı); ivme bandı (`ivme_olc.py`) "doymuş" ise ELE, "erken dalga" ise öncelik.

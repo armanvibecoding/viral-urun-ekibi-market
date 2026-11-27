@@ -2,7 +2,7 @@
 
 ## Amaç
 Gerçek stok + gerçek ürün fotoğrafı + kinetik tipografi (HyperFrames) ile 25 sn'lik, kancası ilk karede, işlevi ima eden organik video.
-Betikler hazırdır: `${CLAUDE_PLUGIN_ROOT}/skills/cut/scripts/hikaye/` (ayar JSON → video; kredi harcamaz).
+Betikler hazırdır: `${CLAUDE_PLUGIN_ROOT}/skills/studio/scripts/hikaye/` (ayar JSON → video; kredi harcamaz).
 
 ## Girdi
 Senaryo (kanca cümlesi, 4–6 kısa cümle, kapanış) · pazar kültür ögesi (ABD: en az bir görünen ABD unsuru, ICE-02; TR: yerel gün/ifade) · gerçek ürün fotoğrafı (düz zeminli) · müzik (açık lisanslı, drop saniyesi bilinir) · gerekirse Flow metafor klibi (tarif 05).

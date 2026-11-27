@@ -42,7 +42,7 @@ for _a in (sys.stdout, sys.stderr):
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EKL = os.path.join(KOK, "plugins", "viral-urun-ekibi")
 SINAV = os.environ.get("SINAV_KOK") or os.path.join(KOK, "tests", "exams")  # SINAV_KOK yalnız kırma testi için
-CUT = os.path.join(EKL, "skills", "cut", "scripts")
+CUT = os.path.join(EKL, "skills", "studio", "scripts")
 STUDIO = os.path.join(EKL, "skills", "studio", "scripts")
 TRENDYOL = os.path.join(EKL, "skills", "hunter", "trendyol", "scripts")
 HUNTER = os.path.join(EKL, "skills", "hunter", "scripts")

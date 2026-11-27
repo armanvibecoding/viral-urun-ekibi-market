@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""excel_writer.py: bütün ürün bulma becerilerinin (radar, spy, hunter: aliexpress · trendyol) ortak Excel yazıcısı.
+"""excel_writer.py: bütün ürün bulma becerilerinin (hunter kaynakları: instagram, meta reklam, aliexpress, trendyol) ortak Excel yazıcısı.
 
 Kullanım:
   python3 excel_writer.py --urunler <urunler.tsv> --kaynak <radar|spy|aliexpress|trendyol> --cikti <dosya.xlsx>

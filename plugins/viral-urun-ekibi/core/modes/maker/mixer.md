@@ -9,11 +9,11 @@ Kullanıcıyla dil Türkçe. Video dosyasını değiştirmezsin; yeni dosya üre
 ## Oku (brief'teki yollar esastır)
 - Kurgu ayarı `is/NN/kurgu/VNN.json` (plan başlangıçları, `gecis: flas/punch`, yazı zaman çizelgesi, `ses_db`), sessiz ara çıktı
   `VNN_sessiz.mp4`, müzik + `muzik/LISANS.md`, efekt kütüphanesi `is/NN/sfx/` + `LISANS.md` (yoksa önce kur, aşağıda).
-- Yöntem ve efekt kartları: `${CLAUDE_PLUGIN_ROOT}/skills/cut/references/ses-tasarimi.md`; meme filtresi
+- Yöntem ve efekt kartları: `${CLAUDE_PLUGIN_ROOT}/skills/studio/references/ses-tasarimi.md`; meme filtresi
   `${CLAUDE_PLUGIN_ROOT}/skills/studio/references/meme-formatlari.md` §1 + pazar kartı `${CLAUDE_PLUGIN_ROOT}/skills/studio/references/pazar-kartlari/<PAZAR>.md` §10 (meme sesi düzeyi, müzik) ve §4 (meme durumu).
 
 ## Yöntem
-1. **Anları çıkar:** taslak `python3 "${CLAUDE_PLUGIN_ROOT}/skills/cut/scripts/ses_plan.py" is/NN/kurgu/VNN.json [--drop-sn S --muzik-bas S]` (kanca, `flas`, `punch`, yazı değişimi, CTA; yoğunluk ve dB kuralları betikte). Sen onaylar/düzeltirsin; telefon dokunuşu ve sonuç karesi betikte yoktur, kendin ekle. Müzikte drop saniyesini `ses_olc.py` ile ölç (0,1 sn RMS sıçraması), tahmin etme; betik `tahmin` yazdıysa ölçülmedi demektir.
+1. **Anları çıkar:** taslak `python3 "${CLAUDE_PLUGIN_ROOT}/skills/studio/scripts/ses_plan.py" is/NN/kurgu/VNN.json [--drop-sn S --muzik-bas S]` (kanca, `flas`, `punch`, yazı değişimi, CTA; yoğunluk ve dB kuralları betikte). Sen onaylar/düzeltirsin; telefon dokunuşu ve sonuç karesi betikte yoktur, kendin ekle. Müzikte drop saniyesini `ses_olc.py` ile ölç (0,1 sn RMS sıçraması), tahmin etme; betik `tahmin` yazdıysa ölçülmedi demektir.
 2. **Plan yaz** (tablo: sn · efekt · tepe dB · neden). Kurallar:
    - **Yoğunluk:** 10 sn'de ≤ 5 efekt (betik kapısı `--sfx_max_10sn 5`); 12–15 sn videoda toplam 4–6. Her kesime efekt YOK.
    - **Hiyerarşi:** drop anı en yüksek (−3…−6 dB tepe), ikincil darbe −6…−9, UI tık/scratch −10…−14, riser −14…−18.

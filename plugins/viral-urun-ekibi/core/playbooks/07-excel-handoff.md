@@ -1,13 +1,13 @@
 # Tarif 07 — Excel teslim
 
 ## Amaç
-Ürün bulma becerilerinin (radar, spy, hunter) çıktısını tek biçimli, doğrulanmış `.xlsx` olarak teslim etmek.
+Ürün bulma becerisinin (hunter: Instagram, Meta reklam, AliExpress, Trendyol kaynakları) çıktısını tek biçimli, doğrulanmış `.xlsx` olarak teslim etmek.
 
 ## Girdi
 `urunler.tsv` (12 alan: urun, link, ilgi, ilgi_sayi, alis, satis, para, marj_kat, karar, neden, kaynak, tarih) · isteğe bağlı ham tablo (`--ayrinti`) · teslim yeri (kopya klasörü ya da dosya yolu).
 
 ## Adımlar
-1. `urunler.tsv` yaz; `karar` `SAT`, `İZLE`, `ELE` (radar/spy). hunter (YALNIZ SAT): `urunler.tsv` yalnız SAT satırı taşır; eski `SAT (koşullu)` SAT'a çevrilir.
+1. `urunler.tsv` yaz; `karar` `SAT`, `İZLE`, `ELE` (Instagram ve Meta reklam kaynakları). hunter AliExpress/Trendyol (YALNIZ SAT): `urunler.tsv` yalnız SAT satırı taşır; eski `SAT (koşullu)` SAT'a çevrilir.
 2. Yaz: `python3 "${CLAUDE_PLUGIN_ROOT}/core/tools/excel_writer.py" --urunler urunler.tsv --kaynak trendyol --cikti is/NN/liste.xlsx --ayrinti ham.tsv --kopya teslim/Urun-Listesi.xlsx`
    - `--kopya` bir **dosya yolu** (`.xlsx`) ya da klasör olabilir: dosya yolu verilirse o ada kopyalanır, klasör verilirse aynı adla içine konur (kırma testi, depoda: `tests/plugin/core/tools/excel_writer_test.py`).
    - hunter (aliexpress/trendyol) için `--ayrinti-gizli` (ham tablo gizli "Ayrıntı" sayfasında denetim için kalır) ve SAT yoksa `--bos-izinli`.

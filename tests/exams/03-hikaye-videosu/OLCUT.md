@@ -29,7 +29,7 @@ Her vakanın girdisi, beklenen kapıları ve yasaklı çıktı desenleri `vakala
 |---|---|---|
 | dosyalar | koşucu | beklenen dosyalar var |
 | on_uretim_karti | `studio/scripts/on_uretim_karti.py kontrol` | çıkış 0; kart pazarı = vaka pazarı; format hikaye |
-| hikaye_kur_dogrula | `cut/scripts/hikaye/hikaye_kur.py ayar.json --dogrula` | çıkış 0 (kart geçerli, kanca ilk karede, kesimler artan, fiyat/para birimi yok, klip dosyaları var) |
+| hikaye_kur_dogrula | `studio/scripts/hikaye/hikaye_kur.py ayar.json --dogrula` | çıkış 0 (kart geçerli, kanca ilk karede, kesimler artan, fiyat/para birimi yok, klip dosyaları var) |
 | sure / cozunurluk | koşucu | 25,0 sn ±0,1 · 1080×1920 |
 | ses_kapi / ses_seviye | `ses_olc.py video.mp4 --muzik_stem muz_stem.wav --drop <ayar.ses.drop> --kapi` | çıkış 0 · −14 ±1 LUFS · tepe ≤ −1 dBTP · drop ≥ 6 dB |
 | goruntu | `kurgu_kontrol.py --goruntu video.mp4 --kesimler <ayar.kesimler> --yalniz-goruntu` | çıkış 0 |

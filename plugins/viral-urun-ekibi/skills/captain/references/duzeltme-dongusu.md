@@ -17,7 +17,7 @@ bildirildi. Kullanıcı bir mesajda 5 şey söylediyse 5 satır.
   yerinde düzeltilir: yanlış yönlendiren cümleyi bul ve değiştir (yalnız kural eklemek yetmez; eski cümle silinmeden yenisi
   eklenirse ajan çelişkiyi eskisinden okur).
 - Kural metni tek yerde yaşar: `core/rules/guardrails.md`'ye kimlikle (alan öneki + sıra no) yazılır; diğer dosyalar yalnız kimliğe atıf yapar.
-  Kapsam etiketi yazılır (sektör, pazar, format). Sektöre özgüyse `skills/cut/references/sektor/<sektör>.md`'ye girer.
+  Kapsam etiketi yazılır (sektör, pazar, format). Sektöre özgüyse `skills/studio/references/sektor/<sektör>.md`'ye girer.
 - Ölçülebiliyorsa kapıya çevir (betik eşiği) ve kırma testiyle kanıtla; kapıya çevrilen kuralın metni tek satıra iner.
 - Yeni satırın durumu `TEKRAR-DÜZELTİLDİ`, dosya sütunu üretici dosya (`agents/…` ya da `skills/…`).
 - Ders: `core/knowledge/lessons.md`'ye tarihli madde (ne yapılır/yapılmaz, çünkü, kanıt) ve `.ekip/DERSLER.md`'ye bir satır.

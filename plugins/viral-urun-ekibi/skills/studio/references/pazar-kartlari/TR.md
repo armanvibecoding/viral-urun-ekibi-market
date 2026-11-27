@@ -8,7 +8,7 @@ Bağlı: `../pazar-katmani.md` §3 · kaynak: pazar kültür rehberi §2.2, §3,
 
 ## 2 Mizah
 - TV reklamlarının ~%29'u mizahlı (2010) — küresel oranla aynı; "mizahsever/mizahsız" ayrımı yok — ÇALIŞMA [S12].
-- TR'ye özgü kısa video mizah türü: **KANIT YOK** → Keşfet taramasından (`radar`) doldurulur.
+- TR'ye özgü kısa video mizah türü: **KANIT YOK** → Keşfet taramasından (`hunter` Instagram kaynağı) doldurulur.
 - Saha (tek kayıt): mizahsız, fiyat çapası + problem → çözüm ("BİR KAHVE FİYATINA TEMİZ GÖRÜŞ") — GÖZLEM.
 
 ## 3 Duygu tetikleyicileri

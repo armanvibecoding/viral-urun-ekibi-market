@@ -14,7 +14,7 @@ is/NN-urun-adi/
   promptlar/          VNN_SK_gorsel.txt, VNN_SK_flow.txt (betikle)
   kareler/            VNN_SK.png (1080×1920) + _onizleme.jpg
   klipler/            VNN_SK.mp4 (720p) + _qc.jpg panolar
-  kurgu/  teslim/     cut becerisi
+  kurgu/  teslim/     kurgu-akisi.md
 ```
 
 ## Aşama 0 — Girdi ve kapılar (tek soru turu)

@@ -60,7 +60,7 @@ anlaşması bilgilerini ekleme — bu depo herkese açıktır.
    claude plugin validate .
    ```
    İkisi de `Validation passed` demeli.
-2. **Python betikleri** değiştiyse en az bir kez çalıştır; `cut` için `python3 tests/plugin/skills/cut/scripts/kendini_test.py`.
+2. **Python betikleri** değiştiyse en az bir kez çalıştır; kurgu betikleri (`studio`) için `python3 tests/plugin/skills/studio/scripts/kendini_test.py`.
 3. **Arayüz sözleşmesi** (Mağaza Kurucu ile dosya alışverişi): `python3 tests/repo/contracts_test.py` çıkış 0 vermeli.
    `plugins/viral-urun-ekibi/core/contracts/` elle düzenlenmez (kaynağı Mağaza Kurucu deposu; `docs/SARTNAME.md` §8).
 4. **Anonimlik ve güvenlik kontrolü** (aşağıda).

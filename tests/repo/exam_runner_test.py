@@ -21,7 +21,7 @@ import tempfile
 
 KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EKL = os.path.join(KOK, "plugins", "viral-urun-ekibi")
-CUT = os.path.join(EKL, "skills", "cut", "scripts")
+CUT = os.path.join(EKL, "skills", "studio", "scripts")
 KOS = os.path.join(KOK, "tools", "exam_runner.py")
 sys.path.insert(0, CUT)
 import ffaraclar as F  # noqa: E402
@@ -392,7 +392,7 @@ def main():
         if not HIZLI:
             k3 = os.path.join(T, "o03")
             h = os.path.join(T, "h3")
-            sys.path.insert(0, os.path.join(KOK, "tests", "plugin", "skills", "cut", "scripts", "hikaye"))  # test_hikaye eklenti dışında
+            sys.path.insert(0, os.path.join(KOK, "tests", "plugin", "skills", "studio", "scripts", "hikaye"))  # test_hikaye eklenti dışında
             import test_hikaye as TH
             yol, a = TH.kur(h)
             r = subprocess.run([sys.executable, os.path.join(CUT, "hikaye", "uret.py"), yol, "--sessiz-ffmpeg"], capture_output=True, text=True)

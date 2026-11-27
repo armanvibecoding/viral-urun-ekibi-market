@@ -32,15 +32,15 @@ Tek lider sensin (Captain). Çalışma zamanı ajanları: `maker` (üreten), `au
 ## 2. Yönlendirme
 | Kullanıcı ne istiyor | Beceri | Ağır işi kim yapar |
 |---|---|---|
-| Instagram'dan viral ürün bul / listele | `radar` | sen (telefon/tarayıcı alt ajana verilmez) |
-| Viral ürünlerin ortak noktası, desen | `radar` notları → `maker` (decoder) | ajan |
+| Instagram'dan viral ürün bul / listele | `hunter` (kaynak Instagram) | sen (telefon/tarayıcı alt ajana verilmez) |
+| Viral ürünlerin ortak noktası, desen | `hunter` Instagram notları → `maker` (decoder) | ajan |
 | AliExpress'ten henüz viral olmamış ürün | `hunter` | `maker` (scout), sonra `auditor` (skeptic) |
 | Trendyol'dan ilgi gören, viral olmamış ürün | `hunter` (kaynak Trendyol) | `maker` (scout), sonra `auditor` (skeptic) |
 | Bir ürün için 30 video / senaryo / kare | `studio` | `maker` (story) |
-| Klipleri kurgula, yazı/ses ekle, teslim | `cut` | sen (betikler) |
-| Kinetik yazı, geçiş, overlay, UI kartı | `cut` Aşama 8b → `viral-urun-ekibi:hyperframes` | sen (yerel Node + Chrome) |
+| Klipleri kurgula, yazı/ses ekle, teslim | `studio` (aşama 7–9) | sen (betikler) |
+| Kinetik yazı, geçiş, overlay, UI kartı | `studio` Aşama 8b → `viral-media` (isteğe bağlı; yoksa ffmpeg yolu) | sen (yerel Node + Chrome) |
 | Yayınla / 48. saat ölç | `templates/yayin-PLAN.md` + `templates/olcum.csv` → `scripts/yayin_olc.py` | sen (veriyi kullanıcı girer) |
-| Niş niş trend ürün / kazanan reklam (Meta Reklam Kütüphanesi) | `spy` | sen; eşleşen ürün `hunter`'a `META-<kod>` ile girer |
+| Niş niş trend ürün / kazanan reklam (Meta Reklam Kütüphanesi) | `hunter` (kaynak Meta reklam) | sen; eşleşen ürün AliExpress akışına `META-<kod>` ile girer |
 | Mağaza kur / ürünü Shopify'a aç / teklif, fiyat, paket, upsell / marka adı, logo, galeri görseli, site metni | `builder` (3 aşama, §2b) | sen; marka, görsel ve site işi mağaza kolu ajanlarında |
 | Kurulu mağazayı denetle | `builder` Aşama 3 (`shopify-kurulum/references/site-denetimi.md`) | 5 denetçi paralel (`core/rules/team.md`) |
 | Videolar mağazayla aynı görünsün | `core/tools/bridge.py magaza-oku` (§2b) | sen |

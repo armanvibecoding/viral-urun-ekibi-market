@@ -1,13 +1,13 @@
 tur	eski	yeni	kod_adi	gorev_en	rol_tr	model	mod	alias
 beceri	ekip-lideri	captain	Captain	Runs the team: routes work, guards the gates, keeps the memory.	Ekip lideri	fable		kaldirildi
-beceri	kesfet-urun-avi	radar	Radar	Scans Instagram Explore for products that are already going viral.	Instagram viral ürün taraması	-		kaldirildi
-beceri	reklam-kutuphanesi-avi	spy	Spy	Scans the Meta Ad Library for ads and stores that are scaling.	Reklam kütüphanesi taraması	-		kaldirildi
+beceri	kesfet-urun-avi	hunter	Hunter	Finds products to sell from AliExpress or Trendyol and proves the case.	Ürün avı (AliExpress · Trendyol)	-		kaldirildi
+beceri	reklam-kutuphanesi-avi	hunter	Hunter	Finds products to sell from AliExpress or Trendyol and proves the case.	Ürün avı (AliExpress · Trendyol)	-		kaldirildi
 beceri	aliexpress-firsat	hunter	Hunter	Finds products to sell from AliExpress or Trendyol and proves the case.	Ürün avı (AliExpress · Trendyol)	-		kaldirildi
 beceri	bazaar	hunter	Hunter	Finds products to sell from AliExpress or Trendyol and proves the case.	Ürün avı (AliExpress · Trendyol)	-		kaldirildi
 beceri	magaza-kurucu	builder	Builder	Builds the Shopify store in three stages: plan, visuals, site.	Mağaza kurucu	-		kaldirildi
 beceri	teklif-ve-sayfa	builder	Builder	Builds the Shopify store in three stages: plan, visuals, site.	Mağaza kurucu	-	teklif	kaldirildi
 beceri	ai-video-kreatif	studio	Studio	Prepares AI video creatives: scripts, start frames, clips.	AI video kreatifi	-		kaldirildi
-beceri	video-kurgu	cut	Cut	Edits clips into the final video: text, sound, delivery.	Video kurgu	-		kaldirildi
+beceri	video-kurgu	studio	Studio	Prepares AI video creatives: scripts, start frames, clips.	AI video kreatifi	-		kaldirildi
 ajan	firsat-avcisi	maker	Maker	Produces the team's work products by mode: scouting, scripts, patterns, sound, brand, references, copy, image prompts, site and typography plans.	Fırsat avcısı	sonnet	scout	
 ajan	kanit-savcisi	auditor	Auditor	Verifies and disproves by mode: product proof, image gates, technical audits, buyer-eye audit, root-cause orders.	Kanıt savcısı	opus	skeptic	
 ajan	kreatif-analisti	maker	Maker	Produces the team's work products by mode: scouting, scripts, patterns, sound, brand, references, copy, image prompts, site and typography plans.	Kreatif analisti	sonnet	decoder	
@@ -37,3 +37,6 @@ ajan	seo-aio-uzmani	auditor	Auditor	Verifies and disproves by mode: product proo
 ajan	cro-ux-denetcisi	auditor	Auditor	Verifies and disproves by mode: product proof, image gates, technical audits, buyer-eye audit, root-cause orders.	Müşteri gözü denetçisi	sonnet	shopper-conversion	
 ajan	marka-sesi-denetcisi	auditor	Auditor	Verifies and disproves by mode: product proof, image gates, technical audits, buyer-eye audit, root-cause orders.	Müşteri gözü denetçisi	sonnet	shopper-voice	
 beceri	-	setup	Setup	Checks the machine and settings: tools, operating system, allow-list suggestion.	Ortam kurulumu ve denetimi	-		
+beceri	radar	hunter	Hunter	Finds products to sell from AliExpress or Trendyol and proves the case.	Ürün avı (AliExpress · Trendyol)	-		birlesti
+beceri	spy	hunter	Hunter	Finds products to sell from AliExpress or Trendyol and proves the case.	Ürün avı (AliExpress · Trendyol)	-		birlesti
+beceri	cut	studio	Studio	Prepares AI video creatives: scripts, start frames, clips.	AI video kreatifi	-		birlesti

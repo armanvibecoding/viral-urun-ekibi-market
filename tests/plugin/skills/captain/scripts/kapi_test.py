@@ -139,7 +139,7 @@ def kredi_testleri(kok):
     p, i = taze(kok, "k8"); os.remove(os.path.join(p, ".ekip", "GERI-BILDIRIM.md"))
     bekle("kırma: defter yok -> 1 (yok = temiz değil)", kos("kredi", i, "--proje", p), 1, ["KALDI      defter", "defter yok"])
     p, i = taze(kok, "k9"); os.remove(os.path.join(p, ".ekip", "GERI-BILDIRIM.md"))
-    hukum(i, "onuretim", "V01", True, dosya="puanlar.jsonl", recete=["KALICI: müzik rampası -> skills/cut/SKILL.md:Ses"])
+    hukum(i, "onuretim", "V01", True, dosya="puanlar.jsonl", recete=["KALICI: müzik rampası -> skills/studio/SKILL.md:Ses"])
     bekle("kırma: KALICI reçete var, defter yok -> 1", kos("kredi", i, "--proje", p), 1, ["KALICI reçete var, hiçbiri deftere girmemiş"])
     p, i = taze(kok, "k10")
     yaz(os.path.join(p, ".ekip", "GERI-BILDIRIM.md"), DEFTER + "| 2 | 2000-01-02 | elestirmen | fiyat | organikte fiyat | — | AÇIK | hayır |\n")
@@ -153,7 +153,7 @@ def kredi_testleri(kok):
         return kos("kredi", i, "--proje", p)
     ILK_URUN = "| 1 | 2000-01-01 | kullanıcı | ani-muzik | müzik ani | is/01-urun/kurgu/KURALLAR.md:K3 | İŞLENDİ | evet |\n"
     bekle("kırma: ilk örnekte eklenti dosyasına kural -> 1 (tek örnekten eklenti kuralı)",
-          defterli("t1", ["| 1 | 2000-01-01 | kullanıcı | ani-muzik | müzik ani | skills/cut/SKILL.md:Ses | İŞLENDİ | evet |\n"]), 1,
+          defterli("t1", ["| 1 | 2000-01-01 | kullanıcı | ani-muzik | müzik ani | skills/studio/SKILL.md:Ses | İŞLENDİ | evet |\n"]), 1,
           ["tek örnekten eklenti kuralı"])
     bekle("terfi: ilk örnek kontrata, ikinci örnek üretici dosyaya (TEKRAR-DÜZELTİLDİ) -> 0",
           defterli("t2", [ILK_URUN, "| 2 | 2000-01-05 | direktör | ani-muzik | yine ani | core/modes/maker/mixer.md:Kurallar | TEKRAR-DÜZELTİLDİ | evet |\n"]), 0,
@@ -188,7 +188,7 @@ def video_uret(is_, ad, delik=False):
     """6 sn 1080×1920 video + müzik stem'i; müzik −30 dB'den 1,75 sn rampa, açılışta diegetik tık, −14 LUFS."""
     import wave
     import numpy as np
-    sys.path.insert(0, os.path.join(EKLENTI, "skills", "cut", "scripts"))
+    sys.path.insert(0, os.path.join(EKLENTI, "skills", "studio", "scripts"))
     import ffaraclar as F
     ff, sr = F.ffmpeg_bul(), 48000
     t = np.arange(int(6 * sr)) / sr

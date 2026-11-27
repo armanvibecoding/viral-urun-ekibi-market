@@ -35,12 +35,13 @@ jobs:
       - name: Bağımlılıkları kur
         run: python -m pip install --upgrade pip pytest pyyaml openpyxl pillow numpy imageio-ffmpeg
 
-      - name: Kapılar (ad, bütçe, bağlantı, mod, anayasa)
+      - name: Kapılar (ad, bütçe, bağlantı, mod, beceri birleşimi, anayasa)
         run: |
           python tools/ad_check.py
           python tools/budget_check.py
           python tools/link_check.py
           python tools/modes_check.py
+          python tools/skills_check.py
           python tools/constitution_check.py
 
       - name: Oturum kancası (Python, JSON çıktı, anayasa içinde)
@@ -123,6 +124,11 @@ jobs:
           python tools/modes_check.py
           python tools/modes_check.py --kendini-sina
 
+      - name: Bire bir korunma kapısı (eski cut/radar/spy SKILL.md gövdeleri -> studio ve hunter; git geçmişi gerekir)
+        run: |
+          python tools/skills_check.py
+          python tools/skills_check.py --kendini-sina
+
       - name: Mağaza kolu testleri (skills/builder tek kaynak)
         run: python -m pytest -q tests/builder
 
@@ -147,9 +153,14 @@ jobs:
           done
           [ "$kaldi" -eq 0 ]
 
-      - name: Taslak paketler üretilebiliyor mu (Claude ZIP + ChatGPT ZIP) ve Claude ZIP'inde test yok
+      - name: Taslak paketler üretilebiliyor mu (Claude ZIP + viral-media ZIP + ChatGPT ZIP), Claude ZIP'inde test yok ve yalnız 5 beceri var
         run: |
           PAKETLE_TASLAK=1 sh tools/package.sh
           if unzip -Z1 dist/viral-urun-ekibi-CLAUDE-v*.zip | grep -E '_test\.py|kirma_testi|break_test|exams/|(^|/)tests/|\.pytest_cache'; then
             echo "HATA: Claude ZIP'inde test/sınav dosyası var"; exit 1
           fi
+          beceriler="$(unzip -Z1 dist/viral-urun-ekibi-CLAUDE-v*.zip | grep -E '^viral-urun-ekibi/skills/[^/]+/' | cut -d/ -f3 | sort -u | tr '\n' ' ')"
+          if [ "$beceriler" != "builder captain hunter setup studio " ]; then
+            echo "HATA: Claude ZIP'inde skills/ altında yalnız 5 beceri olmalı, bulunan: $beceriler"; exit 1
+          fi
+          ls dist/viral-media-CLAUDE-v*.zip >/dev/null || { echo "HATA: viral-media ZIP'i üretilmedi"; exit 1; }

@@ -11,12 +11,12 @@ import pathlib
 KOK = str(pathlib.Path(__file__).resolve().parents[4] / "plugins" / "viral-urun-ekibi")
 # (betik, hangi paket yoksa düşmeli)
 BETIKLER = [
-    ("skills/studio/scripts/ekran_tasi.py", "numpy"), ("skills/cut/scripts/ses_olc.py", "numpy"),
-    ("skills/cut/scripts/hizli_kurgu.py", "PIL"), ("skills/cut/scripts/hikaye/ses.py", "numpy"),
-    ("skills/cut/scripts/hikaye/sfx/sentez.py", "numpy"), ("skills/cut/scripts/hikaye/kes.py", "numpy"),
-    ("skills/cut/scripts/hikaye/pano.py", "PIL"), ("skills/cut/scripts/ses_tasarla.py", "numpy"),
-    ("skills/cut/scripts/kurgu_kontrol.py", "numpy"), ("skills/builder/gorseller/scripts/duzelt.py", "PIL"),
-    ("skills/builder/gorseller/scripts/sablon.py", "PIL"), ("skills/cut/hf-templates/muzik_sentez.py", "numpy"),
+    ("skills/studio/scripts/ekran_tasi.py", "numpy"), ("skills/studio/scripts/ses_olc.py", "numpy"),
+    ("skills/studio/scripts/hizli_kurgu.py", "PIL"), ("skills/studio/scripts/hikaye/ses.py", "numpy"),
+    ("skills/studio/scripts/hikaye/sfx/sentez.py", "numpy"), ("skills/studio/scripts/hikaye/kes.py", "numpy"),
+    ("skills/studio/scripts/hikaye/pano.py", "PIL"), ("skills/studio/scripts/ses_tasarla.py", "numpy"),
+    ("skills/studio/scripts/kurgu_kontrol.py", "numpy"), ("skills/builder/gorseller/scripts/duzelt.py", "PIL"),
+    ("skills/builder/gorseller/scripts/sablon.py", "PIL"), ("skills/studio/hf-templates/muzik_sentez.py", "numpy"),
 ]
 sonuc = []
 SFX_TMP = tempfile.mkdtemp(prefix="bagimlilik_sfx_")

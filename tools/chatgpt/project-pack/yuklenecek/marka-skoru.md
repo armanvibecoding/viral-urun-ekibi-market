@@ -1,6 +1,6 @@
 # Marka skoru — "marka mı, deneyici mi?" (0–10)
 
-Kullanan beceriler: `radar` (Instagram profili), `hunter` (akraba ürünün satıcısı),
+Kullanan beceri: `hunter` (Instagram kaynağında profil; AliExpress/Trendyol kaynağında akraba ürünün satıcısı),
 `maker` mod `decoder` ajanı (hangi notlar desen kanıtı sayılır). Puan **gözleme** dayanır; görmediğin
 kriter 0 değil "?" yazılır ve toplam "en az N" diye verilir.
 

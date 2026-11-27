@@ -11,12 +11,12 @@ Başkasının **görüntüsü, sesi, yüzü, klibi, müziği ALINMAZ**; ekran ka
 Aynı nişte tutmuş 1 referans video (izlenme kaydı: sayı + tarih) · kendi ürününün gerçek çekimi ya da gerçek ürün fotoğrafı (`uretim-kurallari.md` §6) · ön-üretim kartı (tarif 01 adım 0).
 
 ## Adımlar
-1. **Kare panosunu çıkar:** referans videoyu yerel dosya olarak panoya çevir: `python3 "${CLAUDE_PLUGIN_ROOT}/skills/cut/scripts/klip_qc.py" referans.mp4 --pano` → `referans_qc.jpg` (4 kare/sn, zaman damgalı). Pano yalnız çözümleme içindir; teslim videosuna girmez, depoya konmaz.
+1. **Kare panosunu çıkar:** referans videoyu yerel dosya olarak panoya çevir: `python3 "${CLAUDE_PLUGIN_ROOT}/skills/studio/scripts/klip_qc.py" referans.mp4 --pano` → `referans_qc.jpg` (4 kare/sn, zaman damgalı). Pano yalnız çözümleme içindir; teslim videosuna girmez, depoya konmaz.
 2. **Kare sırasını yaz (zamanlı iskelet):** tabloya her kesim için `sn aralığı · plan türü · kameradaki özne · ekran yazısı rolü` (kopyalama değil, rol: "kanca sorusu", "sayaç", "sonuç"). Örnek: `0–1,5 sn: tek soru yazısı + iki yan yana alan` · `1,5–6 sn: test, sayaç atlar` · `6–8 sn: kazanan alan + tik`.
 3. **Ürünü yerleştir:** her satıra kendi ürününün gerçek çekimini koy. Sahne sırası aynı, görüntü senin.
 4. **Tek değişken:** referanstan yalnız BİR şeyi değiştir (ürün, ya da test kuralı, ya da kanca sorusu). İkisini birden değiştirme; tutarsa neden tuttuğu okunabilsin.
 5. **Kanca = senin sorun:** ilk yazı izleyicinin durumundan/sorusundan başlar (R4), tek soru + cevap anı (A); marka ile açılmaz.
-6. Üret: tarif 01 (reklam) ya da tarif 02 (hikâye); HyperFrames şablonları: R1 `ikili_kiyas`, R2 `deneme_sayaci` (`skills/cut/hf-templates/README.md`).
+6. Üret: tarif 01 (reklam) ya da tarif 02 (hikâye); HyperFrames şablonları: R1 `ikili_kiyas`, R2 `deneme_sayaci` (`skills/studio/hf-templates/README.md`).
 7. **Kayıt:** `is/NN/bicim-kaydi.tsv` → kütüphaneye satır ekle (aşağıda).
 
 ## Biçim kütüphanesi (fikir avı disiplini)

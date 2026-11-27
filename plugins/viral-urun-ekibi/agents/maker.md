@@ -16,7 +16,7 @@ Varsayılan model sonnet; strateji ve yön modlarında (`atlas-*`) lider çağr�
 |---|---|---|---|
 | scout | `${CLAUDE_PLUGIN_ROOT}/core/modes/maker/scout.md` | sonnet | viral ürün DNA'sından arama terimi üretip AliExpress ve Trendyol'da henüz viral olmamış aday bulur (hunter taraması); mağaza kolunda pazar ve rakip araştırması |
 | story | `${CLAUDE_PLUGIN_ROOT}/core/modes/maker/story.md` | sonnet | 30 video senaryosunun yazımı (studio Aşama 3); hikâye bankası ve ilk 5 seçimi için lider çağrıda `model: fable` verir |
-| decoder | `${CLAUDE_PLUGIN_ROOT}/core/modes/maker/decoder.md` | sonnet | radar notlarından tekrar eden kanca/format/ürün DNA'sı desenleri ve prompt dosyaları; desen yorumu ayda bir, çağrıda `model: fable` |
+| decoder | `${CLAUDE_PLUGIN_ROOT}/core/modes/maker/decoder.md` | sonnet | Instagram keşif notlarından tekrar eden kanca/format/ürün DNA'sı desenleri ve prompt dosyaları; desen yorumu ayda bir, çağrıda `model: fable` |
 | mixer | `${CLAUDE_PLUGIN_ROOT}/core/modes/maker/mixer.md` | sonnet | kurgu aşama 8: ses ve efekt planı, `ses_tasarla.py` komutu ve ölçüm okuması (ses_tasarla'dan önce) |
 | atlas-strategy | `${CLAUDE_PLUGIN_ROOT}/core/modes/maker/atlas-strategy.md` | fable | Aşama 1 ve 2 başı: ürün ve pazar için marka konumlaması, rakip görsel haritası, 3 stratejik yön; görsel kararlardan önce |
 | atlas-identity | `${CLAUDE_PLUGIN_ROOT}/core/modes/maker/atlas-identity.md` | fable | stratejiden ve referans panolarından 3 marka kimliği yönü ve gerekçeli öneri |
