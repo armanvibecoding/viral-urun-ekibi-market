@@ -32,6 +32,7 @@ KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLUG = os.path.join("plugins", "viral-urun-ekibi")
 UCUNCU = ("hyperframes", "hyperframes-cli", "hyperframes-registry", "media-use")
 ATLA_DIZIN = {".git", "dist", "node_modules", "__pycache__", ".pytest_cache", ".hyperframes"}
+SLASHSIZ = re.compile(r"\$\{(?:CLAUDE_PLUGIN_ROOT|CLAUDE_SKILL_DIR)\}(?=[A-Za-z0-9_.~-])")
 VAR = re.compile(r"\$\{(CLAUDE_PLUGIN_ROOT|CLAUDE_SKILL_DIR)\}((?:/[^\s`\"'<>()\[\]|;,]*)?)")
 YER_TUTUCU = re.compile(r"[<>*…{}$]|\.\.\.|(^|/)(NN|XX|YYYY)([-_./]|$)")
 ORNEK_CIKTI = re.compile(r"(^|/)(ornek|örnek|cikti|çıktı)([-_.][^/]*)?(/|$)", re.I)
@@ -78,6 +79,8 @@ def yollar(kok):
         if goreli.startswith("plugins/viral-media/") or ("/skills/" in "/" + goreli and any(("/skills/%s/" % u) in "/" + goreli for u in UCUNCU)):
             continue
         for no, satir in enumerate(oku(md).splitlines(), 1):
+            if SLASHSIZ.search(satir):
+                yield md, no, "EGIK_CIZGISIZ", satir[SLASHSIZ.search(satir).start():][:60]
             for m in VAR.finditer(satir):
                 yol = m.group(2).rstrip(".:")
                 # satır sonu noktalaması yola yapışmasın (… dosya.md. / dosya.md:)
@@ -98,6 +101,10 @@ def var_mi(kok, md, degisken, yol):
 def kontrol_yollar(kok):
     hatalar, say = [], 0
     for md, no, degisken, yol in yollar(kok):
+        if degisken == "EGIK_CIZGISIZ":
+            say += 1
+            hatalar.append("eğik çizgisiz değişken yolu: %s:%d  %s" % (os.path.relpath(md, kok).replace(os.sep, "/"), no, yol))
+            continue
         if atla(yol):
             continue
         say += 1
@@ -182,6 +189,12 @@ def kendini_sina():
     with open(hedef, "a", encoding="utf-8") as f:
         f.write("\nÇalıştır: python3 \"${CLAUDE_SKILL_DIR}/scripts/yok_betik.py\"\n")
     sonuc.append(("kırık ${CLAUDE_SKILL_DIR} yolu → HATA", any("yok_betik" in x for x in denetle(gecici)[0])))
+    with open(hedef, "w", encoding="utf-8") as f:
+        f.write(eski)
+    # 2b) eğik çizgisiz ${CLAUDE_SKILL_DIR}scripts/... (eskiden sessizce atlanıyordu)
+    with open(hedef, "a", encoding="utf-8") as f:
+        f.write("\nÇalıştır: python3 \"${CLAUDE_SKILL_DIR}scripts/var_sayilan.py\"\n")
+    sonuc.append(("eğik çizgisiz ${CLAUDE_SKILL_DIR}scripts yolu → HATA", any("var_sayilan" in x for x in denetle(gecici)[0])))
     with open(hedef, "w", encoding="utf-8") as f:
         f.write(eski)
     # 3) yer tutucu atlanır (yanlış alarm yok)

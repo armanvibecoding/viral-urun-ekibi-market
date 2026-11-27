@@ -14,6 +14,7 @@ Kullanım: python3 kendini_test.py [--klasor <çıktı_klasörü>]   (varsayıla
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -35,6 +36,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--klasor")
     a = ap.parse_args()
+    gecici = a.klasor is None
     d = os.path.abspath(a.klasor or tempfile.mkdtemp(prefix="kurgu_test_"))
     os.makedirs(os.path.join(d, "klipler"), exist_ok=True)
     os.makedirs(os.path.join(d, ".ekip"), exist_ok=True)
@@ -202,8 +204,12 @@ def main():
         sonuc.append((f"kurgu_kontrol urun kuralı: {ad}", ("urun" in h) == urun_hata and "PARSE" not in h))
     for ad, ok in sonuc:
         print(("GEÇTİ " if ok else "KALDI ") + ad)
-    print("klasör:", d)
-    sys.exit(0 if all(ok for _, ok in sonuc) else 1)
+    hepsi_gecti = all(ok for _, ok in sonuc)
+    if gecici and hepsi_gecti:   # geçici klasör (video içerir) yalnız hata varsa incelenmek üzere kalır; aksi halde her koşu diski doldurur
+        shutil.rmtree(d, ignore_errors=True)
+    else:
+        print("klasör:", d)
+    sys.exit(0 if hepsi_gecti else 1)
 
 
 if __name__ == "__main__":
