@@ -88,6 +88,24 @@ def ffmpeg_var():
         return False
 
 
+def viral_media_var():
+    """İsteğe bağlı viral-media eklentisi (HyperFrames becerileri) kurulu mu? Yan klasör (depo ya da eklenti önbelleği) ve kurulu
+    eklenti kaydı bakılır; bulunamazsa False. Eksik sayılmaz: yoksa hareketli yazı katmanı ffmpeg yolunda kalır."""
+    from pathlib import Path
+    try:
+        kok = Path(__file__).resolve().parents[3]   # <eklenti>/skills/setup/scripts/env_check.py -> eklenti kökü
+        adaylar = [kok.parent / "viral-media"]
+        adaylar += list(kok.parent.glob("viral-media*"))
+        ev = Path(os.path.expanduser("~")) / ".claude" / "plugins"
+        if (ev / "installed_plugins.json").is_file():
+            if '"viral-media@' in (ev / "installed_plugins.json").read_text(encoding="utf-8", errors="replace"):
+                return True
+        adaylar += list(ev.glob("cache/*/viral-media")) if ev.is_dir() else []
+        return any((a / ".claude-plugin" / "plugin.json").is_file() for a in adaylar)
+    except OSError:
+        return False
+
+
 def olc(ortam_bayragi):
     os_adi = isletim()
     araclar, eksik = {}, []
@@ -125,6 +143,7 @@ def olc(ortam_bayragi):
         "python_komutu": py_komut,
         "node_surum": node_s.lstrip("vV") if node_s else "yok",
         "araclar": araclar,
+        "istege_bagli": {"viral_media": viral_media_var()},
         "ortam_turu": tur,
         "chrome_uzantisi": "kullanici-dogrulasin",
         "eksik": eksik,
@@ -172,6 +191,8 @@ def main(argv):
     print("Ortam: %s · Python %s · komut: %s" % (sonuc["isletim_sistemi"], sonuc["python"], sonuc["python_komutu"]))
     for ad, var in sonuc["araclar"].items():
         print("  %-8s %s" % (ad, "var" if var else "YOK"))
+    print("  viral-media (isteğe bağlı): %s" % ("var" if sonuc["istege_bagli"]["viral_media"] else
+          "yok (video efekti istersen: /plugin install viral-media@viral-urun-market; yoksa hareketli yazı ffmpeg ile kalır)"))
     print("  Chrome + Claude uzantısı: ben göremem; Chrome'u açıp uzantının bağlı olduğunu sen doğrula.")
     if sonuc["ortam_turu"] == "sorulacak":
         print("  Soru: Bu oturum Claude'da mı, ChatGPT'de mi çalışıyor? (ayırt edemedim; cevabı `--ortam claude|chatgpt` ile yaz)")

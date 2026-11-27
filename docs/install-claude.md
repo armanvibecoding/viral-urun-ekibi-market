@@ -16,7 +16,7 @@ Google Flow'da üretim, ffmpeg ile kurgu, kendiliğinden tutulan hafıza. Eklent
 | **Claude Code** (terminal, önerilen) | ZIP gerekmez: aşağıdaki iki `/plugin` komutu | Claude Code içinde |
 | **claude.ai veya Claude uygulaması** | [Releases](https://github.com/armanvibecoding/viral-urun-ekibi-market/releases/latest) → `viral-urun-ekibi-CLAUDE-v0.5.1.zip` (açma) | **Customize → Plugins → Add → Upload plugin** |
 
-Claude ZIP'inde tam eklenti vardır (beceriler, ajanlar, kancalar, ortak bilgi, HyperFrames). Ajanlar ve kancalar Cowork ile Claude Code'da çalışır;
+Claude ZIP'inde tam ana eklenti vardır (5 beceri, ajanlar, kancalar, ortak bilgi). Video efekti (HyperFrames) isteğe bağlı ayrı pakettir: `viral-media-CLAUDE-v0.1.0.zip`. Ajanlar ve kancalar Cowork ile Claude Code'da çalışır;
 claude.ai sohbeti bunları hata vermeden yok sayar (resmî doküman: [claude.com/docs/plugins/build](https://claude.com/docs/plugins/build)).
 Bu yüzden hattın tamamı için Claude Code önerilir.
 
@@ -31,6 +31,7 @@ Claude Code yolunu kullan.
    /plugin marketplace add armanvibecoding/viral-urun-ekibi-market
    /plugin install viral-urun-ekibi@viral-urun-market
    ```
+   Video efekti (hareketli yazı/geçiş) istiyorsan ek olarak: `/plugin install viral-media@viral-urun-market` (isteğe bağlı; ana eklenti bunsuz da çalışır).
    Güncellemeleri kendiliğinden almak için: `/plugin` → Marketplaces → Enable auto-update.
 3. Boş bir klasörde `claude` çalıştır ve yaz: `/viral-urun-ekibi:captain`. Lider hafıza klasörünü (`.ekip/`) kurar, eksik araçları kontrol eder ve hedef ülkeni (Türkiye/ABD) sorar.
 
@@ -39,7 +40,7 @@ Claude Code yolunu kullan.
 - Claude Pro, Max veya Ultra planı · Google Chrome (Chrome'a "Claude" eklentisini kur, Claude Code'da `/chrome` ile bağla).
 - Mac: `brew install ffmpeg` ve `python3 -m pip install --user openpyxl pillow imageio-ffmpeg numpy`.
 - Mac + iPhone modu: `/mcp` → computer-use → Enable; Sistem Ayarları'nda Erişilebilirlik ve Ekran Kaydı izni; iPhone Yansıtma'yı bir kez elle aç. Windows'ta iPhone modu yok, tarayıcı modu çalışır.
-- Hareketli tasarım (HyperFrames) için yerelde Node 22+ ve Chrome.
+- Hareketli tasarım (HyperFrames, isteğe bağlı `viral-media` eklentisi) için yerelde Node 22+ ve Chrome.
 - Ölçüm araçları: `ffprobe` (ffmpeg ile gelir), Türkçe harfli görsel yazısı için **Tesseract** (`brew install tesseract tesseract-lang`), görsel yazı kapısı için **RapidOCR** (`core/tools/preflight.py` kurulum komutunu yazar; yoksa kapı `olculemedi` kalır, "geçti" sayılmaz). Eksik Python paketi (numpy, Pillow) betik başında "kurulum eksik: pip install …" mesajı ve çıkış 3 verir.
 - **İlk iş:** `python3 plugins/viral-urun-ekibi/core/tools/preflight.py hepsi` (eklentiyi kurduysan `${CLAUDE_PLUGIN_ROOT}` yolu) hangi araç ve kapının eksik olduğunu tek listede gösterir; hiçbir şey kurmaz.
 
@@ -84,7 +85,7 @@ Depo herkese açıktır; ayrı erişim gerekmez. Kendi çatalını (fork) kuraca
 | `cut` | ffmpeg ile kurgu: klip kalite kontrolü, ekran üstü yazı, efekt, ses normalizasyonu, teslim. |
 | `spy` | Meta Reklam Kütüphanesi'nde niş niş (US/TR/AB) kazanan reklam ve ürün taraması; mağaza → AliExpress eşleme, kazanan–kaybeden desen sayımı. |
 | `hunter` (Trendyol) | Trendyol'da ilgi gören, henüz viral olmamış, ucuz ürünü bulur; net marj, tedarik ve fiyat şeffaflığı riskini hesaplar. Satış senin Shopify mağazanda. |
-| `hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use` | Hareketli tasarım katmanı (HeyGen'in açık kaynak HyperFrames paketi, Apache-2.0, değiştirilmeden): HTML'den video, kinetik yazı, geçiş, altyazı, ~450 hazır blok; render yerelde Node 22+ ve Chrome ister. `cut` aşama 8b'de çağrılır. |
+| `viral-media` eklentisi (isteğe bağlı): `hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use` | Hareketli tasarım katmanı (HeyGen'in açık kaynak HyperFrames paketi, Apache-2.0, değiştirilmeden): HTML'den video, kinetik yazı, geçiş, altyazı, ~450 hazır blok; render yerelde Node 22+ ve Chrome ister. `studio` aşama 8b'de, yüklüyse çağrılır; yoksa ffmpeg yolu. |
 
 **Ajanlar** (`plugins/viral-urun-ekibi/agents/`, 3 ajan, 28 mod): `maker` (üreten: `scout`, `story`, `decoder`, `mixer`, `atlas-*`, `muse-*`, `copy-*`, `forge-*`, `architect-*`), `auditor` (denetleyen: `skeptic`, `sentinel-*`, `probe-*`, `shopper-*`, `fixer`, `director`) ve `jury` (kör video ve görsel jürisi: `video`, `image`).
 Brief'in ilk satırı `mod: <ad>` olur; ajan o modun dosyasını (`core/modes/<ajan>/<mod>.md`) okur. Her modun kod adı,

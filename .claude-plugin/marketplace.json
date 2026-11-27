@@ -7,8 +7,14 @@
     {
       "name": "viral-urun-ekibi",
       "source": "./plugins/viral-urun-ekibi",
-      "description": "Viral ürün bulma, AliExpress fırsat avı, Trendyol fırsat avı, Shopify mağaza kurulumu, AI video üretimi ve kurgu: tek liderli ekip; her yetenek bir tarif (core/playbooks)",
+      "description": "Viral ürün bulma (AliExpress, Trendyol, Instagram ve Meta reklam kaynakları), Shopify mağaza kurulumu, AI video üretimi ve kurgu: tek liderli ekip; her yetenek bir tarif (core/playbooks)",
       "version": "0.5.1"
+    },
+    {
+      "name": "viral-media",
+      "source": "./plugins/viral-media",
+      "description": "İsteğe bağlı: HyperFrames hareketli tasarım becerileri (HTML'den video, kinetik yazı, geçiş, hazır bloklar, medya aracı). Ana eklenti bunsuz da çalışır.",
+      "version": "0.1.0"
     }
   ],
   "metadata": {

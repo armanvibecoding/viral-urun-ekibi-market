@@ -1,7 +1,8 @@
 # Üçüncü taraf bildirimleri (Third-party notices)
 
-Bu eklentinin kendi kodu ve metinleri MIT lisanslıdır (depo kökündeki `LICENSE`). Aşağıdaki klasörler başka bir
-projeden alınmıştır ve **kendi lisanslarıyla** dağıtılır; MIT bu klasörleri kapsamaz.
+Bu eklenti (`viral-media`) yalnız başka bir projeden alınmış becerileri taşır; kendi kodu yoktur. Aşağıdaki klasörler
+**kendi lisanslarıyla** (Apache-2.0) dağıtılır; depo kökündeki MIT lisansı bu klasörleri kapsamaz. Ana eklenti
+(`viral-urun-ekibi`, MIT) bu klasörleri içermez; isteğe bağlı olarak ayrı kurulur.
 
 ## HyperFrames skills
 
@@ -24,7 +25,7 @@ Alınan klasörler (eklenti içinde `skills/` altında, aynı adlarla):
 | `skills/media-use/` | `7c1f1f94d097cd36175113e511f3a0742f35bc5c` | **Yok** |
 
 Her dosyanın SHA-256 imzası: [`licenses/hyperframes.sha256`](licenses/hyperframes.sha256) (222 dosya). "Değişiklik yok"
-iddiası buradan sınanır: `cd plugins/viral-urun-ekibi && shasum -a 256 -c licenses/hyperframes.sha256`.
+iddiası buradan sınanır: `cd plugins/viral-media && shasum -a 256 -c licenses/hyperframes.sha256`.
 `tools/privacy_check.sh` de bu imzayı doğrular; tutmayan dosya ihlal sayılır.
 
 İleride bu klasörlerde bir dosya değiştirilirse, Apache-2.0 madde 4(b) gereği o dosyanın başına

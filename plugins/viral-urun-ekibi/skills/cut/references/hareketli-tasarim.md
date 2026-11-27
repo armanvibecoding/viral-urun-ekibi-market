@@ -4,9 +4,12 @@
 kelimesi renkli), geçiş, ilerleme/sayaç, UI kartı, önce/sonra silmesi. ffmpeg temel kurguyu (klip, kesim, ses) yapar;
 hareketli katmanı HyperFrames üretir. Ön koşul: Node 22+ ve `npx hyperframes doctor --json` → `ok` (yoksa `captain`
 kurulum kontrolü; kurulumu kullanıcı onaylar). Bu katman kurulamıyorsa yazı `hizli_kurgu.py` ile kalır ve raporda yazılır.
-1. **Önce oku:** `viral-urun-ekibi:hyperframes` becerisi (render sözleşmesi, iş döngüsü) — kompozisyon kuralları ondan.
-   CLI komutları `viral-urun-ekibi:hyperframes-cli`, hazır bloklar `viral-urun-ekibi:hyperframes-registry`, ses/görsel
-   varlık `viral-urun-ekibi:media-use`. Kişisel `~/.claude/skills` kopyası varsa da bu paketteki becerileri kullan.
+**viral-media eklentisi (isteğe bağlı) yüklüyse** beceri rehberlerini kullan; **yüklü değilse ffmpeg yolu:** yazı `hizli_kurgu.py` ile kalır,
+raporda "hareketli katman yok (viral-media kurulu değil)" yazılır, kullanıcıya tek satır söylenir. `hf-templates/` hattı (`hikaye/uret.py`)
+bu eklentiden bağımsızdır (yalnız `npx hyperframes` CLI ister).
+1. **Önce oku (viral-media yüklüyse):** `viral-media:hyperframes` becerisi (render sözleşmesi, iş döngüsü) — kompozisyon kuralları ondan.
+   CLI komutları `viral-media:hyperframes-cli`, hazır bloklar `viral-media:hyperframes-registry`, ses/görsel
+   varlık `viral-media:media-use`. Kişisel `~/.claude/skills` kopyası varsa da bu eklentideki becerileri kullan.
 2. **Registry'de önce ara, elle yapma:** her öğe için
    `npx hyperframes catalog --query "<öğenin işi, İngilizce>" --json` → uyanı `npx hyperframes add <ad> --json`
    (ör. kinetik yazı `bottom-up-letters`/`blur-in`, altyazı `caption-*`, geçiş `beat-freeze-cut`, önce/sonra `before-after-wipe`).

@@ -25,13 +25,13 @@ Otomatik ölçüm: `setup` becerisi (`skills/setup/scripts/env_check.py`; sonuç
 
 Windows notu: kancalar ve `.sh` betikleri için Git for Windows (Git Bash) gerekir; Python betikleri doğrudan çalışır.
 iPhone modu Windows'ta yoktur; ürün avı Chrome'da instagram.com/reels ile yapılır.
-HyperFrames notu: becerileri bu eklentinin içinde gelir (`viral-urun-ekibi:hyperframes` vb.); `npx hyperframes skills`,
+HyperFrames notu: becerileri isteğe bağlı `viral-media` eklentisinde gelir (`viral-media:hyperframes` vb.; ana eklenti bunsuz çalışır); `npx hyperframes skills`,
 `skills update` ya da `npx skills add` ÇALIŞTIRILMAZ (kişisel kopya kurar, eklentiyle çakışır). `init` her zaman `--skip-skills` ile.
 CLI kullanım sayacı (telemetri) gönderir; kullanıcı isterse `npx hyperframes telemetry disable`. HyperFrames yoksa video yine
 çıkar (yazı `hizli_kurgu.py` ile), ama `studio` hareketli katman kuralı karşılanmamış olur → raporda yaz.
 
 ## HyperFrames beceri adları (SKILL.md'den taşındı)
-**Beceri adları:** HyperFrames becerileri bu eklentiden `viral-urun-ekibi:hyperframes`, `viral-urun-ekibi:hyperframes-cli`,
-   `viral-urun-ekibi:hyperframes-registry`, `viral-urun-ekibi:media-use` adıyla çağrılır. Kullanıcının `~/.claude/skills` altında
+**Beceri adları:** HyperFrames becerileri (isteğe bağlı `viral-media` eklentisi, yüklüyse) `viral-media:hyperframes`, `viral-media:hyperframes-cli`,
+   `viral-media:hyperframes-registry`, `viral-media:media-use` adıyla çağrılır. Kullanıcının `~/.claude/skills` altında
    aynı adlı kişisel kopyası olabilir (öneksiz `hyperframes`); ekip işinde öneklisini kullan, ajana da öneklisini yaz.
-   Becerilerin içindeki `/hyperframes-cli` gibi atıflar = aynı paketteki öneklisi. Lisans: `${CLAUDE_PLUGIN_ROOT}/THIRD_PARTY_NOTICES.md`.
+   Becerilerin içindeki `/hyperframes-cli` gibi atıflar = aynı paketteki öneklisi. Lisans: viral-media eklentisinin `THIRD_PARTY_NOTICES.md` dosyası (Apache-2.0).

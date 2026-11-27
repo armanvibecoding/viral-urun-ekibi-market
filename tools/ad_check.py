@@ -19,7 +19,7 @@ import tempfile
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLUG = os.path.join("plugins", "viral-urun-ekibi")
 HARITA = os.path.join(PLUG, "core", "rules", "name-map.tsv")
-UCUNCU = {"hyperframes", "hyperframes-cli", "hyperframes-registry", "media-use"}
+UCUNCU_EKLENTI = "plugins/viral-media/"   # isteğe bağlı üçüncü taraf paket (imzalı, içi değiştirilmez); bu kapı onu taramaz
 METIN = (".md", ".py", ".sh", ".js", ".mjs", ".json", ".yml", ".yaml", ".tsv", ".csv", ".txt", ".swift", ".gitattributes")
 ATLA_DIZIN = {".git", "dist", "node_modules", "__pycache__", ".pytest_cache", "licenses"}
 ALIAS_ISARET = re.compile(r"<!--\s*alias:\s*([a-z]+)\s*-->")
@@ -67,8 +67,6 @@ def denetle(kok):
             continue
         alanlar, t = on_yazi(y)
         if ALIAS_ISARET.search(t):
-            continue
-        if ad in UCUNCU:
             continue
         gercek.add(ad)
         if alanlar.get("name") != ad:
@@ -149,7 +147,7 @@ def denetle(kok):
             goreli = os.path.relpath(yol, kok).replace(os.sep, "/")
             if goreli in (HARITA.replace(os.sep, "/"), "CHANGELOG.md"):
                 continue
-            if "/skills/hyperframes" in "/" + goreli or "/skills/media-use/" in "/" + goreli:
+            if goreli.startswith(UCUNCU_EKLENTI):
                 continue
             try:
                 satirlar = oku(yol).splitlines()
@@ -215,7 +213,7 @@ def kendini_sina():
     """Kopya yalnız gereken dosyaları taşır; her kırma ilgili harf kodunda HATA üretmeli."""
     gecici = tempfile.mkdtemp(prefix="ad_test_")
     atla = shutil.ignore_patterns(".git", "dist", "node_modules", "__pycache__", ".pytest_cache", "*.ttf", "*.woff2", "*.mp3",
-                                  "*.jpg", "*.png", "hyperframes*", "media-use")
+                                  "*.jpg", "*.png", "viral-media")
     shutil.copytree(KOK, gecici, dirs_exist_ok=True, ignore=atla)
     sonuc = []
     alias_fikstur_ekle(gecici)

@@ -23,7 +23,7 @@ verinizin nasıl işlendiği o servislerin kendi gizlilik politikalarına tabidi
 | Tarayıcı üzerinden (Claude in Chrome / bilgisayar kontrolü) | Instagram, AliExpress, Meta Reklam Kütüphanesi, ChatGPT, Google Flow, Google Trends gibi sayfaları gezmek | Sizin tarayıcı oturumunuz; şifre girilmez, giriş ekranında size devredilir |
 | ChatGPT / Google Flow | Görsel ve klip üretimi (kredi harcayabilir) | Kendi hesabınız; her harcamadan önce onayınız istenir |
 | Web arama ve sayfa okuma | Pazar ve ürün araştırması | Claude'un arama araçları |
-| HeyGen (yalnız isteğe bağlı HyperFrames/`media-use` becerileri) | Üretilmiş medya, ses, müzik | Kendi HeyGen girişiniz; kurmazsanız kullanılmaz |
+| HeyGen (yalnız isteğe bağlı `viral-media` eklentisinin HyperFrames/`media-use` becerileri) | Üretilmiş medya, ses, müzik | Kendi HeyGen girişiniz; kurmazsanız kullanılmaz |
 
 ## Siz ne yapabilirsiniz
 - Eklentiyi kaldırmak (`/plugin uninstall`) yerel `.ekip/` ve `is/` klasörlerinizi silmez; istemiyorsanız kendiniz silin.

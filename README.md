@@ -61,7 +61,7 @@ Ekip bir kapıyı ölçemiyorsa "geçti" demez, `olculemedi` yazar. Temiz kurulu
 | Senaryo kuralları (çeşitlilik, kanca, yasak ifade), ürün avı tabloları, marj ve eşik hesapları | Kör jüri (video ve görsel zevk puanı): pazara uygun ≥ 3 gerçek referans yoksa → "jüri yapılamadı" notuyla teslim |
 | Mağaza sözleşmesi ve köprü dosyaları (`urun-paketi.json` vb.) | Mağaza hızı ve erişilebilirlik (Probe): yerel Lighthouse/axe ölçümü yok → `olculemedi` (ölçüm betiği yazılacak) |
 | Trendyol avı marj hesabı, Excel çıktısı (`openpyxl` varsa) | Ses kalitesini kulakla yargılama: ses yalnız ölçülür, dinlenmez |
-| | HyperFrames render: Node 22+, Chrome ve `hyperframes` CLI yoksa hareketli yazı katmanı çalışmaz |
+| | HyperFrames render: Node 22+, Chrome ve `hyperframes` CLI yoksa hareketli yazı katmanı çalışmaz (isteğe bağlı `viral-media` eklentisi yoksa yazı ffmpeg ile kalır) |
 
 ### Gerekli araçlar (geliştirme makinesinde ölçülen sürümler)
 
@@ -132,7 +132,7 @@ ya da sonuç garantisi vermez. Veri ve gizlilik: [PRIVACY.md](PRIVACY.md).
   mağaza kolu testleri geçmeli; kişisel bilgi (ad, e-posta, mağaza, hesap, mutlak yol, API anahtarı) içermemeli.
 - **Güvenlik açığı:** herkese açık issue açma, [SECURITY.md](SECURITY.md)'deki özel kanalı kullan. Davranış kuralları: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 - **Lisans:** [MIT](LICENSE), © viral-urun-ekibi contributors.
-  HyperFrames becerileri (`skills/hyperframes*`, `skills/media-use`) Apache-2.0 lisanslıdır (© HeyGen, Inc.): [THIRD_PARTY_NOTICES.md](plugins/viral-urun-ekibi/THIRD_PARTY_NOTICES.md).
+  İsteğe bağlı `viral-media` eklentisi (HyperFrames becerileri: `hyperframes*`, `media-use`) Apache-2.0 lisanslıdır (© HeyGen, Inc.): [THIRD_PARTY_NOTICES.md](plugins/viral-media/THIRD_PARTY_NOTICES.md).
 
 ## Terimler
 

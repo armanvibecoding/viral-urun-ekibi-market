@@ -5,9 +5,9 @@
 #   ${IZIN_DOSYASI:-$HOME/.config/viral-urun-ekibi/myshopify-izin.txt} — izinli başka mağaza alt alan adları (a|b|c)
 # Kullanım: sh tools/privacy_check.sh [klasör]   (varsayılan: deponun tamamı, .git hariç)
 # Üçüncü taraf (HyperFrames, Apache-2.0) dosyaları kara listeden YALNIZ imzaları tutuyorsa muaftır:
-#   plugins/viral-urun-ekibi/licenses/hyperframes.sha256 (eklenti köküne göreli yollar). Dosya değişmiş ya da eksikse
+#   plugins/viral-media/licenses/hyperframes.sha256 (eklenti köküne göreli yollar). Dosya değişmiş ya da eksikse
 #   ihlal sayılır; listede olmayan yeni dosya muaf değildir. Bilinçli değişiklikten sonra imzayı yeniden üret:
-#   cd plugins/viral-urun-ekibi && find skills/hyperframes skills/hyperframes-cli skills/hyperframes-registry skills/media-use \
+#   cd plugins/viral-media && find skills/hyperframes skills/hyperframes-cli skills/hyperframes-registry skills/media-use \
 #     -type f | LC_ALL=C sort | xargs shasum -a 256 > licenses/hyperframes.sha256
 # İkinci muafiyet (kendi dosyamız, içerik imzasıyla): tools/privacy-exempt.sha256 — satır: "<sha256>  <dosya adı>".
 #   Yalnız, adı listede olan VE içeriği o imzayla bayt bayt aynı olan dosya kara listeden muaftır (yol fark etmez:
@@ -24,7 +24,7 @@ if [ ! -s "$YASAK_DOSYASI" ]; then
 fi
 IZIN="$(cat "$IZIN_DOSYASI" 2>/dev/null)"; [ -z "$IZIN" ] && IZIN='^$'
 TMP="$(mktemp)"; MUAF="$(mktemp)"
-EKLENTI="$KOK/plugins/viral-urun-ekibi"; IMZA="$EKLENTI/licenses/hyperframes.sha256"
+EKLENTI="$KOK/plugins/viral-media"; IMZA="$EKLENTI/licenses/hyperframes.sha256"
 if [ -f "$IMZA" ]; then
   if command -v shasum >/dev/null; then SHA="shasum -a 256"; else SHA="sha256sum"; fi
   # Tutmayan satır = ihlal; tutan dosyanın mutlak yolu muaf listesine.

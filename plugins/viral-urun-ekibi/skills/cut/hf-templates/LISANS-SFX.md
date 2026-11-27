@@ -4,7 +4,7 @@ Kaynak ve lisans ses dosyası başına; hepsi kredisiz, yerel, tekrar üretilebi
 
 | Efekt (olay) | Dosya | Kaynak | Lisans |
 |---|---|---|---|
-| kesme → whoosh | `lib_whoosh-short.mp3` (= `skills/media-use/audio/assets/sfx/whoosh-short.mp3`) | Pixabay Sound Effects | Pixabay Content License (ticari serbest, atıf gerekmez; `media-use/audio/assets/sfx/CREDITS.md`) |
+| kesme → whoosh | `lib_whoosh-short.mp3` (= `sfx/whoosh-short.mp3`) | Pixabay Sound Effects | Pixabay Content License (ticari serbest, atıf gerekmez; kaynak: https://pixabay.com/service/license-summary/) |
 | yazı girişi → pop | `lib_pop.mp3` | Pixabay | Pixabay Content License |
 | kanıt anı → sparkle | `lib_sparkle.mp3` | Pixabay | Pixabay Content License |
 | sayaç bitişi → ding | `lib_ping.mp3` | Pixabay | Pixabay Content License |
@@ -13,5 +13,5 @@ Kaynak ve lisans ses dosyası başına; hepsi kredisiz, yerel, tekrar üretilebi
 | riser | ses_tasarla `--riser` (sentetik) | kendi üretimimiz | lisans gerekmez |
 | demo müziği | `muzik_sentez.py` çıktısı | kendi üretimimiz (numpy) | lisans gerekmez |
 
-Pixabay Content License tek başına "yeniden dağıtım" yapmaz: dosyalar eklentide zaten paketli (`media-use`); ses efektini bağımsız dosya olarak satmak/yeniden yayımlamak yasak. Videoya gömülü kullanım serbest.
+Pixabay Content License tek başına "yeniden dağıtım" yapmaz: dosyalar eklentide zaten paketli (`hf-templates/sfx/`, beş dosya; viral-media eklentisinden bağımsız); ses efektini bağımsız dosya olarak satmak/yeniden yayımlamak yasak. Videoya gömülü kullanım serbest.
 Not: efektler kulakla dinlenmedi; zaman ve seviye `ses_olc.py --kapi` ile ölçülür.

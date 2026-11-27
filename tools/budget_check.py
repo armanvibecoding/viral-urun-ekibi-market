@@ -6,7 +6,7 @@
 
 Kapılar (HATA → çıkış 1):
   1. Çekirdek beceri SKILL.md: ≤ 120 satır VE ≤ 12 000 bayt (satır sınırı uzun satırla aşılmasın diye ikisi birlikte).
-     Kapsam dışı: hyperframes*, media-use (üçüncü taraf, imzalı) ve builder (modülün kendi 5 120 bayt sınırı var).
+     Kapsam dışı: builder (modülün kendi 5 120 bayt sınırı var). Üçüncü taraf paket (plugins/viral-media) bu kapının dışındadır (ayrı eklenti, imzalı).
   2. Ajan dosyası (ince yönlendirici) ≤ 6 000 bayt ve ajan sayısı tam 3 (maker, auditor, jury); mod dosyası (core/modes/<ajan>/<mod>.md) ≤ 10 240 bayt.
   3. Tek kaynak: aşağıdaki kuralların tam metni yalnız `core/rules/guardrails.md`'de yaşar; izinli dosyalar dışında parmak izi
      görülürse HATA (diğer dosyalar kimliğe atıf yapar: SES-01, ICE-01 …). Kimlik `guardrails.md`'de tanımlı olmalı.
@@ -24,7 +24,7 @@ import tempfile
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SATIR, BAYT, AJAN_BAYT, MOD_BAYT, AJAN_SAYISI = 120, 12000, 6000, 10240, 3
-DISARIDA = ("hyperframes", "hyperframes-cli", "hyperframes-registry", "media-use", "builder")
+DISARIDA = ("builder",)
 # kimlik → (parmak izi, izinli yol parçaları)
 TEK_KAYNAK = {
     "SES-01": (re.compile(r"[−-] ?30 dB"), ("core/rules/guardrails.md", "/scripts/", "core/knowledge/", "references/ses-tasarimi.md", "ekler/")),
@@ -112,7 +112,7 @@ def kendini_sina():
     gecici = tempfile.mkdtemp(prefix="butce_test_")
     hedef = os.path.join(gecici, "plugins", "viral-urun-ekibi")
     shutil.copytree(os.path.join(KOK, "plugins", "viral-urun-ekibi"), hedef,
-                    ignore=shutil.ignore_patterns("hyperframes*", "media-use", "*.ttf", "*.jpg", "__pycache__"))
+                    ignore=shutil.ignore_patterns("*.ttf", "*.jpg", "__pycache__"))
     temiz, _, _, _ = denetle(gecici)
     sonuc = [("temiz kopya → 0 hata", not temiz)]
 

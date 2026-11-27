@@ -52,6 +52,18 @@ def test_ffmpeg_yok_cikis_2_ve_dogru_satir():
         assert veri["araclar"]["ffmpeg"] is False and veri["araclar"]["ffprobe"] is True
 
 
+def test_viral_media_istege_bagli_eksik_sayilmaz():
+    """viral-media (HyperFrames eklentisi) isteğe bağlıdır: satır basılır, JSON'a bool yazılır, yokluğu çıkış kodunu değiştirmez."""
+    with tempfile.TemporaryDirectory() as d:
+        rc, out = kos(HEPSI, d)
+        assert rc == 0, (rc, out)
+        assert "viral-media (isteğe bağlı)" in out, out
+        veri = json.load(open(os.path.join(d, ".ekip", "ortam.json"), encoding="utf-8"))
+        assert isinstance(veri["istege_bagli"]["viral_media"], bool)
+        assert "viral_media" not in veri["araclar"]
+        assert not any("viral-media" in s for s in veri["eksik"])
+
+
 def test_hepsi_var_cikis_0():
     with tempfile.TemporaryDirectory() as d:
         rc, out = kos(HEPSI, d)

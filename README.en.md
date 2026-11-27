@@ -74,4 +74,4 @@ for complying with those services' terms and local regulations. No income or out
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) (Turkish; English PRs welcome), [SECURITY.md](SECURITY.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
-License: [MIT](LICENSE). Bundled HyperFrames skills are Apache-2.0 (© HeyGen, Inc.): [THIRD_PARTY_NOTICES.md](plugins/viral-urun-ekibi/THIRD_PARTY_NOTICES.md).
+License: [MIT](LICENSE). The optional `viral-media` plugin (HyperFrames skills) is Apache-2.0 (© HeyGen, Inc.): [THIRD_PARTY_NOTICES.md](plugins/viral-media/THIRD_PARTY_NOTICES.md).

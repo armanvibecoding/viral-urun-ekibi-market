@@ -19,8 +19,7 @@ import shutil
 import sys
 
 BURADA = os.path.dirname(os.path.abspath(__file__))
-EKLENTI = os.path.dirname(os.path.dirname(os.path.dirname(BURADA)))
-PIXABAY = os.path.join(EKLENTI, "skills", "media-use", "audio", "assets", "sfx")
+PIXABAY = os.path.join(BURADA, "sfx")   # kendi kopyamız (beş Pixabay efekti); isteğe bağlı viral-media eklentisine bağımlı değil
 
 # ad → (dosya, tepe dB, kırpma "bas-bit" ya da "")
 KART = {
@@ -37,7 +36,7 @@ ONCELIK = {"acilis": -1, "cta2": 4.5, "sok": 0, "kanit": 1, "cta": 2, "riser": 3
 
 
 def klasor_hazirla(hedef):
-    """Lisanslı Pixabay efektlerini (eklentide paketli) hedef klasöre lib_<ad>.mp3 olarak kopyalar."""
+    """Lisanslı Pixabay efektlerini (hf-templates/sfx/, eklentide paketli) hedef klasöre lib_<ad>.mp3 olarak kopyalar."""
     os.makedirs(hedef, exist_ok=True)
     for ad, (dosya, _, _) in KART.items():
         if dosya.startswith("lib_"):

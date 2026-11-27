@@ -19,7 +19,7 @@ ATLAMA LİSTESİ (açık; yalnız bunlar denetlenmez)
   - "örnek" ve "çıktı" yolları: bölümü ornek/örnek/cikti/çıktı olan ya da bu sözcükle başlayan (ör. cikti-klasoru, ornek-plan)
   - örnek dosya adı: son bölümü yalnız `x` / `x.<uzantı>` olan yollar (yazım kuralı örnekleri: CONTRIBUTING.md, docs/SARTNAME.md)
   - kullanıcı proje klasörleri: is/…, .ekip/…, ~/…  (kurulu eklentide değil, kullanıcının çalışma klasöründe yaşar)
-  - üçüncü taraf beceriler (skills/hyperframes*, skills/media-use): içleri değiştirilmez, bu kapı onları denetlemez
+  - üçüncü taraf paket (plugins/viral-media: hyperframes*, media-use becerileri): içleri değiştirilmez, bu kapı onları denetlemez
   - kod bloğu içindeki satırlar da dahildir (komut satırı yolları en sık kırılan yerdir); yalnız yukarıdaki atlamalar uygulanır
 """
 import os
@@ -75,7 +75,7 @@ def yollar(kok):
     """(belge, satır no, değişken, yol) üretir."""
     for md in md_dosyalari(kok):
         goreli = os.path.relpath(md, kok).replace(os.sep, "/")
-        if "/skills/" in "/" + goreli and any(("/skills/%s/" % u) in "/" + goreli for u in UCUNCU):
+        if goreli.startswith("plugins/viral-media/") or ("/skills/" in "/" + goreli and any(("/skills/%s/" % u) in "/" + goreli for u in UCUNCU)):
             continue
         for no, satir in enumerate(oku(md).splitlines(), 1):
             for m in VAR.finditer(satir):

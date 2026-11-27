@@ -5,9 +5,8 @@
 # Kullanım: sh tools/build_chatgpt.sh   (depo kökünden ya da herhangi bir yerden)
 # Dönüşüm özeti:
 #   - hooks/ ve agents/ pakete girmez; hook'un işi captain SKILL.md başına talimat olur.
-#   - HyperFrames becerileri (hyperframes, hyperframes-cli, hyperframes-registry, media-use) pakete GİRMEZ:
-#     render yerel Node 22+ + Chrome + CLI ister (ChatGPT'de yok), iş döngüsü check/snapshot/render olmadan doğrulanamaz,
-#     ZIP'i ~0,65 MB'tan ~2,6 MB'a ve 163 dosyadan ~385'e çıkarır; terim dönüşümü Apache-2.0 dosyalarını değiştirirdi.
+#   - HyperFrames becerileri artık ayrı isteğe bağlı eklentidir (plugins/viral-media); bu paket yalnız ana eklentiyi dönüştürür, onları içermez:
+#     render yerel Node 22+ + Chrome + CLI ister (ChatGPT'de yok); terim dönüşümü Apache-2.0 dosyalarını değiştirirdi.
 #   - 3 ajan (maker, auditor, jury) -> 3 rol becerisi (skills/<ajan>/SKILL.md), aynı sohbette uygulanan rol; her rol becerisine
 #     mod listesi yazılır. 28 mod dosyası core/modes/<ajan>/<mod>.md -> skills/ekip-bilgi/references/modes/<ajan>/<mod>.md (bayt bayt
 #     değil, yol/terim dönüşümüyle). Mağaza kolu işi builder aşama dosyalarında da durur; mod dosyaları aynı işin rol anlatımıdır.
@@ -131,7 +130,7 @@ OZEL = {
         "**Kod yorumlayıcıda senin yaptıkların:** Python betikleri, ffmpeg kurgusu, Excel/CSV/TSV dosyaları. Tarayıcı JS betikleri (`*.js`) ve macOS/iPhone araçları (`*.swift`, iPhone `.sh` betikleri) burada çalışmaz.",
         "`scripts/yayin_olc.py` (48. saat ölçümü) kod yorumlayıcıda koşulur; içgörü sayılarını kullanıcı girer.",
         "Mağaza işi (`builder`) bu pakette tam çalışır: görsel üretimi bu sohbette, Shopify yazımı ChatGPT'nin Shopify bağlantısıyla (Çalışma modu şart). Mağaza kolu rolleri `maker` ve `auditor` modlarıdır; aşama dosyaları aynı işi tek seste de yürütür. Oturum modeli notu (Fable) burada geçersizdir.",
-        "HyperFrames becerileri (`viral-urun-ekibi:hyperframes` vb.) bu pakette **yok**: hareketli tasarım render'ı yerel Node + Chrome ister. Yönlendirme tablosundaki hareketli tasarım satırı burada `cut` notundaki yolla yürür.",
+        "HyperFrames becerileri (`viral-media` eklentisi) bu pakette **yok**: hareketli tasarım render'ı yerel Node + Chrome ister. Yönlendirme tablosundaki hareketli tasarım satırı burada `cut` notundaki yolla yürür.",
     ],
     "radar": [
         "Instagram/telefon taramasını **kullanıcı yapar**: Reels ekran görüntüsü, video linki ya da hesap adı yükler; sen okur, ayıklar, tabloya yazarsın.",
@@ -249,8 +248,8 @@ def fm_yaz(ad, aciklama):
 # ---------- 3) Skill'ler ----------
 skills_k = os.path.join(kaynak, "skills")
 skills_h = os.path.join(hedef, "skills")
-# HyperFrames (Apache-2.0, yerel render) ChatGPT paketine girmez — gerekçe dosya başında.
-HARIC = {"hyperframes", "hyperframes-cli", "hyperframes-registry", "media-use"}
+# HyperFrames (Apache-2.0, yerel render) ayrı eklentidir (plugins/viral-media), ana eklentide yoktur — ChatGPT paketine girmez (gerekçe dosya başında).
+HARIC = set()
 # Dönüştürülmeden kopyalanan beceriler (iki yüzey için yazılmış kaynak; içinde ${CLAUDE_...} olmamalı — sondaki kapı ölçer).
 HAM = {"builder"}
 def alias_mi(d):
