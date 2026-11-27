@@ -22,6 +22,7 @@
 ## Adımlar
 1. **ADIM 6/9, Fotoğraf planı** (`references/adim-4-fotograf-plani.md`, `references/gorsel-dosya-adlari-t3.md`): tek mesajda plan; görsel üretme.
    - Tablo: No | CRO görevi | Şablon | Açı (her satır farklı) | Metinler | Zemin hex | Oran ve piksel.
+   - Tema yuva listesi: `.ekip/tema-manifest.json` varsa boş `ai-gorsel` yuvaları (rol · oran · px) plana girer (`tema-notlari.md` (shopify-kurulum/references dizininde) §3); etiketsiz yuvada "etiketsiz yuva" uyarısı.
    - Sor: "Fotoğraf planı onaylı mı? (revize için numara yaz)"
 2. **ADIM 7/9, Üretim ve kabul** (`references/adim-5-gorsel-uretimi.md`, `references/ortak-istem-bloklari.md`): plan onaylanınca.
    - Şablonlar: `g0-feed.md`, `g1.md`–`g5.md`, `g2-makro.md`, `b1-masaustu.md`, `b2-mobil.md`, `logo-ikon.md`. G6–G8, S1–S5: `references/uretim-promptlari.md` düzeni + aynı üç blok.

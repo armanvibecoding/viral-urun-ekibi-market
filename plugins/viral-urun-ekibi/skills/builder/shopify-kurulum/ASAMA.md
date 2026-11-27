@@ -21,7 +21,7 @@ Tema modu (`references/ekip-koprusu.md` §3): kullanıcıda `references/tema.jso
 | 7.2 kullanıcının elle yapacakları + tema zip | `references/adim-7-kurulum.md`, `references/tema.json` |
 | 7.3 ürün, 7.4 adet indirimi, 7.6 kargo, 7.7 koleksiyon, 7.8 ayarlar (T10), 7.9 menü | `references/teknik-ek-t5-t6-t9-t13.md` |
 | 7.5 sayfalar (T7–T8) | `references/yasal-sayfalar-t7-t8.md` |
-| 7.8 şablon içerikleri | `references/tema-haritasi-t4.md` + `references/t4-5-yazma-tarifi.md` |
+| 7.8 şablon içerikleri | `references/tema-notlari.md` (§1 manifest komutu) + `references/t4-5-yazma-tarifi.md` |
 | 8 QA | `references/adim-8-qa.md` + `references/site-denetimi.md` (hız, arama/feed, erişilebilirlik, satın alma kutusu) |
 | Son: `magaza-paketi.json` yaz + doğrula; `video-paketi.json` geldiyse yükle | `references/arayuz-sozlesmesi.md`, `references/ekip-koprusu.md` |
 
@@ -29,7 +29,8 @@ Tema modu (`references/ekip-koprusu.md` §3): kullanıcıda `references/tema.jso
 - TEK geçerli yol: **T4.5** (`t4-5-yazma-tarifi.md`, betik `scripts/t4_yama.py`): `themeFilesCopy` yedeği → oku → betikle yalnız tablodaki ayarlar (bilinmeyen ayar = hata) → harita kontrolü → girintisiz tam yazım → tekrar okuyup kontrol.
 - `references/theme-bash-yolu.md`: ÖLÇÜLMEDİ. Kullanıcı açıkça istemedikçe kullanma.
 - Yazmadan önce hedef temanın `role` değeri sorgulanır: `UNPUBLISHED` değilse dur.
-- Okuduğun şablon T4.0 haritasından farklıysa YAZMA: "Şablon bozuk; temiz Ana Tema zip'ini yeniden yükleyin."
+- Bölüm haritası `.ekip/tema-manifest.json`'dan (`theme_manifest.py`, komut `tema-notlari.md` §1). Okuduğun şablon manifestten farklıysa YAZMA: "Şablon bozuk; temiz Ana Tema zip'ini yeniden yükleyin."
+- Yeni bölüm yalnız manifest `kutuphane`'sindeki tiplerden (`tema-notlari.md` §2); etiketsiz görsel yuvası varsa kurucuya "etiketsiz yuva" uyarısı.
 
 ## Çalışma
 - 7. adımda yalnız iki durak: 7.2 listesinden sonra ve en sonda DEVAM KARTI. "Yaptım" gelince 7.3–7.9 tek yanıtta, aralarda soru yok; her işlemden sonra 1 satır durum (ne + id).
@@ -39,7 +40,7 @@ Tema modu (`references/ekip-koprusu.md` §3): kullanıcıda `references/tema.jso
 
 ## Kırmızı çizgiler
 - Canlı temaya yazılmaz; tema yayını, vitrin şifresi, dil yayını, mağaza adı, ödeme yöntemi kullanıcının işi (`themePublish` / `theme_publish` çağrılmaz).
-- Bölüm ya da blok silinmez, şablon sıfırdan yazılmaz; `.liquid`, `snippets/`, `assets/`, `layout/`, `locales/`, `config/settings_schema.json` yazılmaz; `themeFilesDelete` yok.
+- Var olan bölüm ya da blok silinmez, şablon sıfırdan yazılmaz; `.liquid`, `snippets/`, `assets/`, `layout/`, `locales/`, `config/settings_schema.json` yazılmaz; `themeFilesDelete` yok.
 - `shopPolicyUpdate` yok; yasal metinler yayında sayfa olarak açılır.
 - Ürün AKTİF ve Online Store'da; stok takibi yok; paket varyantı açılmaz.
 - MCP'nin yapamadığını yapılmış gibi gösterme.

@@ -18,7 +18,7 @@ Mağaza Kurucu, Viral Ürün Ekibi'nin mağaza koludur. Ekibin tek lideri `capta
    - İki kaynak çelişirse `teklif.tsv` kazanır. Sonraki aşamalarda DEVAM KARTI'ndaki değer değişmez.
 
 ## 3. Tema modu (kurulumdan önce bir kez belirlenir, DEVAM KARTI'na yazılır)
-- **Tam mod:** kullanıcıda `tema.json`'daki zip var (ad ve boyut tutuyor). Akış kaynak metindeki gibi: tema yüklenir, şablonlar T4.5 ile yazılır, tema ayarları (T10) yapılır.
+- **Tam mod:** kullanıcıda `tema.json`'daki zip var (ad, boyut ve sha256 tutuyor; sha256 uyuşmazsa uyar). Akış kaynak metindeki gibi: tema yüklenir, şablonlar T4.5 ile yazılır, tema ayarları (T10) yapılır. Bölüm haritası temadan okunur (`.ekip/tema-manifest.json`); yeni bölüm yalnız manifest `kutuphane`'sinden, tarafsız. Eski zip (`eski_kabul`) uyumludur ama `ai-gorsel` etiketsizdir: "eski tema, görsel yuvası listesi elle" diye raporla.
 - **Temasız mod:** zip yok. Tema istenmez, kullanıcı tema aramaya gönderilmez. Mağazanın mevcut temasına dokunulmaz:
   - Yapılır: metafield ve metaobject tanımları, görsel yükleme, ürün (başlık, açıklama, galeri, varyant, fiyat), adet indirimi, sayfalar ve yasal sayfalar, kargo, koleksiyon, menüler.
   - Atlanır ve "temasız mod" notuyla listelenir: tema zip'i yüklemesi, T4.5 şablon yazımı, tema ayarları (font, renk, logo bağlama), niş şablonu (`templateSuffix`).

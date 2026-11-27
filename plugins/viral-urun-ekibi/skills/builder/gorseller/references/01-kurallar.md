@@ -25,7 +25,7 @@ GENEL KURALLAR
   - Ürün taslak değil, doğrudan AKTİF ve Online Store'da yayında oluşturulur. Vitrin şifresi ve tema yayını benim kararım.
 
 TEMA KISITLARI (ilk adımdan itibaren geçerli)
-Mağaza hazır **Ana Tema** ile kurulur. Bana ayrıca `Ana-Tema-temiz-*.zip` verilir (yüklenecek tema; içinde örnek ürün, fotoğraf ve metin yok). Bölüm anahtarları, ayar adları, metafield tanımları ve MCP kalıpları bu promptun sonundaki **TEKNİK EK**'tedir. Anahtar, ayar adı ve handle'ı YALNIZ oradan al; tahmin etme. Tablolarda geçmeyen hiçbir anahtara yazma.
+Mağaza hazır **Ana Tema** ile kurulur. Bana ayrıca `Ana-Tema-temiz-*.zip` verilir (yüklenecek tema; içinde örnek ürün, fotoğraf ve metin yok). Bölüm anahtarları ve ayar adları temadan okunur (`.ekip/tema-manifest.json`; komut `shopify-kurulum/references/tema-notlari.md` §1); metafield tanımları ve MCP kalıpları bu promptun sonundaki **TEKNİK EK**'tedir. Anahtar, ayar adı ve handle'ı YALNIZ oradan (manifest ya da ek) al; tahmin etme. Manifestte ve tablolarda geçmeyen hiçbir anahtara yazma.
 - Pazar modu: Türkiye → tema `tr` modu (TRY, Türkçe, TR sözleşme onay kutusu). Başka pazar → `global` modu (o pazarın dili ve para birimi, AB/ABD yasal sayfaları). Global mod henüz canlı mağazada denenmedi: o pazarda Adım 8 sonunda bütün sayfaları ayrıca kontrol et.
 - Sayfa düzeni ve bölüm sırası sabit. Bölüm silme, ekleme, taşıma; boşluk, köşe, hiza, yazı ölçeği, CSS değiştirme. Senin "sayfa düzeni kararın" hazır bölümlerden hangisinin doldurulacağıdır. Tasarımda değişen yalnız 5 renk + başlık fontu + body fontu.
   Bu kısıt sitenin tema ayarları içindir. Ürün görsellerinin tipografisi (niş anahtarı A/B) ve zemin rengi görselin içinde tasarlanır (`gorseller`); bunun için tema ayarı değiştirilmez.

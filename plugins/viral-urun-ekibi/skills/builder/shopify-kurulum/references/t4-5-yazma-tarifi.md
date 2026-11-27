@@ -3,7 +3,7 @@
 Kaynak: `kaynak/KAYNAK-PROMPT.md`, satır 365–408. Adımlar ve kurallar aynı; kaynaktaki satır içi Python kodu 0.3.0'da `scripts/t4_yama.py` betiğine taşındı ve testlendi (`tests/test_t4_yama.py`, gerçek Ana Tema şablonlarıyla).
 Şablon yazımının tek geçerli yolu budur. `theme-bash-yolu.md` ölçülmemiş alternatiftir, kullanıcı onayı olmadan kullanılmaz.
 
-Betik neyi durdurur (çıkış kodu 1, `YAZMA: …`, çıktı dosyası yazılmaz): olmayan bölüm ya da blok; ne şablonda ne tema şemasında bulunan ayar adı (yazım hatası dahil); şemadaki tipe uymayan değer (checkbox, sayı aralığı, seçenek listesi, richtext etiketi, görsel adresi); aynı yolun iki kez verilmesi; yama sonrası bölüm ya da blok sayısının, sırasının, tipinin değişmesi; okunan şablonun sunucunun bildirdiği boyuttan ya da T4.0 bölüm sayısından farklı olması.
+Betik neyi durdurur (çıkış kodu 1, `YAZMA: …`, çıktı dosyası yazılmaz): olmayan bölüm ya da blok; ne şablonda ne tema şemasında bulunan ayar adı (yazım hatası dahil); şemadaki tipe uymayan değer (checkbox, sayı aralığı, seçenek listesi, richtext etiketi, görsel adresi); aynı yolun iki kez verilmesi; yama sonrası bölüm ya da blok sayısının, sırasının, tipinin değişmesi; okunan şablonun sunucunun bildirdiği boyuttan ya da manifestteki bölüm sayısından farklı olması.
 
 ---
 
@@ -28,10 +28,10 @@ find / -name t4_yama.py -path "*shopify-kurulum*" 2>/dev/null | head -1
    Yol: `<bölüm>[/<blok>/<alt blok>…].<ayar>`. Ayar `disabled` ise bölüm ya da blok açılır (`false`) ya da kapanır (`true`). Değerin tipi şemaya uymalı: checkbox `true/false`, sayı tırnaksız, richtext `<p>`/`<ul>`/`<ol>`/`<h1-6>` ile başlar, görsel `shopify://shop_images/<dosya-adı>`.
 4. **Çalıştır:**
    ```bash
-   python "$YAMA" --sablon taban.json --yama yama.json --cikti cikti.json --boyut <size> --bolum-sayisi <T4.0 bölüm sayısı>
+   python "$YAMA" --sablon taban.json --yama yama.json --cikti cikti.json --boyut <size> --bolum-sayisi <manifestteki bölüm sayısı>
    ```
    - Çıkış 0 ve son satır `GEÇTİ | … | <N> karakter | …` → 5. adıma geç. Üstteki `yol: eski -> yeni` satırlarını rapora koy.
-   - Çıkış 1 ve `YAZMA: …` → YAZMA. Hatayı DEVAM KARTI'na yaz, sonraki dosyaya geç. `ayar yok` hatasında ayar adını tahminle değiştirip yeniden deneme; `tema-haritasi-t4.md`'ye bak, orada da yoksa o ayarı tema editörü listesine koy.
+   - Çıkış 1 ve `YAZMA: …` → YAZMA. Hatayı DEVAM KARTI'na yaz, sonraki dosyaya geç. `ayar yok` hatasında ayar adını tahminle değiştirip yeniden deneme; `.ekip/tema-manifest.json`'a bak (`theme_manifest.py --goster`), orada da yoksa o ayarı tema editörü listesine koy.
    - Çıkış 2 → komut yanlış yazıldı; kullanım mesajına göre düzelt.
 5. **Yaz:** `cikti.json` metnini HİÇ DEĞİŞTİRMEDEN, tek karakter eksiltmeden `themeFilesUpsert` `value` alanına koy. Gönderdiğin metnin uzunluğu `GEÇTİ` satırındaki karakter sayısıyla aynı olmalı. Tek çağrıda eksiksiz gönderemiyorsan YAZMA (T0).
 6. **Kontrol:** dosyayı sunucudan tekrar oku, `tekrar.json`'a yaz ve çalıştır:
@@ -41,7 +41,7 @@ find / -name t4_yama.py -path "*shopify-kurulum*" 2>/dev/null | head -1
    `KONTROL GEÇTİ` çıkmazsa `themeFilesCopy` ile yedeği asıl dosyanın üstüne geri kopyala, raporda ✗ yaz ve dur.
 
 İstisnalar:
-- S.S.S. `faq` bölümüne yeni `question` / `category` bloğu eklenebilir. O dosyada komuta `--haric faq` ekle, yeni blokları yama dosyasının `bloklar` listesine yaz; mevcut bloklar silinemez, sırası değişemez:
+- S.S.S. `faq` bölümüne yeni `question` / `category` bloğu eklenebilir. Yeni bölüm eklemek bu betikte yok: yalnız manifest `kutuphane`'sindeki tipler eklenir ve `tema-notlari.md` §2 uyarınca tema editörü listesine yazılır. O dosyada komuta `--haric faq` ekle, yeni blokları yama dosyasının `bloklar` listesine yaz; mevcut bloklar silinemez, sırası değişemez:
   ```json
   {"haric": ["faq"],
    "bloklar": [{"bolum": "faq", "id": "q_kutu", "type": "question", "sonra": "q_teslim",

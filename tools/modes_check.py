@@ -90,6 +90,8 @@ def norm(s):
     s = s.replace("${CLAUDE_PLUGIN_ROOT}/", "")
     # Faz 2b: beceri birleşimi (cut -> studio, radar/spy -> hunter/sources/*) yalnız yol önekini değiştirir; kural sözcükleri aynı kalır
     s = re.sub(r"(?:skills/)?(?:hunter/sources/)?(?:radar|spy|cut|studio)/(?=(?:scripts|references|hf-templates)/)", "", s)
+    # v1 tema entegrasyonu: harita dosyası yer değiştirdi (yalnız dosya yolu/adı değişti; satırın kuralı aynı kalır)
+    s = s.replace("skills/builder/metinler/references/tema-haritasi-t4.md", "skills/builder/shopify-kurulum/references/tema-notlari.md")
     s = re.sub(r"(`[\w-]+`)'\w+", r"\1", s)   # `ad`'e / `ad`'a gibi Türkçe ek: ad değişince ek de değişir
     s = re.sub(r"viral-urun-ekibi:\w+", "@", s)
     s = re.sub(r"core/modes/[\w/.*-]+", "@", s)

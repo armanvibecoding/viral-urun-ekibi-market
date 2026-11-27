@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Beceri birleşimi korunma kapısı (v1 Faz 2b: cut -> studio, radar + spy -> hunter). Geliştirici betiği; eklentiye yüklenmez.
+"""Beceri birleşimi korunma kapısı (v1 Faz 2b: cut -> studio, radar + spy -> hunter) ve tema haritası kural-kayıp kapısı
+(v1 tema entegrasyonu: tema-haritasi-t4.md -> tema-notlari.md). Geliştirici betiği; eklentiye yüklenmez.
 
   python3 tools/skills_check.py                 -> eski cut/radar/spy SKILL.md gövdelerinin her anlamlı satırı yeni yerde var mı
   python3 tools/skills_check.py --fark          -> her beceri için sayıları ve yeni yer dosyalarını da basar (rapor için)
@@ -12,6 +13,11 @@ Kural (2): eski description içindeki tırnaklı çağrı ifadeleri ("Klipleri k
 Karşılaştırma kelime düzeyindedir (büyük/küçük harf ve noktalama yok sayılır) ve yalnız ad/yol değişimini yok sayar:
 yollar son bileşenine indirilir (dizin kısmı atılır), beceri adları (cut, radar, spy, studio, hunter) tek bir işaretle (@) maskelenir.
 Yol doğruluğunu link_check.py ölçer; bu kapı kuralın/adımın kaybolmamasını ölçer.
+Tema haritası kapısı (harita_denetle): eski `tema-haritasi-t4.md` (HARITA_REV'deki hâli) temadan ÜRETİLEN bilgi (A sınıfı: bölüm listesi, tip, blok
+sayısı, şablon sırası; satır numarasıyla HARITA_A) ve insan bilgisi (B sınıfı: niş mantığı, boşken davranışı, uyarılar, kurallar) satırlarından oluşur.
+A sınıfı yerine `core/tools/theme_manifest.py` çıktısı okunur. B sınıfı hiçbir satırı kaybolmamalı: eski satırın `...` içindeki tanımlayıcılar
+(yuva yolu, bölüm kimliği, tip) maskelenir; kalan düz metin parçalarının (en az 2 kelime) HER BİRİ yeni dosyalarda (HARITA_YENI) bulunmalı.
+HARITA_DEGISEN: bilinçli kural değişikliği (yeni bölüm yasağı -> yalnız kütüphane tipleri); yerine geçen kuralın varlığı HARITA_ZORUNLU ile denetlenir.
 Çıkış: 0 hiç satır kaybolmadı · 1 kayıp var.
 """
 import os
@@ -31,6 +37,29 @@ ESLEME = {
     "radar": ("hunter", ["skills/hunter/SKILL.md", "skills/hunter/sources/radar/KAYNAK.md"]),
     "spy": ("hunter", ["skills/hunter/SKILL.md", "skills/hunter/sources/spy/KAYNAK.md"]),
 }
+HARITA_REV = "3a5ddfd"
+HARITA_ESKI = ["skills/builder/shopify-kurulum/references/tema-haritasi-t4.md", "skills/builder/metinler/references/tema-haritasi-t4.md"]
+HARITA_YENI = ["skills/builder/shopify-kurulum/references/tema-notlari.md",
+               "skills/builder/shopify-kurulum/references/t4-5-yazma-tarifi.md",
+               "skills/builder/shopify-kurulum/ASAMA.md", "skills/builder/metinler/ASAMA.md",
+               "core/modes/maker/architect-sections.md"]
+# A sınıfı (temadan üretilir; satır numaraları HARITA_REV'deki dosyaya göre, 1 tabanlı):
+#   1-13 başlık, kaynak notu, içindekiler · 23, 25-26, 39 bölüm listesi başlığı ve blok sayısı açıklaması · 40-44 niş başına bölüm listesi
+#   47-48 ana sayfa sırası + tablo başlığı · 74 ürün sayfası tablo başlığı
+HARITA_A = set(range(1, 14)) | {23, 25, 26, 39, 40, 41, 42, 43, 44, 47, 48, 74}
+# Bilinçli kural değişikliği: 18 (yazma kuralı: yeni bölüm yasağı), 24 ("üretmek" tanımı), 45 (harita yerine manifest karşılaştırması)
+HARITA_DEGISEN = {18, 24, 45}
+# Yerine geçen kuralın yeni yerde bulunması şart (dosya, kelime dizisi)
+HARITA_ZORUNLU = [
+    ("skills/builder/shopify-kurulum/references/tema-notlari.md", "theme_manifest.py"),
+    ("skills/builder/shopify-kurulum/references/tema-notlari.md", "kutuphane"),
+    ("skills/builder/shopify-kurulum/references/tema-notlari.md", "ai-gorsel"),
+    ("skills/builder/shopify-kurulum/references/tema-notlari.md", "etiketsiz yuva"),
+    ("skills/builder/shopify-kurulum/ASAMA.md", "tema-notlari.md"),
+    ("skills/builder/metinler/ASAMA.md", "tema-notlari.md"),
+    ("core/modes/maker/architect-sections.md", "kutuphane"),
+]
+BACKTICK = re.compile(r"`[^`]*`")
 AD_MASKE = re.compile(r"\b(cut|radar|spy|studio|hunter)\b", re.I)
 YOL = re.compile(r"[^\s`\"'()\[\]|,;]*/[^\s`\"'()\[\]|,;]*")
 KELIME = re.compile(r"\w+", re.U)
@@ -164,6 +193,68 @@ def fark_listesi(kok, rev):
     return sonuc
 
 
+def harita_parcalari(satir):
+    """Satırdaki `...` tanımlayıcılarını ve tablo çizgilerini ayraç sayıp düz metin parçalarını (>=1 kelime) döner: ' k1 k2 ' biçiminde."""
+    out = []
+    for p in BACKTICK.sub("|", satir).split("|"):
+        k = [x.lower().replace("i̇", "i") for x in KELIME.findall(p)]
+        if k:
+            out.append(" %s " % " ".join(k))
+    return out
+
+
+def harita_eski(kok, rev):
+    metinler = []
+    for y in HARITA_ESKI:
+        r = subprocess.run(["git", "-C", kok, "show", "%s:%s/%s" % (rev, PLUG, y)], capture_output=True, text=True, encoding="utf-8")
+        if r.returncode != 0:
+            raise RuntimeError("git show başarısız (%s:%s): %s" % (rev, y, r.stderr.strip()[:120]))
+        metinler.append(r.stdout)
+    if len(set(metinler)) != 1:
+        raise RuntimeError("eski harita kopyaları (shopify-kurulum, metinler) %s sürümünde aynı değil" % rev)
+    return metinler[0]
+
+
+def harita_denetle(kok, rev, eski_kok=None):
+    """Döner: (B sınıfı satır sayısı, bulunan, [kayıp parçalar [satır no, metin]], [eksik yerine-geçen kural])"""
+    eski = harita_eski(eski_kok or kok, rev).splitlines()
+    havuz = []
+    for d in HARITA_YENI:
+        y = os.path.join(kok, PLUG, d)
+        if os.path.isfile(y):
+            for s in govde_ve_aciklama(oku(y))[0].splitlines():
+                havuz += harita_parcalari(s)
+    n, bulunan, kayip = 0, 0, []
+    for no, s in enumerate(eski, 1):
+        if no in HARITA_A or no in HARITA_DEGISEN:
+            continue
+        parcalar = [p for p in harita_parcalari(s) if len(p.split()) >= 2]
+        if not parcalar:
+            continue
+        n += 1
+        eksik = [p for p in parcalar if not any(p in h for h in havuz)]
+        if eksik:
+            kayip += [(no, p.strip()) for p in eksik]
+        else:
+            bulunan += 1
+    eksik_kural = []
+    for d, kelime in HARITA_ZORUNLU:
+        y = os.path.join(kok, PLUG, d)
+        if not (os.path.isfile(y) and kelime in oku(y)):
+            eksik_kural.append("%s içinde '%s' yok" % (d, kelime))
+    return n, bulunan, kayip, eksik_kural
+
+
+def harita_yazdir(sonuc):
+    n, b, kayip, kural = sonuc
+    print("  harita %3d/%-3d B satırı yeni yerde · %d yerine-geçen kural eksik" % (b, n, len(kural)))
+    for no, p in kayip:
+        print("     KAYIP (eski satır %d): %s" % (no, p[:200]))
+    for k in kural:
+        print("     EKSİK KURAL: " + k)
+    return len(kayip) + len(kural)
+
+
 def kendini_sina():
     gecici = tempfile.mkdtemp(prefix="skills_test_")
     try:
@@ -223,6 +314,46 @@ def kendini_sina():
         sonuc.append(("kaynak dosyası silindi -> kayıp", kayip() > 0))
         os.rename(y + ".gizli", y)
         sonuc.append(("geri alınca yine temiz", kayip() == 0))
+
+        # --- tema haritası kapısı ---
+        for d in HARITA_YENI:
+            kaynak = os.path.join(KOK, PLUG, d)
+            if os.path.isfile(kaynak):
+                hedef = os.path.join(gecici, PLUG, d)
+                os.makedirs(os.path.dirname(hedef), exist_ok=True)
+                shutil.copy2(kaynak, hedef)
+
+        def h_kayip():
+            n, b, k, kural = harita_denetle(gecici, HARITA_REV, KOK)
+            return len(k) + len(kural)
+        notlar = "skills/builder/shopify-kurulum/references/tema-notlari.md"
+        sonuc.append(("harita: temiz kopya -> 0 kayıp", h_kayip() == 0))
+
+        def b_satiri_sil(t):
+            # eski haritadan gelen bir B satırı (ürün sayfası alt bölümleri tablosundan) silinir
+            satirlar = t.splitlines()
+            i = next(n for n, s in enumerate(satirlar) if "Boşken: Kaynak yoksa kapat" in s)
+            return "\n".join(satirlar[:i] + satirlar[i + 1:]) + "\n"
+        y, asil = degistir(notlar, b_satiri_sil)
+        sonuc.append(("harita: notlardan bir B satırı silindi -> kayıp", h_kayip() > 0))
+        geri(y, asil)
+
+        def b_kelime(t):
+            # eski haritadan gelen B cümlesinin ortasına kelime eklenir (eski parça artık bitişik bulunmaz)
+            hedef = "Boş hücre gizlenmez: gerçek bilgiyle yaz"
+            return t.replace(hedef, hedef.replace("gerçek ", "gerçek DEĞİŞTİ "))
+        y, asil = degistir(notlar, b_kelime)
+        sonuc.append(("harita: bir B satırında kelime değişti -> kayıp", h_kayip() > 0))
+        geri(y, asil)
+
+        y, asil = degistir(notlar, lambda t: t.replace("kutuphane", "xxxx"))
+        sonuc.append(("harita: yerine geçen kural (kütüphane) çıktı -> kayıp", h_kayip() > 0))
+        geri(y, asil)
+        y = os.path.join(gecici, PLUG, notlar)
+        os.rename(y, y + ".gizli")
+        sonuc.append(("harita: notlar dosyası silindi -> kayıp", h_kayip() > 0))
+        os.rename(y + ".gizli", y)
+        sonuc.append(("harita: geri alınca yine temiz", h_kayip() == 0))
     finally:
         shutil.rmtree(gecici, ignore_errors=True)
     for ad, ok in sonuc:
@@ -244,6 +375,11 @@ def main():
         print("ÖLÇÜLEMEDİ: %s" % e)
         return 1
     kayip = yazdir(sonuc)
+    try:
+        kayip += harita_yazdir(harita_denetle(KOK, HARITA_REV))
+    except RuntimeError as e:
+        print("ÖLÇÜLEMEDİ: %s" % e)
+        return 1
     if "--fark" in sys.argv:
         for eski, satirlar in fark_listesi(KOK, rev).items():
             print("  %s: %d satır ad/yol maskesiyle eşleşti (birebir değil):" % (eski, len(satirlar)))

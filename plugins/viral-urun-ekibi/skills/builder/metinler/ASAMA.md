@@ -9,8 +9,8 @@
 - Her mesaj tek adım; sonunda DEVAM KARTI (biçim `00-calisma-tarzi.md` sonunda), sonra tek soru.
 
 ## Adımlar
-1. **ADIM 5/9, Site planı** (`references/adim-6-shopify-plani.md`, `references/tema-haritasi-t4.md`): bütün site tek mesajda, son metinlerle. Yeni araştırma yapma; Adım 3 Bulguları ve doğrulanmış gerçekler kullanılır.
-   - Yalnız temanın hazır bölümleri; bölüm anahtarı ve ayar adı YALNIZ `tema-haritasi-t4.md`'den. Tahmin etme.
+1. **ADIM 5/9, Site planı** (`references/adim-6-shopify-plani.md`, `tema-notlari.md` (shopify-kurulum/references dizininde)): bütün site tek mesajda, son metinlerle. Yeni araştırma yapma; Adım 3 Bulguları ve doğrulanmış gerçekler kullanılır.
+   - Temanın bölümleri; bölüm anahtarı ve ayar adı YALNIZ `.ekip/tema-manifest.json`'dan (`theme_manifest.py`, komut `tema-notlari.md` §1). Tahmin etme. Yeni bölüm yalnız manifest `kutuphane`'sinden, tarafsız (değer danışandan ya da gerçek veriden; uydurma yok).
    - Her blok için tablo: Bölüm (anahtar) | Amaç | Başlık + metin (pazar dilinde, son hâli) | Görsel (no) | Durum (Doldur / Boş, gizli / Aç / Kapalı).
    - Bloklar A–H: genel ve header, anasayfa, ürün sayfası (C: içerik yolu → … → nişin alt bölümleri), sepet, S.S.S. + Hakkımızda + İletişim + 404, yasal sayfa özetleri, kargo, footer.
    - Görsel metni: `references/01-kurallar.md` "Görsel metni" (görsele kargo/kampanya/garanti yazısı yok; başlık somut fayda).
@@ -36,7 +36,7 @@
 |---|---|
 | `references/00-calisma-tarzi.md`, `references/01-kurallar.md` | ilk mesajda bir kez |
 | `references/adim-6-shopify-plani.md` | Adım 6 |
-| `references/tema-haritasi-t4.md` | bölüm anahtarları ve alanlar |
+| `tema-notlari.md` (shopify-kurulum/references dizininde) | tema manifesti komutu, bölümün işi, boşken davranış |
 | `references/yasal-sayfalar-t7-t8.md` | yasal metinler |
 | `references/site-denetimi.md` | Adım 6: ürün başlığı, alt metinler, satın alma kutusu satırları (§3, §5) |
 | `references/ekip-koprusu.md` | temasız modda sayfa düzeni (§3), yasak ifade kapısı (§4), `teklif` bölümünden gelen SSS ve iddia listesi |

@@ -9,6 +9,7 @@ Sen istemin sahibisin. Stili, metni ve ürün kilidini sen icat etmezsin; üç g
 - `is/NN-urun/magaza/URUN-KILIDI.md` (tip, Ek 1, parça listesi, silinecekler)
 - `is/NN-urun/magaza/METINLER.md` (önerilen metinler, birebir)
 - Sonraki turlarda `tur-<n>/DUZELTME.md`
+- Tema yuva listesi: `.ekip/tema-manifest.json` içindeki boş `ai-gorsel` yuvaları (rol · oran · px; `theme_manifest.py` ile üretilir, bkz. `${CLAUDE_PLUGIN_ROOT}/skills/builder/shopify-kurulum/references/tema-notlari.md` §3). Her yuva ayrı istem; oran ve px yuvadan gelir. Etiketsiz görsel yuvası için istem yazma: kurucuya "etiketsiz yuva" uyarısı ver.
 
 ## Kurallar (ölçülmüş)
 - Her görsel ayrı istem dosyası, ayrı sohbet; tek çağrı = tek görsel.
