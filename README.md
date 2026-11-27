@@ -121,7 +121,7 @@ ya da sonuç garantisi vermez. Veri ve gizlilik: [PRIVACY.md](PRIVACY.md).
 ├── tools/                       geliştirici ve yayın araçları: kapılar (ad_check, budget_check, link_check, privacy_check.sh) · paketleme (package.sh, build_chatgpt.sh)
 │   └── chatgpt/                 ChatGPT parçası: overlay/ (ChatGPT'ye özel tarifler) · project-pack/ (Proje yolu için yüklenecek dosyalar)
 ├── tests/                       eklenti dışı testler ve sınav fikstürleri (plugin/ · repo/ · exams/ · builder/)
-├── docs/                        install-claude.md · install-chatgpt.md · SARTNAME.md (geliştirici şartnamesi) · assets/ (görseller)
+├── docs/                        install-claude.md · install-chatgpt.md · SARTNAME.md (geliştirici şartnamesi) · tema-sozlesmesi.md (tema sahipleri) · assets/ (görseller)
 ├── .github/                     CI, issue ve PR şablonları
 └── CHANGELOG.md · CONTRIBUTING.md · SECURITY.md · PRIVACY.md · CODE_OF_CONDUCT.md · LICENSE
 ```
@@ -129,7 +129,7 @@ ya da sonuç garantisi vermez. Veri ve gizlilik: [PRIVACY.md](PRIVACY.md).
 ## Katkı, güvenlik, lisans
 
 - **Katkı:** yeni beceri, düzeltme ya da bilgi bankası katkısı Pull Request ile kabul edilir: [CONTRIBUTING.md](CONTRIBUTING.md) ·
-  şartname ve sözlük: [docs/SARTNAME.md](docs/SARTNAME.md) · değişiklik geçmişi: [CHANGELOG.md](CHANGELOG.md).
+  şartname ve sözlük: [docs/SARTNAME.md](docs/SARTNAME.md) · tema sahipleri için: [docs/tema-sozlesmesi.md](docs/tema-sozlesmesi.md) · değişiklik geçmişi: [CHANGELOG.md](CHANGELOG.md).
   PR öncesi `claude plugin validate plugins/viral-urun-ekibi`, `python3 tests/repo/contracts_test.py`, `python3 tools/budget_check.py` ve
   mağaza kolu testleri geçmeli; kişisel bilgi (ad, e-posta, mağaza, hesap, mutlak yol, API anahtarı) içermemeli.
 - **Güvenlik açığı:** herkese açık issue açma, [SECURITY.md](SECURITY.md)'deki özel kanalı kullan. Davranış kuralları: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).

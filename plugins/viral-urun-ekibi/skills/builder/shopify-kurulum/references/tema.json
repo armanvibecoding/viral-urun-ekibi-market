@@ -1,10 +1,17 @@
 {
-  "aciklama": "Tam modda yüklenecek temiz Ana Tema paketinin kaydı. Tema kodu ve zip bu depoya GİRMEZ; zip'i tema sahibi verir. Kullanıcıda bu zip yoksa kurulum TEMASIZ modda yürür (ürün, metin ve görseller mağazanın mevcut temasına yazılır; şablon yaması yapılmaz). build.py bu dosyayı skills/shopify-kurulum/references/tema.json olarak kopyalar.",
-  "dosya_adi": "Ana-Tema-temiz-2026-11-11.zip",
-  "surum": "2026-11-11",
-  "boyut_bayt": 3837269,
-  "sha256": "ce6a20ee4ca8815307603d25095615dad34b7f0062291494ed2a0d0c872a3c82",
+  "aciklama": "Tam modda yüklenecek Master Tema v2 paketinin kaydı (Horizon 4.3.0 tabanlı; işlev adlı bölümler, `presets` ve `[ai-gorsel: rol | oran | px]` etiketli görsel yuvaları). Tema kodu ve zip bu depoya GİRMEZ; zip'i tema sahibi verir. Kullanıcıda bu zip yoksa kurulum TEMASIZ modda yürür (ürün, metin ve görseller mağazanın mevcut temasına yazılır; şablon yaması yapılmaz). build.py bu dosyayı skills/shopify-kurulum/references/tema.json olarak kopyalar. Bölüm haritası bu kayıttan değil temadan okunur: core/tools/theme_manifest.py.",
+  "dosya_adi": "Master-Tema-v2.zip",
+  "surum": "2026-11-27-v2",
+  "boyut_bayt": 3648918,
+  "sha256": "9237788a88a2c495d8b027ccf625afad86431cc09bb8cf186e804e8b02a57585",
   "kaynak_repo": "tema sahibinin özel deposu (bu pakette yok)",
-  "dagitim": "Zip'i tema sahibi verir; dosya adı ve sha256 bu kayıtla aynı olmalı. Sarmalayıcı bir paket verildiyse ('Ana-Tema-Paketi-<tarih>.zip') Shopify'a doğrudan YÜKLENMEZ; içinden yukarıdaki temiz zip çıkarılıp yüklenir. Kayıttaki tarihten eski paketler kullanılmaz.",
-  "yukleme_yolu": "Admin › Online Mağaza › Temalar › İçe aktar › Zip dosyası yükle (YAYINLAMA)"
+  "dagitim": "Zip'i tema sahibi verir; dosya adı ve sha256 bu kayıtla aynı olmalı: sha256 uyuşmazsa kullanıcıyı uyar (farklı ya da bozuk paket olabilir) ve temayı yüklemeden önce onay iste. Sarmalayıcı bir paket verildiyse ('Ana-Tema-Paketi-<tarih>.zip') Shopify'a doğrudan YÜKLENMEZ; içinden yukarıdaki zip çıkarılıp yüklenir. Kayıttaki tarihten eski paketler kullanılmaz (aşağıdaki eski_kabul hariç).",
+  "yukleme_yolu": "Admin › Online Mağaza › Temalar › İçe aktar › Zip dosyası yükle (YAYINLAMA)",
+  "eski_kabul": {
+    "dosya_adi": "Ana-Tema-temiz-2026-11-11.zip",
+    "surum": "2026-11-11",
+    "boyut_bayt": 3837269,
+    "sha256": "ce6a20ee4ca8815307603d25095615dad34b7f0062291494ed2a0d0c872a3c82",
+    "not": "Uyumlu (aynı bölüm kimlikleri ve yama yolları) ama görsel yuvaları `ai-gorsel` etiketsizdir: theme_manifest.py çıkış 2 verir. Builder bunu \"eski tema, görsel yuvası listesi elle\" diye raporlar; yeni bölüm kütüphanesi (geri sayım, güven rozetleri, önce/sonra, video makarası) bu temada yoktur."
+  }
 }
