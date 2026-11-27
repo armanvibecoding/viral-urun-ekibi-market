@@ -20,7 +20,7 @@ Claude ZIP'inde tam ana eklenti vardır (5 beceri, ajanlar, kancalar, ortak bilg
 claude.ai sohbeti bunları hata vermeden yok sayar (resmî doküman: [claude.com/docs/plugins/build](https://claude.com/docs/plugins/build)).
 Bu yüzden hattın tamamı için Claude Code önerilir.
 
-> **Claude'a yüklenecek dosya `viral-urun-ekibi-CLAUDE-vX.zip` (~4 MB).** Releases → Assets altından indir; GitHub'ın otomatik "Source code" arşivi yanlış dosyadır. Dosya 18 kB gibi küçükse yanlış dosyayı indirmişsin demektir. ZIP'in boyut sınırı resmî dokümanda kişisel hesap için belirtilmemiş; yükleme reddederse
+> **Claude'a yüklenecek dosya `viral-urun-ekibi-CLAUDE-vX.zip` (~2,5 MB).** Releases → Assets altından indir; GitHub'ın otomatik "Source code" arşivi yanlış dosyadır. Dosya 18 kB gibi küçükse yanlış dosyayı indirmişsin demektir. ZIP'in boyut sınırı resmî dokümanda kişisel hesap için belirtilmemiş; yükleme reddederse
 Claude Code yolunu kullan.
 
 ## Claude Code kurulumu (3 adım)

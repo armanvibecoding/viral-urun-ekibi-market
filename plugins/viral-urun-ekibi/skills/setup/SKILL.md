@@ -22,7 +22,7 @@ Sonuç `.ekip/ortam.json` dosyasına yazılır (işletim sistemi, Python sürüm
 ## 2. Sorulacaklar (ölçemediğin)
 - Çıktıda `Soru:` satırı varsa: oturum Claude'da mı ChatGPT'de mi? Cevabı `--ortam claude` ya da `--ortam chatgpt` ile yeniden koşarak kaydet.
 - **Chrome + Claude uzantısı** ölçülemez: kullanıcıdan Chrome'u açıp uzantının bağlı olduğunu doğrulamasını iste (kurulum: `captain/references/kurulum-kontrol.md`).
-- Windows: `.sh` betikleri (yalnız Mac iPhone modu: `radar/scripts`) çalışmaz. Windows'ta bu mod yoktur; ürün avı Chrome'da yapılır. Git Bash kuruluysa `bash` var görünür.
+- Windows: `.sh` betikleri (yalnız Mac iPhone modu: `hunter/sources/radar/scripts`) çalışmaz. Windows'ta bu mod yoktur; ürün avı Chrome'da yapılır. Git Bash kuruluysa `bash` var görünür.
 
 ## 3. İzin listesi önerisi (yazmaz)
 ```

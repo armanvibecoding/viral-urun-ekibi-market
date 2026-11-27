@@ -129,7 +129,7 @@ def olc(ortam_bayragi):
     if os_adi == "Windows" and os.environ.get("PYTHONUTF8") != "1":
         notlar.append("Windows: betikleri PYTHONUTF8=1 ile çalıştır (PowerShell: $env:PYTHONUTF8=1); yoksa Türkçe ve ok işaretli çıktı hata verebilir.")
     if os_adi == "Windows":
-        notlar.append("Windows: iPhone Yansıtma modu yok; ürün avı Chrome'da instagram.com ile yapılır. Radar .sh/.swift dosyaları yalnız Mac içindir.")
+        notlar.append("Windows: iPhone Yansıtma modu yok; ürün avı Chrome'da instagram.com ile yapılır. hunter/sources/radar .sh/.swift dosyaları yalnız Mac içindir.")
     if ortam_bayragi in ("claude", "chatgpt"):
         tur = ortam_bayragi
     elif os.environ.get("CLAUDECODE") or os.environ.get("CLAUDE_PLUGIN_ROOT"):

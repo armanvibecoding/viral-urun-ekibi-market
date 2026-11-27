@@ -32,7 +32,9 @@ AliExpress'te henüz patlamamış benzerlerini avlar, Shopify mağazanı kurar, 
 
 İki ZIP'i karıştırma: **CLAUDE** olan yalnız Claude'a, **CHATGPT** olan yalnız ChatGPT'ye yüklenir. ZIP'ler depoda tutulmaz, her sürümde Releases'a eklenir.
 
-> **Claude'a yüklenecek dosya `viral-urun-ekibi-CLAUDE-vX.zip` (~4 MB).** Releases sayfasında "Assets" altından indir; **"Source code" (zip/tar.gz) bağlantısı yanlış dosyadır.** İndirdiğin dosya 18 kB gibi küçükse yanlış dosyadır (doğru dosya yaklaşık 4 MB).
+**Kurulum iki satır:** (1) ana eklenti: `/plugin install viral-urun-ekibi@viral-urun-market` · (2) videoya hareketli yazı/efekt istiyorsan ek olarak (isteğe bağlı): `/plugin install viral-media@viral-urun-market` (claude.ai için Releases'taki `viral-media-CLAUDE-v0.1.0.zip`). Ana eklenti ikincisi olmadan da çalışır.
+
+> **Claude'a yüklenecek dosya `viral-urun-ekibi-CLAUDE-vX.zip` (~2,5 MB).** Releases sayfasında "Assets" altından indir; **"Source code" (zip/tar.gz) bağlantısı yanlış dosyadır.** İndirdiğin dosya 18 kB gibi küçükse yanlış dosyadır (doğru dosya yaklaşık 4 MB).
 
 ## Ne yapar?
 
