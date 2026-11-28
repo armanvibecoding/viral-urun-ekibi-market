@@ -2,7 +2,7 @@
 
 Hattın tamamı burada çalışır: Instagram'da ürün bulma, AliExpress ve Trendyol tarama, Shopify mağaza kurulumu ve site denetimi (3 ajan, 28 mod),
 Google Flow'da üretim, ffmpeg ile kurgu, kendiliğinden tutulan hafıza. Eklentinin kendisi `plugins/viral-urun-ekibi/` klasöründedir
-(katalog `.claude-plugin/marketplace.json` bunu gösterir). Sürüm: 0.5.1. Güncelledikten sonra oturumu yeniden başlat.
+(katalog `.claude-plugin/marketplace.json` bunu gösterir). Sürüm: 1.0.0. Güncelledikten sonra oturumu yeniden başlat.
 
 ## Güncel sürüm nasıl kontrol edilir?
 
@@ -14,7 +14,7 @@ Google Flow'da üretim, ffmpeg ile kurgu, kendiliğinden tutulan hafıza. Eklent
 | Nerede kullanıyorsun? | Ne indir / yaz | Nereye yükle |
 |---|---|---|
 | **Claude Code** (terminal, önerilen) | ZIP gerekmez: aşağıdaki iki `/plugin` komutu | Claude Code içinde |
-| **claude.ai veya Claude uygulaması** | [Releases](https://github.com/armanvibecoding/viral-urun-ekibi-market/releases/latest) → `viral-urun-ekibi-CLAUDE-v0.5.1.zip` (açma) | **Customize → Plugins → Add → Upload plugin** |
+| **claude.ai veya Claude uygulaması** | [Releases](https://github.com/armanvibecoding/viral-urun-ekibi-market/releases/latest) → `viral-urun-ekibi-CLAUDE-v1.0.0.zip` (açma) | **Customize → Plugins → Add → Upload plugin** |
 
 Claude ZIP'inde tam ana eklenti vardır (5 beceri, ajanlar, kancalar, ortak bilgi). Video efekti (HyperFrames) isteğe bağlı ayrı pakettir: `viral-media-CLAUDE-v0.1.0.zip`. Ajanlar ve kancalar Cowork ile Claude Code'da çalışır;
 claude.ai sohbeti bunları hata vermeden yok sayar (resmî doküman: [claude.com/docs/plugins/build](https://claude.com/docs/plugins/build)).
@@ -86,7 +86,7 @@ Depo herkese açıktır; ayrı erişim gerekmez. Kendi çatalını (fork) kuraca
 
 **Ajanlar** (`plugins/viral-urun-ekibi/agents/`, 3 ajan, 28 mod): `maker` (üreten: `scout`, `story`, `decoder`, `mixer`, `atlas-*`, `muse-*`, `copy-*`, `forge-*`, `architect-*`), `auditor` (denetleyen: `skeptic`, `sentinel-*`, `probe-*`, `shopper-*`, `fixer`, `director`) ve `jury` (kör video ve görsel jürisi: `video`, `image`).
 Brief'in ilk satırı `mod: <ad>` olur; ajan o modun dosyasını (`core/modes/<ajan>/<mod>.md`) okur. Her modun kod adı,
-Türkçe rolü ve modeli: `plugins/viral-urun-ekibi/core/rules/team.md`. Eski adlar için: `core/rules/name-map.tsv`. 0.5.1'de eski beceri adları kaldırıldı (`core/rules/name-map.tsv` `alias=kaldirildi`); yalnız Trendyol avının eski adı bir sürüm daha `hunter`'a (kaynak Trendyol) yönlendirir.
+Türkçe rolü ve modeli: `plugins/viral-urun-ekibi/core/rules/team.md`. Eski adlar için: `core/rules/name-map.tsv`. 1.0.0'de eski beceri adları kaldırıldı (`core/rules/name-map.tsv` `alias=kaldirildi`); yalnız Trendyol avının eski adı bir sürüm daha `hunter`'a (kaynak Trendyol) yönlendirir.
 
 **Ortak bilgi** (`plugins/viral-urun-ekibi/core/`): marka skoru, viral DNA, sözlük ve `core/knowledge/` altında ürün kataloğu,
 kreatif notlar, fırsat geçmişi, üretim deneyimi, dersler.

@@ -8,7 +8,7 @@
       "name": "viral-urun-ekibi",
       "source": "./plugins/viral-urun-ekibi",
       "description": "Viral ürün bulma (AliExpress, Trendyol, Instagram ve Meta reklam kaynakları), Shopify mağaza kurulumu, AI video üretimi ve kurgu: tek liderli ekip; her yetenek bir tarif (core/playbooks)",
-      "version": "0.5.1"
+      "version": "1.0.0"
     },
     {
       "name": "viral-media",

@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="Lisans: MIT" src="https://img.shields.io/badge/lisans-MIT-blue"></a>
-  <img alt="Sürüm 0.5.1" src="https://img.shields.io/badge/s%C3%BCr%C3%BCm-0.5.1-brightgreen">
+  <img alt="Sürüm 1.0.0" src="https://img.shields.io/badge/s%C3%BCr%C3%BCm-1.0.0-brightgreen">
   <a href="https://github.com/armanvibecoding/viral-urun-ekibi-market/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/armanvibecoding/viral-urun-ekibi-market/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Claude Code eklentisi" src="https://img.shields.io/badge/Claude%20Code-eklenti-orange">
 </p>
@@ -26,8 +26,8 @@ AliExpress'te henüz patlamamış benzerlerini avlar, Shopify mağazanı kurar, 
 | Hangisini kullanıyorsun? | İndir (Releases) | Nereye yükle | Ayrıntı |
 |---|---|---|---|
 | **Claude Code** (terminal; önerilen, hattın tamamı) | ZIP gerekmez: `/plugin marketplace add armanvibecoding/viral-urun-ekibi-market` | Claude Code içinde | [docs/install-claude.md](docs/install-claude.md) |
-| **claude.ai / Claude uygulaması** | [`viral-urun-ekibi-CLAUDE-v0.5.1.zip`](https://github.com/armanvibecoding/viral-urun-ekibi-market/releases/latest) | Customize → Plugins → Add → **Upload plugin** | [docs/install-claude.md](docs/install-claude.md) |
-| **ChatGPT** | [`viral-urun-ekibi-CHATGPT-v0.5.1.zip`](https://github.com/armanvibecoding/viral-urun-ekibi-market/releases/latest) | ChatGPT → **Plugins** → yükle | [docs/install-chatgpt.md](docs/install-chatgpt.md) |
+| **claude.ai / Claude uygulaması** | [`viral-urun-ekibi-CLAUDE-v1.0.0.zip`](https://github.com/armanvibecoding/viral-urun-ekibi-market/releases/latest) | Customize → Plugins → Add → **Upload plugin** | [docs/install-claude.md](docs/install-claude.md) |
+| **ChatGPT** | [`viral-urun-ekibi-CHATGPT-v1.0.0.zip`](https://github.com/armanvibecoding/viral-urun-ekibi-market/releases/latest) | ChatGPT → **Plugins** → yükle | [docs/install-chatgpt.md](docs/install-chatgpt.md) |
 | **Proje** (kurulumsuz; claude.ai ya da ChatGPT Projesi) | [`tools/chatgpt/project-pack/`](tools/chatgpt/project-pack/KURULUM.md) klasörü | Projects → talimat + dosyalar | [tools/chatgpt/project-pack/KURULUM.md](tools/chatgpt/project-pack/KURULUM.md) |
 
 İki ZIP'i karıştırma: **CLAUDE** olan yalnız Claude'a, **CHATGPT** olan yalnız ChatGPT'ye yüklenir. ZIP'ler depoda tutulmaz, her sürümde Releases'a eklenir.
