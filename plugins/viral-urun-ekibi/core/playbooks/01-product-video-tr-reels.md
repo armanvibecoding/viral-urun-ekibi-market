@@ -62,6 +62,8 @@ Ayara `"format": "dongu"` ve `"tatmin_ani": {"bas": 3.0, "bit": 4.5}` yaz. Kurul
 - "videoda değişmiş ekranlı plan yok" ekransız üründe → ayara `"urun_tipi": "ekransiz"`; `urun` planı yeterli (kırma testi, depoda: `tests/plugin/skills/studio/scripts/kendini_test.py`).
 - Müzik bir anda açılıyor → `--muzik_fade_in 1.75`, müzik başlangıcı ses_olc `muzik_giris` ile ölç.
 - Yazı kancayı örtüyor → `konum` 0,16–0,20 (üst) ya da 0,60–0,70 (alt üçte bir); alt %20'ye inme.
+- Kör jüri "yapay" diyor, `gercek` < 5 → ana malzeme gerçek ürün görüntüsü olmalı (tedarikçi ilanı, kurucu çekimi); AI yüz/el/ürün yalnız bağlayıcı plan. Statik AI kare + yavaş zoom video sayılmaz (ölçüldü: aynı vaka gerçek görüntüyle 8,5, AI yüzle 5,5, statik karelerle 3,0).
+- Yazı sağ kenarı 0,85 W'yi, CTA alt kenarı 0,78 H'yi aşıyor → platform düğmeleri kesiyor; kutuyu daralt.
 
 ## Bitti tanımı
 Kapıların hepsi çıkış 0, `is/NN/teslim/` altında MP4 + kontrol karesi + caption, DURUM.md güncel, kullanıcıya tek mesaj: dosya yolu + 3 satır ölçüm özeti.
