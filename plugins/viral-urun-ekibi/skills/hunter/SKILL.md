@@ -69,7 +69,7 @@ Uzun tablo sohbete yazılmaz, dosyaya yazılır. Sohbete yalnız özet + dosya y
    verilmez (seçenek tablosu: `dosya-sablonlari.md` sonu).
 
 ## Ajan briefi ve erişim gerçekleri
-`${CLAUDE_SKILL_DIR}/references/erisim-ve-brief.md`: brief'in beş öğesi, en fazla 2 ajan, düz istekte engel (tarayıcıdan oku), CAPTCHA çözülmez.
+`aliexpress-okuma.md` §6: brief'in beş öğesi, en fazla 2 ajan, düz istekte engel (tarayıcıdan oku), CAPTCHA çözülmez.
 
 ## Kurallar
 - Sayı uydurmak yasak. Okunamayan her alan `doğrulanamadı` yazılır; bu geçerli bir sonuçtur.
