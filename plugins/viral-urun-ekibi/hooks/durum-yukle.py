@@ -45,6 +45,9 @@ def uret():
         s.append(anayasa.rstrip())
     else:
         s.append("UYARI: çalışma anayasası okunamadı (core/rules/constitution.md); eklenti kurulumu eksik olabilir.")
+    karakter = oku(os.path.join(KOK, "core", "rules", "character.md"))
+    if karakter:
+        s.append(karakter.rstrip())
     bilgi = "/".join([KOK.replace("\\", "/"), "core", "knowledge"])
     s.append("Viral Ürün Ekibi eklentisi yüklü. Bilgi bankası dizini: %s/README.md · viral DNA: %s/viral-dna.md · marka skoru: %s/brand-score.md" % (bilgi, bilgi, bilgi))
     s.append("Ürün/viral/video sorularında önce bu dosyalara bak; diski tarama. İş başlatmak için captain becerisini çağır.")

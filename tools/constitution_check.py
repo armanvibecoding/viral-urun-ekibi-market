@@ -8,6 +8,7 @@ Kapılar: a) core/rules/constitution.md var · b) <= 4500 bayt (her oturumda ba�
 var ve sırayla · d) yasak sözcük/iz yok (kurucuya ve geliştirici makinesine özgü sözcükler, ev yolu, sürücü yolu; liste YASAK_SOZCUK) ·
 e) kanca çıktısı (hooks/durum-yukle.py) geçerli JSON ve anayasa metni tam olarak additionalContext içinde ·
 f) dersler paketi core/knowledge/mekanik-dersler.md var, <= 6000 bayt, knowledge/README.md'de listeli, anayasa ona atıf yapıyor, yasak sözcük yok.
+g) karakter core/rules/character.md var, <= 2500 bayt, anayasa ona atıf yapıyor, yasak sözcük yok, kanca çıktısında (additionalContext) tam geçiyor.
 Kişi/marka adı taraması ayrıca tools/privacy_check.sh'tadır.
 """
 import json
@@ -22,6 +23,7 @@ KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GORELI = os.path.join("plugins", "viral-urun-ekibi")
 BUTCE = 4500
 DERS_BUTCE = 6000
+KARAKTER_BUTCE = 2500
 BASLIK = re.compile(r"^## ([1-7])\. ", re.M)
 # sözcükler parça parça yazılır: bu dosyanın kendisi anonimlik taramasına takılmasın
 YASAK_SOZCUK = ("foun" + "der", "scratch" + "pad")
@@ -77,11 +79,27 @@ def denetle(kok):
             hata.append("mekanik-dersler.md knowledge/README.md içinde listeli değil")
         if "mekanik-dersler.md" not in t:
             hata.append("anayasa mekanik-dersler.md'ye atıf yapmıyor")
+    ky = os.path.join(kok, GORELI, "core", "rules", "character.md")
+    kt = None
+    if not os.path.isfile(ky):
+        hata.append("karakter dosyası yok: core/rules/character.md")
+    else:
+        kt = oku(ky)
+        kb = len(kt.encode("utf-8"))
+        if kb > KARAKTER_BUTCE:
+            hata.append("character.md %d bayt (sınır %d)" % (kb, KARAKTER_BUTCE))
+        if YASAK.search(kt):
+            hata.append("character.md: yasak ifade")
+        if "character.md" not in t:
+            hata.append("anayasa character.md'ye atıf yapmıyor")
     c, neden = kanca_cikti(kok)
     if c is None:
         hata.append(neden)
-    elif t.rstrip() not in c:
-        hata.append("anayasa metni kanca çıktısında (additionalContext) tam olarak geçmiyor")
+    else:
+        if t.rstrip() not in c:
+            hata.append("anayasa metni kanca çıktısında (additionalContext) tam olarak geçmiyor")
+        if kt is not None and kt.rstrip() not in c:
+            hata.append("karakter metni kanca çıktısında (additionalContext) tam olarak geçmiyor")
     return hata
 
 
@@ -125,6 +143,18 @@ def kendini_sina():
         sonuc.append(("dersler dosyası silinince kırmızı", any("dersler paketi yok" in x for x in denetle(gecici))))
         with open(dy, "w", encoding="utf-8", newline="\n") as f:
             f.write(dasil)
+        ky = os.path.join(gecici, GORELI, "core", "rules", "character.md")
+        kasil2 = oku(ky)
+        with open(ky, "w", encoding="utf-8", newline="\n") as f:
+            f.write(kasil2 + "x" * KARAKTER_BUTCE)
+        sonuc.append(("karakter bütçesi aşılınca kırmızı", any("character.md" in x and "bayt" in x for x in denetle(gecici))))
+        with open(ky, "w", encoding="utf-8", newline="\n") as f:
+            f.write(kasil2 + "\n" + YASAK_SOZCUK[0] + "\n")
+        sonuc.append(("karakterde yasak sözcük girince kırmızı", any("character.md: yasak" in x for x in denetle(gecici))))
+        os.remove(ky)
+        sonuc.append(("karakter dosyası silinince kırmızı", any("karakter dosyası yok" in x for x in denetle(gecici))))
+        with open(ky, "w", encoding="utf-8", newline="\n") as f:
+            f.write(kasil2)
         os.remove(y)
         sonuc.append(("dosya silinince kırmızı", any("yok" in x for x in denetle(gecici))))
         with open(y, "w", encoding="utf-8", newline="\n") as f:
@@ -134,6 +164,9 @@ def kendini_sina():
         with open(k, "w", encoding="utf-8", newline="\n") as f:
             f.write(kan.replace('s.append(anayasa.rstrip())', 's.append("")'))
         sonuc.append(("kanca anayasayı basmazsa kırmızı", any("kanca çıktısında" in x for x in denetle(gecici))))
+        with open(k, "w", encoding="utf-8", newline="\n") as f:
+            f.write(kan.replace('s.append(karakter.rstrip())', 's.append("")'))
+        sonuc.append(("kanca karakteri basmazsa kırmızı", any("karakter metni kanca" in x for x in denetle(gecici))))
         with open(k, "w", encoding="utf-8", newline="\n") as f:
             f.write("import sys\nprint('düz metin')\n")
         sonuc.append(("kanca JSON basmazsa kırmızı", any("JSON" in x for x in denetle(gecici))))
