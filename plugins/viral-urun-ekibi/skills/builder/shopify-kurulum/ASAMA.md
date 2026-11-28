@@ -23,11 +23,12 @@ Tema modu (`references/ekip-koprusu.md` §3): kullanıcıda `references/tema.jso
 | 7.5 sayfalar (T7–T8) | `references/yasal-sayfalar-t7-t8.md` |
 | 7.8 şablon içerikleri | `references/tema-notlari.md` (§1 manifest komutu) + `references/t4-5-yazma-tarifi.md` |
 | 8 QA | `references/adim-8-qa.md` + `references/site-denetimi.md` (hız, arama/feed, erişilebilirlik, satın alma kutusu) |
+| Shopify aracı yok: tema/içerik yazımı, dosya yükleme, mağaza ayarı (yönetici paneli) | `references/yonetici-arayuzu-yolu.md` |
 | Son: `magaza-paketi.json` yaz + doğrula; `video-paketi.json` geldiyse yükle | `references/arayuz-sozlesmesi.md`, `references/ekip-koprusu.md` |
 
 ## Şablon yazımı
 - TEK geçerli yol: **T4.5** (`t4-5-yazma-tarifi.md`, betik `scripts/t4_yama.py`): `themeFilesCopy` yedeği → oku → betikle yalnız tablodaki ayarlar (bilinmeyen ayar = hata) → harita kontrolü → girintisiz tam yazım → tekrar okuyup kontrol.
-- `references/theme-bash-yolu.md`: ÖLÇÜLMEDİ. Kullanıcı açıkça istemedikçe kullanma.
+- `references/theme-bash-yolu.md`: ÖLÇÜLMEDİ. Kullanıcı açıkça istemedikçe kullanma. Araç yokken ölçülmüş yol `yonetici-arayuzu-yolu.md`.
 - Yazmadan önce hedef temanın `role` değeri sorgulanır: `UNPUBLISHED` değilse dur.
 - Bölüm haritası `.ekip/tema-manifest.json`'dan (`theme_manifest.py`, komut `tema-notlari.md` §1). Okuduğun şablon manifestten farklıysa YAZMA: "Şablon bozuk; temiz Ana Tema zip'ini yeniden yükleyin."
 - Yeni bölüm yalnız manifest `kutuphane`'sindeki tiplerden (`tema-notlari.md` §2); etiketsiz görsel yuvası varsa kurucuya "etiketsiz yuva" uyarısı.

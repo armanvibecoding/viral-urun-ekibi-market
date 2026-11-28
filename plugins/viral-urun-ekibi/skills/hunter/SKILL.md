@@ -77,6 +77,7 @@ Uzun tablo sohbete yazılmaz, dosyaya yazılır. Sohbete yalnız özet + dosya y
 - Marj normal fiyattan hesaplanır; yeni-müşteri/erken-kuş fiyatı ayrıca not edilir.
 - Marj **iniş maliyetiyle** (`marj_hesap.py`) hesaplanır; oran bilinmiyorsa satır hesaplanmaz, "doğrulanamadı" yazılır.
   Betik değişirse önce `python3 tests/plugin/skills/hunter/scripts/break_test.py` (16 test; depoda) çıkış 0 vermeli.
+- TR'ye ithalatta önce `marj-ivme-puan.md` §4 eşik tablosuna bak.
 - Benzer ürün aynı ürün değildir: form + ana parça + mekanizma fotoğrafla eşleşmeden satış/video/yorum aktarılmaz.
 - Mekanizma gerçek alıcı fotoğrafı/videosuyla doğrulanamadıysa SAT verilir ama kartın ilk notu "ilk testte mekanizmayı doğrula" olur; mekanizmanın ÇALIŞMADIĞI kanıtlanırsa ELE.
 - Veto (lisans/marka görünümü, bebek güvenliği iddiası, riskli kargo) olan ürün puanlanmaz. Sağlık/sonuç faydası veto değildir
@@ -92,7 +93,7 @@ Uzun tablo sohbete yazılmaz, dosyaya yazılır. Sohbete yalnız özet + dosya y
 | `${CLAUDE_SKILL_DIR}/references/zaten-viral-kontrolu.md` | Pazara göre mağaza, video, reklam kontrolü |
 | `${CLAUDE_SKILL_DIR}/references/kanit-ve-karar.md` | Sıra puanı, kanıt dosyası şablonu, SAT/ELE, sınama |
 | `${CLAUDE_SKILL_DIR}/references/dosya-sablonlari.md` | `is/firsat/` ve `.ekip/` dosya biçimleri |
-| `${CLAUDE_SKILL_DIR}/references/marj-ivme-puan.md` | İniş maliyeti (marj.csv), 7 günlük ivme (ivme.csv), 10 ölçütlü puan |
+| `${CLAUDE_SKILL_DIR}/references/marj-ivme-puan.md` | İniş maliyeti, ivme, 10 ölçütlü puan, §4 TR ithalat eşiği |
 | `${CLAUDE_SKILL_DIR}/references/pazar-oranlari.tsv` | Pazar başına gümrük eşiği/KDV — tarihli, kaynaklı; değişince güncelle |
 | `${CLAUDE_PLUGIN_ROOT}/core/knowledge/brand-score.md` | Akraba ürün hesabının örnek alınabilir marka olup olmadığı |
 | `${CLAUDE_PLUGIN_ROOT}/core/contracts/interface-contract.md` | `urun-paketi.json` alanları (mağaza koluyla dosya sözleşmesi) |

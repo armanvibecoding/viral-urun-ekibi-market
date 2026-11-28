@@ -8,6 +8,7 @@ T5. Ürün (`productSet(input:, synchronous: true)`)
 Alanlar: `title`, `handle` (Latin, kısa), `descriptionHtml`, `vendor`, `productType`, `status: ACTIVE`, `templateSuffix: "nis-<niş>"`, `tags`, `seo { title description }`, `files: [{ originalSource, contentType: IMAGE, alt }]` ×8 (`<marka>-urun-1..8`, sırayla), `productOptions`, `variants`, `metafields`.
 - Varyant: her varyantta `price`, `inventoryItem: { tracked: false }` (stok takibi yok; ürün hep satılabilir), `inventoryPolicy: CONTINUE`. Ölçülü üründe (ml, g) `showUnitPrice: true` + `unitPriceMeasurement`.
 - Beden/renk: seçenek `Beden` (ve `Renk`; pazar dilinde); her kombinasyon bir varyant. `Paket` seçeneği açılmaz, `pack_size` yazılmaz.
+- Varyant görseli: seçenek (desen/renk) varsa her varyanta kendi tek-ürün görseli atanır (`productVariantsBulkUpdate` ile `mediaId`); QA `/products/<handle>.js` `featured_image` dolu mu bakar.
 - Tek varyant: `productOptions` gönderilmez; tek varyant `optionValues: [{ optionName: "Title", name: "Default Title" }]` (reddedilirse `productOptions: [{ name: "Title", values: [{ name: "Default Title" }] }]` ekle).
 - Ürün metafield'ları (yalnız gerçek veri): `mt_theme.benefit_1..3` (single_line_text_field), `mt_theme.specs` (json, `[{"k":"Hacim","v":"330 ml"}]`).
 - `compareAtPrice` yalnız gerçek fiyat geçmişiyle (o zaman varyanta `mt_theme.lowest_price_10d` de yazılır).

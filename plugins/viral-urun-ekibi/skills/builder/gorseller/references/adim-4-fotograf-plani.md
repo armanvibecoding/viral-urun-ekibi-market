@@ -27,6 +27,7 @@ Bütün görselleri tek mesajda planla; bu planı Adım 5'te SEN üreteceksin. G
   - G1 ana tanıtım (ÖNCE bu üretilir ve onaylatılır; `ortak-istem-bloklari.md`): asimetrik afiş, solda dev başlık satır satır, sağda ürün; somut fayda başlığı (2–5 kelime) + ürün + en fazla 1 kısa alt satır (ürün satırı); önden ya da 3/4 açı; ürün kadrajın %60–70'i; ürünün tamamı görünür. Bu görsel koleksiyon ve sepet küçük resmidir, küçükken de okunmalı.
   - G2–G8: nişin sırasıyla makro fotoğraf kartları (çizgi ikon yok), nasıl çalışır (işaret çizgileri), dev sayı, kullanım adımları (insansız), kutu içeriği + ölçü, sınıfa karşı karşılaştırma, zaman çizelgesi. Sıranın itiraz karşılayan karelerini Bulgular'daki itirazlara göre seç.
   - Doğrulanmış içerik bir kareyi doldurmuyorsa içerik uydurulmaz: o kare yerine yakın plan doku ya da kutu/ölçü karesi gelir.
+- Varyant görselleri (ürün seçeneği varsa: desen, renk, boyut): HER varyant için ayrı, tek-ürün, yazısız görsel plan tablosunda "varyant görselleri" satırı olarak zorunludur ve kurulumda her varyanta atanır (QA: `/products/<handle>.js` çıktısında her varyantın `featured_image` alanı dolu). Varyantı olmayan üründe satır "yok" yazılır.
 - B1 masaüstü banner, 1920×800 (2.4:1): metinli (0.3.5): etiket + dev başlık + alt metin + buton solda, ürün sağda; sol yarısı boş banner yok. B2 mobil banner, 1080×1350 (4:5): tipografi görselin içinde (M2 düzeni).
 - Logo ve favicon bu adımda üretilmez: planda tek satırla anılır (varsayılan: yalnız ikon, yazısız, şeffaf PNG; Adım 5'in başında `istemler/logo-ikon.md` ile). Canlı metin logo yalnız kullanıcı isterse.
 - S1–S5 site bölüm görselleri. Her biri bölümünün satış görevini taşır, yazısızdır ve galeriden ayrı üretilir. Galeri fotoğrafları hiçbir bölümde tekrar kullanılmaz.
@@ -53,6 +54,6 @@ Bütün görselleri tek mesajda planla; bu planı Adım 5'te SEN üreteceksin. G
 
 Çıktı:
 - Set fikri, SADAKAT LİSTESİ, niş anahtarı (A/B), yer tutucu değerleri (bir kez).
-- Tek tablo: No | CRO görevi | Şablon (G0–G8, B1, B2, S1–S5) | Açı (diğerlerinden farkı) | Metinler | Zemin hex | Oran ve piksel.
+- Tek tablo: No | CRO görevi | Şablon (G0–G8, B1, B2, S1–S5, varyant görselleri) | Açı (diğerlerinden farkı) | Metinler | Zemin hex | Oran ve piksel.
 - Üretim promptu her görsel için `uretim-promptlari.md` §3 sırasıyla kurulur (planda yazma; istersem gösterirsin).
 Sor: "Fotoğraf planı onaylı mı? (revize için numara yaz)"

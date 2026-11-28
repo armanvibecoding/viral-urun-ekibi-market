@@ -81,3 +81,21 @@ Kanıt dosyasına yazım: `| P1 | P2 | … | P10 | Toplam |` + her 0 için tek c
 **Eşik (deneme — ilk 5 karardan sonra kalibre):** ≥14 SAT adayı · ≤13 ELE (İZLE bandı kalktı, 2026-11-25; ölçülemeyen ölçüt puanı düşürmez, not olur).
 Puan SAT için **tek başına yetmez**: `kanit-ve-karar.md` §2 koşulları (mekanizma alıcı kanıtıyla doğrulandı, sınama geçti) aynen geçerli.
 P7 = 0 olan ürün toplam kaç olursa olsun SAT olmaz.
+
+## 4. TR ithalat kuralı (marj eşiği tablosu)
+Ölçülmüş bulgu: Çin'den Türkiye'ye doğrudan paketle ithalatta (3 tur ürün avı: evcil hayvan, hobi kiti, yüksek bilet) hiçbir aday kapıyı geçmedi.
+Marj_hesap girdileri (varsayım; resmî kaynakla teyit edilene kadar `dogrulanmadi`, UYARI satırı çıkar): satır başına
+`gumruk_orani_yuzde=60`, `araci_sabit=150` (paket başı beyanname, TL), TR KDV %20 (`pazar-oranlari.tsv`), kur ≥ 50 TL/USD, kargo 0 (ücretsiz kargo doğrulandıysa).
+Kapıda ödeme profili varsa ayrıca inişe girer. Betikte yeni alan yok: beyanname `araci_sabit` sütunudur; yerel stok satırında 0 yazılır.
+Çarpan ≥ 2,0 = net marj ≥ %50 (`net / iniş`). Bu girdilerle kısa kural: satış fiyatı ≈ 216 TL × (USD maliyet) + 442 TL altında marj %50'yi geçmez.
+
+| Ürün maliyeti (USD) | Satış fiyatı en az (TL) |
+|---|---|
+| 2 | ~874 |
+| 5 | ~1.522 |
+| 10 | ~2.602 |
+| 20 | ~4.762 |
+
+- Satış fiyatı < 900 TL ürün paket ücretiyle çöker: ELE (kanıtlı engel), ucuz görünüyor diye geri açılmaz.
+- Eşiği geçmenin tek yolu: gerçek TR en düşük fiyatı tablodaki değerin üstündeyse ya da yerel stok / toplu ithalat modeli ölçüldüyse. Eşik gevşetilmez; model değişirse yeni satır, yeni kaynak, yeni tarih.
+- Kanıt dosyasına tablodaki satırı ve kullandığın kuru (tarih + kaynak) yaz; kuru ve beyanname tutarını doğrulayamadıysan "doğrulanamadı" yazılır.

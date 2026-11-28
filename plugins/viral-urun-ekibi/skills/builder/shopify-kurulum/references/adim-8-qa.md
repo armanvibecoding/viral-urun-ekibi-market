@@ -20,6 +20,16 @@ ADIM 8/8 — QA
 - Mobil (390 px) ana sayfa: banner görselindeki yazı ile vitrin şeridinin H1'i çelişmiyor; ikinci kez görünmesi bilinen tema sınırı, ⚠️ olarak yaz
 - Logo yüklenmediyse header'da mağaza adı görünüyor
 - MCP doğrulamaları: ürün ACTIVE + Online Store'da, menüler, kargo bölgesi, indirim `summary` değerleri
+- Varyant görseli: ürünün seçeneği varsa `/products/<handle>.js` çıktısında HER varyantın `featured_image` alanı dolu (boş varyant = KRİTİK; bağımsız denetimde "hiçbir varyantta görsel yok" bulgusu kritik sayıldı)
+- Dil sızıntısı: `html lang` = mağaza dili; ekranda İngilizce sızıntı taraması (Add to cart, VAT, Legal information, Sign up ve benzeri)
+- Mağaza adı varsayılan "My Store" değil (sekme başlığı, telif satırı, e-posta/sayfa metinleri)
+- Para biçimi pazarın biçimi (ör. TR: `1.234 TL`); ürün, sepet ve ödeme özetinde aynı
+- Vitrinde mağazanın önceden var olan başka ya da test ürünleri: listele, SİLME, kullanıcıya söyle
+- Sepetteki yasal onay kutusunun iki bağlantısı AYRI sayfalara gider (Ön Bilgilendirme ≠ Mesafeli Satış); tek yasal sayfa varsa bunu rapora yaz
+- Görselde yazan SAYI görselde görünenle çelişmiyor (ör. "80 adet" yazıp 100+ gösteren görsel): doğrulanmamış sayı ne görsele ne metne yazılır
+- AI üretimi ürün görseli varsa "Örnek görsel" notu yayın kapısına yazılır; duyuru çubuğu ve alt metindeki o ek yayından önce kaldırılır
+- Aynı cümle (kargo/iade) bir sayfada ≥ 3 kez geçmiyor
+- 404 sayfası menüsü ve alt bilgi dili mağaza diliyle aynı
 - Site denetimi (0.4.0): `site-denetimi.md` §1–5 (tipografi görsel = site, hız, G0 feed + alt metin, kontrast, satın alma kutusu)
 Rapor: ✅ Tamamlanan | ⚠️ Benim yapmam gereken (yalnız gerçekten kalanlar)
 Doğrulanması gereken verileri uydurma. MCP'nin yapamadığını yapılmış gibi gösterme.
