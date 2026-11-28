@@ -14,6 +14,7 @@ Her görsel yuvasının (`image_picker`) `info` metni şu etiketle **biter**; ek
 
 - `rol`: görselin işi (boşluksuz, küçük harf, tire ile); `oran`: `en:boy`; `px`: uzun kenar piksel.
 - Üretilecek metin yuvaları için `[ai-metin: <rol>]`.
+- Müşterinin kendi gönderdiği fotoğraf yuvası (ör. yorum fotoğrafı) `[kullanici-gorsel: <rol> | <oran> | <px>]` ile biter: eklenti bu yuva için görsel ÜRETMEZ, yuva etiketsiz sayılmaz.
 - Etiketi olmayan görsel yuvası manifestte "etiketsiz yuva" uyarısı verir ve görsel listesi elle çıkarılır.
 
 ## 3. Tarafsız bölümler
@@ -27,3 +28,10 @@ python3 plugins/viral-urun-ekibi/core/tools/theme_manifest.py <tema-klasörü ve
 
 ## 5. Şablon üreticisi
 Şablonlar bir üreticiyle üretiliyorsa (ör. `nis-sablon-uret.mjs`), üretici de işlev adlı bölüm tiplerini ve `presets`'i üretmelidir. Aksi halde yeniden üretimde genel `section` tipi geri gelir ve manifest ile eklenti kuralları bozulur.
+
+## 6. Yorum bölümü
+`mt-reviews-photo` (Fotoğraflı yorumlar) Loox/Judge.me tarzı vitrindir; her yorum bir bloktur.
+- Neden gerçek yorum: uydurma ya da satın alınmış yorum yasaktır (TR Reklam Kurulu ve TKHK, AB haksız ticari uygulamalar, ABD FTC). Bölüm hiçbir hazır yorum taşımaz; blok yoksa vitrinde tamamen gizlidir, düzenleyicide yalnız "Yorum bloğu ekleyin" notu görünür.
+- Nasıl eklenir: Tema düzenleyici › sayfa › Bölüm ekle › Fotoğraflı yorumlar › Yorum ekle; ad, yıldız, metin (müşterinin yazdığı gibi), müşteri fotoğrafı (1:1), tarih, varyant, doğrulanmış alıcı onayı (yalnız sipariş doğrulandıysa). Ortalama, sayı, dağılım ve `aggregateRating` yalnız bloklardan hesaplanır.
+- Pazar ayarı yalnız etiket dilini ve tarih biçimini değiştirir (Türkiye / Yurtdışı). Ürün şablonlarına eklenmez; danışan editörden ekler.
+- Yorumları gerçek müşteriden toplama: `skills/builder/shopify-kurulum/references/yorum-toplama.md`.

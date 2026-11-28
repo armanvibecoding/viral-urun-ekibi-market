@@ -15,6 +15,8 @@ geçici klasör iş bitince silinir). Çıktı JSON:
 Her yuvada `ai` alanı: ayar `info` metninin SONUNDAKİ etiketten okunur:
   [ai-gorsel: <rol> | <oran> | <px>]  ->  {"tur": "gorsel", "rol": .., "oran": .., "px": ..}
   [ai-metin: <rol>]                   ->  {"tur": "metin", "rol": ..}
+  [kullanici-gorsel: <rol> | <oran> | <px>] -> {"tur": "kullanici-gorsel", ..}: müşterinin kendi gönderdiği fotoğraf
+      (ör. yorum fotoğrafı). ai-gorsel ÜRETİLMEZ; yuva etiketsiz sayılmaz, ai_etiketli sayısına girmez.
 Etiket yoksa `ai` = null.
 Çıkış kodu: 0 tamam · 2 uyarılı (etiketsiz görsel yuvası ya da tanınmayan bölüm tipi) · 3 çalıştırılamadı.
 """
@@ -37,7 +39,7 @@ SLOT_TIPLERI = {
     "article": "makale", "html": "html", "liquid": "liquid", "video_url": "video-baglanti", "link_list": "menu",
 }
 IKON_KIMLIK = re.compile(r"(^|_)icon($|_)")
-AI_ETIKET = re.compile(r"\s*\[ai-(gorsel|metin)\s*:\s*([^\]]*)\]\s*$")
+AI_ETIKET = re.compile(r"\s*\[(ai-gorsel|ai-metin|kullanici-gorsel)\s*:\s*([^\]]*)\]\s*$")
 
 
 class ManifestHata(Exception):
@@ -100,12 +102,13 @@ def ai_ayristir(info):
     if not m:
         return None
     parcalar = [p.strip() for p in m.group(2).split("|")]
-    if m.group(1) == "metin":
+    if m.group(1) == "ai-metin":
         return {"tur": "metin", "rol": parcalar[0]} if parcalar[0] else None
     if len(parcalar) != 3 or not all(parcalar):
         return None
     px = int(parcalar[2]) if parcalar[2].isdigit() else parcalar[2]
-    return {"tur": "gorsel", "rol": parcalar[0], "oran": parcalar[1], "px": px}
+    tur = "gorsel" if m.group(1) == "ai-gorsel" else "kullanici-gorsel"
+    return {"tur": tur, "rol": parcalar[0], "oran": parcalar[1], "px": px}
 
 
 def liquid_schema(yol):
@@ -260,12 +263,12 @@ def uret(kok):
     # Etiketsiz görsel yuvaları şema düzeyinde (kaynak + ayar) tekil listelenir; yerleştirilmiş sayısı ayrıca verilir.
     etiketsiz = {}
     for y in gorseller:
-        if not (y["ai"] and y["ai"]["tur"] == "gorsel"):
+        if not (y["ai"] and y["ai"]["tur"] in ("gorsel", "kullanici-gorsel")):
             etiketsiz.setdefault((y["kaynak"], y["ayar"]), 0)
             etiketsiz[(y["kaynak"], y["ayar"])] += 1
     for k in kutuphane:
         for y in k["yuvalar"]:
-            if y["tip"] == "gorsel" and not (y["ai"] and y["ai"]["tur"] == "gorsel"):
+            if y["tip"] == "gorsel" and not (y["ai"] and y["ai"]["tur"] in ("gorsel", "kullanici-gorsel")):
                 etiketsiz.setdefault(("sections/%s" % k["tip"], y["ayar"]), 0)
     etiketsiz_liste = [{"kaynak": k, "ayar": a, "yerlestirilmis": n} for (k, a), n in sorted(etiketsiz.items())]
     uyari = list(t.uyari)

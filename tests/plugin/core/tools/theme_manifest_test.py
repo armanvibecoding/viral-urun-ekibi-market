@@ -38,6 +38,12 @@ BARE = """{% schema %}
  "presets": [{"name": "Etiketsiz"}]}
 {% endschema %}
 """
+UYORUM = """{% schema %}
+{"name": "Yorum", "settings": [
+  {"type": "image_picker", "id": "foto", "label": "Fotoğraf", "info": "Müşterinin kendi gönderdiği fotoğraf (1:1). [kullanici-gorsel: yorum-foto | 1:1 | 800]"}],
+ "presets": [{"name": "Yorum"}]}
+{% endschema %}
+"""
 CARD = """{% schema %}
 {"name": "Kart", "settings": [
   {"type": "image_picker", "id": "image", "label": "Görsel", "info": "Kart görseli. [ai-gorsel: kart-gorseli | 1:1 | 800]"},
@@ -158,6 +164,16 @@ def kontrol(arac):
         t("etiketsiz yuva listelenir (kaynak + ayar)", any(e["kaynak"] == "sections/bare" and e["ayar"] == "pic" for e in m2["ozet"]["etiketsiz_gorsel_yuvalari"]))
         t("uyarı Türkçe 'etiketsiz' içerir", any("etiketsiz" in u for u in m2["ozet"]["uyari"]))
 
+        # kullanıcı fotoğrafı etiketi: etiketsiz sayılmaz (çıkış 0), ai-gorsel üretim sayısına girmez
+        tk = os.path.join(k, "temak")
+        tema_yaz(tk, {"sections/yorum.liquid": UYORUM}, TEMPLATE.replace('"a2": {', '"a3": {"type": "yorum", "settings": {}},\n    "a2": {').replace('"order": ["a2", "a1"]', '"order": ["a2", "a1", "a3"]'))
+        rc, o = kos(arac, tk, os.path.join(k, "mk2.json"))
+        mk = yukle(os.path.join(k, "mk2.json"))
+        yk = [y for b in mk["sablonlar"]["index"] if b["tip"] == "yorum" for y in b["yuvalar"]][0]
+        t("kullanici-gorsel etiketi ayrışır", yk["ai"] == {"tur": "kullanici-gorsel", "rol": "yorum-foto", "oran": "1:1", "px": 800})
+        t("kullanici-gorsel yuvası etiketsiz sayılmaz -> çıkış 0", rc == 0 and not any(e["kaynak"] == "sections/yorum" for e in mk["ozet"]["etiketsiz_gorsel_yuvalari"]))
+        t("kullanici-gorsel ai_etiketli sayısına girmez (3 görsel: 1 ai etiketli)", mk["ozet"]["gorsel_yuvasi"]["toplam"] == 4 and mk["ozet"]["gorsel_yuvasi"]["ai_etiketli"] == 3)
+
         # tanınmayan bölüm tipi -> 2
         t3 = os.path.join(k, "tema3")
         tema_yaz(t3, None, TEMPLATE.replace('"type": "plain"', '"type": "yok-boyle-bolum"'))
@@ -205,7 +221,7 @@ def kirma_testi():
     try:
         bozuk = os.path.join(k, "theme_manifest.py")
         kaynak = ARAC.read_text(encoding="utf-8")
-        yeni = kaynak.replace('\\[ai-(gorsel|metin)', '\\[xx-(gorsel|metin)')
+        yeni = kaynak.replace('\\[(ai-gorsel|ai-metin|kullanici-gorsel)', '\\[(xx-gorsel|xx-metin|xx-kullanici)')
         if yeni == kaynak:
             return [("kırma: ayrıştırıcı deseni bulunamadı (test eskidi)", False)]
         with open(bozuk, "w", encoding="utf-8") as f:
