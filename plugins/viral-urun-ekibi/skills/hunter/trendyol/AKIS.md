@@ -44,6 +44,7 @@ Eşikler ve her ölçütün durumu (`deneme` / `varsayim` / `varsayilan` / `prof
 ## Kapılar (hiçbiri atlanmaz)
 1. `kota` çıkış 0 olmadan istek yok · 2. `denetle` çıkış 0 olmadan kısa liste yok · 3. `sinama` 3/3 olmadan "bulundu" yok ·
 4. `tr_marj.py` çıkış 0 olmadan marj yok · 5. kanıt dosyası olmadan SAT yok · 6. `excel_hazirla.py` çıkış 0 olmadan "Excel hazır" yok.
+Ortak ölçüt: aday listesi hazır olunca `python3 "${CLAUDE_SKILL_DIR}/scripts/urun_skor.py" aday.tsv` koşulur (8 kapı + 0–100 puan, karar betiğindir; `model` alanı: ithalat / yerli / tr_bosluk); tanım `${CLAUDE_PLUGIN_ROOT}/core/knowledge/good-product.md`.
 
 ## Kırmızı çizgiler
 - Satın alma, numune, satıcıyla temas: kullanıcı onayı olmadan yok; onay `KARARLAR.md`'ye.

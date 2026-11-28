@@ -1,6 +1,6 @@
 ---
 name: hunter
-description: Hunter (Ürün avı: AliExpress · Trendyol · Instagram · Meta reklam). Finds products to sell from AliExpress or Trendyol and proves the case. Tek ürün avı becerisi: AliExpress'te viral DNA'ya uyan henüz patlamamış ürünü, Trendyol'da ilgi gören ucuz ürünü, Instagram Reels/Keşfet'te ya da Meta Reklam Kütüphanesi'nde (niş × pazar) zaten ölçeklenen ürünü bulur, "zaten viral mi" kontrolünü pazara göre yapar, kanıt dosyası yazar ve kullanıcıya YALNIZ SAT gösterir. "Ürün bul", "AliExpress'ten ürün bul", "Trendyol'dan ürün bul", "Trendyol fırsatı", "henüz patlamamış ürün ara", "winner ürün avı", "Türkiye'de satılacak ürün", "bu ürün tutar mı", "Instagram'dan ürün bul", "Keşfet'ten viral ürün çıkar", "Reels'te ürün avı", "insta taraması yap", "viral ürün listesi", "Meta Reklam Kütüphanesi'nden niş tara", "bu nişte trend ürün ne", "rakip reklamları topla", "kazanan reklam bul", "ad library taraması", "hangi mağaza ölçekleniyor", "Shopify reklam toplayıcı", "pazar başına çok reklam topla", "derin analiz kuyruğu" isteklerinde çağır.
+description: Hunter (Ürün avı: AliExpress · Trendyol · Instagram · Meta reklam). Finds products to sell from AliExpress or Trendyol and proves the case. AliExpress'te viral DNA'ya uyan henüz patlamamış ürünü, Trendyol'da ilgi gören ucuz ürünü, Instagram Reels/Keşfet'te ya da Meta Reklam Kütüphanesi'nde (niş × pazar) zaten ölçeklenen ürünü bulur, "zaten viral mi" kontrolünü pazara göre yapar, kanıt dosyası yazar ve kullanıcıya YALNIZ SAT gösterir. "Ürün bul", "AliExpress'ten ürün bul", "Trendyol'dan ürün bul", "Trendyol fırsatı", "henüz patlamamış ürün ara", "winner ürün avı", "Türkiye'de satılacak ürün", "bu ürün tutar mı", "Instagram'dan ürün bul", "Keşfet'ten viral ürün çıkar", "Reels'te ürün avı", "insta taraması yap", "viral ürün listesi", "Meta Reklam Kütüphanesi'nden niş tara", "bu nişte trend ürün ne", "rakip reklamları topla", "kazanan reklam bul", "ad library taraması", "hangi mağaza ölçekleniyor", "Shopify reklam toplayıcı", "pazar başına çok reklam topla", "derin analiz kuyruğu" isteklerinde çağır.
 ---
 
 # Ürün avı (AliExpress · Trendyol)
@@ -39,7 +39,7 @@ Terimler (aday, kanıt, tutmamış, tutabilir, SAT/ELE) yalnız sözlükteki anl
 | Kullanıcı karar verince | Hemen `.ekip/KARARLAR.md`'ye eklenir (pazar, onaylanan ürün, yasak, harcama onayı). Yazılmayan karar yok sayılır. |
 | Hata tekrarlanınca | `.ekip/DERSLER.md`'ye "- konu: ders (kanıt dosyası)" eklenir. |
 
-Tekrar kontrolü — Python komutu macOS/Linux `python3`, Windows `py -3` (Windows'ta `python3` Microsoft Store'u açar):
+Tekrar kontrolü — macOS/Linux `python3`, Windows `py -3` (orada `python3` Microsoft Store'u açar):
 `python3 "${CLAUDE_SKILL_DIR}/scripts/firsat_kontrol.py" tekrar is/firsat "<AliExpress linki veya ürün adı>"`
 
 Uzun tablo sohbete yazılmaz, dosyaya yazılır. Sohbete yalnız özet + dosya yolu.
@@ -49,17 +49,17 @@ Uzun tablo sohbete yazılmaz, dosyaya yazılır. Sohbete yalnız özet + dosya y
 2. **DNA ölçütü** — `viral-dna.md` §3'ten 3–5 mekanizma seç; yüksek paylaşımlı (M14, M11, M7, M8, M6) ve
    yüksek izlenmeli (M3, M2) gruplardan en az birer tane. Kullanıcının kendi keşif notları (Instagram kaynağının çıktısı) varsa
    onlardaki milyonluk ürünler akraba olarak eklenir.
-3. **Arama terimleri** — mekanizmadan üretilir, ürün adından değil: `${CLAUDE_SKILL_DIR}/references/aliexpress-okuma.md` §2.
+3. **Arama terimleri** — mekanizmadan üretilir, ürün adından değil: `aliexpress-okuma.md` §2.
 4. **Aday listesi** — ağır tarama `viral-urun-ekibi:maker` ajanına verilir (brief ilk satırı `mod: scout`). Her aday: ürün sayfası linki, normal fiyat,
    **ürün sayfasındaki** satış, görsele bakıldı mı, mekanizma + akraba not no, DNA. Hedef varsayılan 20–30 aday.
-5. **Zaten viral mi** — `${CLAUDE_SKILL_DIR}/references/zaten-viral-kontrolu.md` (TR: Trendyol; ABD: Amazon + TikTok Shop; ayrıca video ve Meta Reklam Kütüphanesi).
+5. **Zaten viral mi** — `zaten-viral-kontrolu.md` (TR: Trendyol; ABD: Amazon + TikTok Shop; ayrıca video ve Meta Reklam Kütüphanesi).
 6. **Denetim + sınama** — `firsat_kontrol.py denetle is/firsat/adaylar.md` hatasız dönmeli; sonra `sinama` ile rastgele 3 satır
-   ürün sayfasından açılıp kontrol edilir (`${CLAUDE_SKILL_DIR}/references/kanit-ve-karar.md` §4).
+   ürün sayfasından açılıp kontrol edilir (`kanit-ve-karar.md` §4).
 7. **Kanıt dosyası** — sıra puanı en yüksek ≤5 aday `viral-urun-ekibi:auditor` ajanına (brief ilk satırı `mod: skeptic`; son 3 adayda çağrıda `model: fable`); `is/firsat/kanit/NN-urun-adi.md`.
    Kısa listeye giren her aday için aynı gün: `is/firsat/marj.csv` satırı (iniş maliyeti: gümrük/tarife, aracı, ödeme,
    iade/COD reddi, teslim günü) ve `is/firsat/ivme.csv` `t0` satırı. `marj_hesap.py` çıkış 0 olmadan marj yazılmaz;
    7 gün sonra `t7` ölçülür, `ivme_olc.py bant` → ERKEN DALGA / BOŞ / DOYMUŞ. Kanıt dosyasına 10 ölçütlü puan (0–20) tablosu
-   girer: `${CLAUDE_SKILL_DIR}/references/marj-ivme-puan.md`.
+   girer: `marj-ivme-puan.md`.
 8. **Karar** — SAT ya da ELE (`kanit-ve-karar.md` §2). ELE olanlar sebebiyle `is/firsat/elenenler.md`'ye (kullanıcıya gösterilmez). Hedef "N SAT bulana kadar" (varsayılan N=5, kullanıcı değiştirebilir); arama/sayfa sayısı yalnız üst güvenlik sınırıdır.
    SAT olan ürün için `is/NN-urun-adi/DURUM.md` açılır; kullanıcı onaylarsa KARARLAR.md'ye yazılır.
 9. **Ürün paketi** — mağaza kurulacaksa onaylanan SAT ürünü için lider `is/NN-urun-adi/magaza/urun-paketi.json` yazar (mağaza kolunun
@@ -94,8 +94,9 @@ Uzun tablo sohbete yazılmaz, dosyaya yazılır. Sohbete yalnız özet + dosya y
 | `${CLAUDE_SKILL_DIR}/references/kanit-ve-karar.md` | Sıra puanı, kanıt dosyası şablonu, SAT/ELE, sınama |
 | `${CLAUDE_SKILL_DIR}/references/dosya-sablonlari.md` | `is/firsat/` ve `.ekip/` dosya biçimleri |
 | `${CLAUDE_SKILL_DIR}/references/marj-ivme-puan.md` | İniş maliyeti, ivme, 10 ölçütlü puan, §4 TR ithalat eşiği |
-| `${CLAUDE_SKILL_DIR}/references/pazar-oranlari.tsv` | Pazar başına gümrük eşiği/KDV — tarihli, kaynaklı; değişince güncelle |
-| `${CLAUDE_PLUGIN_ROOT}/core/knowledge/brand-score.md` | Akraba ürün hesabının örnek alınabilir marka olup olmadığı |
+| `${CLAUDE_SKILL_DIR}/references/pazar-oranlari.tsv` | Pazar başına gümrük eşiği/KDV (tarihli, kaynaklı); değişince güncelle |
+| `${CLAUDE_PLUGIN_ROOT}/core/knowledge/good-product.md` | 8 kapı, 0–100 puan, TR ithalat eşiği. Aday listesi hazır olunca `python3 "${CLAUDE_SKILL_DIR}/scripts/urun_skor.py" aday.tsv`; karar betiğindir |
+| `${CLAUDE_PLUGIN_ROOT}/core/knowledge/brand-score.md` | Akraba hesap örnek alınır mı |
 | `${CLAUDE_PLUGIN_ROOT}/core/contracts/interface-contract.md` | `urun-paketi.json` alanları (mağaza koluyla dosya sözleşmesi) |
 
 Tur sonunda: `python3 "${CLAUDE_SKILL_DIR}/scripts/excel_hazirla.py"` → `is/firsat/firsat-urunler.xlsx` (ana sayfada yalnız SAT, denetim kaydı gizli "Ayrıntı" sayfasında); çıktıda `TAMAM` görmelisin.

@@ -7,6 +7,7 @@ sayıyı ve linki dosyada nasılsa öyle aktar, dosyada yoksa "kayıtta yok" de.
 | Soru | Önce bak | Sonra |
 |---|---|---|
 | "Şu ürün zaten viral mi?" | `viral-products.tsv` (`../tools/viral_db.py ara`) | `product-catalog.md` · `opportunity-history.md` |
+| "İyi ürün nedir / bu aday SAT mı?" | `good-product.md` (8 kapı, 0–100 puan, TR ithalat eşiği) | `../../skills/hunter/scripts/urun_skor.py` (karar betikte) |
 | "Şu ürün viral olur mu?" | `viral-dna.md` (kapılar + 7 ölçüt) | `product-catalog.md` akraba ürün · `opportunity-history.md` daha önce değerlendirildi mi |
 | "Buna benzer ne var?" | `product-catalog.md` (ürün adı / kategori ile ara) | `creative-notes.md` aynı `S` numarası |
 | "Bu kategoride hangi kanca tuttu?" | `creative-notes.md` (Kanca satırı, desen kodları) | `product-catalog.md` kategori sütunu |
@@ -22,6 +23,7 @@ sayıyı ve linki dosyada nasılsa öyle aktar, dosyada yoksa "kayıtta yok" de.
 ## Dosyalar
 | Dosya | İçerik |
 |---|---|
+| `good-product.md` | İyi ürün tanımı: K1–K8 kapıları, 0–100 puan, kaynak modelleri, 4 anonim örnek, Türkiye ithalat eşiği tablosu (kullanıcıya dönük; sayıları `urun_skor.py` ile aynıdır, testi var) |
 | `product-catalog.md` | Tüm ürünler tek tabloda (L = 500'lük tarama listesi, S = saha notu, Y = canlı izleme) + aynı ürünün diğer satıcıları |
 | `creative-notes.md` | 116 viral videonun kanca / sahne akışı / mekanizma / neden tuttu notu + desen kodları (D1–D17) |
 | `opportunity-history.md` | 80 değerlendirilmiş aday (SAT / İZLE / ELE + gerekçe + link), Trendyol doygunluk, tedarik çarpanları |

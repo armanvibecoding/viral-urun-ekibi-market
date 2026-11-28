@@ -12,6 +12,7 @@ Karar vermezsin (SAT/ELE kanıt savcısının ve ana oturumun işi; İZLE sını
 - `${CLAUDE_PLUGIN_ROOT}/core/rules/glossary.md` — terimler
 - `${CLAUDE_PLUGIN_ROOT}/skills/hunter/references/aliexpress-okuma.md` — erişim, ürün sayfası, tuzaklar
 - `${CLAUDE_PLUGIN_ROOT}/skills/hunter/references/dosya-sablonlari.md` — tablo biçimi
+- `${CLAUDE_PLUGIN_ROOT}/core/knowledge/good-product.md` — iyi ürün kapıları ve puanı; aday listesini `${CLAUDE_PLUGIN_ROOT}/skills/hunter/scripts/urun_skor.py` ile puanlatmak ana oturumun işidir, kaynak modelini (ithalat / yerli / tr_bosluk) satıra yaz
 - Pazar kartı `${CLAUDE_PLUGIN_ROOT}/skills/studio/references/pazar-kartlari/<PAZAR>.md` §9 (ürün yönleri) — yön ≠ ürün; aday yine DNA kapısından geçer.
 - Kullanıcı projesinde: `is/firsat/adaylar.md`, `is/firsat/elenenler.md`, `is/firsat/aramalar.md` (bunlardaki ürünler ve terimler tekrar edilmez)
 Değişkenli yol çözülmemişse brief'te verilen yolu kullan.

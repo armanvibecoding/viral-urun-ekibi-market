@@ -90,3 +90,14 @@ python3 "<eklenti kökü>/core/tools/bridge.py" urun-yaz --cikti is/NN-urun-adi/
 
 Okunamayan alanın seçeneği hiç yazılmaz (uydurma yok). Çıkış 1 ise dosya yazılmamıştır: hata satırını düzelt, yeniden koştur.
 Alanların tam tanımı: `<eklenti kökü>/core/contracts/interface-contract.md`.
+
+## Yerli tedarik kanıt kartı (kaynak modeli `yerli` / `tr_bosluk`; `kanit/NN-urun-adi.md` içine)
+Gümrük yoktur; K1 yerli iniş maliyetiyle (`urun_skor.py`: `maliyet_tl` = teklif fiyatı) hesaplanır. Okunamayan alan `doğrulanamadı` yazılır, tahmin edilmez.
+| Alan | Yazılacak |
+|---|---|
+| Tedarikçi | firma adı ve iletişim kanalı (kullanıcının kendi proje klasöründe; eklentiye yazılmaz) |
+| Teklif fiyatı | birim fiyat, KDV dahil mi hariç mi, kargo ayrı mı |
+| Asgari adet | ilk sipariş miktarı |
+| Teslim süresi | gün (≤ 20 gün K6'yı geçer) |
+| İade/değişim koşulu | belli / belirsiz / yok |
+| Tarih | teklifin alındığı gün (YYYY-AA-GG) |

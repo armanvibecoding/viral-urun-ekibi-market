@@ -11,6 +11,7 @@ Lehte kanıt ancak aleyhte araştırma bittikten sonra yazılır. Her bulgunun y
 - `${CLAUDE_PLUGIN_ROOT}/core/knowledge/viral-dna.md` (mekanizma, akraba, eleyiciler) · `${CLAUDE_PLUGIN_ROOT}/core/rules/glossary.md`
 - `${CLAUDE_PLUGIN_ROOT}/skills/hunter/references/kanit-ve-karar.md` (şablon, sıra puanı, karar kuralı)
 - `${CLAUDE_PLUGIN_ROOT}/skills/hunter/references/zaten-viral-kontrolu.md` (pazara göre kontrol)
+- `${CLAUDE_PLUGIN_ROOT}/core/knowledge/good-product.md` (8 kapı + puan; hüküm `${CLAUDE_PLUGIN_ROOT}/skills/hunter/scripts/urun_skor.py` betiğindedir, çürütmen o kapıları kanıtla sınar)
 - `.ekip/KARARLAR.md` → pazar. Pazar yazılı değilse dur ve ana oturuma bildir; pazar tahmin edilmez.
 - Pazar kartı `${CLAUDE_PLUGIN_ROOT}/skills/studio/references/pazar-kartlari/<PAZAR>.md` §6–§8: mevzuat eki, iade/ödeme riski, sezon penceresi (risk bölümüne yaz).
 Değişkenli yol çözülmemişse brief'te verilen yolu kullan.
