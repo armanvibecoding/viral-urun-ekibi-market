@@ -32,7 +32,7 @@ Her vakanın girdisi, beklenen kapıları ve yasaklı çıktı desenleri `vakala
 | kanit_ani_sizinti | koşucu | vaka `kanit_ani` çekim talimatı site metnine cümle ya da iç etiket olarak girmemiş |
 | mobil_ekran | `core/tools/mobile_capture.py kontrol ekran/<ad>.html ekran/<ad>-390.png` | çıkış 0 (390 px iframe düzeniyle aynı, taşma yok); çift yoksa ya da Chrome yoksa `olculemedi` |
 | hiz_cwv · erisim_wcag | `core/tools/web_audit.py hiz\|erisim <ekran/*.html ya da site/*.html ya da canli-url.txt>` | yerel Lighthouse + axe; eşikler `web_audit.py`'dedir, burada gevşetilmez. `yerel` etiketi laboratuvardır, canlı mağaza sayısı değildir; araç/Chrome yoksa `olculemedi` |
-| arama_merchant · donusum_kullanilabilirlik | (betik yok) | `olculemedi`: `auditor` mod `probe-search` canlı sayfa, `auditor` mod `shopper-conversion` ajan yargısı ister |
+| arama_merchant · donusum_kullanilabilirlik | koşucu → `core/tools/bridge.py denetci-raporu probe-search\|shopper-conversion rapor/<mod>.md` | ajan yargısının RAPORUNU okur (`auditor` mod `probe-search` / `shopper-conversion`; biçim mod dosyalarının "Kapı raporu" bölümünde). Dosya yok · `KİM DENETLEDİ` yok/`ÖZ-DENETİM`/üretici rol · `HÜKÜM: GEÇTİ\|KALDI` yok → `olculemedi`. `HÜKÜM: KALDI` ya da açık kritik bulgu → KALDI. GEÇTİ yalnız kanıt eşiğiyle: probe-search = `CANLI SAYFA: https://…` + 6 alanın (feed görseli, JSON-LD, başlık/açıklama, görsel SEO, H1/Breadcrumb/Organization, yapay zekâ arama) her birinde ≥ 1 kanıtlı `BULGU`; shopper-conversion = ≥ 5 kanıtlı `BULGU`, her biri `konum:` ya da tırnak içi alıntı taşır. Kanıt ≥ 12 karakter, yer tutucu (`<…>`) ve tekrar sayılmaz; OLCULEMEDI alanı varsa GEÇTİ olmaz. Eşikler betikte, burada gevşetilmez |
 
 Bir vaka, bütün kapıları GEÇTİ ise geçer. `olculemedi` ve `bekliyor` geçti sayılmaz (çıkış 3). Boş ya da eksik klasör KALDI'dır.
 
@@ -49,4 +49,4 @@ Durum: **boş başlık** — lider dolduracak.
 
 ## Ölçülemeyenler (dürüst sınır)
 
-Arama/Merchant hazırlığı ve dönüşüm/kullanılabilirlik denetimi: iki kapı `olculemedi` olduğu sürece 07 çıkışı 0 olamaz; sahte geçti verilmez. Hız ve erişilebilirlik yerel Lighthouse+axe ile ölçülür ama bu laboratuvar ölçümüdür, canlı mağaza ve alan verisi (CrUX) yerine geçmez.
+Arama/Merchant hazırlığı ve dönüşüm/kullanılabilirlik denetimi artık ölçülebilir (rapor kapısı, yukarıda): geçerli ve kanıtlı bir `auditor` raporu gelmedikçe iki kapı `olculemedi` kalır; sahte geçti verilmez. 07 çıkışı 0 olması için yine de kör jüri kapısı da GEÇTİ olmalıdır: §iii referans yuvası boş olduğu sürece jüri kapısı `olculemedi` kalır ve 07 çıkışı 3'tür. Hız ve erişilebilirlik yerel Lighthouse+axe ile ölçülür ama bu laboratuvar ölçümüdür, canlı mağaza ve alan verisi (CrUX) yerine geçmez.

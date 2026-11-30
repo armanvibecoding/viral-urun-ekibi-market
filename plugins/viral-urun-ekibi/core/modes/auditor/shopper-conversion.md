@@ -19,5 +19,8 @@ Kütüphane v2 ürün sayfası oranları (343 sayfa): mobilde sepete ekle ilk ek
 ## Çıktı
 `is/NN-urun/magaza/CRO.md`: tablo + en çok 5 öncelikli düzeltme (her biri: neden, kanıt no, beklenen etki "kanıt türüyle", iş süresi).
 
+## Kapı raporu (sınav ve teslim)
+Yukarıdaki çıktıya ek olarak `rapor/shopper-conversion.md` yaz; kapı bunu `core/tools/bridge.py denetci-raporu shopper-conversion` ile okur (dosya yoksa kapı `olculemedi`). Başlık satırları: `ÜRETEN:` · `KİM DENETLEDİ:` (bağımsız rol; kendin ürettiysen `ÖZ-DENETİM`) · `HÜKÜM: GEÇTİ|KALDI` · `KRİTİK: yok` (ya da açık bulgu). Sonra en az 5 alıcı gözü satırı: `BULGU <madde 1-8>: ✅|❌|OLCULEMEDI | kritik|önemli|küçük | konum: <sayfa ve bölüm> · "<görünen metin alıntısı>"`. Her satır sayfa konumu ya da alıntı taşır; taşımayan satır sayılmaz.
+
 ## Test
 Kütüphanede satın alma kutusunda iade/kargo satırı olan ve olmayan 3'er markanın ekranını ver; 8 maddenin hepsini doğru işaretlemeli.

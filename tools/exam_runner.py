@@ -643,6 +643,17 @@ def f06(c):
     return out
 
 
+def k_denetci_raporu(c):
+    """arama_merchant + donusum_kullanilabilirlik: `rapor/probe-search.md` ve `rapor/shopper-conversion.md` ajan raporunu okur
+    (core/tools/bridge.py denetci-raporu: bağımsız denetleyen + HÜKÜM + kanıt eşiği; dosya yok ya da kanıtsız GEÇTİ = olculemedi)."""
+    import bridge as arc
+    out = []
+    for kapi, mod in (("arama_merchant", "probe-search"), ("donusum_kullanilabilirlik", "shopper-conversion")):
+        durum, ayrinti = arc.rapor_dosya_denetle(mod, os.path.join(c["d"], "rapor", mod + ".md"))
+        out.append(G(kapi, durum, "[rapor/%s.md] %s" % (mod, ayrinti)))
+    return out
+
+
 def f07(c):
     d = c["d"]
     out = k_dosyalar(c)
@@ -659,9 +670,7 @@ def f07(c):
                  "çıkış %d %s" % (rc, son(("; ".join(l.strip() for l in o.splitlines() if l.startswith("HATA")) or eksik or o + e), 300))))
     out += k_kanit_sizinti(c) + k_mobil_ekran(c)
     out += k_web_olcum(c)
-    for kapi, kim in (("arama_merchant", "`auditor` mod `probe-search`: arama/Merchant/yapay zekâ araması (canlı sayfa gerekir)"),
-                      ("donusum_kullanilabilirlik", "`auditor` mod `shopper-conversion`: müşteri gözü denetimi (ajan yargısı; betik yok)")):
-        out.append(G(kapi, OLCULEMEDI, "ölçen betik depoda yok — " + kim))
+    out += k_denetci_raporu(c)
     out += k_juri(c, os.path.join(d, "ekran"), "teslim", "site")
     return out
 

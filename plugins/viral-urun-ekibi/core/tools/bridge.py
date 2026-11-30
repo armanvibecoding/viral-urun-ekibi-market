@@ -21,6 +21,7 @@ Kullanım:
   bridge.py video-yaz TESLIM_KLASORU [--cikti is/NN/magaza/video-paketi.json] [--pdp V02]... [--hero V03]...
           [--dil tr|yok] [--olcum "V01.mp4=1080x1920:12.4"]... [--urun F] [--magaza F]
   bridge.py video-sec VIDEO-PAKETI.json              mağazaya yüklenecekler (yalnız pdp-galeri ve hero)
+  bridge.py denetci-raporu probe-search|shopper-conversion RAPOR.md   denetçi raporu kapısı: 0 GEÇTİ · 1 KALDI · 3 olculemedi
 
 Şema ve doğrulayıcı yanındaki ../contracts/ klasöründedir (tek kaynak; summary.json özetlerini
 tests/repo/contracts_test.py denetler). Bilinmeyen alan YAZILMAZ: verilmeyen seçenek dosyaya girmez, uydurulmaz.
@@ -643,6 +644,112 @@ def dogrula_komut(a):
     return pd.main(["package_validate.py", a.tur] + a.dosya + (["--tam"] if a.tam else []))
 
 
+# ------------------------------------------------------------------ denetçi raporu kapısı (auditor probe-search / shopper-conversion)
+# Ajan yargısının ürettiği RAPOR dosyasını okur, sahte geçişe kapalıdır. `bridge.py denetci-raporu probe-search|shopper-conversion RAPOR.md`
+# Çıkış: 0 GEÇTİ · 1 KALDI · 3 olculemedi (geçti sayılmaz). Biçim: modes/auditor/probe-search.md ve shopper-conversion.md "Kapı raporu".
+# Karar sırası: dosya yok → olculemedi · KİM DENETLEDİ yok/ÖZ-DENETİM/üretici rol → olculemedi · HÜKÜM yok → olculemedi ·
+# HÜKÜM KALDI ya da açık kritik → KALDI · GEÇTİ ise kanıt eşiği (probe-search: CANLI SAYFA + 6 alanın her birinde ≥1 kanıtlı BULGU;
+# shopper-conversion: ≥5 kanıtlı BULGU, her biri `konum:` ya da tırnak içi alıntı; kanıt ≥12 karakter, `<…>` yer tutucu ve tekrar sayılmaz)
+# ve OLCULEMEDI alanı yokluğu aranır, sağlanmıyorsa olculemedi. Eşikler burada; gevşetilmez.
+R_GECTI, R_KALDI, R_OLCULEMEDI = "GEÇTİ", "KALDI", "olculemedi"
+R_KOD = {R_GECTI: 0, R_KALDI: 1, R_OLCULEMEDI: 3}
+R_ON = r"^[\s>*_`#-]*"
+R_KIM = re.compile(R_ON + r"K[İIi]M\s+DENETLED[İIi][\s*_`]*[:：]\s*(.*?)\s*$", re.I | re.M)
+R_URETEN = re.compile(R_ON + r"(?:ÜRETEN|R_URETEN)[\s*_`]*[:：]\s*(.*?)\s*$", re.I | re.M)
+R_HUKUM = re.compile(R_ON + r"H[ÜU]K[ÜU]M[\s*_`]*[:：]\s*[\s*_`]*(.*?)\s*$", re.I | re.M)
+R_CANLI = re.compile(R_ON + r"CANLI\s+SAYFA[\s*_`]*[:：]\s*[\s*_`<]*(https?://\S+)", re.I | re.M)
+R_KRITIK = re.compile(R_ON + r"KR[İIi]T[İIi]K[\s*_`]*[:：]\s*(.*?)\s*$", re.I | re.M)
+R_BULGU = re.compile(R_ON + r"BULGU\s+([^\s:：]+)\s*[:：]\s*(.+?)\s*$", re.I | re.M)
+R_URETICI_ROLLER = ("MAKER", "BUILDER", "STUDIO", "HUNTER", "ATLAS", "MUSE", "FORGE", "ARCHITECT", "MIXER", "SCOUT")
+R_MIN_KANIT = 12
+R_ALANLAR = {"probe-search": ("1", "2", "3", "4", "5", "6")}
+R_MIN_SHOPPER = 5
+
+
+def rapor_buyuk(x):
+    return (x.replace("i", "İ").replace("ı", "I").upper()
+            .replace("Ö", "O").replace("İ", "I").replace("Ü", "U").replace("Ş", "S").replace("Ğ", "G").replace("Ç", "C"))
+
+
+def rapor_bulgular(metin):
+    """-> [(alan, durum, agirlik, kanit)] ; durum: G (✅) · K (❌) · O (olculemedi) · ? (tanınmadı)"""
+    out = []
+    for m in R_BULGU.finditer(metin):
+        parca = [p.strip() for p in m.group(2).split("|")]
+        if len(parca) < 3:
+            continue
+        d = rapor_buyuk(parca[0])
+        durum = "G" if "✅" in parca[0] else "K" if ("❌" in parca[0] or "KALDI" in d) else "O" if "OLCULEMEDI" in d else "?"
+        out.append((m.group(1), durum, rapor_buyuk(parca[1]), " | ".join(parca[2:]).strip()))
+    return out
+
+
+def rapor_kanitli(kanit, mod):
+    if len(kanit) < R_MIN_KANIT or re.search(r"<[^<>]*>", kanit):
+        return False
+    if mod == "shopper-conversion":
+        return bool(re.search(r"konum\s*[:：]\s*\S|[\"“”'‘’«»][^\"“”'‘’«»]{3,}[\"“”'‘’«»]", kanit, re.I))
+    return True
+
+
+def rapor_denetle(mod, metin):
+    """-> (durum, ayrinti)"""
+    m = R_KIM.search(metin)
+    kim = m.group(1).strip() if m else ""
+    if not kim:
+        return R_OLCULEMEDI, "KİM DENETLEDİ satırı yok"
+    u = R_URETEN.search(metin)
+    bk = rapor_buyuk(kim)
+    if re.search(r"OZ[- ]?DENETIM", bk) or (u and rapor_buyuk(u.group(1)).strip() == bk.strip()):
+        return R_OLCULEMEDI, "ÖZ-DENETİM (üreten = denetleyen)"
+    if any(r in re.split(r"[^A-Z]+", bk) for r in R_URETICI_ROLLER):
+        return R_OLCULEMEDI, "denetleyen üretici rol (%s)" % kim[:30]
+    h = R_HUKUM.search(metin)
+    hv = rapor_buyuk(h.group(1)) if h else ""
+    hv = re.sub(r"[^A-Z]", "", hv)
+    if hv not in ("GECTI", "KALDI"):
+        return R_OLCULEMEDI, "HÜKÜM: GEÇTİ|R_KALDI satırı yok"
+    bl = rapor_bulgular(metin)
+    acik = [v.group(1) for v in R_KRITIK.finditer(metin) if rapor_buyuk(v.group(1)).strip(" .-*_`") not in ("", "YOK", "0", "NONE", "YOK (0)")]
+    acik += [b[3][:60] for b in bl if b[2].startswith("KRITIK") and b[1] != "G"]
+    if hv == "KALDI":
+        return R_KALDI, "HÜKÜM: R_KALDI"
+    if acik:
+        return R_KALDI, "HÜKÜM GEÇTİ ama açık kritik bulgu var: %s" % acik[0][:60]
+    if mod == "probe-search" and not R_CANLI.search(metin):
+        return R_OLCULEMEDI, "CANLI SAYFA: https://… satırı yok (canlı sayfa kanıtı)"
+    gorulen, iyi = set(), []
+    for alan, durum, _, kanit in bl:
+        if kanit in gorulen or not rapor_kanitli(kanit, mod):
+            continue
+        gorulen.add(kanit)
+        iyi.append((alan, durum))
+    if mod == "probe-search":
+        eksik = [a for a in R_ALANLAR[mod] if not any(x[0] == a for x in iyi)]
+        if eksik:
+            return R_OLCULEMEDI, "kanıtsız GEÇTİ: alan %s için kanıtlı R_BULGU yok" % ",".join(eksik)
+    elif len(iyi) < R_MIN_SHOPPER:
+        return R_OLCULEMEDI, "kanıtsız GEÇTİ: kanıtlı R_BULGU %d < %d (konum/alıntı şart)" % (len(iyi), R_MIN_SHOPPER)
+    if any(x[1] in ("O", "?") for x in iyi):
+        return R_OLCULEMEDI, "ölçülemeyen/tanınmayan durumlu R_BULGU var (GEÇTİ sayılmaz)"
+    return R_GECTI, "bağımsız denetleyen %s; %d kanıtlı bulgu; açık kritik yok" % (kim[:30], len(iyi))
+
+
+def rapor_dosya_denetle(mod, yol):
+    try:
+        with open(yol, encoding="utf-8", errors="replace") as f:
+            metin = f.read()
+    except OSError:
+        return R_OLCULEMEDI, "rapor dosyası yok: %s" % yol
+    return rapor_denetle(mod, metin)
+
+
+def denetci_raporu_komut(a):
+    durum, ayrinti = rapor_dosya_denetle(a.mod, a.dosya)
+    print("%s %s: %s" % (a.mod, durum, ayrinti))
+    return R_KOD[durum]
+
+
 def main():
     for akis in (sys.stdout, sys.stderr):
         if hasattr(akis, "reconfigure"):
@@ -683,6 +790,10 @@ def main():
     for ad in ("dil", "urun", "magaza", "cikti"):
         v.add_argument("--" + ad)
     v.set_defaults(is_=video_yaz)
+    r = alt.add_parser("denetci-raporu")
+    r.add_argument("mod", choices=["probe-search", "shopper-conversion"])
+    r.add_argument("dosya")
+    r.set_defaults(is_=denetci_raporu_komut)
     s = alt.add_parser("video-sec")
     s.add_argument("paket")
     s.set_defaults(is_=video_sec)
