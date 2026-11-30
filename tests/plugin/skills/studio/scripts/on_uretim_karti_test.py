@@ -41,6 +41,9 @@ boz("var olmayan sahne şablonu", lambda k: k.update(sahne_sablonu="S99"), "sahn
 boz("döngüde tatmin anı yok", lambda k: k.update(tatmin_ani=""), "tatmin_ani")
 boz("müzik dayanağı yok", lambda k: k.update(muzik={"karar": "x"}), "muzik")
 boz("ilk 1 sn boş", lambda k: k.update(ilk_1sn=""), "ilk_1sn")
+boz("paylaşan ne der boş", lambda k: k.update(paylasan_ne_der=""), "paylasan_ne_der")
+boz("paylaşan ne der > 12 kelime", lambda k: k.update(paylasan_ne_der="bu çok uzun bir cümle olduğu için hiç kimse tek cümlede söyleyemez ve gönderemez"), "paylasan_ne_der")
+boz("yorum sorusu boş", lambda k: k.update(yorum_sorusu=""), "yorum_sorusu")
 tr = sablon("TR")
 k = copy.deepcopy(tr); k["kanca_metni"] = "bu çok uzun bir kanca metni olmamalı hiç ama hiç"
 t("kırma: TR kancası > 8 kelime → HATA", any("8" in x for x in dogrula(k)))

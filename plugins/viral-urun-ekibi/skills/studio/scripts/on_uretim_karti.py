@@ -14,6 +14,8 @@ Kart (JSON) bilgiyi KOPYALAMAZ, kütüphaneye işaret eder; betik işareti küt�
   tatmin_ani       dongu için zorunlu: tek tatmin/kanıt anının tarifi
   muzik            {"karar": "...", "dayanak": "kural-rampa|muzik-kutuphanesi|kullanici-dosyasi"}; müzik verisi ölçülmedi, rampa kuralı geçerli (SES-01)
   ilk_1sn          ilk 1 saniyede ekranda ne görünecek
+  paylasan_ne_der  paylaşan bu videoyla ne söylüyor (≤ 12 kelime, "kime gönderilir"); boşsa kart geçmez (tek cümle testi)
+  yorum_sorusu     izleyiciyi yoruma çeken tek soru ya da oylama; boşsa kart geçmez
   esik             AB/UK pazarında "abd-yarisi" (paylaşım beklentisi ABD'nin yarısı; ABD eşiğiyle öldürme yok)
   tr_veri_zayif    TR pazarında true ("TR verisi zayıf, ilk testten sonra kalibre")
 """
@@ -70,6 +72,13 @@ def dogrula(kart, ref=REF):
         h.append("muzik.karar dolu ve muzik.dayanak %s olmalı (müzik verisi ölçülmedi; kural = rampa + tarif)" % "|".join(DAYANAK))
     if not str(kart.get("ilk_1sn", "")).strip():
         h.append("ilk_1sn boş: ilk saniyede ne görünecek yazılmalı")
+    pnd = str(kart.get("paylasan_ne_der", "")).strip()
+    if not pnd:
+        h.append("paylasan_ne_der boş: paylaşan bu videoyla ne söylüyor, kime gönderir (tek cümle, ≤ 12 kelime)")
+    elif len(pnd.split()) > 12:
+        h.append("paylasan_ne_der %d kelime (≤ 12; tek cümle testi)" % len(pnd.split()))
+    if not str(kart.get("yorum_sorusu", "")).strip():
+        h.append("yorum_sorusu boş: izleyiciyi yoruma çeken tek soru ya da oylama yazılmalı")
     if pz in AB and kart.get("esik") != "abd-yarisi":
         h.append("AB/UK pazarında esik = \"abd-yarisi\" yazılmalı (paylaşım beklentisi ABD'nin yarısı; ABD eşiğiyle öldürme yok)")
     if pz == "TR" and kart.get("tr_veri_zayif") is not True:
@@ -93,7 +102,8 @@ def sablon(pazar):
     return {"pazar": pazar, "kanca_ailesi": "K1", "kanca_metni": "DO NOT show this to a DOG MOM", "kanit": ["[037]"],
             "sahne_sablonu": "S1", "format": "dongu", "tatmin_ani": "tek hamlede temizlenen yüzey",
             "muzik": {"karar": "açık lisanslı parça, 1,5–2 sn rampa", "dayanak": "kural-rampa"},
-            "ilk_1sn": "ürün elde, sonuç ilk karede", **({"esik": "abd-yarisi"} if pazar in AB else {}), **({"tr_veri_zayif": True} if pazar == "TR" else {})}
+            "ilk_1sn": "ürün elde, sonuç ilk karede",
+            "paylasan_ne_der": "bunu köpek annesi arkadaşıma gönderiyorum", "yorum_sorusu": "Which dog are you: 1, 2 or 3?", **({"esik": "abd-yarisi"} if pazar in AB else {}), **({"tr_veri_zayif": True} if pazar == "TR" else {})}
 
 
 def main():
