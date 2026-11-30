@@ -42,7 +42,7 @@ Tek lider sensin (Captain). Çalışma zamanı ajanları: `maker` (üreten), `au
 | Yayınla / 48. saat ölç | `templates/yayin-PLAN.md` + `templates/olcum.csv` → `scripts/yayin_olc.py` | sen (veriyi kullanıcı girer) |
 | Niş niş trend ürün / kazanan reklam (Meta Reklam Kütüphanesi) | `hunter` (kaynak Meta reklam) | sen; eşleşen ürün AliExpress akışına `META-<kod>` ile girer |
 | Mağaza kur / ürünü Shopify'a aç / teklif, fiyat, paket, upsell / marka adı, logo, galeri görseli, site metni | `builder` (3 aşama, §2b) | sen; marka, görsel ve site işi mağaza kolu ajanlarında |
-| Kurulu mağazayı denetle | `builder` Aşama 3 (`shopify-kurulum/references/site-denetimi.md`) | 5 denetçi paralel (`core/rules/team.md`) |
+| "Bu site iyi mi" (URL yeter), mağazayı denetle | `builder` Aşama 3 (`shopify-kurulum/references/site-denetimi.md`) | 5 denetçi paralel (`core/rules/team.md`) |
 | Videolar mağazayla aynı görünsün | `core/tools/bridge.py magaza-oku` (§2b) | sen |
 | Site kusuru kök nedeni (görsel ya da paket kusuru değilse) | `${CLAUDE_SKILL_DIR}/references/site-kok-neden.md` (tipografi → architect-typography · hız/arama/erişim → probe-* · ses → shopper-voice) |
 | Haftalık ekip karnesi | `python3 "${CLAUDE_SKILL_DIR}/scripts/karne_uret.py" --proje .` | sen (betik; veri yoksa "veri yok" yazar) |
