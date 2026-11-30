@@ -1,26 +1,26 @@
 # -*- coding: utf-8 -*-
-"""T4.5 şablon yaması: Ana Tema JSON şablonunda YALNIZ verilen ayarları değiştirir.
+"""T4.5 template patch: changes ONLY the given settings in the main theme JSON template.
 
-Yalnız standart kütüphane (json, re, argparse). ChatGPT/Claude kod aracında çalışır.
+Standard library only (json, re, argparse). Runs in the ChatGPT/Claude code tool.
 
-Kullanım
+Usage
   python t4_yama.py --sablon index.json --yama yama.json --cikti out.json
   python t4_yama.py --sablon index.json --yama yama.json --cikti out.json --haric faq
-  python t4_yama.py --kontrol sunucudan.json --taban index.json --yama yama.json   # yazdıktan sonra
-  python t4_yama.py --sozluk-uret <tema_kok> --cikti ayar-sozlugu.json             # yönetici
+  python t4_yama.py --kontrol sunucudan.json --taban index.json --yama yama.json   # after writing
+  python t4_yama.py --sozluk-uret <theme_root> --cikti ayar-sozlugu.json             # admin
 
-yama.json biçimi (ikisi de olur):
+yama.json format (either works):
   [{"yol": "e-serit/c1/i.icon", "deger": "truck"}, {"yol": "e-kars.disabled", "deger": true}]
-  {"degisiklikler": [...], "haric": ["faq"], "bloklar": [ {blok ekleme, yalnız haric bölümde} ]}
-  blok ekleme: {"bolum": "faq", "id": "q7", "type": "question", "settings": {...}, "sonra": "q6"}
-  yol: "<bölüm>[/<blok>/<alt blok>...].<ayar>"; ayar "disabled" ise bölüm/blok açılır-kapanır.
-  config/settings_data.json için yol yalnız ayar adıdır ("type_body_font"); etkin preset'e yazılır.
+  {"degisiklikler": [...], "haric": ["faq"], "bloklar": [ {block insert, only in an excluded section} ]}
+  block insert: {"bolum": "faq", "id": "q7", "type": "question", "settings": {...}, "sonra": "q6"}
+  yol: "<section>[/<block>/<sub-block>...].<setting>"; if the setting is "disabled" the section/block is toggled.
+  For config/settings_data.json the path is only the setting name ("type_body_font"); it is written to the active preset.
 
-Durdurulan hatalar (çıkış kodu 1, çıktı dosyası YAZILMAZ):
-  - bölüm ya da blok yok; ayar adı ne şablonda ne tema şemasında (ayar-sozlugu.json) var;
-  - değer şemadaki tipe uymuyor (checkbox, range sınırı, select seçeneği, richtext etiketi, görsel adresi);
-  - aynı yol iki kez; yama sonrası bölüm/blok sayısı, sırası ya da tipi değişti.
-Çıkış kodu: 0 = geçti, 1 = YAZMA, 2 = kullanım hatası.
+Errors that stop the run (exit 1, the output file is NOT written):
+  - section or block missing; setting name is in neither the template nor the theme schema (ayar-sozlugu.json);
+  - value does not match the schema type (checkbox, range limit, select option, richtext tag, image URL);
+  - same path twice; section/block count, order or type changed after the patch.
+Exit: 0 = passed, 1 = WRITE refused, 2 = usage error.
 """
 import argparse
 import copy
@@ -41,7 +41,7 @@ class YamaHatasi(Exception):
 
 # ------------------------------------------------------------------ okuma
 def oku_metin(metin):
-    """Baştaki /* ... */ yorumunu atıp JSON ayrıştırır (Shopify şablonlarının başında yorum olabilir)."""
+    """Strips the leading /* ... */ comment and parses the JSON (Shopify templates may start with a comment)."""
     metin = metin.lstrip("﻿")
     metin = re.sub(r"^\s*/\*.*?\*/", "", metin, count=1, flags=re.S)
     return json.loads(metin)
@@ -64,9 +64,9 @@ def sozluk_yukle(yol=None):
     return None, None
 
 
-# ------------------------------------------------------------------ şema
+# ------------------------------------------------------------------ schema
 def ayar_tanimlari(sozluk, tur, tip, kok_bolum_tipi=None):
-    """tur: 'bolum' | 'blok' | 'genel'. Döner: {ayar_id: tanım} ya da None (bilinmiyor)."""
+    """tur: 'bolum' | 'blok' | 'genel'. Returns {setting_id: definition} or None (unknown)."""
     if not sozluk:
         return None
     if tur == "genel":
@@ -88,7 +88,7 @@ METIN_TIPLER = {"text", "textarea", "richtext", "inline_richtext", "html", "liqu
 
 
 def deger_kontrol(yol, tanim, deger):
-    """Şemadaki tipe göre değer kontrolü. tanim: "checkbox" ya da {"t": "...", ...}."""
+    """Checks a value against the schema type. tanim: "checkbox" or {"t": "...", ...}."""
     if isinstance(tanim, str):
         tanim = {"t": tanim}
     t = tanim.get("t")
@@ -114,7 +114,7 @@ def deger_kontrol(yol, tanim, deger):
     elif t in METIN_TIPLER:
         if not isinstance(deger, str):
             raise YamaHatasi("%s: %s metin olmalı, gelen %r" % (yol, t, deger))
-        if deger.lstrip().startswith("{{"):   # dinamik kaynak ({{ closest.product... }}, palet referansı)
+        if deger.lstrip().startswith("{{"):   # dynamic source ({{ closest.product... }}, palette reference)
             return
         if t == "richtext" and deger and not RICHTEXT_KOK.match(deger):
             raise YamaHatasi("%s: richtext <p>, <ul>, <ol> ya da <h1-6> ile başlamalı" % yol)
@@ -124,9 +124,9 @@ def deger_kontrol(yol, tanim, deger):
             raise YamaHatasi("%s: renk #rrggbb olmalı, gelen %r" % (yol, deger))
 
 
-# ------------------------------------------------------------------ şablon (sections + order)
+# ------------------------------------------------------------------ template (sections + order)
 def dugum(t, parca):
-    """'bolum/blok/alt' -> (düğüm, tur, tip, kök bölüm tipi)."""
+    """'section/block/sub' -> (node, kind, type, root section type)."""
     adim = parca.split("/")
     bolumler = t.get("sections") or {}
     if adim[0] not in bolumler:
@@ -236,7 +236,7 @@ def harita_kontrol(taban, yeni, haric):
             neden = "tip %s -> %s" % (ta[0], tb[0]) if ta[0] != tb[0] else \
                 "blok sayısı %d -> %d" % (len(ta[2]), len(tb[2])) if len(ta[2]) != len(tb[2]) else "blok sırası/tipi"
             raise YamaHatasi("BLOK KAYBI/DEĞİŞİMİ: %s (%s)" % (k, neden))
-    # hariç bölüm: eski bloklar aynen durmalı (yalnız ekleme serbest)
+    # excluded section: old blocks must stay as they are (only adding is allowed)
     for k in haric:
         sa = (taban.get("sections") or {}).get(k)
         sb = (yeni.get("sections") or {}).get(k)
@@ -326,7 +326,7 @@ def yama_oku(yol):
 
 
 def uygula(taban, degisiklikler, haric=(), bloklar=(), sozluk=None):
-    """Yamayı uygular, bütün kontrolleri yapar. Döner: (yeni, rapor satırları). Hata: YamaHatasi."""
+    """Applies the patch and runs all checks. Returns (new, report lines). Error: YamaHatasi."""
     ayarlar_modu = "presets" in taban and "sections" not in taban
     if not ayarlar_modu and not isinstance(taban.get("sections"), dict):
         raise YamaHatasi("şablon değil: 'sections' yok")
@@ -346,7 +346,7 @@ def uygula(taban, degisiklikler, haric=(), bloklar=(), sozluk=None):
         ayarlar_kontrol(taban, yeni)
     else:
         harita_kontrol(taban, yeni, haric)
-    for yol, deger in degisiklikler:   # yazılan değer gerçekten yerinde mi
+    for yol, deger in degisiklikler:   # is the written value really in place
         if deger_al(yeni, yol, ayarlar_modu) != deger:
             raise YamaHatasi("değer yerine oturmadı: %s" % yol)
     return yeni, rapor
@@ -376,7 +376,7 @@ def sayim(t):
     return "%d bölüm | %d blok" % (len(t.get("order") or t["sections"]), bloklar)
 
 
-# ------------------------------------------------------------------ sözlük üretimi (yönetici)
+# ------------------------------------------------------------------ dictionary generation (admin)
 SCHEMA_RE = re.compile(r"{%-?\s*schema\s*-?%}(.*?){%-?\s*endschema\s*-?%}", re.S)
 ID_SIZ = ("header", "paragraph")
 
@@ -500,7 +500,7 @@ def main(argv=None):
             ap.error("--sablon, --yama ve --cikti gerekli")
         if a.boyut is not None:
             okunan = os.path.getsize(a.sablon)
-            if abs(okunan - a.boyut) > 2:   # sondaki satır sonu farkı tolere edilir; daha küçük kesik JSON'u zaten bozar
+            if abs(okunan - a.boyut) > 2:   # a trailing newline difference is tolerated; a larger truncation breaks the JSON anyway
                 raise YamaHatasi("okunan şablon %d bayt, sunucu %d bayt diyor: okuma eksik/bozuk, tekrar oku" % (
                     okunan, a.boyut))
         taban = oku_dosya(a.sablon)
@@ -511,7 +511,7 @@ def main(argv=None):
         haric = list(dict.fromkeys(haric + a.haric))
         yeni, rapor = uygula(taban, deg, haric, bloklar, sozluk)
         cikti = sikistir(yeni)
-        json.loads(cikti)   # geçerli JSON
+        json.loads(cikti)   # valid JSON
         yaz(a.cikti, cikti)
         for r in rapor:
             print("  " + r)

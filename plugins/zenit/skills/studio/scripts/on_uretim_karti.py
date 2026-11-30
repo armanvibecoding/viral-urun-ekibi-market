@@ -24,7 +24,7 @@ import os
 import re
 import sys
 
-KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))  # eklenti kökü
+KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))  # plugin root
 REF = os.path.join(KOK, "skills", "studio", "references")
 PAZARLAR = ("US", "UK", "DE", "FR", "ES", "TR")
 AB = ("UK", "DE", "FR", "ES")
@@ -87,7 +87,7 @@ def dogrula(kart, ref=REF):
 
 
 def kart_kapisi(yol):
-    """Diğer betikler için: (tamam, [hatalar]). Dosya yok/bozuk = kapı KAPALI."""
+    """For other scripts: (ok, [errors]). File missing/broken = gate CLOSED."""
     if not yol or not os.path.isfile(yol):
         return False, ["ön-üretim kartı yok: %s (üretimden önce `on_uretim_karti.py sablon` ile yaz)" % yol]
     try:

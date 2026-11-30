@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""excel_hazirla.py [PROJE_KLASORU] [CIKTI.xlsx] [--tsv sayfalar.tsv]
+"""excel_hazirla.py [PROJECT_FOLDER] [OUTPUT.xlsx] [--tsv sayfalar.tsv]
 
-Spy hazırlayıcısı (0.4.0): is/meta/sayfalar.tsv → ortak şablonlu Excel (3 sayfa, 10 sütun): is/meta/reklam-urunler.xlsx.
-Bu betik yalnız iki iş yapar: urunler.tsv hazırlar, sonra core/tools/excel_writer.py'yi alt süreç olarak çağırıp çıkış kodunu aynen döndürür.
-Karar eşlemesi: OLCEKLENIYOR → İZLE (Neden: "Hunter eşlemesine girer") · ESKI-KAZANAN → ELE · TEST ve BILINMIYOR yalnız Ayrıntı sayfasında.
-Spy hiçbir zaman SAT yazmaz (satış kanıtı bu beceride yok). İlgi = "N reklam · G gün".
-Çıkış: excel_writer.py ile aynı (0 TAMAM · 1 veri hatası · 2 kullanım · 3 openpyxl yok).
+Spy preparer (0.4.0): is/meta/sayfalar.tsv -> shared-template Excel (3 sheets, 10 columns): is/meta/reklam-urunler.xlsx.
+This script does only two things: prepares urunler.tsv, then calls core/tools/excel_writer.py as a subprocess and returns its exit code as is.
+Decision mapping: OLCEKLENIYOR -> IZLE (reason: "enters the Hunter mapping"), ESKI-KAZANAN -> ELE, TEST and BILINMIYOR only in the Ayrinti sheet.
+Spy never writes SAT (this skill has no sales evidence). Interest = "N ads, G days".
+Exit: same as excel_writer.py (0 OK, 1 data error, 2 usage, 3 openpyxl missing).
 """
 import csv
 import datetime

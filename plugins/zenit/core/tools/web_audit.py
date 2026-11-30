@@ -94,7 +94,7 @@ def kurulu_surum(paket):
 
 
 def araclar():
-    """(tamam, [eksik/sorun açıklamaları])."""
+    """(ok, [missing/problem descriptions])."""
     sorun = []
     n, v = node_surumu()
     if not n:
@@ -144,7 +144,7 @@ def sunucu_ac(klasor):
 
 
 def hedefleri_coz(hedefler):
-    """[(etiket, ad, klasör ya da None, yol/url)]: URL → canlı; dosya/klasör → yerel."""
+    """[(label, name, folder or None, path/url)]: URL -> live; file/folder -> local."""
     out = []
     for h in hedefler:
         if re.match(r"^https?://", h):
@@ -249,7 +249,7 @@ def olc(hedefler, mod, kosu):
 
 
 def kapi_durumu(sonuc, kapi):
-    """kapi: hiz | erisim → GEÇTİ/KALDI/olculemedi (tek hedefte bile ölçülemeyen varsa ölçülemedi, KALDI hepsinden önce)."""
+    """gate: hiz | erisim -> pass/KALDI/olculemedi (if any target is unmeasurable the result is olculemedi, but KALDI takes precedence over everything)."""
     d = []
     for k in sonuc:
         if k.get("durum") == OLCULEMEDI or k.get("hata"):

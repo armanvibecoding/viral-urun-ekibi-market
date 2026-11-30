@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ortak as o  # noqa: E402
 
 VARSAYILAN_NISLER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "references", "nisler.md")
-AB_INGILIZCE_YEDEK = {"GB", "DE", "FR", "ES", "IT", "NL"}   # AB'de İngilizce reklam da döner → US süzgeç terimleri yedek
+AB_INGILIZCE_YEDEK = {"GB", "DE", "FR", "ES", "IT", "NL"}  # the EU also returns English ads -> US filter terms as fallback
 
 
 def nisler_oku(yol=VARSAYILAN_NISLER):
@@ -55,7 +55,7 @@ norm = o.norm
 
 
 def nis_bul(sozluk, ulke, metin):
-    """S (dropship sinyali) sorgusundan gelen kartın nişi: gövde+yolda en çok eşleşen niş (Ü + F terimleri)."""
+    """Niche of a card from an S (dropship signal) query: the best-matching niche over body+path (product-type + feature terms)."""
     t = norm(metin).replace("-", " ")
     en, en_puan = "belirsiz", 0
     for nis, v in sozluk.items():

@@ -32,7 +32,7 @@ TSV_SUTUN = ["sira", "pazar", "birim", "sayfa", "alan", "nis", "puan", "reklam",
 
 
 def puanla(x, m):
-    """x: sayfa özeti, m: magaza satırı ya da None → (puan, gerekce, shopify)."""
+    """x: page summary, m: store row or None -> (score, reasoning, shopify)."""
     g = []
     gun = x["max_gun"]
     a = round(30 * min(gun, 90) / 90) if gun is not None else 0

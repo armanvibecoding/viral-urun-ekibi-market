@@ -43,7 +43,7 @@ def main():
         with open(liste, "w", encoding="utf-8") as f:
             for i in range(len(t_) - 1):
                 k = os.path.join(D, "hf", "assets", "video", "a%d.mp4" % i)
-                if not os.path.exists(k):  # ürün sahnesi: koyu zemin
+                if not os.path.exists(k):  # product scene: dark background
                     k = os.path.join(D, "hf", "renders", "bos%d.mp4" % i)
                     kos([FF, "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=0x0A1030:s=1080x1920:r=30", "-t", round(t_[i + 1] - t_[i] + 0.25, 2),
                          "-c:v", "libx264", "-pix_fmt", "yuv420p", k], check=True)

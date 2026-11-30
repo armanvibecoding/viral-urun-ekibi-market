@@ -55,7 +55,7 @@ import subprocess
 import sys
 try:
     import numpy as np
-except ImportError as _hata:  # ham ImportError yerine anlaşılır mesaj, çıkış 3 (kurulum eksik)
+except ImportError as _hata:  # clear message instead of a raw ImportError, exit 3 (missing install)
     print("kurulum eksik: '%s' paketi bulunamadı. Kur: python3 -m pip install --user numpy (Windows: py -3 -m pip install --user numpy)" % (_hata.name or "numpy"), file=sys.stderr)
     sys.exit(3)
 
@@ -65,17 +65,17 @@ import malzeme_kaynak  # noqa: E402
 from hizli_kurgu import font_yukle, okunma_gerek, satirlara_bol, H  # noqa: E402
 
 ESIK = {
-    "stok_uyari_sn": 0.86,     # SKILL: durağan stok plan ≤ 0,86 sn
-    "stok_hata_sn": 1.75,      # ilk turda geçen 09/12'de stok toplamı 1,71 sn → HATA sınırı 2 vuruş (bkz. rapor)
+    "stok_uyari_sn": 0.86,  # SKILL: static stock plan <= 0.86 s
+    "stok_hata_sn": 1.75,  # in the first round 09/12 had a stock total of 1.71 s -> the ERROR limit is 2 beats (see report)
     "urun_ilk_sn": 0.9,
     "kanca_sn": 1.714,
     "kanca_satir": 2,
     "yakin_kirp": 1.3,
     "yazi_ust_konum": 0.15,
-    "ozne_bant": 0.12,         # kırpılmış öznenin merkezinden ± bu oran (kare yüksekliği) = rozet/plaka bandı
+    "ozne_bant": 0.12,  # +/- this ratio (of frame height) around the cropped subject's center = badge/plate band
     "ortak_uyumsuz_sn": 0.9,
     "tekrar_orani": 0.5,
-    "min_plan_sn": 0.80,       # 2 vuruş = 0,857 sn; 0,83'lük ızgara kayması tolere
+    "min_plan_sn": 0.80,  # 2 beats = 0.857 s; the 0.83 grid shift is tolerated
     "toplam_min": 10.0,
     "toplam_max": 15.0,
     "dongu_min": 6.0,          # format=dongu: 6–10,5 sn (4/4 hit 6–10 sn)
@@ -85,9 +85,9 @@ ESIK = {
     "delik_sn": 0.3,
     "lufs": -14.0,
     "lufs_tol": 1.0,
-    "ilk2_sn": 2.0,            # ilk 2 sn'de kare farkı (denetim 2026-11-25 #6): 54×96 gri, 10 kare/sn
-    "ilk2_fark": 15.0,         # bir "belirgin değişim" = ortalama mutlak gri farkı > 15 (önceki olaydan ya da ilk kareden)
-    "ilk2_min_olay": 3,        # en az 3 olay: ölçüm 9 sınav videosunda iyiler 6–8, durağan/tek kesimli kötüler 1–2
+    "ilk2_sn": 2.0,  # frame difference in the first 2 s: 54x96 gray, 10 fps
+    "ilk2_fark": 15.0,  # a "distinct change" = mean absolute gray difference > 15 (from the previous event or the first frame)
+    "ilk2_min_olay": 3,  # at least 3 events: measured on 9 exam videos, good ones 6-8, static/single-cut bad ones 1-2
 }
 STOKLU = ("stok", "arac_stok")
 
@@ -118,7 +118,7 @@ def zaman_cizelgesi(a, klipler):
 
 
 def ekran(pl):
-    """Planın araç ekranında görünen içerik (telefon planında araç görünüyorsa arac_icerik)."""
+    """Content shown on the tool's screen in the plan (the tool's content if the tool is visible in a phone plan)."""
     e = pl["e"] or {}
     if e.get("tur") == "telefon":
         return e.get("arac_icerik")
@@ -126,7 +126,7 @@ def ekran(pl):
 
 
 def yazi_listesi(a, planlar):
-    """(bas, bit, yazı sözlüğü, kaynak) — zaman çizelgesi yazıları + plan yazıları + CTA."""
+    """(bas, bit, text dict, source) - timeline texts + plan texts + CTA."""
     out = [(y["bas"], y["bit"], y, "yazilar") for y in a.get("yazilar", [])]
     for pl in planlar:
         p = pl["p"]
@@ -153,7 +153,7 @@ def ortusme(a0, a1, b0, b1):
 
 
 def ilk2_olay_say(video, esik):
-    """İlk 2 sn: (belirgin değişim sayısı, ayrıntı). Ardışık değil, son olaydan uzaklık sayılır (el titremesi olay değildir)."""
+    """First 2 s: (distinct change count, detail). Distance from the last event is counted, not consecutive frames (hand shake is not an event)."""
     from ffaraclar import ffmpeg_bul
     W, Hh = 54, 96
     try:
@@ -183,7 +183,7 @@ def kontrol(ayar_yol, args, esik):
     planlar = zaman_cizelgesi(a, klipler)
     hata, uyari = [], []
 
-    def H_(k, m):  # aynı plan iki kez kullanılınca aynı mesaj tekrar yazılmaz
+    def H_(k, m):  # the same message is not written again when the same plan is used twice
         if {"kural": k, "mesaj": m} not in hata:
             hata.append({"kural": k, "mesaj": m})
 
@@ -221,8 +221,8 @@ def kontrol(ayar_yol, args, esik):
         if planlar and tur(planlar[-1]) in STOKLU:
             H_("stok", f"video stok rozetle bitiyor ({planlar[-1]['ad']})")
 
-    # 2 — ürün ilk 0,9 sn
-    ekransiz = a.get("urun_tipi") == "ekransiz"   # ekransız ürün (bant, aksesuar…): ekranlı plan aranmaz, `urun` planı yeterli
+    # 2 - product within the first 0.9 s
+    ekransiz = a.get("urun_tipi") == "ekransiz"  # screenless product (band, accessory...): no screen plan required, a `urun` plan is enough
     if ekransiz:
         ilk_urun = next((pl for pl in planlar if tur(pl) in ("urun", "urun_elde")), None)
     else:
@@ -257,7 +257,7 @@ def kontrol(ayar_yol, args, esik):
                 elif tur(pl) in ("arac_stok", "bilinmiyor"):
                     U_("kanca", f"kanca {f2(pl['t0'])}–{f2(pl['t1'])} sn'de {tur(pl)} planı üstünde ({pl['ad']})")
 
-    # 4 — yazı yeri (yakın planda rozet/plaka bandı)
+    # 4 - text position (badge/plate band in close-up)
     for b, e, y, kaynak in ylist:
         konum = y.get("konum", 0.16)
         if konum <= esik["yazi_ust_konum"]:
@@ -280,7 +280,7 @@ def kontrol(ayar_yol, args, esik):
             else:
                 U_("yazi_yeri", f"'{y['yazi']}' (konum {konum}) yakın plan {pl['i']} {pl['ad']} kirp {k}: konum > {esik['yazi_ust_konum']}, panoda plaka/ürün çakışmasına bak")
 
-    # 5 — telefon karosu = araç ekranı
+    # 5 - phone tile = tool screen
     for pl in planlar:
         e = pl["e"] or {}
         if e.get("tur") != "telefon":
@@ -310,7 +310,7 @@ def kontrol(ayar_yol, args, esik):
         if planlar[-1]["i"] > pl["i"] and ekran(planlar[-1]) != secim and tur(planlar[-1]) not in STOKLU:
             H_("telefon", f"telefonda '{secim}' seçildi, video '{ekran(planlar[-1])}' ile bitiyor")
 
-    # 6 — tekrar, kusur aralığı, uyumsuz ortak klip
+    # 6 - repeat, defect range, incompatible shared clip
     for i, p1 in enumerate(planlar):
         for p2 in planlar[i + 1:]:
             if p1["p"]["klip"] != p2["p"]["klip"]:
@@ -337,18 +337,18 @@ def kontrol(ayar_yol, args, esik):
             elif neden:
                 U_("tekrar", f"uyumsuz ortak klip {pl['ad']} ({'; '.join(neden)}) {f2(pl['sure'])} sn")
 
-    # 7 — okunma (hizli_kurgu UYARI'sıyla aynı hesap)
+    # 7 - readability (same calc as the hizli_kurgu WARNING)
     for y in a.get("yazilar", []):
         gerek = okunma_gerek(y)
         if y["bit"] - y["bas"] < gerek - 1e-6:
             H_("okunma", f"'{y['yazi']}' {f2(y['bit'] - y['bas'])} sn ekranda, en az {f2(gerek)} sn gerekir")
 
-    # plan süresi ve toplam
+    # plan duration and total
     for pl in planlar:
         if pl["sure"] < esik["min_plan_sn"]:
             H_("plan", f"plan {pl['i']} {pl['ad']} {f2(pl['sure'])} sn < 2 vuruş ({esik['min_plan_sn']})")
     toplam = planlar[-1]["t1"] if planlar else 0
-    dongu_fmt = a.get("format") == "dongu"   # tarif 01 döngü sürümü: 6–10,5 sn, başa saran (saha S24: 4/4 hit 6–10 sn döngü)
+    dongu_fmt = a.get("format") == "dongu"  # recipe 01 loop version: 6-10.5 s, wraps to the start (field data: 4/4 hits were 6-10 s loops)
     tmin, tmax = (esik["dongu_min"], esik["dongu_max"]) if dongu_fmt else (esik["toplam_min"], esik["toplam_max"])
     if not tmin <= toplam <= tmax:
         H_("plan", f"toplam {f2(toplam)} sn ({tmin}–{tmax} dışında{'; döngü formatı' if dongu_fmt else ''})")
@@ -371,7 +371,7 @@ def kontrol(ayar_yol, args, esik):
         elif kancalar and min(c[0] for c in ctaler) <= kancalar[0][0]:
             H_("cta", "CTA yazısı kancadan önce başlıyor; kanca ilk karede, CTA sonra gelir")
 
-    # döngü
+    # loop
     if len(planlar) > 1:
         ilk, son = planlar[0], planlar[-1]
         ik = "telefon" if tur(ilk) == "telefon" else ekran(ilk)
@@ -399,7 +399,7 @@ def kontrol(ayar_yol, args, esik):
             if abs(ses["I_lufs"] - esik["lufs"]) > esik["lufs_tol"]:
                 H_("ses", f"ses {ses['I_lufs']} LUFS (hedef {esik['lufs']} ± {esik['lufs_tol']})")
 
-    # 9 — ilk 2 sn kare farkı (video verilmişse): kanca saniyeleri durağan geçmesin
+    # 9 - first 2 s frame difference (if a video is given): hook seconds must not be static
     if args.video:
         olay, ayrinti = ilk2_olay_say(args.video, esik)
         if olay is None:
@@ -407,7 +407,7 @@ def kontrol(ayar_yol, args, esik):
         elif olay < esik["ilk2_min_olay"]:
             H_("ilk2sn", f"ilk {esik['ilk2_sn']:g} sn'de yalnız {olay} belirgin kare değişimi (en az {int(esik['ilk2_min_olay'])}; fark > {esik['ilk2_fark']:g}): kanca durağan geçiyor")
 
-    # 10 — klip ↔ malzeme (KAYNAK.tsv): ürün etiketli klip kayıtlı kaynaktan gelmeli (yanlış ürün klibi stoktan sızmasın)
+    # 10 - clip <-> material (KAYNAK.tsv): a product-labeled clip must come from a registered source (no wrong-product clip leaking from stock)
     kyol = malzeme_kaynak.bul(ayar_yol, getattr(args, "kaynak", None))
     if kyol is None:
         (H_ if getattr(args, "malzeme_zorunlu", False) else U_)("malzeme", "KAYNAK.tsv bulunamadı: ürün kliplerinin kaynağı ölçülemedi (--kaynak ya da tedarikci/KAYNAK.tsv)")
@@ -422,7 +422,7 @@ def kontrol(ayar_yol, args, esik):
             elif not any(malzeme_kaynak.kullanilabilir(r) for r in eslesen):
                 H_("malzeme", f"klip {ad}: eşleşen kaynak '{eslesen[0].get('dosya')}' KAYNAK.tsv'de 'kullanma' işaretli")
 
-    for g in args.gevset or []:  # profil: bu kuralın HATA'ları UYARI'ya iner (başka ürün tipi / bilinçli istisna)
+    for g in args.gevset or []:  # profile: ERRORs of this rule drop to WARNING (other product type / deliberate exception)
         uyari += [dict(h, mesaj="(gevşetildi) " + h["mesaj"]) for h in hata if h["kural"] == g]
         hata = [h for h in hata if h["kural"] != g]
     return {"ayar": ayar_yol, "arac": arac.get("ad", arac_kod), "sure_sn": round(toplam, 2), "etiket": etiket_yollari,
@@ -472,13 +472,13 @@ def goruntu_kontrol(video, kesimler, esik=GORUNTU_ESIK):
         en = max(sic, key=lambda x: x["fark"])
         hatalar.append(f"kesim dışı RGB sıçraması {len(sic)} karede (en büyük {en['fark']} birim, {en['sn']} sn; eşik "
                        f"{esik['sicrama']}) — render hatası ya da bildirilmemiş kesim (--kesimler)")
-    # gürültü vekili 216×384 gri karede (54×96 alan ortalaması gürültüyü siler — ölçüldü: bozuk videoda oran değişmedi)
+    # noise proxy on a 216x384 gray frame (a 54x96 area mean erases noise - measured: the ratio did not change on a broken video)
     r2 = subprocess.run([ff, "-v", "error", "-i", video, "-vf", "scale=216:384:flags=area", "-f", "rawvideo",
                          "-pix_fmt", "gray", "-"], capture_output=True)
     g = np.frombuffer(r2.stdout, np.uint8)
     g = g[: (len(g) // (216 * 384)) * 216 * 384].reshape(-1, 384, 216).astype(np.float64)
     bl = sum(g[:, 1 + dy:g.shape[1] - 1 + dy, 1 + dx:g.shape[2] - 1 + dx] for dy in (-1, 0, 1) for dx in (-1, 0, 1)) / 9
-    hf = np.abs(g[:, 1:-1, 1:-1] - bl).mean((1, 2))  # 3×3 yüksek geçiren artık = gürültü/gren
+    hf = np.abs(g[:, 1:-1, 1:-1] - bl).mean((1, 2))  # 3x3 high-pass residual = noise/grain
     k = int(esik["son_sn"] * fps)
     oran = float(hf[-k:].mean() / (hf[-2 * k:-k].mean() + 1e-9)) if len(hf) > 2 * k else None
     if oran is not None and oran > esik["gurultu_oran"]:
@@ -539,7 +539,7 @@ def main():
     sonuclar = ([{"ayar": y, "arac": "-", "sure_sn": 0, "etiket": [], "hatalar": [], "uyarilar": [], "ses": None, "gecti": True}
                  for y in args.ayar] if args.yalniz_iddia else [kontrol(y, args, esik) for y in args.ayar])
     if args.magaza_paketi:
-        # Eklentide ../../../core/tools; ChatGPT paketinde ../../ekip-bilgi/references/tools (paket dönüştürücüsü oraya koyar)
+        # In the plugin ../../../core/tools; in the ChatGPT package ../../ekip-bilgi/references/tools (the package converter puts it there)
         for aday in (os.path.join(BURASI, "..", "..", "..", "core", "tools"), os.path.join(BURASI, "..", "..", "ekip-bilgi", "references", "tools")):
             if os.path.exists(os.path.join(aday, "bridge.py")):
                 sys.path.insert(0, aday)

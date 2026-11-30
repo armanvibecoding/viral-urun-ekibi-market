@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Kanca + tipografi + geçiş + SFX paketi testi (kredisiz, ağsız, render yok). python3 sablon_test.py → çıkış 0 = hepsi geçti.
-pytest de toplar (test_ ile başlayan işlevler). Kırma testleri: kanca 3 satır / 8 kelime, CTA alt güvenli alanda, ilk pencere ≠ 0, bilinmeyen şablon."""
+"""Hook + typography + transition + SFX pack test (no credits, no network, no render). python3 sablon_test.py -> exit 0 = all passed.
+pytest collects it too (functions starting with test_). Break tests: hook 3 lines / 8 words, CTA in bottom safe area, first window != 0, unknown template."""
 import json
 import os
 import re
@@ -48,11 +48,11 @@ def test_kanca_ilk_karede_gorunur():
 
 def test_kanca_siniri():
     _yeni()
-    assert _kirilir(TP.ig_kutu, 0, 2.0, "bir iki / üç dört / beş")                     # 3 satır
+    assert _kirilir(TP.ig_kutu, 0, 2.0, "bir iki / üç dört / beş")  # 3 lines
     assert _kirilir(TP.kalin_kontur, 0, 2.0, "one two three four five six seven eight")  # 8 kelime
     assert _kirilir(TP.tepki, 0, 2.0, "a b c d e f g", "WHAT?!")                        # 7 + dev kelime = 8
     TP.kalin_kontur(0, 2.0, "one two three four five six seven")                        # 7 kelime serbest
-    TP.kalin_kontur(1.0, 2.0, "bir iki / üç dört / beş")                                # kanca değil (bas ≥ 0,05): sınır yok
+    TP.kalin_kontur(1.0, 2.0, "bir iki / üç dört / beş")  # not a hook (bas >= 0.05): no limit
 
 
 def test_alti_sablon_uretir():
@@ -92,7 +92,7 @@ def test_tr_ab_paketi():
     assert "igk renk" in html and "😳" in html and "TIKANDIĞINDA" in html
     assert "ÜCRETSİZ KARGO" in html and "KAPIDA ÖDEME" not in html and 'class="skr link"' in html and "tkw" in html and "cikartma" in html and "alty" in html
     assert 'rgba(0,0,0,0.80)' in html                                                   # uzman kutu siyah
-    # kırma: tek kelime tabanı, süre, pazar, güvenli alan
+    # break: single-word floor, duration, market, safe area
     assert _kirilir(TP.tek_kelime, 0, 3, "a b c", adim=0.2)
     assert _kirilir(TP.tek_kelime, 0, 1, "a b c d", adim=0.5)
     assert _kirilir(TP.tek_kelime, 0, 3, "a b", top=1500)
@@ -108,28 +108,28 @@ def test_ikili_kiyas():
     TP.ikili_kiyas(0, 4, "Hangisi 10 saniyede kurudu?", "ESKİ YÖNTEM", "ÜRÜN", kazanan="sag", cevap_an=3.0)
     html, js = " ".join(B.P), " ".join(B.T)
     assert 'class="bolen"' in html and "ikes sol" in html and "ikes sag" in html and "ESKİ YÖNTEM" in html
-    assert 'class="ikdim sol"' in html and "iktik" in html and "igk" in html            # kaybeden sol karardı, tik sağda, üstte soru kutusu
-    assert re.search(r'id="ikk\d+T"', html)                                            # tik öğesi
+    assert 'class="ikdim sol"' in html and "iktik" in html and "igk" in html  # loser dimmed on the left, tick on the right, question box on top
+    assert re.search(r'id="ikk\d+T"', html)  # tick element
     assert any(o["tur"] == "kanit" and o["t"] == 3.0 for o in TP.OL)
     assert not re.search(r",\s*-\d+(\.\d+)?\);", js)                                  # negatif GSAP konumu yok
     _yeni()
-    TP.ikili_kiyas(0, 4, "Hangisi daha hızlı?", "A", "B")                              # kazananı olmayan kıyas: tik/karartma yok
+    TP.ikili_kiyas(0, 4, "Hangisi daha hızlı?", "A", "B")  # comparison with no winner: no tick/dimming
     assert "iktik" not in " ".join(B.P) and "ikdim" not in " ".join(B.P)
-    # soru kutusu telefonda okunur: tek satırda ~42 px kalıyordu → 2 satıra bölünüp büyür (≥ 72 px), genişlik sağ/sol 130 px güvenli alanda
+    # question box is readable on a phone: it stayed ~42 px on one line -> split into 2 lines and enlarged (>= 72 px), width within the 130 px right/left safe area
     _yeni()
     TP.ikili_kiyas(0, 4, "Hangisi 10 saniyede kurudu?", "A", "B")
     h = " ".join(B.P)
     boy = int(re.search(r'class="tx igk renk" style="[^"]*?font-size:(\d+)px', h).group(1))
     assert boy >= 72, "soru yazısı küçük: %d px" % boy
-    assert h.count('class="sat"') == 2                                                  # 2 satıra bölündü
+    assert h.count('class="sat"') == 2  # split into 2 lines
     sol, gen = [int(x) for x in re.search(r'class="tx igk renk" style="[^"]*?left:(\d+)px;width:(\d+)px', h).groups()]
     assert sol >= 110 and sol + gen <= 1080 - 110
     _yeni()
-    TP.ikili_kiyas(0, 4, "Hangisi daha hızlı?", "A", "B")                              # kısa soru da büyük
+    TP.ikili_kiyas(0, 4, "Hangisi daha hızlı?", "A", "B")  # a short question is large too
     assert int(re.search(r'class="tx igk renk" style="[^"]*?font-size:(\d+)px', " ".join(B.P)).group(1)) >= 80
     _yeni()
     assert TP.IK_ETIKET_TOP + 90 <= TP.OKUMA_ALT                                        # etiketler y ≤ 1330
-    # kırma: tek soru, 7 kelime, iki etiket, kazanan değeri, cevap anı aralığı, üst güvenli alan
+    # break: single question, 7 words, two labels, winner value, answer-moment range, top safe area
     assert _kirilir(TP.ikili_kiyas, 0, 4, "Hangisi? Bu mu?", "A", "B")
     assert _kirilir(TP.ikili_kiyas, 0, 4, "Soru yok bu cümlede", "A", "B")
     assert _kirilir(TP.ikili_kiyas, 0, 4, "bir iki üç dört beş altı yedi sekiz mi?", "A", "B")
@@ -146,16 +146,16 @@ def test_deneme_sayaci():
     for k in range(4):
         assert ">%d/3<" % k in html, k                                                  # 0/3 → 1/3 → 2/3 → 3/3
     assert re.search(r'id="dsy\d+s0"', html)
-    assert js.count("opacity:0},") >= 3 and "#22C55E" in js                             # son adım yeşil
+    assert js.count("opacity:0},") >= 3 and "#22C55E" in js  # last step green
     adimlar = [o["t"] for o in TP.OL if o.get("sablon") == "deneme_sayaci"]
     assert adimlar == [1.5, 3.0, 4.5]
     assert "silme" in html
     assert not re.search(r",\s*-\d+(\.\d+)?\);", js)                                  # negatif GSAP konumu yok
-    # kırma: adım sayısı, sıra, aralık, toplam, kural uzunluğu, güvenli alan
+    # break: step count, order, range, total, rule length, safe area
     assert _kirilir(TP.deneme_sayaci, 0, 6, 3, [1, 2])
     assert _kirilir(TP.deneme_sayaci, 0, 6, 3, [3, 2, 4])
-    assert _kirilir(TP.deneme_sayaci, 0, 6, 3, [0, 2, 4])                                # ilk adım bas'ta
-    assert _kirilir(TP.deneme_sayaci, 0, 6, 3, [1, 2, 6])                                # son adım bitişte
+    assert _kirilir(TP.deneme_sayaci, 0, 6, 3, [0, 2, 4])  # first step at bas
+    assert _kirilir(TP.deneme_sayaci, 0, 6, 3, [1, 2, 6])  # last step at the end
     assert _kirilir(TP.deneme_sayaci, 0, 6, 1, [1])
     assert _kirilir(TP.deneme_sayaci, 0, 6, 3, [1, 2, 3], kural="bir iki üç dört beş altı yedi sekiz")
     assert _kirilir(TP.deneme_sayaci, 0, 6, 3, [1, 2, 3], kural="a / b")
@@ -164,8 +164,8 @@ def test_deneme_sayaci():
 
 def test_cta_guvenli_alan_ve_donusum():
     _yeni()
-    assert _kirilir(TP.cta_rozet, 1, 2, "X", top=1500)                                  # alt 420 px güvenli alana giriyor
-    assert _kirilir(TP.donusum, [[0.5, 2.0]], {"sablon": "ig_kutu", "metin": "a"}, {"sablon": "cta_rozet", "anahtar": "X"})   # ilk pencere 0'da değil
+    assert _kirilir(TP.cta_rozet, 1, 2, "X", top=1500)  # enters the bottom 420 px safe area
+    assert _kirilir(TP.donusum, [[0.5, 2.0]], {"sablon": "ig_kutu", "metin": "a"}, {"sablon": "cta_rozet", "anahtar": "X"})  # first window is not at 0
     assert _kirilir(TP.donusum, [[0, 2.0]], {"sablon": "yok", "metin": "a"}, {"sablon": "cta_rozet", "anahtar": "X"})
     _yeni()
     TP.donusum([[0, 2.0], [2.0, 4.0], [4.0, 6.0]], {"sablon": "ig_kutu", "metin": "a b"}, {"sablon": "cta_rozet", "anahtar": "X"})
@@ -190,12 +190,12 @@ def test_sfx_esleme():
           {"t": 4.6, "tur": "kanit", "ses": "ding"}, {"t": 6.0, "tur": "cta"}, {"t": 5.0, "tur": "yazi"}, {"t": 6.4, "tur": "kesme", "tip": "punch"}]
     r = sfx_esle.esle(ol, 8.0, drop=4.6, max10=6)
     ks = [e["k"] for e in r["plan"]]
-    assert ks[0] == "acilis" and r["plan"][0]["t"] < 0.5                                 # 0. sn diegetik olay hiç elenmez
+    assert ks[0] == "acilis" and r["plan"][0]["t"] < 0.5  # the 0th-second diegetic event is never dropped
     assert "kanit" in ks and "riser" in ks and "whip" in ks and "cta" in ks
     assert len(r["plan"]) <= 6 and r["elenen"], "yoğunluk kapısı fazlayı elemeli"
-    assert r["riser"] and float(r["riser"].split(":")[0]) < 4.6                          # riser drop'tan önce biter
+    assert r["riser"] and float(r["riser"].split(":")[0]) < 4.6  # riser ends before the drop
     assert r["sfx"].startswith("lib_pop.mp3@0.02:-4")
-    r2 = sfx_esle.esle(ol, 8.0, drop=4.6, max10=3)                                       # sıkı pencere: önemli olaylar kalır
+    r2 = sfx_esle.esle(ol, 8.0, drop=4.6, max10=3)  # tight window: important events stay
     assert len(r2["plan"]) <= 3 and "acilis" in [e["k"] for e in r2["plan"]] and "kanit" in [e["k"] for e in r2["plan"]]
     for ad, (dosya, db, _) in sfx_esle.KART.items():
         assert db <= -3, ad
@@ -221,7 +221,7 @@ def test_muzik_sentez():
 
 
 def _svg(klasor, ad):
-    """Jenerik yer tutucu (daire + harf); gerçek logo/ürün dosyası depoya girmez."""
+    """Generic placeholder (circle + letter); no real logo/product file enters the repo."""
     yol = os.path.join(klasor, ad)
     with open(yol, "w", encoding="utf-8") as f:
         f.write('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><circle cx="200" cy="200" r="190" fill="#d9a066"/>'
@@ -240,20 +240,20 @@ def test_urun_gecisi():
         _yeni()
         TP.urun_gecisi(2.0, 4.0, svg, kick="YENİ", ust1="Evde", ust2="*sessiz* güç", alt="bugün dene")
         html, js = " ".join(B.P), " ".join(B.T)
-        assert 'data-start="1.3"' in html and 'data-duration="4.7"' in html            # bas−0,7 başlar, sure+0,7 sürer
-        assert 'tl.to("#ug1w",{opacity:1,duration:0.7,ease:"sine.inOut"},1.3)' in js   # 0,7 sn çapraz geçiş
+        assert 'data-start="1.3"' in html and 'data-duration="4.7"' in html  # starts at bas-0.7, lasts sure+0.7
+        assert 'tl.to("#ug1w",{opacity:1,duration:0.7,ease:"sine.inOut"},1.3)' in js  # 0.7 s crossfade
         assert 'scale:1.06' in js and 'brightness(0.6)' in js and "duration:1.0" in js
-        assert ',1.6)' in js                                                            # yazılar geçişten 0,3 sn sonra
-        assert 'class="ugw"' in html and "assets/img/urun.svg" in html and d not in html   # ev/geçici dizin HTML'e sızmaz
-        assert html.count('class="clip ugy"') == 1                                      # tek yazı katmanı
+        assert ',1.6)' in js  # texts come 0.3 s after the transition
+        assert 'class="ugw"' in html and "assets/img/urun.svg" in html and d not in html  # home/temp dir does not leak into the HTML
+        assert html.count('class="clip ugy"') == 1  # a single text layer
         _negatif_yok(js, html)
-        # ilk karede: sahne opacity 0 ile (CSS) başlar, önceki klip görünür kalır
+        # first frame: the scene starts at opacity 0 (CSS), the previous clip stays visible
         assert re.search(r"\.ugw \{[^}]*opacity:0", open(os.path.join(BURADA, "sablon.css"), encoding="utf-8").read())
         assert any(o["tur"] == "yazi" and o["t"] == 1.6 for o in TP.OL)
         with tempfile.TemporaryDirectory() as k:
             TP.varliklari_kopyala(k)
             assert os.path.getsize(os.path.join(k, "assets", "img", "urun.svg")) > 100
-        # kırma: bas < gecis (negatif başlangıç), kısa süre, olmayan görsel, geçersiz uzantı, güvenli alan
+        # break: bas < gecis (negative start), short duration, missing image, invalid extension, safe area
         assert _kirilir(TP.urun_gecisi, 0.5, 4.0, svg)
         assert _kirilir(TP.urun_gecisi, 2.0, 1.0, svg)
         assert _kirilir(TP.urun_gecisi, 2.0, 4.0, os.path.join(d, "yok.png"))
@@ -264,7 +264,7 @@ def test_urun_gecisi():
         except SystemExit as e:
             assert "bulunamadı" in str(e)
     _yeni()
-    TP.urun_gecisi(1.0, 3.0, None, ust2="yalnız yazı")                                # görselsiz de çalışır
+    TP.urun_gecisi(1.0, 3.0, None, ust2="yalnız yazı")  # works without an image too
     assert 'class="ugu"' not in " ".join(B.P) and "<img" not in " ".join(B.P)
 
 
@@ -272,13 +272,13 @@ def test_dip_gecis():
     _yeni()
     TP.dip_gecis(2.5)
     html, js = " ".join(B.P), " ".join(B.T)
-    assert 'data-start="2.15"' in html and 'data-track-index="8"' in html              # kesimden 0,35 sn önce
-    assert 'tl.fromTo("#dip1i",{opacity:0},{opacity:0.7,duration:0.35,ease:"sine.in"},2.15)' in js   # ilk karede örtü yok (opacity 0 başlar)
-    assert 'tl.to("#dip1i",{opacity:0,duration:0.6,ease:"sine.out"},2.5)' in js        # 0,6 sn açılış
-    assert 'class="tx' not in html and "kpy" not in html                              # yazı katmanı yok
+    assert 'data-start="2.15"' in html and 'data-track-index="8"' in html  # 0.35 s before the cut
+    assert 'tl.fromTo("#dip1i",{opacity:0},{opacity:0.7,duration:0.35,ease:"sine.in"},2.15)' in js  # no overlay on the first frame (starts at opacity 0)
+    assert 'tl.to("#dip1i",{opacity:0,duration:0.6,ease:"sine.out"},2.5)' in js  # 0.6 s reveal
+    assert 'class="tx' not in html and "kpy" not in html  # no text layer
     _negatif_yok(js, html)
     TP.dip_gecis(4.0, once=0.5, ac=0.8, yogunluk=1.0)
-    # kırma: z < once (negatif konum), yoğunluk, süreler
+    # break: z < once (negative position), density, durations
     assert _kirilir(TP.dip_gecis, 0.2)
     assert _kirilir(TP.dip_gecis, 3.0, yogunluk=1.5)
     assert _kirilir(TP.dip_gecis, 3.0, once=0)
@@ -290,25 +290,25 @@ def test_kapanis():
         _yeni()
         TP.kapanis(0.5, 4.5, logo, "MARKA", alt_satir="alt satır", yazi="Şimdi dene")
         html, js = " ".join(B.P), " ".join(B.T)
-        assert html.count('class="kpy') <= 2 and html.count('class="kpy') == 2          # CTA + marka/alt satır; logo görsel katman
+        assert html.count('class="kpy') <= 2 and html.count('class="kpy') == 2  # CTA + brand/bottom line; logo is a visual layer
         assert "assets/img/logo.svg" in html and ">MARKA<" in html and ">alt satır<" in html and d not in html
         assert 'data-start="4.2" data-duration="0.8"' in html                            # son 0,8 sn siyaha fade (bit = 5.0)
         assert 'tl.fromTo("#kp1ki",{opacity:0},{opacity:1,duration:0.8,ease:"sine.in"},4.2)' in js
-        assert "scale:0.82" in js and "tl.set(" not in js                                # yumuşak kapalıyken odak yumuşatma yok (blur yalnız tl.set ile)
-        assert 'tl.fromTo("#kp1zi",{opacity:0}' in js                                    # örtü opacity 0 başlar: ilk karede video görünür
+        assert "scale:0.82" in js and "tl.set(" not in js  # no focus softening when soft is off (blur only via tl.set)
+        assert 'tl.fromTo("#kp1zi",{opacity:0}' in js  # overlay starts at opacity 0: the video is visible on the first frame
         _negatif_yok(js, html)
-        # yumuşak: odak yumuşatma + uzun (1,4 sn) kararma
+        # soft: focus softening + long (1.4 s) darkening
         _yeni()
         TP.kapanis(0.5, 4.5, logo, "MARKA", alt_satir="alt", yumusak=2)
         html, js = " ".join(B.P), " ".join(B.T)
         assert 'tl.set("#kp1ld, #kp1b",{filter:"blur(2.0px)"},0)' in js
         assert 'data-start="3.6" data-duration="1.4"' in html
-        assert html.count('class="kpy') == 1                                             # CTA yok → tek yazı katmanı
+        assert html.count('class="kpy') == 1  # no CTA -> single text layer
         _negatif_yok(js, html)
         _yeni()
-        TP.kapanis(0, 3, logo, "M")                                                      # bas=0 serbest; hiçbir tween negatif değil
+        TP.kapanis(0, 3, logo, "M")  # bas=0 is allowed; no tween is negative
         _negatif_yok(" ".join(B.T), " ".join(B.P))
-        # kırma: olmayan logo (anlaşılır hata), boş marka, kısa süre, 8 kelimelik CTA, 3 satırlı CTA, güvenli alan
+        # break: missing logo (clear error), empty brand, short duration, 8-word CTA, 3-line CTA, safe area
         try:
             TP.kapanis(0.5, 4.5, os.path.join(d, "yok.png"), "M")
             raise AssertionError("olmayan logo geçmemeli")
@@ -320,7 +320,7 @@ def test_kapanis():
         assert _kirilir(TP.kapanis, 0.5, 4.5, logo, "M", yazi="a / b / c")
         assert _kirilir(TP.kapanis, 0.5, 4.5, logo, "M", top_logo=1100)
         assert _kirilir(TP.kapanis, 0.5, 4.5, logo, "M", top_yazi=100, yazi="a b")
-        # sahne ayarı yolundan (TURLER) çağrılabilir
+        # callable via the scene settings path (TURLER)
         assert {"urun_gecisi", "dip_gecis", "kapanis"} <= set(TP.TURLER)
 
 
@@ -336,7 +336,7 @@ def _ffmpeg_bul():
 
 
 def test_ses_son_fade_egri():
-    """--son_fade_egri qsin son N sn yumuşak fade-out verir; bayrak yokken davranış eskisiyle aynı (doğrusal, bayrak yok)."""
+    """--son_fade_egri qsin gives a soft fade-out over the last N s; without the flag behavior is as before (linear, no flag)."""
     ff = _ffmpeg_bul()
     if not ff:
         print("ATLANDI test_ses_son_fade_egri: ffmpeg yok")
@@ -348,7 +348,7 @@ def test_ses_son_fade_egri():
         return
     ses = os.path.join(BURADA, "..", "scripts", "ses_tasarla.py")
     src = open(ses, encoding="utf-8").read()
-    assert 'afade=t=out:st={max(0,sure-a.son_fade):.3f}:d={a.son_fade}"' in src          # varsayılan grafik bozulmadı (curve yalnız bayrakla eklenir)
+    assert 'afade=t=out:st={max(0,sure-a.son_fade):.3f}:d={a.son_fade}"' in src  # default graph unchanged (curve is added only with the flag)
     with tempfile.TemporaryDirectory() as d:
         v, m = os.path.join(d, "v.mp4"), os.path.join(d, "m.wav")
         subprocess.run([ff, "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=64x64:d=10", "-f", "lavfi", "-i", "anoisesrc=d=10:c=pink:a=0.05",
@@ -360,10 +360,10 @@ def test_ses_son_fade_egri():
             o, st = os.path.join(d, "o%d.wav" % n), os.path.join(d, "st%d" % n)
             r = subprocess.run([sys.executable, ses, "--video", v, "--muzik", m, "--cikti", o, "--stem_klasoru", st] + list(ek), capture_output=True, text=True)
             assert r.returncode == 0 and os.path.exists(os.path.join(st, "muz.wav")), r.stderr[-300:]
-            raw = subprocess.run([ff, "-hide_banner", "-loglevel", "error", "-i", os.path.join(st, "muz.wav"), "-f", "f32le", "-ac", "1", "-ar", "8000", "-"], capture_output=True).stdout   # yalnız müzik stem'i
+            raw = subprocess.run([ff, "-hide_banner", "-loglevel", "error", "-i", os.path.join(st, "muz.wav"), "-f", "f32le", "-ac", "1", "-ar", "8000", "-"], capture_output=True).stdout  # music stem only
             x = np.frombuffer(raw, dtype=np.float32)
             return np.sqrt(np.mean(x[-int(0.5 * 8000):] ** 2)), np.sqrt(np.mean(x[-int(2.5 * 8000):-int(2.0 * 8000)] ** 2))
-        son_v, orta_v = kos()                                                               # varsayılan (0,8 sn)
+        son_v, orta_v = kos()  # default (0.8 s)
         son_y, orta_y = kos("--son_fade", "2.5", "--son_fade_egri", "qsin")
         assert son_y < son_v * 0.7, "yumuşak fade son 0,5 sn'yi belirgin kısmalı (%.4f vs %.4f)" % (son_y, son_v)
         assert orta_y < orta_v, "2,5 sn fade başlangıcı (son 2,5–2,0 sn) varsayılandan daha kısık olmalı"

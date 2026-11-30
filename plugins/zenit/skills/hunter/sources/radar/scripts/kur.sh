@@ -1,8 +1,8 @@
 #!/bin/sh
-# kur.sh — iPhone modunun araçlarını kurar (yalnız macOS). Kullanıcının proje klasöründen çalıştırılır:
-#   sh <beceri>/sources/radar/scripts/kur.sh            → <proje>/.ekip/arac/
-#   HEDEF=/baska/klasor sh .../kur.sh      → oraya
-# Swift kaynaklarını swiftc ile derler, yardımcı betikleri yanına kopyalar. Tekrar çalıştırmak güvenlidir.
+# kur.sh - installs the iPhone mode tools (macOS only). Run from the user's project folder:
+#   sh <skill>/sources/radar/scripts/kur.sh            -> <project>/.ekip/arac/
+#   HEDEF=/other/folder sh .../kur.sh      -> there instead
+# Compiles the Swift sources with swiftc and copies the helper scripts next to them. Safe to rerun.
 set -e
 KAYNAK=$(cd "$(dirname "$0")" && pwd)
 HEDEF=${HEDEF:-${CLAUDE_PROJECT_DIR:-$PWD}/.ekip/arac}

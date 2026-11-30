@@ -12,7 +12,7 @@
 Kurallar bu dosyanın yanındaki *.schema.json dosyalarından okunur (tek kaynak). Tek kaynak bu klasördür
 (plugins/zenit/core/contracts/); summary.json özetlerini tests/repo/contracts_test.py denetler.
 Sürüm alanları: teklif (urun-paketi) ve magaza.tema_modu (magaza-paketi) sürüm 2 ile geldi; surum "1" dosyada HATA.
-Bilinmeyen değer UYDURULMAZ (denetim 2026-11-25 #17): magaza-paketi'nde marka.ad, urun.baslik, urun.fiyat, urun.para, gorseller `null` olabilir ve
+Bilinmeyen değer UYDURULMAZ: magaza-paketi'nde marka.ad, urun.baslik, urun.fiyat, urun.para, gorseller `null` olabilir ve
 her null `eksik[]` listesinde yolu ile yazılmalıdır (null ama listede yok = HATA). fiyat 0/negatif, yer tutucu ad/dosya ("yok-yer-tutucu.jpg",
 "<marka>", "lorem"…) ve kaynağı (`marka.ad_kaynak`) olmayan marka adı HATA'dır. Dürüst eksik paket GEÇER ama "EKSİK: …" satırı basar;
 yayın/teslim geçişinde `--tam` ile eksik de HATA olur. urun-paketi'nde kanıt yoksa "kanıt: yok" basılır (eksik sayılır).
@@ -25,8 +25,8 @@ import sys
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
 TURLER = ("urun", "magaza", "video")
-YUKLENEN = ("pdp-galeri", "hero")       # mağaza kolunun mağazaya yüklediği video kullanımları
-SURUM2 = {                              # sürüm 2 ile gelen alanlar: (yol, değeri bulan)
+YUKLENEN = ("pdp-galeri", "hero")       # video uses the store arm uploaded to the store
+SURUM2 = {                              # fields that arrived with version 2: (path, found by)
     "urun": [("teklif", lambda v: v.get("teklif"))],
     "magaza": [("magaza.tema_modu", lambda v: v.get("magaza", {}).get("tema_modu"))],
 }
@@ -60,8 +60,9 @@ def _tur_uyar(deger, ad):
 
 
 def _gez(deger, s, yol, hatalar, uyarilar):
-    """JSON Schema alt kümesi: type, const, enum, pattern, minLength, minimum, required, properties,
-    items, minItems, maxItems. Şemada olmayan alan HATA değil UYARI'dır (sözleşme dışı alan okunmaz)."""
+    """JSON Schema subset: type, const, enum, pattern, minLength, minimum, required, properties,
+    items, minItems, maxItems. A field not in the schema is a WARNING, not an ERROR (out-of-contract fields are not read).
+    """
     yer = yol or "(kök)"
     if "const" in s and deger != s["const"]:
         hatalar.append("%s: %r olmalı, bulunan %r" % (yer, s["const"], deger))
@@ -103,7 +104,7 @@ def _gez(deger, s, yol, hatalar, uyarilar):
                     uyarilar.append("%s: sözleşme dışı alan (okunmaz)" % alt_yol)
 
 
-# Yer tutucu / uydurma ad desenleri (denetim #17). Boş ya da şablon metni dolu değer SAYILMAZ: bilinmiyorsa null + eksik[].
+# Placeholder / invented name patterns. Empty or template text does NOT count as a filled value: if unknown, null + eksik[].
 YER_TUTUCU = re.compile(r"yer[-_ ]?tutucu|placeholder|lorem|\bdummy\b|\btbd\b|\btodo\b|\bxxx+\b|<[^>]*>|\{[^}]*\}|\[[^\]]*\]"
                         r"|^\s*(yok|n/?a|-+|\?+|null|none|nan|undefined|marka(\s+ad[ıi])?|brand(\s+name)?|product(\s+name)?|ürün(\s+ad[ıi])?|test)\s*$", re.I)
 UYDURMA_KAYNAK = re.compile(r"uydur|jenerik|placeholder|tahmin|varsay|geçici|gecici|rastgele|örnek|ornek", re.I)
@@ -120,7 +121,7 @@ def _yol_degeri(veri, yol):
 
 
 def fiyat_sayisi(f):
-    """Fiyat değerinden sayı: sayıysa kendisi; metinse ilk sayı (virgül/nokta ondalık); yoksa None."""
+    """Number from a price value: itself if numeric; for text the first number (comma/dot decimal); else None."""
     if isinstance(f, bool):
         return None
     if isinstance(f, (int, float)):
@@ -140,7 +141,7 @@ def fiyat_sayisi(f):
 
 
 def eksik_kontrol(tur, veri):
-    """(hatalar, eksikler). eksikler: dosyanın dürüstçe 'bilinmiyor' dediği ya da hiç içermediği alanlar (liderin özetinde görünür)."""
+    """(errors, missing). missing: fields the file honestly says 'unknown' or does not contain at all (shown in the leader's summary)."""
     hatalar, eksikler = [], []
     if tur == "magaza":
         bildirilen = list(veri.get("eksik", []))
@@ -191,7 +192,7 @@ def eksik_kontrol(tur, veri):
 
 
 def dogrula(tur, veri):
-    """(hatalar, uyarilar) döner. tur: urun | magaza | video."""
+    """Returns (errors, warnings). tur: urun | magaza | video."""
     if tur not in TURLER:
         raise ValueError("tür urun | magaza | video olmalı: %r" % tur)
     hatalar, uyarilar = [], []
@@ -235,7 +236,7 @@ def _varyant_adlari(liste):
 
 
 def zincir(urun, magaza, video=None):
-    """Dosyalar arası tutarlılık. Her dosya önce kendi şemasından geçer. (hatalar, uyarilar) döner."""
+    """Cross-file consistency. Each file first passes its own schema. Returns (errors, warnings)."""
     hatalar, uyarilar = [], []
     for tur, veri in (("urun", urun), ("magaza", magaza), ("video", video)):
         if veri is None:

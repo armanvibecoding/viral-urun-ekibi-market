@@ -1,10 +1,10 @@
-// spy · magaza_oku.js
-// Kısa listedeki Shopify mağazalarının /products.json?limit=250 verisini insan hızında (8–15 sn arayla, sırayla) okur.
-// Herhangi bir Shopify mağaza sekmesinde javascript_tool ile çalıştır (o sekmeden diğer mağazalara CORS açık — ölçüldü).
-// Girdi — `magaza_gecis.py liste` çıktısındaki satırı aynı çağrıda üste koy:
-//   window.__REKLAMAVI_MAGAZALAR = [{alan: 'ornek.com', yollar: ['urun-handle']}, ...];
-// Birikim: localStorage['__reklamavi_magaza'] → meta_aktar.js (window.__REKLAMAVI_KAYNAK='magaza') ile oku.
-// Satır: alan · durum(OK/KAPALI/HATA-<kod>) · urun_sayisi · ilk_urun · son_urun · medyan_fiyat · ana_urun · ana_urun_eklenme · ana_fiyat · ana_cizili · ana_handle
+// spy: magaza_oku.js
+// Reads /products.json?limit=250 of the shortlisted Shopify stores at human speed (8-15 s apart, in order).
+// Run it with javascript_tool in any Shopify store tab (CORS is open from that tab to the other stores: measured).
+// Input: put the line from the `magaza_gecis.py liste` output on top in the same call:
+//   window.__REKLAMAVI_MAGAZALAR = [{alan: 'example.com', yollar: ['product-handle']}, ...];
+// Accumulation: localStorage['__reklamavi_magaza'] -> read with meta_aktar.js (window.__REKLAMAVI_KAYNAK='magaza').
+// Row: alan, durum(OK/KAPALI/HATA-<code>), urun_sayisi, ilk_urun, son_urun, medyan_fiyat, ana_urun, ana_urun_eklenme, ana_fiyat, ana_cizili, ana_handle
 (() => {
   const liste = window.__REKLAMAVI_MAGAZALAR;
   if (!Array.isArray(liste) || !liste.length) return 'HATA: window.__REKLAMAVI_MAGAZALAR boş';

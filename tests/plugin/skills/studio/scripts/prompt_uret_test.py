@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""prompt_uret.py panoya() yedek yolu kırma testi (ağsız). Çıkış 0 = hepsi geçti."""
+"""Break test of the prompt_uret.py panoya() fallback path (no network). Exit 0 = all passed."""
 import os
 import sys
 import tempfile

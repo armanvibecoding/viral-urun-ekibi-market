@@ -107,7 +107,7 @@ def main():
         aktar(t.baglan(x.db), m, x.analiz_db, x.pazar.upper() if x.pazar else None, x.tum, x.deneme)
     except o.VeriHatasi as e:
         o.hata_cik(str(e))
-    except Exception as e:  # analiz DB kısıt hatası vb.
+    except Exception as e:  # analysis DB constraint error etc.
         print("ADAPTÖR HATASI: %r" % e)
         sys.exit(4)
 

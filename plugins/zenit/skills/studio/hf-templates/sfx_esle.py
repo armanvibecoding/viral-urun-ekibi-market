@@ -19,24 +19,24 @@ import shutil
 import sys
 
 BURADA = os.path.dirname(os.path.abspath(__file__))
-PIXABAY = os.path.join(BURADA, "sfx")   # kendi kopyamız (beş Pixabay efekti); isteğe bağlı zenit-media eklentisine bağımlı değil
+PIXABAY = os.path.join(BURADA, "sfx")  # our own copy (five Pixabay effects); no dependency on the optional zenit-media plugin
 
-# ad → (dosya, tepe dB, kırpma "bas-bit" ya da "")
+# name -> (file, peak dB, trim "start-end" or "")
 KART = {
     "whoosh": ("lib_whoosh-short.mp3", -9, ""),
     "whoosh_kisa": ("lib_whoosh-short.mp3", -12, "0-0.35"),
     "pop": ("lib_pop.mp3", -13, "0-0.5"),
-    "acilis": ("lib_pop.mp3", -4, "0-0.5"),      # 0. saniye diegetik ses olayı: ses_olc kapısı ilk 0,5 sn tepe ≥ −6 dB ister
+    "acilis": ("lib_pop.mp3", -4, "0-0.5"),  # 0th-second diegetic sound event: the ses_olc gate wants a peak >= -6 dB in the first 0.5 s
     "bubble": ("bubble.wav", -11, ""),
     "sparkle": ("lib_sparkle.mp3", -4, "0-1.4"),
     "ding": ("lib_ping.mp3", -9, "0-1.1"),
     "sok": ("lib_impact-bass-2.mp3", -8, "0-1.2"),
 }
-ONCELIK = {"acilis": -1, "cta2": 4.5, "sok": 0, "kanit": 1, "cta": 2, "riser": 3, "whip": 4, "yazi": 5, "punch": 6}   # küçük = önemli
+ONCELIK = {"acilis": -1, "cta2": 4.5, "sok": 0, "kanit": 1, "cta": 2, "riser": 3, "whip": 4, "yazi": 5, "punch": 6}  # small = important
 
 
 def klasor_hazirla(hedef):
-    """Lisanslı Pixabay efektlerini (hf-templates/sfx/, eklentide paketli) hedef klasöre lib_<ad>.mp3 olarak kopyalar."""
+    """Copies the licensed Pixabay effects (hf-templates/sfx/, packaged in the plugin) to the target folder as lib_<name>.mp3."""
     os.makedirs(hedef, exist_ok=True)
     for ad, (dosya, _, _) in KART.items():
         if dosya.startswith("lib_"):
@@ -83,7 +83,7 @@ def esle(olaylar, sure, drop=None, max10=6, riser=True):
         rs = (round(drop - 0.25, 2), round(sr, 2), -22)
         ev.append({"t": rs[0] - rs[1], "k": "riser", "ad": "riser"})
     ev = [e for e in ev if e["t"] < sure - 0.05]
-    # aynı anda (±0,12 sn) iki efekt: önemlisi kalır
+    # two effects at the same time (+/-0.12 s): the more important one stays
     ev.sort(key=lambda e: (ONCELIK[e["k"]], e["t"]))
     kalan, elenen = [], []
     for e in ev:
@@ -91,7 +91,7 @@ def esle(olaylar, sure, drop=None, max10=6, riser=True):
             elenen.append(dict(e, neden="aynı anda önemli efekt var"))
         else:
             kalan.append(e)
-    # kayan 10 sn pencere kapısı
+    # sliding 10 s window gate
     while True:
         kalan.sort(key=lambda e: e["t"])
         bozuk = [e for e in kalan if sum(1 for x in kalan if e["t"] <= x["t"] < e["t"] + 10.0) > max10]

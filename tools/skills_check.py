@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
-"""Beceri birleşimi korunma kapısı (v1 Faz 2b: cut -> studio, radar + spy -> hunter) ve tema haritası kural-kayıp kapısı
-(v1 tema entegrasyonu: tema-haritasi-t4.md -> tema-notlari.md). Geliştirici betiği; eklentiye yüklenmez.
+"""Skill-merge preservation gate (cut -> studio, radar + spy -> hunter) and theme-map rule-loss gate (tema-haritasi-t4.md -> tema-notlari.md).
+Dev script; not shipped in the plugin.
 
-  python3 tools/skills_check.py                 -> eski cut/radar/spy SKILL.md gövdelerinin her anlamlı satırı yeni yerde var mı
-  python3 tools/skills_check.py --fark          -> her beceri için sayıları ve yeni yer dosyalarını da basar (rapor için)
-  python3 tools/skills_check.py --kendini-sina  -> kapıyı geçici kopyada kırar; kırılmayan kapı yeşil sayılmaz
-  python3 tools/skills_check.py --rev <git-rev> -> karşılaştırma tabanı (varsayılan: Faz 2b öncesi son commit)
+  python3 tools/skills_check.py                 -> is every meaningful line of the old cut/radar/spy SKILL.md bodies present in the new place
+  python3 tools/skills_check.py --fark          -> also prints counts and new-place files per skill (for reports)
+  python3 tools/skills_check.py --kendini-sina  -> breaks the gate on a temp copy; a gate that does not break is not counted green
+  python3 tools/skills_check.py --rev <git-rev> -> comparison base (default: last commit before the merge)
 
-Kural (1): eski beceri gövdesi (frontmatter hariç) boş olmayan her satırı, yeni yerdeki dosyalarda bulunmalı.
-Kural (2): eski description içindeki tırnaklı çağrı ifadeleri ("Klipleri kurgula" gibi) yeni becerinin description'ında bulunmalı
-           (kullanıcı eski cümleyle seslenince doğru beceri seçilsin).
-Karşılaştırma kelime düzeyindedir (büyük/küçük harf ve noktalama yok sayılır) ve yalnız ad/yol değişimini yok sayar:
-yollar son bileşenine indirilir (dizin kısmı atılır), beceri adları (cut, radar, spy, studio, hunter) tek bir işaretle (@) maskelenir.
-Yol doğruluğunu link_check.py ölçer; bu kapı kuralın/adımın kaybolmamasını ölçer.
-Tema haritası kapısı (harita_denetle): eski `tema-haritasi-t4.md` (HARITA_REV'deki hâli) temadan ÜRETİLEN bilgi (A sınıfı: bölüm listesi, tip, blok
-sayısı, şablon sırası; satır numarasıyla HARITA_A) ve insan bilgisi (B sınıfı: niş mantığı, boşken davranışı, uyarılar, kurallar) satırlarından oluşur.
-A sınıfı yerine `core/tools/theme_manifest.py` çıktısı okunur. B sınıfı hiçbir satırı kaybolmamalı: eski satırın `...` içindeki tanımlayıcılar
-(yuva yolu, bölüm kimliği, tip) maskelenir; kalan düz metin parçalarının (en az 2 kelime) HER BİRİ yeni dosyalarda (HARITA_YENI) bulunmalı.
-HARITA_DEGISEN: bilinçli kural değişikliği (yeni bölüm yasağı -> yalnız kütüphane tipleri); yerine geçen kuralın varlığı HARITA_ZORUNLU ile denetlenir.
-Çıkış: 0 hiç satır kaybolmadı · 1 kayıp var.
+Rule 1: every non-empty line of the old skill body (without frontmatter) must exist in the new files.
+Rule 2: quoted call phrases in the old description ("Klipleri kurgula" etc.) must appear in the new skill's description
+        (so the old wording still routes to the right skill).
+Comparison is word-level (case and punctuation ignored) and ignores only name/path changes: paths are reduced to their last component,
+skill names (cut, radar, spy, studio, hunter) are masked with one marker (@). Path correctness is measured by link_check.py;
+this gate measures that no rule/step is lost.
+Theme-map gate (harita_denetle): the old `tema-haritasi-t4.md` (as of HARITA_REV) mixes info GENERATED from the theme (class A: section list,
+type, block count, template order; line numbers in HARITA_A) and human info (class B: niche logic, empty-state behavior, warnings, rules).
+For class A, the output of `core/tools/theme_manifest.py` is read instead. No class B line may be lost: identifiers inside `...` of an old
+line (slot path, section id, type) are masked; every remaining plain-text fragment (>= 2 words) must exist in the new files (HARITA_YENI).
+HARITA_DEGISEN: deliberate rule change (new-section ban -> library types only); the replacement rule's presence is checked via HARITA_ZORUNLU.
+Exit: 0 no line lost, 1 loss found.
 """
 import os
 import re
@@ -44,7 +44,7 @@ def git_show(kok, rev, goreli):
     raise RuntimeError("git show %s:%s/%s başarısız: %s" % (rev, "plugins/zenit", goreli, r.stderr.strip()[:120]))
 REV = "b0af389"
 
-# eski beceri -> (yeni beceri, yeni yerdeki dosyalar [eklenti köküne göreli])
+# old skill -> (new skill, files in the new place [relative to the plugin root])
 ESLEME = {
     "cut": ("studio", ["skills/studio/SKILL.md", "skills/studio/references/kurgu-akisi.md"]),
     "radar": ("hunter", ["skills/hunter/SKILL.md", "skills/hunter/sources/radar/KAYNAK.md"]),
@@ -56,13 +56,13 @@ HARITA_YENI = ["skills/builder/shopify-kurulum/references/tema-notlari.md",
                "skills/builder/shopify-kurulum/references/t4-5-yazma-tarifi.md",
                "skills/builder/shopify-kurulum/ASAMA.md", "skills/builder/metinler/ASAMA.md",
                "core/modes/maker/architect-sections.md"]
-# A sınıfı (temadan üretilir; satır numaraları HARITA_REV'deki dosyaya göre, 1 tabanlı):
-#   1-13 başlık, kaynak notu, içindekiler · 23, 25-26, 39 bölüm listesi başlığı ve blok sayısı açıklaması · 40-44 niş başına bölüm listesi
-#   47-48 ana sayfa sırası + tablo başlığı · 74 ürün sayfası tablo başlığı
+# Class A (generated from the theme; line numbers refer to the HARITA_REV file, 1-based):
+#   1-13 title, source note, contents · 23, 25-26, 39 section-list headings and block-count notes · 40-44 per-niche section lists
+#   47-48 home page order + table heading · 74 product page table heading
 HARITA_A = set(range(1, 14)) | {23, 25, 26, 39, 40, 41, 42, 43, 44, 47, 48, 74}
-# Bilinçli kural değişikliği: 18 (yazma kuralı: yeni bölüm yasağı), 24 ("üretmek" tanımı), 45 (harita yerine manifest karşılaştırması)
+# Deliberate rule change: 18 (writing rule: new-section ban), 24 (definition of "produce"), 45 (manifest comparison instead of the map)
 HARITA_DEGISEN = {18, 24, 45}
-# Yerine geçen kuralın yeni yerde bulunması şart (dosya, kelime dizisi)
+# The replacing rule must exist in the new place (file, word sequence)
 HARITA_ZORUNLU = [
     ("skills/builder/shopify-kurulum/references/tema-notlari.md", "theme_manifest.py"),
     ("skills/builder/shopify-kurulum/references/tema-notlari.md", "kutuphane"),
@@ -115,7 +115,7 @@ def eski_metin(beceri, rev, kok):
 
 
 def anlamli(satir):
-    """Kapıya girecek satırın kelime anahtarı; kelimesi (en az 2) olmayan satır (çit, ayraç) sayılmaz."""
+    """Word key of a line entering the gate; a line with fewer than 2 words (fence, separator) does not count."""
     k = anahtar(satir)
     return k if len(k.split()) >= 2 else None
 
@@ -135,7 +135,7 @@ def korpus(kok, dosyalar):
 
 
 def cagri_ifadeleri(aciklama):
-    """description içindeki tırnaklı çağrı ifadeleri ("Klipleri kurgula" gibi); hem \\"…\\" (YAML tırnaklı) hem düz "…" yazımı."""
+    """Quoted call phrases in the description ("Klipleri kurgula" etc.); both \\"…\\" (YAML-quoted) and plain "…" forms."""
     a = aciklama.strip()
     if len(a) > 1 and a[0] == '"' and a[-1] == '"':
         a = a[1:-1]
@@ -149,7 +149,7 @@ def yeni_aciklama(kok, yeni):
 
 
 def denetle(kok, rev, eski_kok=None):
-    """Döner: [(eski beceri, anlamlı satır sayısı, bulunan, [kayıp satırlar], [kayıp çağrı ifadeleri])]"""
+    """Returns: [(old skill, meaningful line count, found, [lost lines], [lost call phrases])]"""
     eski_kok = eski_kok or kok
     sonuc = []
     for eski, (yeni, dosyalar) in ESLEME.items():
@@ -189,7 +189,7 @@ def yazdir(sonuc):
 
 
 def fark_listesi(kok, rev):
-    """Rapor için: eski satırlardan birebir (kelimesi kelimesine) bulunmayıp yalnız ad/yol maskesiyle eşleşenler."""
+    """For reports: old lines not found verbatim (word for word) that match only through the name/path mask."""
     sonuc = {}
     for eski, (yeni, dosyalar) in ESLEME.items():
         govde, _ = govde_ve_aciklama(eski_metin(eski, rev, kok))
@@ -203,7 +203,7 @@ def fark_listesi(kok, rev):
 
 
 def harita_parcalari(satir):
-    """Satırdaki `...` tanımlayıcılarını ve tablo çizgilerini ayraç sayıp düz metin parçalarını (>=1 kelime) döner: ' k1 k2 ' biçiminde."""
+    """Treats `...` identifiers and table rules as separators and returns plain-text fragments (>=1 word) as ' k1 k2 '."""
     out = []
     for p in BACKTICK.sub("|", satir).split("|"):
         k = [x.lower().replace("i̇", "i") for x in KELIME.findall(p)]
@@ -222,7 +222,7 @@ def harita_eski(kok, rev):
 
 
 def harita_denetle(kok, rev, eski_kok=None):
-    """Döner: (B sınıfı satır sayısı, bulunan, [kayıp parçalar [satır no, metin]], [eksik yerine-geçen kural])"""
+    """Returns: (class B line count, found, [lost fragments [line no, text]], [missing replacement rules])"""
     eski = harita_eski(eski_kok or kok, rev).splitlines()
     havuz = []
     for d in HARITA_YENI:
@@ -304,7 +304,7 @@ def kendini_sina():
         def kelime(t):
             satirlar = t.splitlines()
             i = next(n for n, s in enumerate(satirlar) if s.startswith("- ") and len(s) > 50)
-            k = satirlar[i].index(" ", 25)   # satırın ortasında (başına eklenen sözcük kapıyı kırmaz: eski satır yine alt dizidir)
+            k = satirlar[i].index(" ", 25)  # mid-line (a word added at the start does not break the gate: the old line is still a substring)
             satirlar[i] = satirlar[i][:k] + " DEĞİŞTİ" + satirlar[i][k:]
             return "\n".join(satirlar) + "\n"
         y, asil = degistir("skills/studio/references/kurgu-akisi.md", kelime)
@@ -321,7 +321,7 @@ def kendini_sina():
         os.rename(y + ".gizli", y)
         sonuc.append(("geri alınca yine temiz", kayip() == 0))
 
-        # --- tema haritası kapısı ---
+        # --- theme-map gate ---
         for d in HARITA_YENI:
             kaynak = os.path.join(KOK, PLUG, d)
             if os.path.isfile(kaynak):
@@ -336,7 +336,7 @@ def kendini_sina():
         sonuc.append(("harita: temiz kopya -> 0 kayıp", h_kayip() == 0))
 
         def b_satiri_sil(t):
-            # eski haritadan gelen bir B satırı (ürün sayfası alt bölümleri tablosundan) silinir
+            # a class B line from the old map (from the product-page sub-sections table) is deleted
             satirlar = t.splitlines()
             i = next(n for n, s in enumerate(satirlar) if "Boşken: Kaynak yoksa kapat" in s)
             return "\n".join(satirlar[:i] + satirlar[i + 1:]) + "\n"
@@ -345,7 +345,7 @@ def kendini_sina():
         geri(y, asil)
 
         def b_kelime(t):
-            # eski haritadan gelen B cümlesinin ortasına kelime eklenir (eski parça artık bitişik bulunmaz)
+            # a word is inserted mid-sentence of an old class B sentence (the old fragment is no longer contiguous)
             hedef = "Boş hücre gizlenmez: gerçek bilgiyle yaz"
             return t.replace(hedef, hedef.replace("gerçek ", "gerçek DEĞİŞTİ "))
         y, asil = degistir(notlar, b_kelime)

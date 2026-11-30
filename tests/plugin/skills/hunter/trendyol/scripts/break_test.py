@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Trendyol kaynağı kırma testleri. Kullanım: python3 break_test.py → hepsi geçerse 0, biri tutmazsa 1.
+"""Trendyol source break tests. Usage: python3 break_test.py -> 0 if all pass, 1 if any does not hold.
 
-Her kapı önce bozuk girdiyle ≠ 0 görülür, sonra doğru girdiyle 0 (kırılmayan kapı yeşil sayılmaz).
+Each gate is first seen failing (!= 0) with bad input, then 0 with correct input (a gate that does not break is not counted green).
 """
 import csv
 import os
@@ -23,7 +23,7 @@ sonuc = []
 
 def kos(betik, args, env=None):
     e = dict(os.environ)
-    e["VUE_PROFIL"] = os.path.join(tempfile.gettempdir(), "trendyol-profil-yok", "isletme-profili.tsv")  # hermetik: gerçek profil sızmaz
+    e["VUE_PROFIL"] = os.path.join(tempfile.gettempdir(), "trendyol-profil-yok", "isletme-profili.tsv")  # hermetic: no real profile leaks in
     e.update(env or {})
     return subprocess.run([sys.executable, betik] + args, capture_output=True, text=True, env=e)
 
@@ -66,7 +66,7 @@ def on_karar(d, **k):
 
 
 def on_karar_tam(d, **k):
-    """(çıktı, on_karar, neden) — eski 19 alanlı başlıkla."""
+    """(output, pre_decision, reason) - with the old 19-field header."""
     y = os.path.join(d, "adaylar.tsv")
     adaylar_yaz(y, [aday(**k)])
     r = kos(KONTROL, ["denetle", y])
@@ -137,7 +137,7 @@ def marj_sonuc(yol, oran=None):
 
 def main():
     with tempfile.TemporaryDirectory(prefix="trendyol_test_") as d:
-        # --- tr_marj: önce bozuk girdi (kırmızı), sonra doğru ---
+        # --- tr_marj: bad input first (red), then correct ---
         m = os.path.join(d, "marj.csv")
         bos = os.path.join(d, "bos-oran.tsv")
         with open(bos, "w", encoding="utf-8") as f:
@@ -170,7 +170,7 @@ def main():
         marj_yaz(m, alis_kdv_dahil="X")
         bekle("alis_kdv_dahil E/H değil -> HATA", kos(MARJ, [m, "--oranlar", bos]), 1)
 
-        # --- (i) kaynaklı oranlar (gerçek tr-oranlari.tsv) ---
+        # --- (i) sourced rates (real tr-oranlari.tsv) ---
         satir = os.path.join(d, "iyi.csv")
         marj_yaz(satir, urun="Iyi fixture", satis_fiyati="699", alis_fiyati="250", tedarik_kargo="0", kdv_yuzde="", odeme_yuzde="",
                  odeme_sabit="", musteri_kargo="", kapida_odeme_orani_yuzde="", kapida_ek_ucret="", iade_orani_yuzde="",
@@ -180,7 +180,7 @@ def main():
         kontrol("kaynaklı oranlarla net_kar hesaplandı (reklam payı varsayım 25)", s and s["net_kar"] != "hesaplanmadi", s)
         r, k = on_karar(d, yorum="500", puan="4,5", satici_sayisi="3", alis_tl="250", onerilen_satis_tl="699")
         kontrol("(i) iyi fixture (yorum 500, puan 4.5, satıcı 3, alış 250, satış 699) -> SAT-ADAYI", k == "SAT-ADAYI", k)
-        # --- (iii) kapıda ödeme 0 -> kapıda ücret eklenmez ---
+        # --- (iii) cash on delivery 0 -> no COD fee added ---
         marj_yaz(satir, urun="K0", kapida_odeme_orani_yuzde="", kapida_ek_ucret="", odeme_yuzde="3", odeme_sabit="1",
                  kdv_yuzde="20", musteri_kargo="30", iade_orani_yuzde="5", iade_birim_maliyet="100")
         r, s0 = marj_sonuc(satir)
@@ -190,7 +190,7 @@ def main():
         kontrol("(iii) kapıda oranı 0 (dosyadan) ve 0 (satırdan, ek ücret 500) -> ödeme = 600*3% + 1 = 19.00, kapıda ücret yok",
                 s0 and s1 and s0["odeme"] == "19.00" and s1["odeme"] == "19.00", (s0, s1))
 
-        # --- denetle eşik sınırları ---
+        # --- denetle threshold boundaries ---
         r, k = on_karar(d)
         bekle("kusursuz aday -> denetle 0", r, 0)
         kontrol("kusursuz aday on_karar SAT-ADAYI", k == "SAT-ADAYI", k)
@@ -214,7 +214,7 @@ def main():
         kontrol("viral doğrulanamadı + puan 3,9 (ELE) -> ELE", k == "ELE", k)
         r, k = on_karar(d, onerilen_satis_tl="")
         kontrol("marj (kat) hesaplanamadı, diğer ölçütler SAT -> SAT-ADAYI", k == "SAT-ADAYI", k)
-        # denetim #21: skeptic hükmü `SAT-KOŞULLU: <eksik tek kanıt>` tanınır; eksik kanıt yazılmamışsa HATA
+        # a SAT-conditional skeptic verdict (SAT + a single missing proof) is recognized; ERROR if the missing proof is not written
         r, k = on_karar(d, karar="SAT-KOŞULLU: numune")
         bekle("karar 'SAT-KOŞULLU: numune' -> denetle 0 (tanınır)", r, 0)
         r, k = on_karar(d, karar="SAT-KOŞULLU")
@@ -226,7 +226,7 @@ def main():
         r, k = on_karar(d, viral_db="", satici_sayisi="")
         kontrol("viral + satıcı sayısı doğrulanamadı -> SAT-ADAYI (bilinmeyen engel değil)", k == "SAT-ADAYI", k)
 
-        # --- YALNIZ SAT (kurucu kararı 2026-11-25): (a)-(f) ---
+        # --- SAT ONLY (owner decision): (a)-(f) ---
         r, k, n = on_karar_tam(d, viral_db="dogrulanamadi")
         kontrol("(a) tüm ölçütler iyi ama viral=dogrulanamadi -> SAT-ADAYI (eskiden İZLE/SAT-KOSULLU)", k == "SAT-ADAYI", k)
         kontrol("(a) viral doğrulanamadı SAT kartına NOT olur", "viral" in n.lower() and "Kontrol et" in n, n)
@@ -248,7 +248,7 @@ def main():
         kontrol("(d) veto 'yok' -> SAT-ADAYI", k == "SAT-ADAYI", k)
         r, k, n = genis_karar(d, alis_tl="", alis_kaynak="")
         kontrol("tedarikçi bulunamadı (alis_tl boş) -> SAT-ADAYI + 'tedarikçi' notu", k == "SAT-ADAYI" and "tedarikçi" in (n or ""), (k, n))
-        # canlı rol sınavı 2026-11-25: arama sayfası/benzer ürün fiyatı alış sayılmaz (kat ELE'si kanıtsız olur)
+        # live role exam: search-page/similar-product price does not count as purchase cost (a multiplier-based ELE would be unproven)
         r, k, n = genis_karar(d, alis_tl="148", onerilen_satis_tl="450",
                               alis_kaynak="https://www.aliexpress.com/w/wholesale-turbo-julienne-peeler.html")
         kontrol("alis_kaynak arama sayfası (aynı ürün değil) + düşük kat -> SAT-ADAYI + 'arama/benzer' notu (ELE değil)",
@@ -270,7 +270,7 @@ def main():
         yy = os.path.join(d, "e.tsv")
         genis_yaz(yy, [genis_aday(alis_tl="200", rakip_tl="250")])
         bekle("(e) tedarikçi alışı + ayrı Trendyol fiyatı -> denetle 0", kos(KONTROL, ["denetle", yy]), 0)
-        # (f) kullanıcı özeti yalnız SAT
+        # (f) user summary only SAT
         kok = os.path.join(d, "ozet")
         os.makedirs(os.path.join(kok, "trendyol"))
         os.makedirs(os.path.join(kok, "kanit"))
@@ -296,7 +296,7 @@ def main():
                 not re.search(r"\bSAT\b", c) and "Neden güçlü: Tüy toplama anı" in c and "viral olduğuna dair iz bulamadım" in c and "iyi ürün tiktok viral" in c, c)
         r = kos(KONTROL, ["ozet", ay, "--hedef", "1"])
         kontrol("(f) hedef 1 ulaşıldı -> 'Sebep' satırı yok", "elendi" not in r.stdout and "İyi ürün" in r.stdout, r.stdout)
-        # Google viral ve 'Neden güçlü' kapısı (kurucu 2026-11-26: "googledan kesin bakmalı")
+        # Google viral and "Neden guclu" gate (owner: must check Google)
         ky = os.path.join(kok, "kanit", "01-iyi-urun.md")
         for ad_, metin_, bekle_goster, parca_ in (
                 ("Google satırı yok -> gösterilmez, eksik sebebi yazılır", KANIT_IYI.splitlines()[0] + "\n" + KANIT_IYI.splitlines()[1] + "\n", False, "Google viral"),
@@ -309,7 +309,7 @@ def main():
             c2 = kos(KONTROL, ["ozet", ay, "--hedef", "5"]).stdout
             ok_ = (("İyi ürün" in c2) == bekle_goster) and (parca_ is None or parca_ in c2)
             kontrol("kart: " + ad_, ok_, c2)
-        # ELE gerekçesi: kanıt dosyasındaki "Neden elendi" tek cümle özetteki "Kalanlar şu yüzden elendi" satırında aynen çıkar
+        # ELE reason: the one-sentence 'why dropped' in the evidence file appears verbatim in the summary's 'remaining dropped because' line
         genis_yaz(ay, [genis_aday(no="1", urun="İyi ürün", trendyol_link="https://www.trendyol.com/a-p-1", viral_db=""),
                        genis_aday(no="2", urun="Doygun ürün", trendyol_link="https://www.trendyol.com/b-p-2", karar="ELE")])
         open(os.path.join(kok, "kanit", "02-doygun-urun.md"), "w", encoding="utf-8").write(
@@ -324,7 +324,7 @@ def main():
                        genis_aday(no="3", urun="Vetolu ürün", trendyol_link="https://www.trendyol.com/c-p-3", veto="riskli-kargo"),
                        genis_aday(no="4", urun="Eski izle ürünü", trendyol_link="https://www.trendyol.com/d-p-4", karar="İZLE")])
         kos(KONTROL, ["denetle", ay])
-        # excel hazırlayıcı: Ürünler yalnız SAT
+        # excel preparer: Products only SAT
         sys.path.insert(0, BURADA)
         import excel_hazirla as eh
         uy = os.path.join(d, "u.tsv")
@@ -338,7 +338,7 @@ def main():
         n_ = eh.hazirla(os.path.join(kok, "trendyol"), None, uy)
         kontrol("kanıt dosyası yoksa SAT kullanıcıya gitmez (0 satır)", n_ == 0, n_)
 
-        # --- şema ve veri hataları ---
+        # --- schema and data errors ---
         y = os.path.join(d, "bozuk.tsv")
         adaylar_yaz(y, [aday()], baslik=ALANLAR[:-1])
         bekle("bozuk TSV (18 alanlı başlık) -> HATA", kos(KONTROL, ["denetle", y]), 1, "başlık")
@@ -365,7 +365,7 @@ def main():
         bekle("kota: ilk arama kaydı -> 0", kos(KONTROL, ["--klasor", kt, "kota", "kaydet", "arama", "terim1"], {"TRENDYOL_SIMDI": t0}), 0)
         bekle("kota: 15 sn dolmadan ikinci istek -> BEKLE (4)",
               kos(KONTROL, ["--klasor", kt, "kota", "kaydet", "arama", "terim2"], {"TRENDYOL_SIMDI": "2026-11-23T10:00:05"}), 4, "BEKLE")
-        # üst güvenlik sınırı 100 arama/gün (varsayım): kota.tsv'yi doğrudan doldur
+        # upper safety limit 100 searches/day (assumption): fill kota.tsv directly
         with open(os.path.join(kt, "kota.tsv"), "w", encoding="utf-8", newline="") as f:
             f.write("tarih\tsaat\ttur\thedef\tkilit\tsonuc\n")
             for i in range(100):
@@ -408,7 +408,7 @@ def main():
         bekle("sonuc: HTTP 429 -> kilit (3)", kos(KONTROL, ["--klasor", kt6, "kota", "sonuc", "429"], e(0)), 3)
         bekle("429 sonrası istek -> KİLİTLİ (3)", kos(KONTROL, ["--klasor", kt6, "kota", "kaydet", "arama", "x"], e(40)), 3, "KİLİTLİ")
 
-        # --- (ii) ig_tt dogrulanamadi-giris tek başına SAT'ı düşürmez ---
+        # --- (ii) an ig_tt unverified entry alone does not drop SAT ---
         r, k = on_karar(d, viral_video="dogrulanamadi-giris")
         kontrol("(ii) ig_tt dogrulanamadi-giris + diğer ölçütler SAT -> SAT-ADAYI (engel değil)", k == "SAT-ADAYI", k)
         kontrol("(ii) risk notu yazıldı", "ig_tt=dogrulanamadi-giris" in r.stdout, r.stdout)
@@ -427,7 +427,7 @@ def main():
         with open(v, encoding="utf-8") as f:
             satir = list(csv.reader(f, delimiter="\t"))[1]
         kontrol("viral: tablodaki viral ürün -> ayni-urun-viral", satir[ALANLAR.index("viral_db")] == "ayni-urun-viral", satir)
-        # canlı rol sınavı 2026-11-25: tek ortak kelime aile sayılmaz; aile adının bütün kelimeleri gerekir
+        # live role exam: a single shared word does not make a family; all words of the family name are required
         vt = os.path.join(d, "vt.tsv")
         with open(vt, "w", encoding="utf-8") as f:
             f.write("urun_id\tad_jenerik\taile\tnis\tpazarlar\tvideo_sayisi\thesap_sayisi\tviral_hesap_sayisi\ten_yuksek_izlenme\t"
@@ -462,11 +462,11 @@ def main():
         bekle("sinama: biri tutmadı (alış 200 → 400) -> çıkış 1", kos(KONTROL, ["sinama", s1, "--kontrol", s2]), 1, "TUTMADI")
         bekle("sinama: rastgele satır seçimi çıkış 0", kos(KONTROL, ["sinama", s1, "--tohum", "1"]), 0)
 
-        # --- işletme profili (danışanın kendi kararı eklenti varsayılanının üstüne yazar) ---
+        # --- business profile (the client's own decision overrides the plugin default) ---
         pr = os.path.join(d, "isletme-profili.tsv")
         pf = ["--profil", pr]
         y = os.path.join(d, "adaylar.tsv")
-        adaylar_yaz(y, [aday(alis_tl="200", onerilen_satis_tl="500")])  # kat 2,5; satış 500
+        adaylar_yaz(y, [aday(alis_tl="200", onerilen_satis_tl="500")])  # multiplier 2.5; sale 500
         r0 = kos(KONTROL, ["denetle", y])
         bekle("profil yok: eklenti varsayılanı (kat 2,5 >= 2,2) çıkış 0 + 'PROFIL: yok'", r0, 0, "PROFIL: yok")
         with open(y, encoding="utf-8") as f:
@@ -489,7 +489,7 @@ def main():
             f.write("anahtar\tdeger\ttarih\nkat_min\tabc\t2026-11-25\n")
         bekle("KIRMA bozuk profil (kat_min=abc) -> çıkış 1, sessiz geçilmez", kos(KONTROL, ["denetle", y] + pf), 1, "kat_min")
         os.remove(pr)
-        # tr_marj: kapıda ödeme %30 + ek ücret profilden gelir -> katkı düşer; profil yoksa varsayılan (0)
+        # tr_marj: COD 30% + extra fee come from the profile -> contribution drops; no profile = default (0)
         mj = os.path.join(d, "marj-profil.csv")
         marj_yaz(mj, kapida_odeme_orani_yuzde="", kapida_ek_ucret="")
         r_var = kos(MARJ, [mj], {"VUE_PROFIL": pr})
@@ -503,7 +503,7 @@ def main():
                 (km(r_var), km(r_pro)))
         kontrol("tr_marj: oran_kaynaklari profil etiketini taşır", "profil" in r_pro.stdout, r_pro.stdout[-200:])
 
-        # --- kullanım ---
+        # --- usage ---
         bekle("bilinmeyen alt komut -> kullanım hatası (2)", kos(KONTROL, ["yok"]), 2)
 
     kalan = sonuc.count(False)

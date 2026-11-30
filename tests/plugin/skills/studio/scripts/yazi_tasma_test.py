@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""yazi_tasma.py kırma testleri. Kullanım: python3 yazi_tasma_test.py → 0 hepsi geçerse · 1 bir kapı tutmadı · 3 font/Pillow yok (ölçülemedi)."""
+"""Break tests for yazi_tasma.py. Usage: python3 yazi_tasma_test.py -> 0 if all pass, 1 a gate did not hold, 3 no font/Pillow (unmeasured)."""
 import json
 import os
 import subprocess
@@ -48,7 +48,7 @@ def main():
         bekle("kırma: yazılar[] içindeki taşan yazı da yakalanır", rc == 1 and "yazı 1" in c, c)
         rc, c = kos(yaz([{"klip": "a", "bas": 0, "bit": 1}]))
         bekle("ölçülecek yazı yok → ölçülemedi (3), geçti değil", rc == 3, c)
-        # yan pay parametresi: 0 ile sınır 1080'e genişler; taşma varsa mesaj bunu söyler
+        # side margin parameter: with 0 the limit widens to 1080; if there is overflow the message says so
         rc0, c0 = kos(yaz([{"klip": "a", "bas": 0, "bit": 1, "yazi": "SUPERCALIFRAGILISTICEXPIALIDOCIOUS", "boyut": 140}]), "--yan-pay", "0")
         bekle("yan-pay 0: sınır 1080 olarak raporlanır (taşma varsa)", rc0 == 0 or "en çok 1080" in c0, c0)
     kalan = sonuc.count(False)

@@ -1,15 +1,15 @@
-"""Shopify reklam toplayıcı — ortak SQLite deposu (yalnız stdlib).
+"""Shopify ad collector: shared SQLite store (stdlib only).
 
-Tek dosya: `reklam.db` (varsayılan `is/meta/reklam.db`). Tablolar:
-  kuyruk   — niş × pazar sorgusu ve durumu (bekliyor/acik/tamam/engel/hata)
-  cagri    — her alınan sorgu (günlük tavan + bekleme bu tablodan sayılır)
-  kilit    — gün + yol (mcp/chrome) kilidi: engel/hata görülünce o gün o yol DURUR
-  reklam   — reklam (ad_id ile tekil)
-  sayfa_alan — Facebook sayfası → hedef alan adı (Chrome dökümünden ya da elle)
-  magaza   — alan adı başına TEK Shopify kontrolü (önbellek)
-  puan     — basari_puani.py çıktısı; derin=1 olanlar derin analiz kuyruğu
-Alan adları kullanıcı projesindeki analiz veritabanı modülüyle (`<proje>/veri/db.py`) uyumlu tutulur (pazar, nis, okuma_tarihi, yayin_tarihi, kaynak_ref);
-o veritabanına yazmak `analiz_db_aktar.py` adaptörünün işidir.
+One file: `reklam.db` (default `is/meta/reklam.db`). Tables:
+  kuyruk   - niche x market query and its state (bekliyor/acik/tamam/engel/hata)
+  cagri    - every query made (daily ceiling + wait are counted from this table)
+  kilit    - day + path (mcp/chrome) lock: on a block/error that path STOPS for the day
+  reklam   - ad (unique by ad_id)
+  sayfa_alan - Facebook page -> target domain (from a Chrome dump or by hand)
+  magaza   - ONE Shopify check per domain (cache)
+  puan     - output of basari_puani.py; derin=1 rows form the deep-analysis queue
+Field names stay compatible with the analysis database module in the user's project (`<proje>/veri/db.py`) (pazar, nis, okuma_tarihi, yayin_tarihi, kaynak_ref);
+writing to that database is the job of the `analiz_db_aktar.py` adapter.
 """
 import datetime as dt
 import os
@@ -20,17 +20,17 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ortak as o  # noqa: E402
 
 PAZARLAR = ["US", "TR", "GB", "DE", "FR", "ES", "IT", "NL"]
-# proje analiz veritabanı pazar sözlüğü: TR/ABD/AB/UK
+# project analysis database market dictionary: TR/ABD/AB/UK
 PAZAR_ANALIZ = {"US": "ABD", "TR": "TR", "GB": "UK", "DE": "AB", "FR": "AB", "ES": "AB", "IT": "AB", "NL": "AB"}
 YOLLAR = ["mcp", "chrome"]
 
-# ---- Hız kuralları (varsayılan; --tavan / --bekle ile DÜŞÜRÜLEBİLİR, yükseltme kurucu kararıdır) ----
-TAVAN = {"mcp": 150, "chrome": 30}         # günlük sorgu tavanı
-BEKLE_SN = {"mcp": 20, "chrome": 15}       # iki sorgu arası en az
-HATA_DENEME = 3                             # aynı sorgu en çok 3 kez 'hata' alır, sonra elle bakılır
-SHOPIFY_BEKLE_SN = 10                       # iki alan adı isteği arası en az
-SHOPIFY_ERTELE_SAAT = 24                    # 429 / zaman aşımı → bu kadar ertele (Retry-After daha uzunsa o)
-SHOPIFY_429_DUR = 3                         # bir koşuda bu kadar 429 → koşu DURUR (çıkış 3)
+# ---- Speed rules (default; --tavan / --bekle may LOWER them, raising is a owner decision) ----
+TAVAN = {"mcp": 150, "chrome": 30}         # daily query ceiling
+BEKLE_SN = {"mcp": 20, "chrome": 15}       # minimum gap between two queries
+HATA_DENEME = 3                             # the same query may get 'hata' at most 3 times, then it is checked by hand
+SHOPIFY_BEKLE_SN = 10                       # minimum gap between two domain requests
+SHOPIFY_ERTELE_SAAT = 24                    # 429 / timeout: defer by this much (Retry-After if longer)
+SHOPIFY_429_DUR = 3                         # this many 429s in one run: the run STOPS (exit 3)
 
 SEMA = """
 CREATE TABLE IF NOT EXISTS kuyruk(
@@ -106,7 +106,7 @@ def kilitle(c, yol, sebep):
 
 
 def epoch_tarih(v):
-    """Meta MCP epoch saniyesi → ISO tarih. Sayı değilse ISO tarih kabul edilir; çözülemezse None."""
+    """Meta MCP epoch seconds -> ISO date. A non-number is taken as an ISO date; None if unparseable."""
     if v is None or v == "":
         return None
     try:
@@ -117,7 +117,7 @@ def epoch_tarih(v):
 
 
 def baslik_norm(s):
-    """Aynı ürün/başlığın farklı sayfalarda geçişini saymak için kaba normal form."""
+    """Rough normal form for counting the same product/title across different pages."""
     import re
     t = o.norm(s or "")
     t = re.sub(r"[^\w\s]", " ", t)

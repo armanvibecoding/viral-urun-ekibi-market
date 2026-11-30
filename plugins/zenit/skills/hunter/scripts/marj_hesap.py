@@ -34,9 +34,9 @@ import sys
 
 BURADA = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(BURADA, "..", "..", "..", "core", "tools"))
-import business_profile as profil_mod  # noqa: E402  (danışanın işletme profili: .ekip/isletme-profili.tsv)
+import business_profile as profil_mod  # noqa: E402  (client's business profile: .ekip/isletme-profili.tsv)
 
-PROFIL = {}  # main() doldurur; yalnız TR pazarında kapıda ödeme maliyeti için okunur
+PROFIL = {}  # filled by main(); read only for the cash-on-delivery cost in the TR market
 VARSAYILAN_ORAN = os.path.join(BURADA, "..", "references", "pazar-oranlari.tsv")
 PROJE_ORAN = os.path.join("is", "firsat", "pazar-oranlari.tsv")
 PAZARLAR = {"US", "TR", "UK", "DE", "FR", "ES"}
@@ -147,7 +147,7 @@ def hesapla(s, etiket, oranlar, bugun, uyarilar):
 
     odeme = satis * deger["odeme_yuzde"] / 100 + deger["odeme_sabit"]
     iade = deger["iade_orani_yuzde"] / 100 * deger["iade_birim_maliyet"]
-    # Danışan profili (yalnız TR): kapıda ödeme oranı x ek ücret sipariş başına beklenen maliyet olarak inişe girer.
+    # Client profile (TR only): the cash-on-delivery rate x extra fee enters the landed cost as an expected cost per order.
     kapida = PROFIL.get("kapida_odeme_orani_yuzde", 0) / 100 * PROFIL.get("kapida_ek_ucret", 0) if pazar == "TR" else 0
     inis = urun + kargo + gumruk + deger["araci_sabit"] + odeme + iade + kapida
     net = satis / (1 + kdv / 100)

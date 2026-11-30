@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""excel_hazirla.py [PROJE_KLASORU] [CIKTI.xlsx] [--adaylar adaylar.md] [--marj-sonuc marj-sonuc.tsv]
+"""excel_hazirla.py [PROJECT_FOLDER] [OUTPUT.xlsx] [--adaylar adaylar.md] [--marj-sonuc marj-sonuc.tsv]
 
-Hunter hazırlayıcısı (0.7.0, YALNIZ SAT): is/firsat/adaylar.md (+ marj_hesap.py --cikti dosyası) → ortak şablonlu Excel
-(3 sayfa, 10 sütun): is/firsat/firsat-urunler.xlsx.
-Bu betik yalnız iki iş yapar: urunler.tsv hazırlar, sonra core/tools/excel_writer.py'yi alt süreç olarak çağırıp çıkış kodunu aynen döndürür.
-Kullanıcı sayfası ("Ürünler") YALNIZ SAT satırlarını taşır: durum SAT (eski SAT-KOŞULLU dahil) + kanıt dosyası var + kanıtlı engel yok
-(firsat_kontrol.nihai). İZLE/ELE/AÇIK/KISA LİSTE/kanıt bekleyen satırlar Ürünler'e girmez; ham tablo gizli "Ayrıntı" sayfasında kalır.
-Eski SAT-KOŞULLU ayrı sınıf değil: eksik kanıt neden sütununda "Kontrol et: ..." notudur.
-Alış, satış, para ve marj çarpanı marj sonucundan gelir (ürün adıyla eşleşirse); yoksa "Normal fiyat" sütunundan yalnız alış okunur.
-Çıkış: excel_writer.py ile aynı (0 TAMAM · 1 veri hatası · 2 kullanım · 3 openpyxl yok).
+Hunter preparer (0.7.0, SAT ONLY): is/firsat/adaylar.md (+ the marj_hesap.py --cikti file) -> shared-template Excel
+(3 sheets, 10 columns): is/firsat/firsat-urunler.xlsx.
+This script does only two things: prepares urunler.tsv, then calls core/tools/excel_writer.py as a subprocess and returns its exit code as is.
+The user sheet ("Urunler") carries ONLY SAT rows: status SAT (old SAT-KOSULLU included) + an evidence file exists + no proven blocker
+(firsat_kontrol.nihai). IZLE/ELE/ACIK/SHORT LIST/awaiting-evidence rows do not enter Urunler; the raw table stays in the hidden "Ayrinti" sheet.
+The old SAT-KOSULLU is not a separate class: the missing proof is a "Kontrol et: ..." note in the reason column.
+Purchase, sale, currency and margin multiplier come from the margin result (if it matches the product name); otherwise only the purchase is read from the "Normal fiyat" column.
+Exit: same as excel_writer.py (0 OK, 1 data error, 2 usage, 3 openpyxl missing).
 """
 import csv
 import datetime
@@ -20,7 +20,7 @@ import tempfile
 
 BURADA = os.path.dirname(os.path.abspath(__file__))
 ALANLAR = ["urun", "link", "ilgi", "ilgi_sayi", "alis", "satis", "para", "marj_kat", "karar", "neden", "kaynak", "tarih"]
-# `SAT-KOŞULLU: <eksik tek kanıt>` (skeptic hükmü) → Excel kararı "SAT (koşullu)"; eksik kanıt yazılmamışsa ya da kanıt dosyası yoksa İZLE
+# `SAT-KOSULLU: <the one missing proof>` (skeptic verdict) -> Excel decision "SAT (conditional)"; IZLE if the missing proof is not written or there is no evidence file
 KOSULLU_RE = re.compile(r"^\s*SAT\s*[-–]?\s*\(?\s*KO[SŞ]ULLU\s*\)?\s*(?:[:：]\s*(?P<eksik>[^—–]*?))?\s*(?:[—–]\s*(?P<neden>.*))?$", re.I)
 KANIT_RE = re.compile(r"(is/firsat/kanit/\S+?\.md)")
 PARA = {"$": "USD", "€": "EUR", "£": "GBP", "₺": "TRY"}
@@ -49,7 +49,7 @@ def kisalt(s, n=NEDEN_MAX):
 
 
 def md_tablo(yol):
-    """İlk başlıklı Markdown tablosu: [{sütun adı: hücre}]."""
+    """The first Markdown table with a header: [{column name: cell}]."""
     baslik, satirlar = None, []
     for line in open(yol, encoding="utf-8"):
         if not line.startswith("|"):
@@ -75,7 +75,7 @@ def sutun(r, *adaylar):
 
 
 def satis_oku(metin):
-    """'57 sold (sayfa) · 5,0/8' → (57, '57 satış'); '1,2k sold' → (1200, '1,2k satış')."""
+    """'57 sold (page) - 5.0/8' -> (57, '57 sales'); '1.2k sold' -> (1200, '1.2k sales')."""
     m = re.search(r"(\d[\d.,]*)\s*(k|bin)?\+?\s*(sold|satış|satildi|satıldı|adet)", metin or "", re.I)
     if not m:
         t = " ".join((metin or "").split())
@@ -121,7 +121,7 @@ def hazirla(adaylar_yol, marj_yol, proje, tsv_cikti):
                 continue
             kl = {k.lower(): v for k, v in r.items()}
             if fk.nihai(kl, proje) != "SAT":
-                continue          # kullanıcıya yalnız SAT gider
+                continue          # only SAT goes to the user
             durum = sutun(r, "Durum")
             kanit = KANIT_RE.search(" ".join(r.values()))
             _, _, kontrol, _, _ = fk.oneri_hesapla(kl)

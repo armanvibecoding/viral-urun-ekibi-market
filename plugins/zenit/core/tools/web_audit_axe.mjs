@@ -1,6 +1,6 @@
-// axe-core ile erişilebilirlik ölçümü (web_audit.py çağırır). Yalnız okur: sayfayı açar, axe çalıştırır, JSON basar.
-//   node web_audit_axe.mjs <web-olcum-dizini> <chrome-yolu> <url> [genislik]
-// Modüller <web-olcum-dizini>/node_modules'tan çözülür (axe-core, puppeteer-core: sürüm sabit, ayrı klasör; global kurulum yok).
+// Accessibility measurement with axe-core (called by web_audit.py). Read-only: opens the page, runs axe, prints JSON.
+//   node web_audit_axe.mjs <web-measure-dir> <chrome-path> <url> [width]
+// Modules resolve from <web-measure-dir>/node_modules (axe-core, puppeteer-core: pinned version, separate folder; no global install).
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -15,7 +15,7 @@ const require = createRequire(join(dizin, "package.json"));
 const puppeteer = require("puppeteer-core");
 const axeKaynak = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const axeSurum = require("axe-core/package.json").version;
-// WCAG 2.2 AA = 2.0 A/AA + 2.1 A/AA + 2.2 AA (en-iyi-uygulama kuralları dahil değil: yalnız standart ihlali sayılır)
+// WCAG 2.2 AA = 2.0 A/AA + 2.1 A/AA + 2.2 AA (best-practice rules excluded: only standard violations count)
 const ETIKETLER = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 const tarayici = await puppeteer.launch({ executablePath: chrome, headless: true, args: ["--no-first-run", "--disable-gpu"] });

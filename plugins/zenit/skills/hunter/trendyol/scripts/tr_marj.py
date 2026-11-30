@@ -26,7 +26,7 @@ import datetime
 
 BURADA = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(BURADA, "..", "..", "..", "..", "core", "tools"))
-import business_profile as profil_mod  # noqa: E402  (danışanın işletme profili: .ekip/isletme-profili.tsv)
+import business_profile as profil_mod  # noqa: E402  (client business profile: .ekip/isletme-profili.tsv)
 
 ORAN_YOLU = os.path.join(BURADA, "..", "references", "tr-oranlari.tsv")
 ESIK_YOLU = os.path.join(BURADA, "..", "references", "esikler.tsv")
@@ -36,7 +36,7 @@ SUTUNLAR = ["urun", "satis_fiyati", "alis_fiyati", "alis_kdv_dahil", "fatura_kur
 ORANLI = ["kdv_yuzde", "odeme_yuzde", "odeme_sabit", "musteri_kargo", "kapida_odeme_orani_yuzde", "kapida_ek_ucret",
           "iade_orani_yuzde", "iade_birim_maliyet"]
 ZORUNLU = ["satis_fiyati", "alis_fiyati", "tedarik_kargo"]
-# tr-oranlari.tsv'de değeri olmayan oran için kaynaklı/temkinli yerleşik varsayılan (tsv'deki kaynaklı değerlerle aynı; marj'ı şişirmez)
+# built-in sourced/conservative default for a rate with no value in tr-oranlari.tsv (same as the sourced values in the tsv; does not inflate the margin)
 TEMKINLI = {"kdv_yuzde": "20", "odeme_yuzde": "4.29", "odeme_sabit": "0.25", "musteri_kargo": "150",
             "kapida_odeme_orani_yuzde": "0", "kapida_ek_ucret": "0", "iade_orani_yuzde": "10", "iade_birim_maliyet": "150"}
 CIKTI = ["urun", "net_gelir", "alis_net", "odeme", "iade", "maliyet", "katki", "carpan", "basabas_roas", "reklam",
@@ -81,8 +81,9 @@ PROFIL_ORAN = ("kapida_odeme_orani_yuzde", "kapida_ek_ucret", "marka_roas")
 
 
 def profil_uygula(oranlar, profil, yol):
-    """Danışanın işletme profili eklenti varsayılanının ÜSTÜNE yazar (kaynak sırası: satır > profil > eklenti varsayılanı).
-    Profil yoksa hiçbir şey değişmez; çıktıda "eklenti varsayılanı" notu basılır."""
+    """The client's business profile overrides the plugin default (source order: row > profile > plugin default).
+    Without a profile nothing changes; the output prints a "plugin default" note.
+    """
     bugun = datetime.date.today().isoformat()
     for a in PROFIL_ORAN:
         if a in profil:
@@ -102,8 +103,9 @@ def esik_oku(anahtar):
 
 
 def roas_karari(roas, marka_roas):
-    """ROAS markaya özeldir (kurucu kararı 2026-11-25): sabit eşik yok. pay = marka_roas / basabas_roas.
-    esikler.tsv basabas_roas: sat 'pay>=X', izle 'A-B'. Marka ROAS'ı yoksa dogrulanamadi (satır en fazla İZLE)."""
+    """ROAS is brand-specific (owner decision): no fixed threshold. pay = marka_roas / basabas_roas.
+    esikler.tsv basabas_roas: sat 'pay>=X', izle 'A-B'. Without a brand ROAS: dogrulanamadi (the row is at most IZLE).
+    """
     if roas is None:
         return "ELE"
     if marka_roas is None:

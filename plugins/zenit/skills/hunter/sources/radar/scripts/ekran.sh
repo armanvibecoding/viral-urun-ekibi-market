@@ -1,6 +1,6 @@
 #!/bin/sh
-# ekran.sh [dosya] — iPhone Yansıtma penceresini yakalar, 900 px yüksekliğe küçültür (varsayılan: $GECICI/ip.png).
-# Bu görüntüdeki koordinatlar dokun.sh'nin kullandığı koordinatlardır.
+# ekran.sh [file]: captures the iPhone Mirroring window, shrinks it to 900 px height (default: $GECICI/ip.png).
+# The coordinates in this image are the ones dokun.sh uses.
 . "$(dirname "$0")/ortak.sh"
 O=${1:-$IP}
 pencere || exit 1

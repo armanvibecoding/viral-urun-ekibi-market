@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""preflight.py kırma testleri. Kullanım: python3 preflight_test.py → 0 hepsi doğru · 1 bir kapı tutmadı.
+"""preflight.py break tests. Usage: python3 preflight_test.py -> 0 all correct · 1 a gate did not hold.
 
-Bu gecenin 6 ilk-tur kaybından (V6) ön uçuşun ÜRETİMDEN ÖNCE yakalaması gerekenler (en az 4): 01 malzemesiz · 02 K14/K15 başlığı yok · 07 referans yok ·
-07 ölçüm aracı yok · 05 Tesseract yok (K2 TR ölçülemez). Her kapı önce kötü girdiyle ≠ 0 (kırma), sonra iyi girdiyle çıkış 0/3 (GEÇTİ ya da ölçülemez-liste) görülür.
+What preflight must catch BEFORE production from the 6 first-round losses (at least 4): 01 no material · 02 no K14/K15 header · 07 no reference ·
+07 no measuring tool · 05 no Tesseract (K2 TR unmeasurable). Each gate is first seen with bad input != 0 (break), then with good input exit 0/3 (pass or unmeasurable list).
 """
 import os
 import shutil
@@ -37,7 +37,7 @@ def yaz(y, m):
 
 def main():
     with tempfile.TemporaryDirectory() as k:
-        # --- 01: malzemesiz iş
+        # --- 01: job without material
         bos = os.path.join(k, "is", "01-urun")
         os.makedirs(bos)
         rc, c = kos(["malzeme", bos])
@@ -55,7 +55,7 @@ def main():
         bekle("malzeme: --yayin lisans sütunları boş → EKSİK", rc, 1, c, "lisans/kullanim/yapay_mi/bakildi eksik")
         rc, c = kos(["malzeme", iyi])
         bekle("malzeme: sınav modunda lisans boş → ölçülemez listesi (çıkış 3)", rc, 3, c, "lisans kapısı KALIR")
-        # --- 02: kütüphanede K14/K15 başlığı yok
+        # --- 02: no K14/K15 header in the library
         ref = os.path.join(k, "ref")
         shutil.copytree(REF, ref)
         kut = os.path.join(ref, "kanca-kutuphanesi.md")
@@ -83,13 +83,13 @@ def main():
         bekle("referans: 3 çözülen pano → hazır", rc, 0, c, "HAZIR")
         rc, c = kos(["referans", "--tsv", tsv, "--pazar", "TR", "--tur", "site", "--referans-kok", kok])
         bekle("referans: pazar uyumsuz (TR için yalnız TR sayılır)", rc, 1, c, "0/3")
-        # --- 07: ölçüm aracı yok
+        # --- 07: no measuring tool
         rc, c = kos(["arac", "--icin", "site"], env={"WEB_OLCUM_DIZIN": os.path.join(k, "yok")})
         bekle("araç(site): Lighthouse/axe klasörü yok", rc, 1, c, "web-olcum")
-        # --- 05: Tesseract yok → K2 TR olculemez (başlanabilir ama listelenir)
+        # --- 05: no Tesseract -> K2 TR unmeasurable (can start but is listed)
         rc, c = kos(["arac", "--icin", "gorsel"], env={"OCR_TESSERACT": os.path.join(k, "tesseract-yok"), "PATH": "/usr/bin:/bin"})
         bekle("araç(gorsel): Tesseract yok → ölçülemez listesi ya da başka eksik", rc, (1, 3), c, "tesseract")
-        # --- bütün araç tablosunda bilinmeyen grup / komut hatası
+        # --- unknown group / command error in the whole tool table
         rc, c = kos(["arac", "--icin", "yok"])
         bekle("kullanım hatası → çıkış 2", rc, 2, c)
     kalan = sonuclar.count(False)

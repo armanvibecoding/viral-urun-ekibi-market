@@ -1,11 +1,11 @@
 // spy · meta_aktar.js
-// localStorage'daki birikimi get_page_text ile okunacak düz metne çevirir (aynı origin'de 2. sekmede çalıştır).
-// Sayfanın gövdesini <pre> ile DEĞİŞTİRİR — toplama sekmesinde değil, ayrı sekmede çalıştır.
-// Ayar — aynı çağrıda üste bir satır:
-//   window.__REKLAMAVI_PARCA = 1;          // hangi parça (1..N); her parça ≤40.000 karakter
-//   window.__REKLAMAVI_KAYNAK = 'magaza';  // magaza_oku.js birikimi için (varsayılan: reklam)
-//   window.__REKLAMAVI_INDIR = true;       // tek dosya olarak İndirilenler'e kaydet (izin verilirse en temiz yol)
-// Çıktı biçimi meta_kayit.py / magaza_gecis.py tarafından denetlenir: kart sayısı ya da parça eksikse betik reddeder.
+// Converts the accumulation in localStorage into plain text readable via get_page_text (run in a 2nd tab on the same origin).
+// REPLACES the page body with a <pre> - run it in a separate tab, not the collection tab.
+// Settings - one line on top in the same call:
+//   window.__REKLAMAVI_PARCA = 1;          // which part (1..N); each part <= 40,000 characters
+//   window.__REKLAMAVI_KAYNAK = 'magaza';  // for the magaza_oku.js accumulation (default: reklam)
+//   window.__REKLAMAVI_INDIR = true;       // save as a single file to Downloads (the cleanest path if permitted)
+// The output format is checked by meta_kayit.py / magaza_gecis.py: the script rejects it if the card count or a part is missing.
 (() => {
   const PARCA_BOYU = 40000;
   const kaynak = window.__REKLAMAVI_KAYNAK === 'magaza' ? 'magaza' : 'reklam';

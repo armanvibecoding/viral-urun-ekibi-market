@@ -28,7 +28,7 @@ drop_disi_sicrama (her zaman): ardışık 0,1 sn RMS pencereleri arası artış;
 import argparse, json, os, re, shutil, subprocess, sys, tempfile
 try:
     import numpy as np
-except ImportError as _hata:  # ham ImportError yerine anlaşılır mesaj, çıkış 3 (kurulum eksik)
+except ImportError as _hata:  # a clear message instead of a raw ImportError, exit 3 (missing setup)
     print("kurulum eksik: '%s' paketi bulunamadı. Kur: python3 -m pip install --user numpy (Windows: py -3 -m pip install --user numpy)" % (_hata.name or "numpy"), file=sys.stderr)
     sys.exit(3)
 
@@ -62,7 +62,7 @@ def _db(v):
 
 
 def acilis_olayi(karisim, sr=SR):
-    """Karışımın ilk 0,5 sn'sindeki en yüksek 50 ms RMS − karışımın 1 sn medyanı (dB)."""
+    """Highest 50 ms RMS in the first 0.5 s of the mix - the mix's 1 s median (dB)."""
     en = _enerji(karisim, sr)
     if len(en) < 20:
         return None
@@ -70,7 +70,7 @@ def acilis_olayi(karisim, sr=SR):
 
 
 def muzik_giris(x, sr=SR, esik=None, karisim=None):
-    """x: mono müzik stem'i (video zaman çizgisinde); karisim: isteğe bağlı mono video sesi (açılış olayı için)."""
+    """x: mono music stem (on the video timeline); karisim: optional mono video audio (for the opening event)."""
     e = dict(GIRIS_ESIK, **(esik or {}))
     en = _enerji(x, sr)
     if len(en) < 60:
@@ -112,8 +112,9 @@ SICRAMA_ESIK = 10.0
 
 
 def drop_disi_sicrama(x, drop=0.0, sr=SR):
-    """Ardışık 0,1 sn RMS pencereleri arası artış (dB). Muaf: ilk 0,5 sn (diegetik açılış olayı), drop ±0,5 sn,
-    önceki pencere −45 dB altı (bilinçli sessizlikten dönüş). Eşik +10 dB (puan cetveli Ses 5-ölçütü)."""
+    """Rise between consecutive 0.1 s RMS windows (dB). Exempt: first 0.5 s (diegetic opening event), drop +/-0.5 s,
+    previous window below -45 dB (return from deliberate silence). Threshold +10 dB (score sheet Sound criterion 5).
+    """
     h = int(0.1 * sr)
     n = len(x) // h
     z = 20 * np.log10(np.sqrt((np.asarray(x[: n * h], np.float64).reshape(n, h) ** 2).mean(1)) + 1e-9)
@@ -180,7 +181,7 @@ def main():
     sira = np.argsort(z)[::-1]
     tepe, secilen = [], []
     for j in sira:
-        if all(abs(j - k) > 6 for k in secilen):  # 300 ms aralıkla farklı anlar
+        if all(abs(j - k) > 6 for k in secilen):  # different moments 300 ms apart
             secilen.append(j)
             tepe.append({"sn": round(j * 0.05, 2), "rms_db": round(float(z[j]), 1)})
         if len(tepe) == 5:

@@ -39,7 +39,7 @@ ESIKLER = {
     "kosullu_puan": 50,
     "ceza_dogrulanamadi": 5,
 }
-# Ithalat iniş varsayimlari (marj-ivme-puan.md §4; resmi kaynakla teyit edilene kadar dogrulanmadi -> UYARI)
+# Import landed-cost assumptions (marj-ivme-puan.md section 4; unverified until confirmed with an official source -> WARNING)
 VARSAYILAN = {"gumruk_orani": 60.0, "beyanname_tl": 150.0, "kdv": 20.0}
 # Puan agirliklari (toplam 100)
 AGIRLIK = {"talep": 25, "marj": 20, "rekabet": 15, "wow": 15, "sepet": 10, "icerik": 5, "hediye": 5, "risk": 5}

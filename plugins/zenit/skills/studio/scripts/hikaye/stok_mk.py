@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Mixkit stok aracı (v8). Lisans her klibin kendi sayfasından okunur; 'Restricted' olan listelenmez/indirilmez.
-  mk.py tara <terim> [sayfa]        → Free lisanslı klipler: id · süre · çözünürlükler · slug
-  mk.py on <çıktı.jpg> <id> ...     → 360p önizlemeden klip başına 6 karelik şerit (tek görsel)
-  mk.py al <klasör> <id> ...        → 1080p (yoksa 720p) indirir, klasör/LISANS-ham.tsv'ye satır ekler"""
+"""Mixkit stock tool. The license is read from each clip's own page; 'Restricted' ones are not listed/downloaded.
+  mk.py tara <term> [page]        -> Free-license clips: id · duration · resolutions · slug
+  mk.py on <output.jpg> <id> ...     -> a 6-frame strip per clip from the 360p preview (single image)
+  mk.py al <folder> <id> ...        -> downloads 1080p (else 720p), appends a row to folder/LISANS-ham.tsv"""
 import sys, re, os, subprocess, concurrent.futures as cf, urllib.request
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
 import sys as _s
@@ -21,7 +21,7 @@ def sayfa(slug):
     coz = ",".join(sorted(set(re.findall(r'\b(\d{3,4}x\d{3,4})\b', h)) - {"180x180"}))
     return slug, lis, sure, coz
 def slug_bul(i):
-    # id'den slug: arama gerekmeden yönlendirme yok → önbellek dosyası
+    # slug from id: no redirect without a search -> cache file
     for l in open(SP + "/mk_slug.tsv", encoding="utf-8") if os.path.exists(SP + "/mk_slug.tsv") else []:
         a, b = l.strip().split("\t")
         if a == str(i): return b

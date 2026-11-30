@@ -43,7 +43,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ses_olc import muzik_giris  # noqa: E402
 try:
     import numpy as np
-except ImportError as _hata:  # ham ImportError yerine anlaşılır mesaj, çıkış 3 (kurulum eksik)
+except ImportError as _hata:  # clear message instead of a raw ImportError, exit 3 (missing install)
     print("kurulum eksik: '%s' paketi bulunamadı. Kur: python3 -m pip install --user numpy (Windows: py -3 -m pip install --user numpy)" % (_hata.name or "numpy"), file=sys.stderr)
     sys.exit(3)
 
@@ -86,7 +86,7 @@ def raw_yaz(yol, x):
 
 
 def olc(args_giris):
-    """ebur128 özeti: (I LUFS, LRA, true peak dBTP)."""
+    """ebur128 summary: (I LUFS, LRA, true peak dBTP)."""
     e = kos(args_giris + ["-vn", "-af", "ebur128=peak=true", "-f", "null", "-"])
     s = e[e.rfind("Summary:"):]
     sayi = lambda k: float(re.search(k + r"\s+(-?[\d.]+|-inf)", s).group(1).replace("-inf", "-120"))
@@ -119,7 +119,7 @@ def kesmeleri_bul(video):
 
 
 def olaylari_bul(mono, kesmeler):
-    """2-10 kHz bandında ani yükseliş (pop/crackle) + 200-2k bantta patlama."""
+    """Sudden rise in the 2-10 kHz band (pop/crackle) + burst in the 200-2k band."""
     h = 480  # 10 ms
     H = zarf_db(bant(mono, 2000, 10000), h)
     M = zarf_db(bant(mono, 200, 2000), h)
@@ -152,7 +152,7 @@ def olay_zarfi(n, grp, on=0.04, son=0.45):
         a = max(0, int((grup[0] - on) * SR))
         b = min(n, int((grup[-1] + son) * SR))
         g[a:b] = 1
-    # 20 ms giriş / 150 ms çıkış yumuşatma (tıklama olmasın)
+    # 20 ms fade-in / 150 ms fade-out (no click)
     return np.clip(yumusat(g, int(0.17 * SR)), 0, 1)
 
 
@@ -170,7 +170,7 @@ def darbe_zarfi(n, grp):
 
 
 def garaj_ir(rt60=1.5, seed=7):
-    """Beton otopark IR'ı: 12 ms ön gecikme, erken yansımalar, bant-bağımlı kuyruk."""
+    """Concrete car-park IR: 12 ms pre-delay, early reflections, band-dependent tail."""
     rng = np.random.default_rng(seed)
     L = int((rt60 * 1.3 + 0.05) * SR)
     t = np.arange(L) / SR
@@ -178,7 +178,7 @@ def garaj_ir(rt60=1.5, seed=7):
     for kanal in range(2):
         gurultu = rng.standard_normal(L)
         kuyruk = np.zeros(L)
-        # alçak (<300 Hz) ×1.2 RT, orta ×1.0, tiz (>3.5 kHz) ×0.55 RT (hava + beton emilimi)
+        # low (<300 Hz) x1.2 RT, mid x1.0, high (>3.5 kHz) x0.55 RT (air + concrete absorption)
         for (lo, hi, kat) in [(20, 300, 1.2), (300, 3500, 1.0), (3500, 16000, 0.55)]:
             b = bant(gurultu, lo, hi)
             kuyruk += b * np.exp(-6.91 * t / (rt60 * kat))
@@ -186,7 +186,7 @@ def garaj_ir(rt60=1.5, seed=7):
         kuyruk[:on] = 0
         kuyruk[on:on + int(0.03 * SR)] *= np.linspace(0, 1, int(0.03 * SR))
         ir[:, kanal] = kuyruk * 0.35
-        # erken yansımalar (tavan ~2.6 m, kolonlar, yan duvar) - kanal başına hafif farklı
+        # early reflections (ceiling ~2.6 m, columns, side wall) - slightly different per channel
         for ms, kaz in [(7, 0.55), (13, 0.42), (19, 0.33), (29, 0.27), (41, 0.2), (57, 0.14)]:
             i = int((ms + kanal * 1.3) * SR / 1000)
             ir[i, kanal] += kaz * (1 if (ms + kanal) % 2 else -1)
@@ -245,7 +245,7 @@ def main():
     ap.add_argument("--muzik_fade_in", type=float, default=1.75,
                     help="müzik 0. sn'de −30 dB'den bu sürede (dB-doğrusal) yatak seviyesine çıkar (1,5–2)")
     a = ap.parse_args()
-    if a.duck_db is None:  # egzozsuz videoda rölanti/söküm sesi "olay" sanılıp müzik kısılıyordu (ölçülen ses delikleri)
+    if a.duck_db is None:  # without an exhaust, idle/teardown noise was mistaken for an "event" and the music was ducked (measured audio holes)
         a.duck_db = 0.0 if (a.patlama_db == 0 and a.crackle_db == 0) else 5.0
 
     if os.path.abspath(a.cikti) == os.path.abspath(a.video):
@@ -276,7 +276,7 @@ def main():
             x[i:i + f5] *= np.sin(np.linspace(0, np.pi / 2, f5))[:, None] ** 2
     rapor["kesmeler"] = kesmeler
 
-    # 3) seviye sabitleme (zincir parametreleri seviyeden bağımsız olsun): tepe -6 dBFS
+    # 3) level fixing (chain parameters should not depend on level): peak -6 dBFS
     x *= 10 ** (-6 / 20) / (np.abs(x).max() + 1e-12)
     mono = x.mean(1)
 
@@ -288,14 +288,14 @@ def main():
     grp = gruplar(onset)
     rapor["olay_gruplari"] = grp
 
-    # 5) rölanti boşluk doldurma (isteğe bağlı)
+    # 5) idle gap filling (optional)
     if a.yatak:
         ya, yb = [float(v) for v in a.yatak.split("-")]
         yat = yatak_dongu(x, ya, yb, n)
         h = 2400
         Lo = zarf_db(bant(mono, 20, 200), h)
         Lb = np.median(zarf_db(bant(yat.mean(1), 20, 200), h))
-        g = np.clip((Lb - 8 - Lo) / 6, 0, 1)  # orijinal bas, yataktan 8 dB'den fazla düşükse doldur
+        g = np.clip((Lb - 8 - Lo) / 6, 0, 1)  # fill when the original bass is more than 8 dB below the bed
         g = np.repeat(g, h)[:n]
         g = np.pad(g, (0, n - len(g)), mode="edge")
         g = yumusat(g, int(0.25 * SR)) * 10 ** (-4 / 20)
@@ -304,9 +304,9 @@ def main():
 
     oz = olay_zarfi(n, grp)
     dz = darbe_zarfi(n, grp)
-    # patlama anı tam-bant vurgu: darbe zarfı boyunca +patlama_db (70 ms sönüm)
+    # burst moment full-band emphasis: +patlama_db over the hit envelope (70 ms decay)
     x = x * (1 + (10 ** (a.patlama_db / 20) - 1) * dz)[:, None]
-    # kontrast: olay dışı rölanti -rolanti_db (son -14 LUFS kazancı olayları öne iter)
+    # contrast: non-event idle -rolanti_db (the final -14 LUFS gain pushes events forward)
     rg = 10 ** (-abs(a.rolanti_db) / 20)
     x = x * (rg + (1 - rg) * oz)[:, None]
     raw_yaz(P("egz_giris.f32"), x)
@@ -334,8 +334,8 @@ def main():
                                     "-t", f"{sure:.4f}", "-f", "f32le", "-ar", str(SR), "-ac", "2", P("egz.f32")])
     I_e, _, _ = olc(raw_giris(P("egz.f32")))
     rapor["egz_stem_lufs_ham"] = I_e
-    # 6b) drop kontrastı: klip sesi drop'tan hemen önce kısılır, drop anında tam döner (ölçülen sorun:
-    # rölanti/söküm sesi drop öncesi yüksek kalınca müzik drop'u karışımda duyulmuyordu)
+    # 6b) drop contrast: clip audio is ducked right before the drop and returns fully at the drop (measured issue:
+    # idle/teardown noise stayed loud before the drop and the music drop was inaudible in the mix)
     if a.muzik and a.drop_video_sn > 0 and a.drop_oncesi_db < 0:
         eg = raw_oku(P("egz.f32")).copy()
         z = np.arange(len(eg)) / SR
@@ -343,20 +343,20 @@ def main():
         g = np.ones(len(eg))
         ic = (z >= b0) & (z < b1)
         g[ic] = 10 ** (a.drop_oncesi_db / 20)
-        g = np.convolve(g, np.ones(int(0.04 * SR)) / int(0.04 * SR), mode="same")  # 40 ms yumuşak geçiş
+        g = np.convolve(g, np.ones(int(0.04 * SR)) / int(0.04 * SR), mode="same")  # 40 ms smooth transition
         g[z >= b1] = 1.0
         (eg * g[:, None]).astype(np.float32).tofile(P("egz.f32"))
         rapor["drop_oncesi_db"] = a.drop_oncesi_db
     egz_kaz = -17.0 - I_e
 
-    # 7) müzik stem'i
+    # 7) music stem
     muzik = a.muzik and os.path.exists(a.muzik)
     if a.muzik and not muzik:
         print(f"UYARI: müzik bulunamadı ({a.muzik}) — yalnız egzoz tasarımı", file=sys.stderr)
     if muzik:
         ofs = a.drop_video_sn - a.muzik_bas
         hiza = f"adelay={int(ofs*1000)}|{int(ofs*1000)}," if ofs >= 0 else f"atrim=start={-ofs:.4f},asetpts=PTS-STARTPTS,"
-        fade_in = ""  # rampa aşağıda numpy ile (−30 dB -> 0 dB, dB-doğrusal)
+        fade_in = ""  # ramp is done below with numpy (-30 dB -> 0 dB, dB-linear)
         mgraf = (f"[0:a]aresample={SR},aformat=sample_fmts=flt:channel_layouts=stereo,{hiza}{fade_in}"
                  "highpass=f=30,equalizer=f=80:t=q:w=1.0:g=-3,apad,"
                  f"atrim=end={sure:.4f},afade=t=out:st={max(0,sure-a.son_fade):.3f}:d={a.son_fade}"
@@ -372,7 +372,7 @@ def main():
         rapor["muzik_stem_lufs_ham"] = I_m
         rapor["muzik_ofset_sn"] = round(ofs, 3)
         muz_kaz = -17.0 + a.muzik_db - I_m
-        oran = 1 / (1 - a.duck_db / 20.0)  # anahtar 0 dBFS, eşik -20 dB -> GR = duck_db
+        oran = 1 / (1 - a.duck_db / 20.0)  # key 0 dBFS, threshold -20 dB -> GR = duck_db
         karisim = (
             f"[0]volume={egz_kaz:.2f}dB[eg];[1]volume={muz_kaz:.2f}dB[mu];"
             f"[mu][2]sidechaincompress=threshold=0.1:ratio={oran:.4f}:attack=15:release=250:knee=1:makeup=1,asplit=2[md][mdo];"
@@ -381,7 +381,7 @@ def main():
         kos(raw_giris(P("egz.f32")) + raw_giris(P("muz.f32")) + raw_giris(P("olay.f32"))
             + ["-filter_complex", karisim, "-map", "[mix]", "-f", "f32le", "-ar", str(SR), "-ac", "2", P("mix.f32"),
                "-map", "[mdo]", "-f", "f32le", "-ar", str(SR), "-ac", "2", P("muz_duck.f32")])
-        # gerçekleşen duck ölçümü: olay penceresinde ön/son RMS farkı
+        # measured duck: pre/post RMS difference in the event window
         m0 = raw_oku(P("muz.f32")).mean(1) * 10 ** (muz_kaz / 20)
         m1 = raw_oku(P("muz_duck.f32")).mean(1)
         k = min(len(m0), len(m1), n)
@@ -396,15 +396,15 @@ def main():
         kos(raw_giris(P("egz.f32")) + ["-af", f"volume={egz_kaz:.2f}dB", "-f", "f32le", "-ar", str(SR),
                                        "-ac", "2", P("mix.f32")])
 
-    # 7b) efekt katmanı: sessizlik vuruşu -> sentetik efektler -> riser -> dosya efektleri -> yoğunluk kapısı
-    efektler = []  # {"tur","sn","db"} — yoğunluk kapısı ve rapor için
+    # 7b) effects layer: silence hit -> synthetic effects -> riser -> file effects -> density gate
+    efektler = []  # {"tur","sn","db"} - for the density gate and the report
     yeni_katman = any([a.sfx, a.sfx_dosya, a.riser, a.sessizlik, a.sessizlik_vurusu > 0])
     if yeni_katman:
         mix = raw_oku(P("mix.f32")).copy()
         rng = np.random.default_rng(7)
 
         def ekle(x, sn, db, tur):
-            """x: mono (n,) ya da stereo (n,2), tepe 1'e normalize edilir, dB tepe seviyesiyle karışıma eklenir."""
+            """x: mono (n,) or stereo (n,2), peak-normalized to 1, added to the mix at the given dB peak level."""
             x = np.asarray(x, np.float64)
             if x.ndim == 1:
                 x = np.stack([x, x], 1)
@@ -415,7 +415,7 @@ def main():
                 mix[i0:i0 + j] += x[:j]
                 efektler.append({"tur": tur, "sn": round(sn, 3), "db": db})
 
-        # sessizlik: müzik+klip kesilir (10 ms çıkış, 5 ms giriş); efektler bundan SONRA eklenir, etkilenmez
+        # silence: music+clip is cut (10 ms out, 5 ms in); effects are added AFTER this and are unaffected
         aralik = []
         if a.sessizlik_vurusu > 0 and a.drop_video_sn > 0:
             aralik.append((a.drop_video_sn - a.sessizlik_vurusu, a.drop_video_sn))
@@ -433,8 +433,8 @@ def main():
                 mix[i1:i1 + f_in] *= np.sin(np.linspace(0, np.pi / 2, f_in))[:, None] ** 2
         if aralik:
             rapor["sessizlik"] = [[round(b0, 3), round(b1, 3)] for b0, b1 in aralik]
-            # müzik stem'leri karışımda DUYULAN müziği taşısın: aynı kesmeler stem'e de uygulanır
-            # (muzik_giris ölçümü ve --stem_klasoru çıktısı bu dosyaları okur)
+            # music stems should carry the music that is HEARD in the mix: the same cuts are applied to the stems
+            # (the muzik_giris measurement and --stem_klasoru output read these files)
             for st in ["muz.f32", "muz_duck.f32"]:
                 if os.path.exists(P(st)):
                     sx = raw_oku(P(st)).copy()
@@ -444,24 +444,24 @@ def main():
                             sx[i0:i1] = 0
                     raw_yaz(P(st), sx)
 
-        # sentetik efektler (telifsiz, kodla üretilir)
+        # synthetic effects (royalty-free, generated by code)
         def sentez(tur):
-            if tur == "tik":  # 25 ms: 3,2 kHz tını + kısa gürültü, hızlı sönüm (ekrana dokunma)
+            if tur == "tik":  # 25 ms: 3.2 kHz tone + short noise, fast decay (screen tap)
                 t = np.arange(int(0.025 * SR)) / SR
                 return (np.sin(2 * np.pi * 3200 * t) * 0.6 + rng.standard_normal(len(t)) * 0.4) * np.exp(-t / 0.004)
-            if tur == "vurus":  # 60 Hz'e inen bas darbe + 120 ms hava, 0,35 sn (değişim)
+            if tur == "vurus":  # bass hit sinking to 60 Hz + 120 ms air, 0.35 s (transition)
                 t = np.arange(int(0.35 * SR)) / SR
                 f = 60 + 90 * np.exp(-t / 0.03)
                 x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.12)
                 return x + rng.standard_normal(len(t)) * np.exp(-t / 0.04) * 0.25
-            if tur == "boom":  # vine-boom BENZERİ (sentetik): 45 Hz'e inen doygun bas darbe + 0,9 sn oda kuyruğu
+            if tur == "boom":  # vine-boom-LIKE (synthetic): saturated bass hit sinking to 45 Hz + 0.9 s room tail
                 t = np.arange(int(0.9 * SR)) / SR
                 f = 45 + 110 * np.exp(-t / 0.05)
                 x = np.tanh(1.8 * np.sin(2 * np.pi * np.cumsum(f) / SR)) * np.exp(-t / 0.22)
-                x += rng.standard_normal(len(t)) * np.exp(-t / 0.012) * 0.5          # vuruş transienti
+                x += rng.standard_normal(len(t)) * np.exp(-t / 0.012) * 0.5  # hit transient
                 x += bant(rng.standard_normal(len(t)), 80, 900) * np.exp(-t / 0.28) * 0.12  # kuyruk
                 return x
-            if tur == "whoosh":  # 0,45 sn gürültü süpürmesi: 300 Hz->5 kHz bant, tepe %60'ta
+            if tur == "whoosh":  # 0.45 s noise sweep: 300 Hz->5 kHz band, peak at 60%
                 L = int(0.45 * SR)
                 t = np.arange(L) / SR
                 g = np.sin(np.pi * np.clip(t / 0.45, 0, 1) ** 0.7) ** 2
@@ -476,7 +476,7 @@ def main():
                 ekle(sentez(tur), float(sn), a.sfx_db, tur)
             rapor["sfx"] = a.sfx
 
-        if a.riser:  # drop'ta biten yükseliş: gürültü (200 Hz->6 kHz) + 180->1400 Hz sinüs, üstel zarf, drop'ta kesilir
+        if a.riser:  # rise ending at the drop: noise (200 Hz->6 kHz) + 180->1400 Hz sine, exponential envelope, cut at the drop
             kis = a.riser.split(":")
             bit, sure = float(kis[0]), float(kis[1])
             db = float(kis[2]) if len(kis) > 2 else a.sfx_db - 3
@@ -491,7 +491,7 @@ def main():
             ekle(x, bit - sure, db, "riser")
             rapor["riser"] = a.riser
 
-        if a.sfx_dosya:  # dosya tabanlı efektler (lisansı klasörün LISANS.md'sinde kayıtlı olmalı)
+        if a.sfx_dosya:  # file-based effects (license must be recorded in the folder's LISANS.md)
             for parca in a.sfx_dosya.split(","):
                 yol, kalan = parca.split("@")
                 alan = kalan.split(":")
@@ -510,7 +510,7 @@ def main():
                 kos(ek + ["-i", yol, "-vn", "-ac", "2", "-ar", str(SR), "-af", "afade=t=in:d=0.005", "-f", "f32le", hedef])
                 x = raw_oku(hedef)
                 f_out = min(len(x), int(0.02 * SR))
-                x[-f_out:] *= np.cos(np.linspace(0, np.pi / 2, f_out))[:, None] ** 2  # 20 ms çıkış, tık olmasın
+                x[-f_out:] *= np.cos(np.linspace(0, np.pi / 2, f_out))[:, None] ** 2  # 20 ms fade-out, no click
                 ekle(x, sn, db, os.path.basename(yol))
             rapor["sfx_dosya"] = a.sfx_dosya
 
@@ -524,7 +524,7 @@ def main():
     else:
         yogunluk_asildi = False
 
-    # 8) son seviye: -14 LUFS / -1 dBTP; AAC sonrası ölçerek en çok 4 tur düzelt
+    # 8) final level: -14 LUFS / -1 dBTP; correct for at most 4 rounds by measuring after AAC
     I_mix, _, _ = olc(raw_giris(P("mix.f32")))
     kaz = a.hedef_lufs - I_mix
     tavan = a.tepe - 0.5
@@ -549,11 +549,11 @@ def main():
     shutil.copy(P("cikti.mp4"), a.cikti)
     rapor.update({"cikti": a.cikti, "I_lufs": I, "LRA": LRA, "true_peak_dbtp": TP,
                   "hedef_tuttu": bool(ok_I and ok_T)})
-    if yogunluk_asildi:  # efekt yoğunluğu kapısı: 10 sn'de > --sfx_max_10sn efekt "ucuz" hissi verir
+    if yogunluk_asildi:  # effect density gate: more than --sfx_max_10sn effects in 10 s feels "cheap"
         print(f"UYARI efekt yoğunluğu: 10 sn'de {rapor['efekt_yogunlugu_10sn']} efekt > {a.sfx_max_10sn} — "
               "efekt sil ya da --sfx_max_10sn'yi gerekçesiyle yükselt", file=sys.stderr)
         rapor["hedef_tuttu"] = False
-    # drop kapısı: drop anındaki ses artışı karışımda ÖLÇÜLÜR (müzik dosyasındaki drop yetmez)
+    # drop gate: the level rise at the drop is MEASURED in the mix (the drop in the music file is not enough)
     if a.muzik and a.drop_video_sn > 0:
         son = raw_oku(P("son.f32")).mean(1)
         d = int(a.drop_video_sn * SR)

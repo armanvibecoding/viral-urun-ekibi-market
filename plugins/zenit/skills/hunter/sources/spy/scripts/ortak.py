@@ -1,7 +1,7 @@
-"""spy ortak yardımcıları (yalnız stdlib, Python 3.8+).
+"""spy shared helpers (stdlib only, Python 3.8+).
 
-Tek kaynak: TSV şemaları, eşikler (DENEME), ülke/aile listeleri, tarih ve link çözümleme.
-Okunamayan alan her zaman GORUNMUYOR yazılır; 0 yazılmaz.
+Single source: TSV schemas, thresholds (DENEME), country/family lists, date and link parsing.
+An unreadable field is always written GORUNMUYOR; never 0.
 """
 import csv
 import datetime as dt
@@ -11,28 +11,28 @@ import sys
 import urllib.parse
 
 GORUNMUYOR = "görünmüyor"
-ULKELER = ["US", "TR", "GB", "DE", "FR", "ES", "IT", "NL"]  # Meta ülke kodları (UK = GB); IT/NL ürün terimi yok → İngilizce yedek
+ULKELER = ["US", "TR", "GB", "DE", "FR", "ES", "IT", "NL"]  # Meta country codes (UK = GB); IT/NL have no product term -> English fallback
 PAZAR_AD = {"US": "ABD", "TR": "Türkiye", "GB": "Birleşik Krallık", "DE": "Almanya", "FR": "Fransa", "ES": "İspanya",
             "IT": "İtalya", "NL": "Hollanda"}
-AILELER = ["U", "S", "K", "KONTROL", "ALAN"]            # Ü=ürün tipi, S=dropship sinyali, K=kimlik/kanca
+AILELER = ["U", "S", "K", "KONTROL", "ALAN"]  # U=product type, S=dropship signal, K=identity/hook
 SORGU_AILELERI = ["U", "S", "K"]
 SIRALAMALAR = {"gosterim": "total_impressions", "yeni": "relevancy_monthly_grouped"}
 TIPLER = ["SHOPIFY", "ALTALAN-LANDING", "PAZARYERI", "DİĞER", "LİNKSİZ"]
 ETIKETLER_REKLAM = ["OLCEKLENIYOR", "ESKI-KAZANAN", "TEST", "BILINMIYOR"]
 ETIKETLER_BIRIM = ["OLCEKLENIYOR", "ESKI-KAZANAN", "TEST"]
 
-GUNLUK_KOTA = 30          # günde en çok sorgu (kontrol + alan sorguları dahil)
-MIN_ARALIK_SN = 15        # iki sorgu kaydı arası en az
+GUNLUK_KOTA = 30  # max queries per day (control + field queries included)
+MIN_ARALIK_SN = 15  # minimum gap between two query records
 
-# ---- EŞİKLER: hepsi DENEME (kaynak: araç satıcısı sezgisi + ilk TR turu); 4 hafta sonra kendi verimizle kalibre ----
+# ---- THRESHOLDS: all DENEME (source: tool-seller intuition + first TR round); calibrate with our own data after 4 weeks ----
 ESIK = {
-    "kreatif_aktif_gun": 30,     # reklam ≥30 gündür yayında
-    "kreatif_kopya": 3,          # "N reklam bu kreatifi kullanıyor" ≥3
-    "eski_gun": 180,             # bundan eski reklam/mağaza "eski kazanan"
-    "birim_aktif_reklam": 10,    # mağaza başına aktif reklam ≥10
-    "magaza_yas_gun": 180,       # mağaza (en eski ürün) ≤6 ay
-    "magaza_urun": 30,           # ≤30 ürün
-    "pencere_gun": 7,            # birim sayımında aynı haftanın okumaları birlikte sayılır
+    "kreatif_aktif_gun": 30,  # ad running for >= 30 days
+    "kreatif_kopya": 3,  # "N ads use this creative" >= 3
+    "eski_gun": 180,  # ads/stores older than this are an "old winner"
+    "birim_aktif_reklam": 10,  # active ads per store >= 10
+    "magaza_yas_gun": 180,  # store (oldest product) <= 6 months
+    "magaza_urun": 30,  # <= 30 products
+    "pencere_gun": 7,  # readings of the same week count together in unit counting
 }
 ESIK_NOTU = "eşikler DENEME (ölçülmedi, 4 hafta sonra kalibre)"
 
@@ -61,7 +61,7 @@ DOSYA = {
 
 
 class VeriHatasi(Exception):
-    """Yanlış/eksik girdi — betik çıkış 1 verir."""
+    """Wrong/missing input - the script exits 1."""
 
 
 def hata_cik(mesaj, kod=1):
@@ -71,7 +71,7 @@ def hata_cik(mesaj, kod=1):
 
 # ------------------------------------------------------------------ zaman
 def bugun():
-    s = os.environ.get("REKLAMAVI_SIMDI")  # testler için: "2026-11-07T10:00:00"
+    s = os.environ.get("REKLAMAVI_SIMDI")  # for tests: "2026-11-07T10:00:00"
     return (dt.datetime.fromisoformat(s) if s else dt.datetime.now())
 
 
@@ -103,8 +103,8 @@ for _i, _adlar in enumerate([
 
 
 def tarih_coz(metin):
-    """Meta kart tarih metnini ISO tarihe çevirir. Çözemezse None.
-    Örn: '21 Ağu 2026 tarihinde yayınlanmaya başladı' · 'Started running on Aug 21, 2026' · '21.08.2026'."""
+    """Converts a Meta card date text to an ISO date. None if unparseable.
+    E.g. a Turkish or English "started running on <date>" line, or '21.08.2026'."""
     if not metin:
         return None
     t = metin.strip().lower().replace(",", " ")
@@ -123,7 +123,7 @@ def tarih_coz(metin):
             once = kel[i - 1] if i > 0 else ""
             sonra = kel[i + 1] if i + 1 < len(kel) else ""
             sonra2 = kel[i + 2] if i + 2 < len(kel) else ""
-            if once.isdigit() and sonra.isdigit() and len(sonra) == 4:      # 21 ağu 2026
+            if once.isdigit() and sonra.isdigit() and len(sonra) == 4:  # day month-name year
                 return _gecerli(int(sonra), ay, int(once))
             if sonra.isdigit() and sonra2.isdigit() and len(sonra2) == 4:   # aug 21 2026
                 return _gecerli(int(sonra2), ay, int(sonra))
@@ -140,7 +140,7 @@ def _gecerli(y, a, g):
 
 
 def kopya_coz(metin):
-    """'3 reklam bu kreatifi ve metni kullanıyor' / '3 ads use this creative and text' → 3. Yoksa None."""
+    """'N ads use this creative and text' (Turkish or English wording) -> N. None if absent."""
     if not metin:
         return None
     m = re.search(r"(\d+)\s*(reklam|ads?|anzeigen|publicités|publicites|anuncios)\b", metin, re.I)
@@ -155,7 +155,7 @@ ALTALAN_DISI = {"www", "shop", "store", "m", "magaza", "en", "tr", "de", "fr", "
 
 
 def link_coz(link):
-    """l.facebook.com/l.php?u=... sarmalını açar; (alan, yol) döner. Link yoksa ('', '')."""
+    """Unwraps the l.facebook.com/l.php?u=... redirect; returns (field, path). ('', '') if no link."""
     if not link or link == GORUNMUYOR:
         return "", ""
     u = link.strip()
@@ -251,5 +251,5 @@ def sayi_mi(v):
 
 
 def norm(s):
-    """Dil-bağımsız küçük harf: Türkçe İ/I/ı farkı eşleşmeyi bozmasın."""
+    """Language-independent lowercase: Turkish dotted/dotless I differences must not break matching."""
     return (s or "").replace("İ", "i").replace("I", "i").lower().replace("ı", "i").replace("̇", "")

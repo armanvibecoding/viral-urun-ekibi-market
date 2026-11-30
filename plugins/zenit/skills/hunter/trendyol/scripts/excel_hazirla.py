@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""excel_hazirla.py [KLASOR] [CIKTI.xlsx] [--marj-sonuc marj-sonuc.tsv]
+"""excel_hazirla.py [FOLDER] [OUTPUT.xlsx] [--marj-sonuc marj-sonuc.tsv]
 
-Trendyol avı hazırlayıcısı (0.7.0, YALNIZ SAT): KLASOR/adaylar.tsv (+ marj-sonuc.tsv) → ortak şablonlu Excel (3 sayfa, 10 sütun).
-KLASOR varsayılanı is/firsat/trendyol; çıktı varsayılanı KLASOR/urunler.xlsx.
-Bu betik yalnız iki iş yapar: urunler.tsv hazırlar, sonra core/tools/excel_writer.py'yi alt süreç olarak çağırıp çıkış kodunu aynen döndürür.
-Kullanıcı sayfası ("Ürünler") YALNIZ SAT satırlarını taşır: karar SAT (ya da boşken on_karar SAT-ADAYI) VE kanıt dosyası (is/firsat/kanit/NN-*.md) var.
-İZLE/ELE/kanıt bekleyen satırlar "Ürünler"e girmez; ham tablo (adaylar.tsv) gizli "Ayrıntı" sayfasında denetim için kalır.
-SAT-KOŞULLU ayrı sınıf değil: eksik/ölçülemeyen ölçütler SAT kartının neden sütununda "Kontrol et: ..." notudur.
-İlgi = "N yorum · puan". Marj çarpanı tr_marj.py'nin marj-sonuc.tsv dosyasından gelir; betik kendi hesaplamaz.
-Çıkış: excel_writer.py ile aynı (0 TAMAM · 1 veri hatası · 2 kullanım · 3 openpyxl yok).
+Trendyol hunt preparer (SAT ONLY): FOLDER/adaylar.tsv (+ marj-sonuc.tsv) -> Excel on the shared template (3 sheets, 10 columns).
+FOLDER defaults to is/firsat/trendyol; output defaults to FOLDER/urunler.xlsx.
+This script does only two things: prepares urunler.tsv, then calls core/tools/excel_writer.py as a subprocess and returns its exit code unchanged.
+The user sheet ("Urunler") carries ONLY SAT rows: decision SAT (or, when empty, on_karar SAT-ADAYI) AND an evidence file (is/firsat/kanit/NN-*.md) exists.
+IZLE/ELE/awaiting-evidence rows do not enter "Urunler"; the raw table (adaylar.tsv) stays in the hidden "Ayrinti" sheet for audit.
+SAT-CONDITIONAL is not a separate class: missing/unmeasurable criteria are a "Kontrol et: ..." note in the reason column of the SAT card.
+Ilgi = "N reviews · rating". The margin multiple comes from tr_marj.py's marj-sonuc.tsv; the script does not compute it itself.
+Exit: same as excel_writer.py (0 OK · 1 data error · 2 usage · 3 no openpyxl).
 """
 import csv
 import datetime
@@ -55,7 +55,7 @@ def tsv_satirlar(yol):
 
 
 def neden_kart(neden):
-    """SAT kartı: 'Kontrol et' notları 140 karakterde kesilmesin; kısalan gerekçenin temel kısmıdır."""
+    """SAT card: 'Kontrol et' notes must not be cut at 140 characters; the shortened part is the core of the reason."""
     m = re.search(r"\s*Kontrol et:.*$", neden)
     if not m:
         return kisalt(neden or "Kanıt dosyası var; Trendyol kontrolleri tamam.")
@@ -86,11 +86,11 @@ def hazirla(klasor, marj_yol, tsv_cikti):
         for ham in s[1:]:
             r = dict.fromkeys(ADAY_ALANLAR + EK_ALANLAR, "")
             r.update(zip(baslik, [h.strip() for h in ham + [""] * (len(baslik) - len(ham))]))
-            # kullanıcıya yalnız SAT gider: SAT (karar ya da on_karar) + kanıt dosyası. Diğerleri (ELE, eski İZLE, kanıt bekleyen) yazılmaz.
+            # only SAT goes to the user: SAT (decision or on_karar) + evidence file. Others (ELE, old IZLE, awaiting evidence) are not written.
             if bk.nihai(r, klasor) != "SAT":
                 continue
             neden = r["neden"]
-            km = re.match(r"^\s*SAT\s*[-–]\s*KO[SŞ]ULLU\s*(?:[:：]\s*(?P<eksik>.*?))?\s*$", r["karar"], re.I)   # eski yazım → SAT + not
+            km = re.match(r"^\s*SAT\s*[-–]\s*KO[SŞ]ULLU\s*(?:[:：]\s*(?P<eksik>.*?))?\s*$", r["karar"], re.I)  # old form -> SAT + note
             if km and (km.group("eksik") or "").strip() and "Kontrol et" not in neden:
                 neden = (neden + " " if neden else "") + "Kontrol et: %s" % km.group("eksik").strip()
             puan = r["puan"].replace(".", ",")

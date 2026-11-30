@@ -42,9 +42,9 @@ from urllib.parse import urlparse
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
 NIS_ESLEME = os.path.join(BURASI, "..", "knowledge", "niche-map.tsv")
-# Sabit paket kuralı (mağaza aşamasının varsayılanı). Teklifte `bizim` satırı varsa KULLANILMAZ.
+# Fixed pack rule (default of the store stage). NOT used when the offer has a `bizim` row.
 SABIT_PAKETLER = [{"adet": 1, "indirim_yuzde": 0}, {"adet": 2, "indirim_yuzde": 10}, {"adet": 3, "indirim_yuzde": 18}]
-PAZAR = {  # ISO-3166 ülke -> (dil, para)
+PAZAR = {  # ISO-3166 country -> (language, currency)
     "US": ("en", "USD"), "TR": ("tr", "TRY"), "GB": ("en", "GBP"), "DE": ("de", "EUR"), "FR": ("fr", "EUR"),
     "ES": ("es", "EUR"), "IT": ("it", "EUR"), "NL": ("nl", "EUR"), "CA": ("en", "CAD"), "AU": ("en", "AUD"),
 }
@@ -66,7 +66,7 @@ def dogrulayici():
 
 
 def sema_hatalari(tur, veri):
-    """Yalnız hata listesi (boş = geçerli). kurgu_kontrol.py gibi dış kullanıcılar için."""
+    """Error list only (empty = valid). For external users such as kurgu_kontrol.py."""
     return dogrulayici().dogrula(tur, veri)[0]
 
 
@@ -124,7 +124,7 @@ def rapor(hatalar, uyarilar, yol):
     return 0 if not hatalar else 1
 
 
-# ------------------------------------------------------------------ yardımcılar (pazar, niş, teklif, kanıt)
+# ------------------------------------------------------------------ helpers (market, niche, offer, evidence)
 def pazar_coz(kod):
     k = kod.strip().upper()
     k = PAZAR_AD.get(k, k)
@@ -134,7 +134,7 @@ def pazar_coz(kod):
 
 
 def nis_coz(kod):
-    """Ekibin niş kodu (hunter/sources/spy/references/nisler.md) -> mağaza niş eki. (nis, uyarı|None)"""
+    """Team niche code (hunter/sources/spy/references/nisler.md) -> store niche suffix. (niche, warning|None)"""
     tablo = {}
     with open(NIS_ESLEME, encoding="utf-8") as f:
         for satir in f:
@@ -157,7 +157,7 @@ def teklif_satirlari(yol, pazar=None):
 
 
 def paket_coz(metin):
-    """teklif.tsv `paket` sütunu ('1x;2x:-15%;3x:-25%') -> [{adet, indirim_yuzde}]; okunamayan parça atlanır."""
+    """teklif.tsv `paket` column ('1x;2x:-15%;3x:-25%') -> [{adet, indirim_yuzde}]; unreadable parts are skipped."""
     out = []
     for parca in (metin or "").split(";"):
         m = re.match(r"^\s*(\d+)\s*x\s*(?::\s*-?\s*(\d+(?:[.,]\d+)?)\s*%)?\s*$", parca)
@@ -168,7 +168,7 @@ def paket_coz(metin):
 
 
 def teklif_kaynagi(teklif_tsv, pazar):
-    """TEK fiyat kaynağı. teklif.tsv'de bu pazar için `bizim` satırı varsa o (son satır geçerli); yoksa sabit kural."""
+    """SINGLE price source. If teklif.tsv has a `bizim` row for this market, use it (last row wins); otherwise the fixed rule."""
     if teklif_tsv and os.path.exists(teklif_tsv):
         bizim = [s for s in teklif_satirlari(teklif_tsv, pazar) if (s.get("tur") or "").strip() == "bizim"]
         if bizim:
@@ -192,8 +192,8 @@ def alan_adi(url):
 
 
 def kanit_coz(yol):
-    """Kanıt dosyasındaki URL'li satırlar -> kanit[]. Tarih satırda yoksa dosyadaki ilk tarih; o da yoksa alan yazılmaz.
-    Ölçü satırın URL dışındaki metnidir; satırda metin yoksa o URL alınmaz (ölçüsüz kanıt uydurulmaz)."""
+    """URL lines in the evidence file -> kanit[]. A date missing on the line falls back to the file's first date; if none, the field is not written.
+    The measure is the line's text outside the URL; a line without text is skipped (no measure-less evidence is invented)."""
     with open(yol, encoding="utf-8") as f:
         metin = f.read()
     genel = re.search(r"\d{4}-\d{2}-\d{2}", metin)
@@ -429,18 +429,18 @@ def magaza_oku(a):
     return rapor(hatalar, uyarilar, cikti)
 
 
-# ------------------------------------------------------------------ iddia kapısı (kurgu_kontrol.py da kullanır)
+# ------------------------------------------------------------------ claim gate (also used by kurgu_kontrol.py)
 def norm(metin):
     t = unicodedata.normalize("NFKC", metin).replace("İ", "i").replace("I", "ı").lower()
     t = re.sub(r"[^\w%]+", " ", t, flags=re.UNICODE)
     return re.sub(r"\s+", " ", t).strip()
 
 
-# İddia sinyali iki sınıftır. Sinyalsiz satır (ör. "bunu izle") iddia sayılmaz.
-#  UYDURMA VERİ sinyali (ENGEL): sayı/yüzde/birim, belge ve otorite sözü (onaylı, klinik, sertifika, doktor, patent),
-#    ölçülebilir üstünlük (en iyi, #1, tek ürün) ve ürün özelliği (su geçirmez). Onaylı listede yoksa HATA.
-#  SAĞLIK/SONUÇ DİLİ sinyali (ENGEL DEĞİL): tedavi eder, iyileştirir, ağrıyı geçirir, önler, garanti… Metin elenmez,
-#    yumuşatılmaz; listede yoksa UYARI + "Bilgi notu (kullanıcının sorumluluğu)" satırı basılır, çıkış değişmez.
+# Claim signals come in two classes. A line with no signal (e.g. "watch this") is not a claim.
+#  FABRICATED-DATA signal (BLOCKS): number/percent/unit, document and authority words (approved, clinical, certificate, doctor, patent),
+#    measurable superiority (best, number one, only product) and product features (waterproof). ERROR if not in the approved list.
+#  HEALTH/RESULT-LANGUAGE signal (does NOT block): cures, heals, relieves pain, prevents, guarantee... The text is not filtered or
+#    softened; if not in the list, a WARNING + "info note (user's responsibility)" line is printed, exit unchanged.
 UYDURMA_SINYAL = re.compile(
     r"\d|%|\b(kanıtl\w*|kanitl\w*|klinik\w*|onayl\w*|sertifika\w*|tescil\w*|patent\w*|en iyi|en hızlı|en hizli|"
     r"en güçlü|en guclu|tek ürün|tek urun|ilk ve tek|doktor\w*|uzman\w* öner\w*|"
@@ -449,7 +449,7 @@ UYDURMA_SINYAL = re.compile(
 SAGLIK_SONUC_SINYAL = re.compile(
     r"\b(garanti\w*|tedavi\w*|iyileştir\w*|iyilestir\w*|geçir\w*|gecir\w*|gider\w*|önle\w*|onle\w*|rahatlat\w*|"
     r"zayıflat\w*|zayiflat\w*|guarantee\w*|cures?|heals?|prevents?|relieves?)\b", re.I)
-IDDIA_SINYAL = re.compile(UYDURMA_SINYAL.pattern + "|" + SAGLIK_SONUC_SINYAL.pattern, re.I)  # eski ad (birleşik)
+IDDIA_SINYAL = re.compile(UYDURMA_SINYAL.pattern + "|" + SAGLIK_SONUC_SINYAL.pattern, re.I)  # old name (combined)
 BILGI_NOTU = "Bilgi notu (kullanıcının sorumluluğu):"
 
 
@@ -466,16 +466,16 @@ def onayli_liste(paket):
 
 
 def iddia_ihlalleri(paket, satirlar):
-    """satirlar: [(kaynak, metin)]. Onaylı listede karşılığı olmayan UYDURMA VERİ sinyalli satırlar (engel)."""
+    """lines: [(source, text)]. Lines with a FABRICATED-DATA signal that has no counterpart in the approved list (blocking)."""
     return iddia_siniflari(paket, satirlar)[0]
 
 
 def iddia_siniflari(paket, satirlar):
-    """(ihlal, bilgi_notu): ihlal = listede olmayan uydurma veri sinyali (engel); bilgi_notu = listede olmayan
-    sağlık/sonuç dili (engel değil, uyarı + bilgi notu). Bir satır ikisini de taşıyorsa ihlaldir."""
+    """(violation, info_note): violation = fabricated-data signal not in the list (blocking); info_note = health/result language
+    not in the list (non-blocking, warning + info note). A line carrying both counts as a violation."""
     onayli = onayli_liste(paket)
     u = paket.get("urun", {})
-    serbest = [norm(v) for v in (u.get("baslik"), paket.get("marka", {}).get("ad")) if v]  # ürün/marka adı iddia değil
+    serbest = [norm(v) for v in (u.get("baslik"), paket.get("marka", {}).get("ad")) if v]  # product/brand name is not a claim
     ihlal, notlar = [], []
     fiyat_ = sayi(str(u.get("fiyat"))) if u.get("fiyat") is not None else None
     for kaynak, metin in satirlar:
@@ -483,7 +483,7 @@ def iddia_siniflari(paket, satirlar):
         if not n or n in serbest:
             continue
         sinyal = metin
-        if fiyat_:  # mağazadaki fiyatın birebir yazılması iddia değildir (para dosyadan taşınır)
+        if fiyat_:  # writing the store price verbatim is not a claim (money is carried from the file)
             sinyal = "".join(p for p in re.split(r"(\d+(?:[.,]\d+)?)", metin)
                              if not (re.fullmatch(r"\d+(?:[.,]\d+)?", p) and sayi(p) == fiyat_))
         uydurma, saglik = UYDURMA_SINYAL.search(sinyal), SAGLIK_SONUC_SINYAL.search(sinyal)
@@ -499,7 +499,7 @@ YAZI_ANAHTAR = {"yazi", "satir1", "satir2", "altyazi", "metin", "baslik", "cta"}
 
 
 def ayar_yazilari(veri, yol=""):
-    """Kurgu ayar JSON'undaki ekrana basılan metinler (anahtar adına göre, iç içe)."""
+    """On-screen texts in the editing settings JSON (by key name, nested)."""
     out = []
     if isinstance(veri, dict):
         for k, v in veri.items():
@@ -544,7 +544,7 @@ def iddia_kontrol(a):
 
 # ------------------------------------------------------------------ video-yaz / video-sec
 def olc(yol):
-    """(genişlik, yükseklik, süre sn) ya da None. ffprobe; yoksa ffmpeg -i çıktısı."""
+    """(width, height, duration s) or None. ffprobe; falls back to ffmpeg -i output."""
     fp = shutil.which("ffprobe")
     if fp:
         r = subprocess.run([fp, "-v", "error", "-select_streams", "v:0", "-show_entries",
@@ -644,13 +644,13 @@ def dogrula_komut(a):
     return pd.main(["package_validate.py", a.tur] + a.dosya + (["--tam"] if a.tam else []))
 
 
-# ------------------------------------------------------------------ denetçi raporu kapısı (auditor probe-search / shopper-conversion)
-# Ajan yargısının ürettiği RAPOR dosyasını okur, sahte geçişe kapalıdır. `bridge.py denetci-raporu probe-search|shopper-conversion RAPOR.md`
-# Çıkış: 0 GEÇTİ · 1 KALDI · 3 olculemedi (geçti sayılmaz). Biçim: modes/auditor/probe-search.md ve shopper-conversion.md "Kapı raporu".
-# Karar sırası: dosya yok → olculemedi · KİM DENETLEDİ yok/ÖZ-DENETİM/üretici rol → olculemedi · HÜKÜM yok → olculemedi ·
-# HÜKÜM KALDI ya da açık kritik → KALDI · GEÇTİ ise kanıt eşiği (probe-search: CANLI SAYFA + 6 alanın her birinde ≥1 kanıtlı BULGU;
-# shopper-conversion: ≥5 kanıtlı BULGU, her biri `konum:` ya da tırnak içi alıntı; kanıt ≥12 karakter, `<…>` yer tutucu ve tekrar sayılmaz)
-# ve OLCULEMEDI alanı yokluğu aranır, sağlanmıyorsa olculemedi. Eşikler burada; gevşetilmez.
+# ------------------------------------------------------------------ auditor report gate (auditor probe-search / shopper-conversion)
+# Reads the REPORT file produced by agent judgment and is closed to fake passes. `bridge.py denetci-raporu probe-search|shopper-conversion REPORT.md`
+# Exit: 0 pass · 1 KALDI · 3 olculemedi (not counted as pass). Format: "Gate report" in modes/auditor/probe-search.md and shopper-conversion.md.
+# Decision order: no file -> olculemedi · "who audited" missing/self-audit/producer role -> olculemedi · no verdict -> olculemedi ·
+# verdict KALDI or open critical -> KALDI · if pass, evidence threshold (probe-search: LIVE PAGE + >=1 evidenced finding in each of 6 fields;
+# shopper-conversion: >=5 evidenced findings, each with `konum:` or a quoted excerpt; evidence >=12 chars, `<…>` placeholders and repeats do not count)
+# and the absence of an OLCULEMEDI field is checked; if not provided -> olculemedi. Thresholds are here; never loosened.
 R_GECTI, R_KALDI, R_OLCULEMEDI = "GEÇTİ", "KALDI", "olculemedi"
 R_KOD = {R_GECTI: 0, R_KALDI: 1, R_OLCULEMEDI: 3}
 R_ON = r"^[\s>*_`#-]*"
@@ -672,7 +672,7 @@ def rapor_buyuk(x):
 
 
 def rapor_bulgular(metin):
-    """-> [(alan, durum, agirlik, kanit)] ; durum: G (✅) · K (❌) · O (olculemedi) · ? (tanınmadı)"""
+    """-> [(field, status, weight, evidence)] ; status: G (✅) · K (❌) · O (olculemedi) · ? (unrecognized)"""
     out = []
     for m in R_BULGU.finditer(metin):
         parca = [p.strip() for p in m.group(2).split("|")]

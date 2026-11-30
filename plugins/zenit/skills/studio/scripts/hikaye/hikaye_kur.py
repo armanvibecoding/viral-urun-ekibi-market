@@ -29,7 +29,7 @@ def ayar_oku(yol):
 
 
 def kart_kontrol(a, kok):
-    """Ön-üretim kartı kapısı: kart yoksa/geçersizse hat çalışmaz (studio/scripts/on_uretim_karti.py)."""
+    """Pre-production card gate: if the card is missing/invalid the pipeline does not run (studio/scripts/on_uretim_karti.py)."""
     sys.path.insert(0, os.path.join(BURADA, ".."))
     from on_uretim_karti import kart_kapisi
     yol = a.get("on_uretim_karti")
@@ -87,14 +87,14 @@ def main():
         os.makedirs(os.path.join(hf, d), exist_ok=True)
     for d in ("ses", "muzik", "TESLIM"):
         os.makedirs(os.path.join(kok, d), exist_ok=True)
-    # klipler: aralık i → t_[i]..t_[i+1]
+    # clips: interval i -> t_[i]..t_[i+1]
     plan = []
     yeni = a.get("gecisler") is not None
     for i, kl in enumerate(a["klipler"]):
         if kl is None:
             continue
         s_ = round(t_[i + 1] - t_[i], 2)
-        ek = 0.2 if yeni else 0.0     # geçişte giren klip kesimden önce başlar (örtüşme)
+        ek = 0.2 if yeni else 0.0  # on a transition the entering clip starts before the cut (overlap)
         if "--dogrula" not in sys.argv:
             tur = kl.get("tur", "klip")
             dst = os.path.join(hf, "assets/video/a%d.mp4" % i)
@@ -118,7 +118,7 @@ def main():
         B.perde(0, sure, "perde")
     for s in a["sahneler"]:
         B.sahne(s, t_, urun_png="urun.png", urun_w=urun_ayar.get("genislik", 570), doku=doku)
-    # fiyat kapısı
+    # price gate
     if not a.get("fiyat_izin"):
         m = FIYAT.search(B.metinler())
         if m:

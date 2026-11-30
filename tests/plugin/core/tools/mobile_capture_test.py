@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""mobile_capture.py Chrome yolu bulma (Windows yolları) kırma testi. Çıkış 0 = hepsi geçti."""
+"""Break test of mobile_capture.py Chrome path discovery (Windows paths). Exit 0 = all passed."""
 import os
 import sys
 import tempfile

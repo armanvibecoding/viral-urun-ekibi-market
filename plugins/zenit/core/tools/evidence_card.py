@@ -22,7 +22,7 @@ DURUMLAR = ("yok", "aile", "var")
 
 
 def oku(yol):
-    """{guclu, google_durum, arama, link, tarih, eksik:[...]} döner. Dosya okunamazsa eksik dolu."""
+    """Returns {guclu, google_durum, arama, link, tarih, eksik:[...]}. If the file cannot be read, eksik is filled."""
     try:
         with open(yol, encoding="utf-8") as f:
             t = f.read()
@@ -36,7 +36,7 @@ def oku(yol):
     k["guclu"] = guclu
     m = ELENDI_RE.search(t)
     if m and len(m.group(1).strip()) >= 10:
-        ilk = re.split(r"\s\|\s|(?<=[.!?])\s+(?=[A-ZÇĞİÖŞÜ])", m.group(1).strip())[0]   # özette yalnız ilk cümle (en çok 160 karakter)
+        ilk = re.split(r"\s\|\s|(?<=[.!?])\s+(?=[A-ZÇĞİÖŞÜ])", m.group(1).strip())[0]   # only the first sentence in the summary (at most 160 chars)
         k["elenme"] = (ilk if len(ilk) <= 160 else ilk[:157].rstrip() + "…").rstrip(".")
     m = GOOGLE_RE.search(t)
     if not m:
@@ -79,7 +79,7 @@ SEBEP_DILI = (
 
 
 def sebep_dili(anahtar):
-    """ELE sebep anahtarını kullanıcı cümlesine çevirir ("puan" → "puanı düşük"). Bilinmeyen anahtar olduğu gibi döner."""
+    """Turns an ELE reason key into a user sentence ("puan" -> "score too low"). An unknown key is returned as is."""
     a = (anahtar or "").lower()
     for k, v in SEBEP_DILI:
         if k in a:

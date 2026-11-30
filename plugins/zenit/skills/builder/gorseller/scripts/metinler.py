@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""METINLER.md okuyucu (copy_kontrol.py ve beklenen_uret.py ortak). Yalnız standart kütüphane.
+"""METINLER.md reader (shared by copy_kontrol.py and beklenen_uret.py). Standard library only.
 
-İki biçim okunur:
-  madde:  `- galeri-2: SICAK SIVI DÖKÜNCE DESEN BELİRİR | alt satır: Seramik · 350 ml`   (adlar virgülle: `- b1-masaustu, b2-mobil: …`)
-  tablo:  `### G1` başlığı altında `| alan | önerilen metin | yedek | kaynak | sayı |` satırları (alan: başlık / etiket / açıklama / buton)
-Döner: [{"slot": "galeri-2", "adlar": ["galeri-2"], "alanlar": [(tur, metin), …]}], tur ∈ baslik | etiket | aciklama | buton | diger.
-"(yazı yok)" ya da boş metin = o görselde yazı olmamalı (alanlar boş liste).
+Two formats are read:
+  item:   `- galeri-2: HOT LIQUID POURED PATTERN APPEARS | alt satir: Ceramic, 350 ml`   (names separated by commas: `- b1-masaustu, b2-mobil: ...`)
+  table:  under a `### G1` heading, rows `| alan | onerilen metin | yedek | kaynak | sayi |` (alan: baslik / etiket / aciklama / buton)
+Returns: [{"slot": "galeri-2", "adlar": ["galeri-2"], "alanlar": [(kind, text), ...]}], kind in baslik | etiket | aciklama | buton | diger.
+"(yazi yok)" or an empty text = no text must be on that image (alanlar is an empty list).
 """
 import re
 

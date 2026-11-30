@@ -1,18 +1,17 @@
 #!/usr/bin/env python3
-"""AI klip kalite kapısı (Flow / Omni çıktısı). Kurgudan ÖNCE zorunlu.
+"""AI clip quality gate (Flow / Omni output). Mandatory BEFORE editing.
 
-1) ÇÖZÜNÜRLÜK: video yüksekliği < --min-yukseklik (varsayılan 1280 = 720p dikey) ise HATA.
-   360p/düşük klip teslim videosuna girmez; 720p'yi yeniden indir ya da yeniden üret.
-2) SIÇRAMA: ardışık kareler arası ortalama mutlak fark (64x112 gri, 24 fps). Fark, KLİBİN genel
-   medyanının >= 3 katı VE >= 5,5 ise sıçrama (ışınlanma, nesne kaybolması, klip içi gizli kesme,
-   ani kamera atlaması). AI sıçramaları 4-5 kareye yayıldığı için yerel pencere değil klip medyanı
-   kullanılır. Eşikler 30 videoluk gerçek seride kalibre edildi (hatalı klipler 9-32 / temiz 1,9-3,6).
-   YAKALAMAZ: yavaş dönüşüm (hayvanın cinsi/rengi yavaşça değişir) -> 4 fps panoya gözle bakmak zorunlu.
-3) --pano: saniyede 4 kare, zaman damgalı pano (<klip>_qc.jpg). 1,5 fps pano gerçek seride
-   30 videonun 17'sindeki hatayı kaçırdı; 4 fps altına inme.
+1) RESOLUTION: ERROR if the video height is < --min-yukseklik (default 1280 = 720p vertical).
+   A 360p/low clip never enters the delivery video; re-download or regenerate at 720p.
+2) JUMP: mean absolute difference between consecutive frames (64x112 grey, 24 fps). A difference >= 3x the CLIP's overall
+   median AND >= 5.5 is a jump (teleport, object vanishing, hidden cut inside the clip, sudden camera jump). AI jumps spread
+   over 4-5 frames, so the clip median is used, not a local window. Thresholds were calibrated on a real 30-video series (bad clips 9-32 / clean 1.9-3.6).
+   DOES NOT CATCH: slow transformation (an animal's breed/colour slowly changes) -> looking at a 4 fps board by eye is mandatory.
+3) --pano: 4 frames per second, timestamped board (<clip>_qc.jpg). A 1.5 fps board missed the defect in 17 of the 30 videos of the real series;
+   never go below 4 fps.
 
-Kullanım: python3 klip_qc.py <klip.mp4> [...] [--pano] [--min-yukseklik 1280]
-Çıkış kodu 0 = hepsi temiz · 1 = en az bir klipte sıçrama ya da düşük çözünürlük (kurguya geçme).
+Usage: python3 klip_qc.py <clip.mp4> [...] [--pano] [--min-yukseklik 1280]
+Exit: 0 = all clean, 1 = at least one clip has a jump or low resolution (do not proceed to editing).
 """
 import argparse
 import os
@@ -38,7 +37,7 @@ def kareler(yol):
 
 
 def sicramalar(yol):
-    """[(saniye, fark, klip_medyani)] döndürür. Boş liste = sıçrama yok."""
+    """Returns [(second, difference, clip_median)]. Empty list = no jump."""
     k = kareler(yol)
     if len(k) < 3:
         return []
@@ -48,7 +47,7 @@ def sicramalar(yol):
     bul, son = [], -99
     for i, v in enumerate(d):
         if v >= MUTLAK and v >= ORAN * med:
-            if i - son > 6:  # aynı sıçramanın komşu kareleri tek kayıt
+            if i - son > 6:  # neighbouring frames of the same jump are one record
                 bul.append(((i + 1) / 24, v, med))
             elif v > bul[-1][1]:
                 bul[-1] = ((i + 1) / 24, v, med)
@@ -57,7 +56,7 @@ def sicramalar(yol):
 
 
 def pano(yol, fps=4, sutun=8):
-    """Zaman damgalı kare panosu -> <klip>_qc.jpg (Pillow ile; font yolu kaçışı gerekmez)."""
+    """Timestamped frame board -> <clip>_qc.jpg (with Pillow; no font path escaping needed)."""
     Image, ImageDraw, _, ImageFont = F._pil()
     gecici = tempfile.mkdtemp(prefix="qc_")
     try:

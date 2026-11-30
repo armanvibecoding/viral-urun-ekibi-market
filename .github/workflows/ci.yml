@@ -44,6 +44,7 @@ jobs:
           python tools/skills_check.py
           python tools/constitution_check.py
           python tools/rename_check.py
+          python tools/style_check.py
 
       - name: Oturum kancası (Python, JSON çıktı, anayasa içinde)
         run: python tests/repo/hook_version_test.py
@@ -113,6 +114,11 @@ jobs:
         run: |
           python tools/rename_check.py
           python tools/rename_check.py --kendini-sina
+
+      - name: Kod yorumu stil kapısı
+        run: |
+          python tools/style_check.py
+          python tests/repo/style_check_test.py
 
       - name: Ad sistemi kapısı
         run: |

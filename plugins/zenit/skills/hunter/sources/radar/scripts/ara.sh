@@ -1,6 +1,6 @@
 #!/bin/sh
-# ara.sh METIN — (Instagram Ara sekmesindeyken) arama kutusuna yazar, Enter'a basar, sonucu yakalar.
-# Her adımda iPhone penceresinin önde olduğunu kontrol eder: değilse YAZMAZ (yazı başka uygulamaya gitmesin).
+# ara.sh TEXT: (while on the Instagram Search tab) types into the search box, presses Enter, captures the result.
+# At every step it checks that the iPhone window is in front: if not it does NOT type (so text never goes to another app).
 . "$(dirname "$0")/ortak.sh"
 [ -n "$1" ] || { echo "kullanım: ara.sh METIN" >&2; exit 2; }
 onde || one_getir; sleep 1

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""copy_kontrol.py + beklenen_uret.py kırma testleri. Kullanım: python3 copy_kontrol_test.py → 0 hepsi geçerse, 1 biri tutmazsa.
-Her kapı önce bozuk girdiyle ≠ 0 (kırma), sonra doğru girdiyle 0 görülür; beklenen_uret çıktısı elle yazılmış doğru beklenen dosyalarla bayt bayt aynı olmalı."""
+"""Break tests for copy_kontrol.py + beklenen_uret.py. Usage: python3 copy_kontrol_test.py -> 0 if all pass, 1 if any does not hold.
+Each gate is seen first with a bad input != 0 (break), then with a correct input 0; the beklenen_uret output must be byte-identical to the hand-written correct expected files.
+"""
 import os
 import subprocess
 import sys
@@ -65,7 +66,7 @@ def main():
         bekle("US pazarında TR kuralları (İ/I, değil) uygulanmaz", rc, 0, c, "GEÇTİ")
         rc, c = m("# boş dosya\nyazı yok burada\n")
         bekle("yazı bulunamadı", rc, 2, c, "yazı bulunamadı")
-        # beklenen_uret: elle yazılmış doğru dosyalarla bayt bayt aynı
+        # beklenen_uret: byte-identical to the hand-written correct files
         md = yaz(os.path.join(k, "M2.md"), "# METINLER\n- g0-feed: (yazı yok)\n- galeri-2: SICAK SIVI DÖKÜNCE DESEN BELİRİR\n- b1-masaustu, b2-mobil: SICAK SIVI DÖKÜNCE / DESEN BELİRİR | alt satır: Seramik · 350 ml\n")
         out = os.path.join(k, "g")
         rc, c = kos(BU, md, "--cikti", out)

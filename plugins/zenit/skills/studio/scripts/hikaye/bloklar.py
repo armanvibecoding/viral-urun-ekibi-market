@@ -1,5 +1,6 @@
-"""Hikâye hattı blokları: kinetik tipografi sahneleri (HyperFrames HTML + GSAP zaman çizgisi).
-Her fonksiyon P (HTML) ve T (GSAP) listelerine ekler; sahne() ayar JSON'undaki bir sahneyi çağırır."""
+"""Story pipeline blocks: kinetic typography scenes (HyperFrames HTML + GSAP timeline).
+Each function appends to the P (HTML) and T (GSAP) lists; sahne() calls one scene from the config JSON.
+"""
 import json
 import os
 import sys
@@ -10,7 +11,7 @@ from kit import hazirla, vid, yaz, tema_css  # noqa: E402,F401
 P, T = [], []
 t = T.append
 STIL = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "stil.css"), encoding="utf-8").read()
-# kanca + tipografi + geçiş paketi (skills/studio/hf-templates): altı yazı şablonu, donusum, klip geçişleri
+# hook + typography + transition pack (skills/studio/hf-templates): six text templates, donusum, clip transitions
 HF_SABLON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hf-templates")
 sys.path.insert(0, HF_SABLON)
 import tipografi as TP  # noqa: E402
@@ -25,7 +26,7 @@ def sifirla():
 
 
 def W(s, cls=""):
-    """'a b *c*' → kelime span'ları; *x* = metal italik."""
+    """'a b *c*' -> word spans; *x* = metal italic."""
     o = []
     for k in s.split(" "):
         if k == "/": o.append("<br>"); continue
@@ -60,7 +61,7 @@ def damga(bas, sure, kick, damga_yazi, alt, pid, boy=190, top=420):
     t(f'tl.fromTo("#{pid}a",{{opacity:0,y:20,filter:"blur(6px)"}},{{opacity:1,y:0,filter:"blur(0px)",duration:0.35,ease:"power2.out"}},{bas+1.75});')
     t(f'tl.to("#{pid} .blok",{{opacity:0,filter:"blur(8px)",duration:0.16,ease:"power2.in"}},{bas+sure-0.18});')
 def blok(bas, sure, kick, ana, pid, cls="orta", top=420, alt="", gecikme=0.55, boy=None):
-    """kick + kelime kelime gelen ana satır (W sözdizimi) + isteğe bağlı alt satır."""
+    """kick + main line arriving word by word (W syntax) + optional sub-line."""
     a = f'<div class="alt sh" id="{pid}a">{alt}</div>' if alt else ""
     kk = f'<div class="kick">{kick}</div>' if kick else ""
     P.append(f'''<div id="{pid}" class="clip" data-start="{bas}" data-duration="{sure}" data-track-index="4"><div class="blok" style="top:{top}px">
@@ -70,7 +71,7 @@ def blok(bas, sure, kick, ana, pid, cls="orta", top=420, alt="", gecikme=0.55, b
     if alt: t(f'tl.fromTo("#{pid}a",{{opacity:0,y:20,filter:"blur(6px)"}},{{opacity:1,y:0,filter:"blur(0px)",duration:0.35,ease:"power2.out"}},{bas+gecikme+1.0});')
     t(f'tl.to("#{pid} .blok",{{opacity:0,filter:"blur(8px)",duration:0.16,ease:"power2.in"}},{bas+sure-0.2});')
 def iki(bas, sure, kickA, anaA, buyukB, pid, gecis=None, top=420, boyB=150, noktalar=False):
-    """önce küçük cümle (A), sonra dev metal kelime (B)."""
+    """first the small sentence (A), then the giant metal word (B)."""
     g = gecis if gecis else bas + sure * 0.48
     nk = "".join(f'<span class="nokta metal" id="{pid}n{i}">.</span>' for i in (1, 2, 3)) if noktalar else ""
     P.append(f'''<div id="{pid}" class="clip" data-start="{bas}" data-duration="{sure}" data-track-index="4"><div class="blok" style="top:{top}px">
@@ -126,19 +127,19 @@ def flas(bas, pid=None):
 
 
 def bolum(bas, sure, metin, ek="", pid="bc"):
-    """Sarı bölüm etiketi (belgesel/şerit hissi)."""
+    """Yellow section label (documentary/strip feel)."""
     P.append(f'<div id="{pid}" class="clip" data-start="{bas}" data-duration="{sure}" data-track-index="6"><div class="bolum inter" id="{pid}i"><i></i>{metin} <b>{ek}</b></div></div>')
     t(f'tl.fromTo("#{pid}i",{{opacity:0,x:-30}},{{opacity:1,x:0,duration:0.3,ease:"power2.out"}},{bas+0.1});')
     t(f'tl.to("#{pid}i",{{opacity:0,duration:0.2}},{bas+sure-0.24});')
 
 
-# ayar JSON sahne türleri → fonksiyon + anahtar eşlemesi (i = kesim aralığı numarası → bas/sure kesimlerden gelir)
+# config JSON scene types -> function + key mapping (i = cut interval number -> bas/sure come from the cuts)
 TURLER = {"kanca": kanca, "blok": blok, "iki": iki, "damga": damga, "balonlar": balonlar, "urun": urun, "bilgi": bilgi, "son": son, "flas": flas, "bolum": bolum}
 TURLER.update(TP.TURLER)
 
 
 def sahne(s, t_, urun_png="urun.png", urun_w=570, doku=False):
-    """s: {"tur": "blok", "i": 1, ...} — i verilirse bas=t_[i], sure=t_[i+1]-t_[i]; açık "bas"/"sure" bunları ezer."""
+    """s: {"tur": "blok", "i": 1, ...}; if i is given, bas=t_[i], sure=t_[i+1]-t_[i]; explicit "bas"/"sure" override them."""
     s = dict(s)
     tur = s.pop("tur")
     if tur not in TURLER:
@@ -166,7 +167,7 @@ def sahne(s, t_, urun_png="urun.png", urun_w=570, doku=False):
 
 
 def metinler():
-    """Sahnelere yazılan tüm görünür metin (kapılar için): P içindeki etiketsiz düz metin."""
+    """All visible text written into the scenes (for the gates): untagged plain text inside P."""
     import re
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", " ".join(P)))
 
@@ -176,7 +177,7 @@ def bitir(K, SURE, DROP, kesimler, tema=None, ek_css="", doku=False):
     if doku:
         tema["doku"] = "url(assets/img/doku.jpg)"
     yaz(K, P, T, tema_css(tema) + STIL + ek_css, SURE)
-    TP.varliklari_kopyala(K)   # urun_gecisi/kapanis görselleri → assets/img/
+    TP.varliklari_kopyala(K)   # urun_gecisi/kapanis images -> assets/img/
     TP.olaylari_yaz(K, DROP)
     with open(os.path.join(K, "zaman.json"), "w", encoding="utf-8") as f:
         json.dump({"sure": SURE, "drop": DROP, "kesimler": kesimler}, f)

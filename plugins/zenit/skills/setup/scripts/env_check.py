@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Ortam denetimi: bu bilgisayarda eklentinin ihtiyaç duyduğu araçlar var mı? (Windows, macOS, Linux)
+"""Environment check: does this computer have the tools the plugin needs? (Windows, macOS, Linux)
 
-  python3 env_check.py [--proje KLASÖR] [--ortam claude|chatgpt] [--json] [--izin-onerisi]
+  python3 env_check.py [--proje FOLDER] [--ortam claude|chatgpt] [--json] [--izin-onerisi]
 
-Çıktı: KLASÖR/.ekip/ortam.json (kişisel veri yok; yol yazılmaz, araç için yalnız true/false ve sürüm).
-Çıkış: 0 hepsi tamam · 2 eksik var (ölçüldü; satır satır çözüm yazılır) · 3 çalıştırılamadı (dosya yazılamadı vb.).
---izin-onerisi: önerilen izin listesini YAZMADAN gösterir; ayar dosyasına yazmak kullanıcının açık onayıyla ve kendi elindedir.
+Output: FOLDER/.ekip/ortam.json (no personal data; no paths, only true/false and version per tool).
+Exit: 0 all fine, 2 something missing (measured; a fix is printed line by line), 3 could not run (file not writable etc.).
+--izin-onerisi: shows the recommended permission list WITHOUT writing; writing it to a settings file is the user's explicit decision and in their hands.
 """
 import json
 import os
@@ -41,7 +41,7 @@ def isletim():
 
 
 def cozum(arac, os_adi):
-    """Eksik araç için tek satır Türkçe çözüm."""
+    """One-line fix text (Turkish, user-facing) for a missing tool."""
     tablo = {
         "ffmpeg": ("brew install ffmpeg", "winget install Gyan.FFmpeg", "sudo apt install ffmpeg"),
         "ffprobe": ("brew install ffmpeg", "winget install Gyan.FFmpeg", "sudo apt install ffmpeg"),
@@ -82,18 +82,19 @@ def ffmpeg_var():
     if os.environ.get("ENV_CHECK_YEDEK_YOK") == "1":
         return False
     try:
-        import imageio_ffmpeg  # noqa: F401  (gömülü ikili yedeği)
+        import imageio_ffmpeg  # noqa: F401  (embedded binary fallback)
         return bool(imageio_ffmpeg.get_ffmpeg_exe())
     except Exception:
         return False
 
 
 def viral_media_var():
-    """İsteğe bağlı zenit-media eklentisi (HyperFrames becerileri) kurulu mu? Yan klasör (depo ya da eklenti önbelleği) ve kurulu
-    eklenti kaydı bakılır; bulunamazsa False. Eksik sayılmaz: yoksa hareketli yazı katmanı ffmpeg yolunda kalır."""
+    """Is the optional zenit-media plugin (HyperFrames skills) installed? Checks the sibling folder (repo or plugin cache) and the installed
+    plugin record; False if not found. Not counted as missing: without it the motion-text layer stays on the ffmpeg path.
+    """
     from pathlib import Path
     try:
-        kok = Path(__file__).resolve().parents[3]   # <eklenti>/skills/setup/scripts/env_check.py -> eklenti kökü
+        kok = Path(__file__).resolve().parents[3]   # <plugin>/skills/setup/scripts/env_check.py -> plugin root
         adaylar = [kok.parent / "zenit-media"]
         adaylar += list(kok.parent.glob("zenit-media*"))
         ev = Path(os.path.expanduser("~")) / ".claude" / "plugins"
@@ -183,7 +184,7 @@ def main(argv):
         with open(os.path.join(klasor, "ortam.json"), "w", encoding="utf-8", newline="\n") as f:
             json.dump(sonuc, f, ensure_ascii=False, indent=2)
             f.write("\n")
-    except Exception as ex:  # çalıştırılamadı: sebebi söyle, geçti sayılmaz
+    except Exception as ex:  # could not run: say why, never counted as passed
         print("ortam denetimi çalıştırılamadı: %s" % ex, file=sys.stderr)
         return 3
     if json_yaz:

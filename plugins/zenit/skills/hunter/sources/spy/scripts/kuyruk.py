@@ -72,7 +72,7 @@ def uret(c, pazarlar, nisler, yol, hepsi, sozluk):
 
 
 def _sifirla_eski(c, yol, bugun):
-    """Önceki günlerden kalan acik/engel → bekliyor; hata → deneme hakkı varsa bekliyor (ertesi gün)."""
+    """acik/engel left from earlier days -> bekliyor; hata -> bekliyor next day if attempts remain."""
     c.execute("UPDATE kuyruk SET durum='bekliyor' WHERE yol=? AND durum IN ('acik','engel') AND (son_tarih IS NULL OR son_tarih<?)",
               (yol, bugun))
     c.execute("UPDATE kuyruk SET durum='bekliyor' WHERE yol=? AND durum='hata' AND deneme<? AND son_tarih<?",

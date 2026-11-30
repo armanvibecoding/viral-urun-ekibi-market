@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""excel_writer.py kırma testleri. Kullanım: python3 excel_writer_test.py → hepsi geçerse 0, biri tutmazsa 1, openpyxl yoksa 3.
+"""excel_writer.py break tests. Usage: python3 excel_writer_test.py -> 0 if all pass, 1 if any does not hold, 3 if openpyxl is missing.
 
-Her red önce bozuk girdiyle ≠ 0 görülür; doğru girdi ayrıca ayrı bir okuyucu (openpyxl) ile yeniden ölçülür.
+Each rejection is first seen failing (!= 0) with bad input; correct input is re-measured separately with an independent reader (openpyxl).
 """
 import os
 import subprocess
@@ -11,8 +11,8 @@ import tempfile
 try:
     from openpyxl import load_workbook
 except ImportError:
-    # Sistem Python'unda openpyxl yoksa ayrı, sürümü sabit sanal ortamda (arac-ekle kapısı: openpyxl==3.1.5, yalnız PyPI; global kurulum yok)
-    # koşar: test GERÇEKTEN ölçülür. Ortam da yoksa "ölçülemedi" (çıkış 3), geçti sayılmaz.
+    # If the system Python has no openpyxl, runs in a separate venv with a pinned version (arac-ekle gate: openpyxl==3.1.5, PyPI only; no global install)
+    # so the test is REALLY measured. If no venv either: "olculemedi" (exit 3), never a pass.
     _VENV = os.path.join(os.path.expanduser("~"), ".local", "share", "zenit", "excel-venv", "bin", "python")
     if not os.path.isfile(_VENV):  # legacy pre-rename path
         _VENV = os.path.join(os.path.expanduser("~"), ".local", "share", "viral-urun-" + "ekibi", "excel-venv", "bin", "python")
@@ -74,7 +74,7 @@ def main():
 
         iyi = BASLIK + "\n" + "\n".join([SATIR_ELE, SATIR_IZLE, SATIR_SAT]) + "\n"
 
-        # --- redler (önce kırmızı) ---
+        # --- rejections (red first) ---
         calistir("geçersiz karar (AL)", BASLIK + "\n" + SATIR_SAT.replace("\tSAT\t", "\tAL\t") + "\n", 1, parca="karar")
         calistir("11 alanlı başlık", BASLIK.rsplit("\t", 1)[0] + "\n" + SATIR_SAT + "\n", 1, parca="başlık")
         calistir("başlık sırası değişik", BASLIK.replace("urun\tlink", "link\turun") + "\n" + SATIR_SAT + "\n", 1, parca="başlık")
@@ -88,13 +88,13 @@ def main():
         calistir("sayı olmayan alış", BASLIK + "\n" + SATIR_SAT.replace("\t170\t", "\tonyetmis\t") + "\n", 1, parca="alis")
         calistir("boş ürün adı", BASLIK + "\n" + SATIR_SAT.replace("Tırnak makası", "") + "\n", 1, parca="urun")
 
-        # kullanım hatası
+        # usage error
         r = kos(["--urunler", os.path.join(d, "yok.tsv"), "--kaynak", "yanlis", "--cikti", cikti], d)
         bekle("geçersiz --kaynak → kullanım hatası", r, 2)
         r = kos(["--urunler", os.path.join(d, "yok.tsv"), "--kaynak", "trendyol", "--cikti", cikti], d)
         bekle("olmayan girdi dosyası", r, 1, "yok")
 
-        # openpyxl yok → 3 (içe aktarma engellenerek)
+        # no openpyxl -> 3 (import blocked)
         tsv = yaz(d, "u.tsv", iyi)
         kod = ("import sys, runpy; sys.modules['openpyxl'] = None; "
                "sys.argv = ['excel_writer.py', '--urunler', %r, '--kaynak', 'trendyol', '--cikti', %r]; "
@@ -102,7 +102,7 @@ def main():
         r = subprocess.run([sys.executable, "-c", kod], capture_output=True, text=True)
         bekle("openpyxl yok → çıkış 3 ve kurulum komutu", r, 3, "pip install")
 
-        # --- doğru girdi: çıkış 0 ve 6 ölçüm (ayrı okuyucuyla) ---
+        # --- correct input: exit 0 and 6 measurements (with a separate reader) ---
         r = calistir("doğru girdi (3 ürün)", iyi, 0, parca="TAMAM", kaynak="radar")
         kontrol("  ↳ özet satırı: 3 ürün (SAT 1 / İZLE 1 / ELE 1)", "3 ürün (SAT 1 / İZLE 1 / ELE 1)" in r.stdout, r.stdout)
         wb = load_workbook(cikti)
@@ -125,15 +125,15 @@ def main():
         kontrol("  ↳ para biçimi TRY (₺) ve marj biçimi ×", "₺" in ws.cell(2, 4).number_format and ws.cell(2, 6).number_format == '0.0"×"',
                 (ws.cell(2, 4).number_format, ws.cell(2, 6).number_format))
 
-        # ondalık virgül
+        # decimal comma
         kontrol("  ↳ ondalık virgül: marj '2,35' → 2.35", abs(ws.cell(2, 6).value - 2.35) < 1e-9, ws.cell(2, 6).value)
         kontrol("  ↳ ondalık virgül: satış '399,9' → 399.9", abs(ws.cell(3, 5).value - 399.9) < 1e-9, ws.cell(3, 5).value)
         kontrol("  ↳ boş alış/satış hücresi boş kaldı (ELE satırı)", ws.cell(4, 4).value is None and ws.cell(4, 5).value is None)
 
-        # sınır: tam 140 karakter kabul
+        # boundary: exactly 140 chars accepted
         calistir("140 karakterlik neden kabul", BASLIK + "\n" + SATIR_SAT.replace("Talep var, viral değil.", "x" * 140) + "\n", 0)
 
-        # ayrıntı .md (ilk Markdown tablosu)
+        # detail .md (first Markdown table)
         md = yaz(d, "ham.md", "Önsöz\n\n| ad | puan |\n|---|---|\n| a | 1 |\n| b | 2 |\n\nSonra\n\n| baska | tablo |\n|---|---|\n| x | y |\n")
         calistir("ayrıntı .md → ilk tablo", iyi, 0, ek=["--ayrinti", md])
         wa = load_workbook(cikti)["Ayrıntı"]
@@ -142,7 +142,7 @@ def main():
                 [[c.value for c in r] for r in wa.iter_rows()])
         kontrol("  ↳ Ayrıntı dondurulmuş ve filtreli", wa.freeze_panes == "A2" and bool(wa.auto_filter.ref))
 
-        # ayrıntı .tsv ve birden çok ham dosya uyarısı
+        # detail .tsv and the multiple-raw-files warning
         ham_tsv = yaz(d, "ham.tsv", "a\tb\n1\t2\n")
         ham2 = yaz(d, "ham2.tsv", "c\n9\n")
         r = calistir("iki ham tablo → ilki yazılır, uyarı basılır", iyi, 0, ek=["--ayrinti", ham_tsv, "--ayrinti", ham2], parca="UYARI")
@@ -154,14 +154,14 @@ def main():
         calistir("--kopya klasörü", iyi, 0, ek=["--kopya", kopya])
         kontrol("  ↳ kopya dosyası yazıldı", os.path.isfile(os.path.join(kopya, "o.xlsx")))
 
-        # SAT (koşullu) ayrı sınıf DEĞİL (kurucu kararı 2026-11-25): girdide görülürse SAT olur, eksik kanıt "Kontrol et" notu
+        # SAT (conditional) is NOT a separate class (owner decision): seen in input it becomes SAT, the missing proof becomes a "Kontrol et" note
         kosullu = BASLIK + "\n" + SATIR_SAT.replace("\tSAT\t", "\tSAT (koşullu)\t") + "\n"
         calistir("SAT (koşullu) eski yazımı kabul", kosullu, 0)
         kontrol("  ↳ Ürünler: karar hücresi 'SAT' (koşullu sınıfı yok)",
                 any(c.value == "SAT" for r in load_workbook(cikti)["Ürünler"].iter_rows() for c in r)
                 and not any(c.value == "SAT (koşullu)" for r in load_workbook(cikti)["Ürünler"].iter_rows() for c in r))
 
-        # skeptic eski yazımı `SAT-KOŞULLU: <eksik>` SAT + "Kontrol et" notu olur; uydurma değer reddedilir
+        # the old skeptic form `SAT-conditional: <missing>` becomes SAT + a "Kontrol et" note; made-up values are rejected
         alias = BASLIK + "\n" + SATIR_SAT.replace("\tSAT\t", "\tSAT-KOŞULLU: numune\t").replace("Talep var, viral değil.", "") + "\n"
         calistir("SAT-KOŞULLU: numune (eski yazım)", alias, 0)
         kontrol("  ↳ Ürünler: karar 'SAT', neden 'Kontrol et: numune'",
@@ -169,18 +169,18 @@ def main():
                 and any(c.value == "Kontrol et: numune" for r in load_workbook(cikti)["Ürünler"].iter_rows() for c in r))
         calistir("kırma: karar 'SAT-KOŞUL' (uydurma) -> 1", BASLIK + "\n" + SATIR_SAT.replace("\tSAT\t", "\tSAT-KOŞUL\t") + "\n", 1)
 
-        # --kopya DOSYA yolu: klasör değil dosya olarak yazılmalı (0.4.x hatası: dosya adıyla klasör açıyordu)
+        # --kopya FILE path: must be written as a file, not a folder (0.4.x bug: it created a folder named after the file)
         kopya_dosya = os.path.join(d, "masaustu2", "Teslim Listesi.xlsx")
         calistir("--kopya dosya yolu", iyi, 0, ek=["--kopya", kopya_dosya])
         kontrol("  ↳ kopya bir DOSYA (klasör değil)", os.path.isfile(kopya_dosya))
 
-        # her kaynak adı çalışır
+        # every source name works
         for k in ("radar", "spy", "aliexpress", "trendyol"):
             calistir("kaynak %s" % k, iyi, 0, kaynak=k)
             kontrol("  ↳ %s: Nasıl okunur 'İlgi tanımı' satırı var" % k,
                     any(row[0].value == "İlgi tanımı (bu dosya)" for row in load_workbook(cikti)["Nasıl okunur"].iter_rows()))
 
-        # yalnız SAT kullanıcı sayfası: gizli Ayrıntı + boş Ürünler (hunter: aliexpress/trendyol)
+        # SAT-only user page: hidden Detail + empty Products (hunter: aliexpress/trendyol)
         ham = yaz(d, "ham2.tsv", "ad\tkarar\nx\tELE\n")
         calistir("hunter: --ayrinti-gizli → Ayrıntı gizli", BASLIK + "\n" + SATIR_SAT + "\n", 0, ek=["--ayrinti", ham, "--ayrinti-gizli"], kaynak="aliexpress")
         wb = load_workbook(cikti)

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""excel_yap.py [PROJE_KLASORU] [CIKTI.xlsx] [--md urunler.md]
+"""excel_yap.py [PROJECT_FOLDER] [OUTPUT.xlsx] [--md urunler.md]
 
-Radar hazırlayıcısı (0.4.0): is/kesfet/urunler.md → ortak şablonlu Excel (3 sayfa, 10 sütun).
-Bu betik yalnız iki iş yapar: urunler.tsv hazırlar, sonra core/tools/excel_writer.py'yi alt süreç olarak çağırıp çıkış kodunu aynen döndürür.
-Karar eşlemesi: AL ve AL (sezonluk) → SAT (sezonluk notu Neden'in başına) · YEDEK → İZLE · ELE → ELE.
-İlgi = izlenme. Tarih = urunler.md'nin son değişiklik günü (satırlarda okuma tarihi tutulmuyor).
-Marka Skorları, Rakip & Notlar ve Özet sayfaları Excel'e girmez; marka-skorlari.md ve rakipler.md dosyalarında durur.
-Çıkış: excel_writer.py ile aynı (0 TAMAM · 1 veri hatası · 2 kullanım · 3 openpyxl yok).
+Radar preparer: is/kesfet/urunler.md -> Excel on the shared template (3 sheets, 10 columns).
+This script does only two things: prepares urunler.tsv, then calls core/tools/excel_writer.py as a subprocess and returns its exit code unchanged.
+Decision mapping: AL and AL (seasonal) -> SAT (the seasonal note goes at the start of Neden) · YEDEK -> IZLE (watch) · ELE -> ELE.
+Ilgi = views. Date = last modification day of urunler.md (no read date is kept on the rows).
+The Brand Scores, Competitors & Notes and Summary sheets do not enter the Excel; they stay in marka-skorlari.md and rakipler.md.
+Exit: same as excel_writer.py (0 OK · 1 data error · 2 usage · 3 no openpyxl).
 """
 import datetime
 import os
@@ -43,7 +43,7 @@ def kisalt(s, n=NEDEN_MAX):
 
 
 def kisa_ad(urun, n=70):
-    """Ürün hücresi kısa ad olmalı: uzunsa ilk parantez ya da tireden önceki kısmı al."""
+    """The product cell must be a short name: if long, take the part before the first parenthesis or dash."""
     u = " ".join((urun or "").split())
     if len(u) > n:
         for ayrac in (" (", " — ", " - "):

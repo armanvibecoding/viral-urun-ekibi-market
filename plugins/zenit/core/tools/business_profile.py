@@ -25,7 +25,7 @@ import sys
 
 DOSYA_ADI = "isletme-profili.tsv"
 BASLIK = ["anahtar", "deger", "tarih"]
-# anahtar -> (alt, üst, alt_dahil)  None = sınır yok
+# key -> (lower, upper, lower_inclusive)  None = no limit
 SAYISAL = {
     "kapida_odeme_orani_yuzde": (0.0, 100.0, True),
     "kapida_ek_ucret": (0.0, None, True),
@@ -51,7 +51,7 @@ def yol_bul(acik=None):
 
 
 def dogrula(anahtar, deger):
-    """Doğru değeri (float ya da kanal metni) döner; bozuksa ProfilHatasi."""
+    """Returns the valid value (float or channel text); ProfilHatasi if bad."""
     d = (deger or "").strip().replace(",", ".")
     if anahtar == "kanal":
         if d.lower() not in KANALLAR:
@@ -72,7 +72,7 @@ def dogrula(anahtar, deger):
 
 
 def oku(yol=None):
-    """{anahtar: değer}. Dosya yoksa {} (varsayılan eklenti değerleri geçerli). Satır bozuksa ProfilHatasi."""
+    """{key: value}. {} if the file is missing (plugin defaults apply). ProfilHatasi if a row is bad."""
     yol = yol_bul(yol)
     if not os.path.isfile(yol):
         return {}
@@ -86,7 +86,7 @@ def oku(yol=None):
             r = r + [""] * 3
             a, d = r[0].strip(), r[1].strip()
             if d == "":
-                continue  # boş = "bilmiyorum": varsayılan kullanılır
+                continue  # empty = "I don't know": the default is used
             try:
                 out[a] = dogrula(a, d)
             except ProfilHatasi as e:

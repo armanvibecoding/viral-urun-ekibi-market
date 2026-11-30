@@ -1,4 +1,4 @@
-"""muzik_sentez kırma testi: drop artışı her tonik/bpm'de ≥ 7 dB (kapı 6 + pay); drop_payi kapatılırsa düşük tonik kalmalı."""
+"""muzik_sentez break test: the drop rise is >= 7 dB for every tonic/bpm (gate 6 + margin); with drop_payi turned off a low tonic must remain."""
 import os
 import subprocess
 import sys
@@ -37,9 +37,9 @@ def main():
             ok = a >= 7.0
             hata += not ok
             print("%s tonik=%d bpm=%d drop_artis=%.1f dB" % ("GEÇTİ" if ok else "KALDI", tonik, bpm, a))
-    # kırma: düz (drop'suz) sinyal tek başına kapıdan kalır, pay fonksiyonu onu hedefe taşımalı
+    # break: a flat (drop-less) signal alone fails the gate; the margin function must carry it to the target
     y = np.sin(np.linspace(0, 2000, 16 * ms.SR)) * 0.3
-    y[int(4 * ms.SR):] *= 1.2  # ~1,6 dB artış
+    y[int(4 * ms.SR):] *= 1.2  # ~1.6 dB rise
     z = ms.drop_payi(y, 4.0)
     a0, a1 = ms.drop_artis(y, 4.0), ms.drop_artis(z, 4.0)
     ok = a0 < 6 and a1 >= ms.HEDEF_DROP_DB - 0.5

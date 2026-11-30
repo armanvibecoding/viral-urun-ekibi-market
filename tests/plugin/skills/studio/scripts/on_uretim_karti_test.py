@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""on_uretim_karti.py kırma testi (ağsız, ffmpeg'siz). Çıkış 0 = hepsi geçti."""
+"""on_uretim_karti.py break test (no network, no ffmpeg). Exit 0 = all passed."""
 import copy
 import json
 import os
@@ -53,7 +53,7 @@ k = sablon("DE"); k.pop("esik")
 t("kırma: AB'de eşik notu yok → HATA", any("esik" in x for x in dogrula(k)))
 
 with tempfile.TemporaryDirectory() as d:
-    # hizli_kurgu kutulu: kart olmadan çalışmaz, mesaj kartı söyler
+    # hizli_kurgu boxed: does not run without a card, the message names the card
     ay = os.path.join(d, "ayar.json")
     json.dump({"yazi_stil": "kutulu", "font": "x.ttf", "planlar": [], "cikti": "k.mp4"}, open(ay, "w"))
     r = subprocess.run([sys.executable, os.path.join(B, "hizli_kurgu.py"), ay], capture_output=True, text=True)

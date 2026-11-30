@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Panel (kör görsel jürisi) medyanı ve puan tablosu: Director elle çıkarmaz, betik çıkarır (denetim 2026-11-25 #24, V3).
+"""Panel (kör görsel jürisi) medyanı ve puan tablosu: Director elle çıkarmaz, betik çıkarır.
 
   python3 panel_medyan.py TUR_KLASORU [--esleme pano/_esleme.json] [--md PUAN.md] [--json PUAN.json]
 

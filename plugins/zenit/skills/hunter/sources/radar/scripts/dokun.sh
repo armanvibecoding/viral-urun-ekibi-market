@@ -1,5 +1,5 @@
 #!/bin/sh
-# dokun.sh PX PY [bekle_sn=3] — ip.png (900 px yükseklik) koordinatındaki noktaya gerçek tık, bekle, yeniden yakala.
+# dokun.sh PX PY [bekle_sn=3] - real click at the point in ip.png (900 px height) coordinates, wait, capture again.
 . "$(dirname "$0")/ortak.sh"
 [ $# -ge 2 ] || { echo "kullanım: dokun.sh PX PY [bekle_sn]" >&2; exit 2; }
 pencere || exit 1

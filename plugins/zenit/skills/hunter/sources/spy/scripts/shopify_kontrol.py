@@ -89,7 +89,7 @@ def _adres(alan):
 
 
 def getir(alan):
-    """(kod, basliklar{küçük harf}, govde_metni, nihai_url). Ağ hatası: kod=None."""
+    """(code, headers{lowercase}, body_text, final_url). Network error: code=None."""
     istek = urllib.request.Request(_adres(alan), headers={"User-Agent": UA, "Accept": "application/json"})
     try:
         with urllib.request.urlopen(istek, timeout=15) as y:
@@ -100,7 +100,7 @@ def getir(alan):
         except Exception:
             govde = ""
         return e.code, {k.lower(): v for k, v in (e.headers or {}).items()}, govde, _adres(alan)
-    except Exception as e:  # zaman aşımı, DNS, TLS
+    except Exception as e:  # timeout, DNS, TLS
         return None, {}, "%s: %s" % (type(e).__name__, e), _adres(alan)
 
 

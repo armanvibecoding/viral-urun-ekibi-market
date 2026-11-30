@@ -1,4 +1,4 @@
-"""Hikâye hattı kiti: stok klibi 1080x1920@30'a hazırlar, kamera (zoom) sarmalayıcısı, index.html yazar."""
+"""Story pipeline kit: prepares stock clips to 1080x1920@30, camera (zoom) wrapper, writes index.html."""
 import os
 import subprocess
 
@@ -6,8 +6,8 @@ from _arac import FF
 
 
 def hazirla(src, dst, ss, sure, hiz=1.0, kirp=None, vf_ek="", zorla=False):
-    """src'den ss'ten başlayıp (sure*hiz) sn kaynak alır, hız uygular, 1080x1920@30 yazar.
-    kirp=(w,h,x,y) kaynak pikselinde; yoksa ortadan 9:16."""
+    """Takes (duration*speed) s of source from src starting at ss, applies speed, writes 1080x1920@30.
+    kirp=(w,h,x,y) in source pixels; if absent, a centered 9:16."""
     if os.path.exists(dst) and not zorla:
         return
     f = ["crop=%d:%d:%d:%d" % tuple(kirp)] if kirp else ["crop='min(iw,ih*9/16)':'min(ih,iw*16/9)'"]
@@ -53,7 +53,7 @@ window.__timelines["main"] = tl;
 
 
 def tema_css(tema):
-    """Tema değişkenleri (ayar 'tema'): renk ve yazı ailesi. Eksik anahtar varsayılanla tamamlanır."""
+    """Theme variables (setting 'tema'): color and font family. A missing key is completed with the default."""
     v = {"navy": "#0A1030", "zemin": "#060a1e", "ivory": "#F6EFE6", "gold": "#E7C08F", "gold2": "#F2D3A6", "rose": "#D9A27E",
          "red": "#D8232F", "sari": "#F2C300", "serif": "'Playfair Display', serif", "sans": "'Inter', sans-serif"}
     v.update(tema or {})

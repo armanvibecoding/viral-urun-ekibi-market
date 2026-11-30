@@ -72,7 +72,7 @@ ALAN_ACIKLAMA = {
 PERF_OLCUT = ["izlenme_takipci", "etkilesim_orani", "niyet_orani", "aktif_gun", "varyant", "sepete_ekleme_orani"]
 MIN_KOPYA, MIN_REFERANS, MIN_N = 3, 3, 8
 GECME = {"toplam": 7.0, "alan": 5.0}
-# Denetim 2026-11-25 #5: ortalama telafi edici olmasın — durduran ve paylaştıran iki alanın tabanı (rapordaki değer 6)
+# the mean must not compensate: floor for the two fields that stop and trigger sharing (value 6 in the report)
 ALAN_TABAN = {"dururdum": 6.0, "gonderirdim": 6.0}
 GORSEL = (".jpg", ".jpeg", ".png", ".webp")
 
@@ -90,7 +90,7 @@ def sayi(x):
 
 # ------------------------------------------------------------------ performans
 def perf_degerleri(p):
-    """Ham satırdan türetilmiş ölçütler (yalnız verisi olanlar)."""
+    """Metrics derived from a raw row (only those with data)."""
     d = {}
     iz, tk = sayi(p.get("izlenme")), sayi(p.get("takipci"))
     if iz is not None and tk:
@@ -109,7 +109,7 @@ def perf_degerleri(p):
 
 
 def siralar(degerler):
-    """Büyük değer = iyi → sıra 1. Eşitler ortalama sıra alır."""
+    """Larger value = better -> rank 1. Ties take the average rank."""
     sirali = sorted(degerler.items(), key=lambda kv: -kv[1])
     out, i = {}, 0
     while i < len(sirali):
@@ -123,7 +123,7 @@ def siralar(degerler):
 
 
 def perf_siralama(ogeler):
-    """{kod: perf dict} → ({kod: bileşik sıra}, kullanılan ölçütler, düşen kodlar). Küçük sıra = iyi."""
+    """{code: perf dict} -> ({code: composite rank}, metrics used, dropped codes). Small rank = good."""
     turev = {k: perf_degerleri(p or {}) for k, p in ogeler.items()}
     n = len(turev)
     birincil = "izlenme_takipci" if sum("izlenme_takipci" in d for d in turev.values()) >= 0.8 * n else "izlenme"
@@ -138,7 +138,7 @@ def perf_siralama(ogeler):
 
 
 def spearman(a, b):
-    """a, b: {kod: değer} (büyük = iyi her ikisinde de aynı yönde olmalı). Ortak kodlarda ρ; n < 3 ise None."""
+    """a, b: {code: value} (larger = better in the same direction for both). rho over common codes; None if n < 3."""
     ortak = sorted(set(a) & set(b))
     if len(ortak) < 3:
         return None, len(ortak)
@@ -150,10 +150,10 @@ def spearman(a, b):
     return (None if payda == 0 else round(pay / payda, 3)), len(ortak)
 
 
-# ------------------------------------------------------------------ pano
-# Denetim 2026-11-25 #1/#2: her öge AYNI biçimde (20 kare, 5×4 ızgara, 216×384 kare); video ögeleri ya da --arayuz-maske verilince
-# hesap adı / beğeni sayacı şeridi HER ögede (bizim dahil) aynı biçimde kapatılır; eşleşme jürinin okuduğu dizinde DEĞİL
-# (`<cikti>.gizli/_esleme.json`); her kopyanın kendi klasörü ve kendi harf sırası vardır (`<cikti>/kopya-<n>/`).
+# ------------------------------------------------------------------ board
+# every item has the SAME format (20 frames, 5x4 grid, 216x384 frame); for video items, or with --arayuz-maske, the account name / like counter strip
+# is masked identically on EVERY item (ours included); the mapping is NOT in the directory the jury reads (`<cikti>.gizli/_esleme.json`);
+# each copy has its own folder and letter order (`<cikti>/kopya-<n>/`).
 KARE_SAYISI, SUTUN, TILE_W, TILE_H = 20, 5, 216, 384
 KOPYA_SAYISI = 3
 _OCR_ALT = ("Scripts", "python.exe") if os.name == "nt" else ("bin", "python")
@@ -163,7 +163,7 @@ if not os.path.exists(OCR_VENV) and os.path.exists(_OCR_ESKI):
     OCR_VENV = _OCR_ESKI
 SIZINTI_RE = (r"@\s?[A-Za-z0-9_.]{3,}", r"\b\d[\d.,]*\s?[KkMmBb]\b",
               r"\b\d[\d.,]*\s?[KkMmBb]?\s?(likes?|views?|followers?|comments?|shares?|beğeni|izlenme|takipçi|yorum)\b")
-# Sayaç sözcüğü YALNIZ önünde sayı varsa sızıntıdır ("1,2K comments"); CTA "Comment \"KELİME\"" sızıntı değildir (rol sınavı 2026-11-25).
+# A counter word is a leak ONLY when a number precedes it ("1.2K comments"); a CTA like Comment "WORD" is not a leak.
 
 
 def ffmpeg():
@@ -173,7 +173,7 @@ def ffmpeg():
 
 
 def esit_sec(liste, n):
-    """Listeden eşit aralıklı tam n öğe (az ise tekrarlanır; çıktı uzunluğu HEP n)."""
+    """Exactly n evenly spaced items from the list (repeated if short; output length is ALWAYS n)."""
     if not liste:
         return []
     if n == 1:
@@ -182,7 +182,7 @@ def esit_sec(liste, n):
 
 
 def video_kareleri(yol):
-    """İlk 2 sn 5 kare/sn (10 kare, kanca) + kalanından eşit aralıklı 10 kare. Dosya adı ve meta veri panoya taşınmaz."""
+    """First 2 s at 5 fps (10 frames, the hook) + 10 evenly spaced frames from the rest. File name and metadata do not reach the board."""
     import tempfile
     from PIL import Image
     ff = ffmpeg()
@@ -200,9 +200,10 @@ def video_kareleri(yol):
 
 
 def maskele(k):
-    """Uygulama arayüzü performansı ve kimliği ele verir: üst %6 (hesap/başlık) + alt %20 (hesap adı, açıklama) + sağ %15'in
-    %38'den aşağısı (beğeni/yorum/paylaşım sayaçları) kapatılır. Bizim ögeler de aynı maskeyi alır (biçim farkı sızıntısı olmaz);
-    kurgu kontratı K5 zaten alt %20 + sağ %15'i boş bırakır."""
+    """The app UI gives away performance and identity: top 6% (account/title) + bottom 20% (account name, description) + the part of the right 15%
+    below 38% (like/comment/share counters) is masked. Our items get the same mask (no format-difference leak);
+    the editing contract K5 already leaves the bottom 20% + right 15% empty.
+    """
     from PIL import ImageDraw
     d = ImageDraw.Draw(k)
     w, h = k.size
@@ -213,7 +214,7 @@ def maskele(k):
 
 
 def dikis_var(im, sutun):
-    """Sütun sınırlarında görüntü kesintisi var mı (gerçek kare sayfası)? Düz manzara fotoğrafı bölünmesin diye."""
+    """Is there a picture break at the column borders (a real frame sheet)? So a plain landscape photo is not split."""
     g = im.convert("L")
     w, h = g.size
     px = g.load()
@@ -226,12 +227,13 @@ def dikis_var(im, sutun):
     for c in range(1, sutun):
         x0 = round(c * w / sutun)
         dikis += max(fark(x) for x in range(max(1, x0 - 2), min(w, x0 + 3))) >= 3 * taban
-    return dikis * 2 >= sutun - 1  # sınırların en az yarısı keskin (benzer ardışık kare bir sınırı yumuşatabilir)
+    return dikis * 2 >= sutun - 1  # at least half of the borders are sharp (similar consecutive frames can soften one border)
 
 
 def sayfa_bol(im):
-    """Yatay kare sayfası ise (dikey 9:16 hücrelerden ızgara) hücre listesi döner, değilse None.
-    Hücrenin üst %9'u kırpılır: sayfa etiketleri ("0.4s / 11") süre ve biçim farkı sızdırır."""
+    """If the image is a landscape frame sheet (grid of vertical 9:16 cells), returns the cell list, else None.
+    The top 9% of each cell is cropped: sheet labels ("0.4s / 11") would leak duration and format differences.
+    """
     w, h = im.size
     if w <= h:
         return None
@@ -247,7 +249,7 @@ def sayfa_bol(im):
     if not en_iyi or en_iyi[0] > 0.06 or en_iyi[1] * en_iyi[2] < 4:
         return None
     _, satir, sutun = en_iyi
-    if sutun > 8 or satir * sutun > 24 or not (en_iyi[0] < 0.01 or dikis_var(im, sutun)):  # tam 9:16 ızgara ya da keskin dikiş
+    if sutun > 8 or satir * sutun > 24 or not (en_iyi[0] < 0.01 or dikis_var(im, sutun)):  # exact 9:16 grid or a sharp seam
         return None
     cw, ch = w / sutun, h / satir
     return [im.crop((int(c * cw), int(r * ch + ch * 0.09), int((c + 1) * cw), int((r + 1) * ch)))
@@ -255,11 +257,11 @@ def sayfa_bol(im):
 
 
 def kareleri_al(yol):
-    """(kare listesi tam KARE_SAYISI, tür, uyarı). tür: video | kare | tek."""
+    """(frame list of exactly KARE_SAYISI, kind, warning). kind: video | kare | tek."""
     from PIL import Image
     if os.path.isdir(yol):
         yollar = sorted(y for y in glob.glob(os.path.join(yol, "*")) if y.lower().endswith(GORSEL))
-        # Rol sınavı 2026-11-25: kare klasöründe profil/sayfa ekran görüntüsü hesap adını sızdırıyordu → yalnız kare dosyaları.
+        # only frame files: a profile/page screenshot in the frame folder leaked the account name.
         kare_adi = [y for y in yollar if re.match(r"^(k|kare|frame)[_-]?\d+\.", os.path.basename(y).lower())]
         yollar = kare_adi or [y for y in yollar if not re.match(r"^(profil|sayfa|p\d)", os.path.basename(y).lower())]
         if not yollar:
@@ -269,7 +271,7 @@ def kareleri_al(yol):
     if yol.lower().endswith(GORSEL):
         im = Image.open(yol).convert("RGB")
         hucreler = sayfa_bol(im)
-        if hucreler:  # kare sayfası (ör. 5×2): hücrelere bölünür, pano içinde pano olmaz (rol sınavı 2026-11-25)
+        if hucreler:  # frame sheet (e.g. 5x2): split into cells, so there is no board inside a board
             return esit_sec(hucreler, KARE_SAYISI), "sayfa", "kare sayfası %d hücreye bölündü" % len(hucreler)
         return [im] * KARE_SAYISI, "tek", "tek görsel %d kez tekrarlandı" % KARE_SAYISI
     if os.path.isfile(yol):
@@ -287,10 +289,10 @@ def tile_yap(k, maske):
 
 
 def oge_panosu(yol, cikti, maske_zorla=False):
-    """Öge → tek pano görseli (HER ZAMAN 5×4 ızgara, 1080×1536). Döner: (tür, maskelendi_mi, uyarı, sizinti_tile_yolları)."""
+    """Item -> one board image (ALWAYS a 5x4 grid, 1080x1536). Returns (kind, masked, warning, leak tile paths)."""
     from PIL import Image
     kareler, tur, uy = kareleri_al(yol)
-    maske = True  # her öge aynı maskeyi alır: kare klasörü/sayfası da IG arayüzü taşıyabilir (rol sınavı 2026-11-25)
+    maske = True  # every item gets the same mask: a frame folder/sheet can also carry the IG UI
     tiles = [tile_yap(k, maske) for k in kareler]
     pano = Image.new("RGB", (TILE_W * SUTUN, TILE_H * (KARE_SAYISI // SUTUN)), (0, 0, 0))
     for i, t in enumerate(tiles):
@@ -300,7 +302,7 @@ def oge_panosu(yol, cikti, maske_zorla=False):
 
 
 def ocr_sizinti(tiles_listesi):
-    """Maskeden sonra kalan hesap adı / sayaç metni var mı? [(ad, [tile])] → ({ad: [bulgu]}, durum). OCR yoksa durum 'olculemedi'."""
+    """Any account name / counter text left after masking? [(name, [tile])] -> ({name: [finding]}, status). Status 'olculemedi' without OCR."""
     import tempfile
     with tempfile.TemporaryDirectory() as t:
         yollar = []
@@ -331,7 +333,7 @@ def ocr_sizinti(tiles_listesi):
 
 
 def esleme_yolu(dizin):
-    """Eşleşme jürinin okuduğu dizinin DIŞINDA: `<dizin>.gizli/_esleme.json`. Eski düzen (dizin içinde) yalnız okunur."""
+    """The mapping lives OUTSIDE the directory the jury reads: `<dir>.gizli/_esleme.json`. The old layout (inside the directory) is read only."""
     yeni = os.path.join(os.path.normpath(dizin) + ".gizli", "_esleme.json")
     return yeni if os.path.exists(yeni) else os.path.join(dizin, "_esleme.json")
 
@@ -348,7 +350,7 @@ def pano(a):
         ogeler.append({"tur": "bizim", "ad": ad, "kaynak": yol, "perf": {}})
     referanslar = list(a.referans)
     if a.referans_klasoru:
-        # analiz.db olmadan referans: kullanıcının indirdiği viral videolar/görseller/kare klasörleri (ad sırasıyla)
+        # references without analiz.db: viral videos/images/frame folders the user downloaded (in name order)
         if not os.path.isdir(a.referans_klasoru):
             raise SystemExit("HATA: --referans-klasoru bulunamadı: %s" % a.referans_klasoru)
         for ad in sorted(os.listdir(a.referans_klasoru)):
@@ -396,7 +398,7 @@ def pano(a):
                 uyarilar.append("%s: %s" % (o["id"], uy))
             sizinti_girdi.append((o["id"], tiles))
             esleme["ogeler"][o["id"]] = o
-        # biçim sızıntısı (maske artık herkese aynı): durağan tek görsel (aynı kare 20 kez) hareketli ögelerin yanında hemen ayrılır
+        # format leak (the mask is now the same for all): a static single image (same frame 20 times) stands out at once next to moving items
         if len({o["kaynak_turu"] == "tek" for o in ogeler}) > 1:
             print("PANO GEÇERSİZ: ögelerin bir kısmı tek durağan görsel (20 kez aynı kare), bir kısmı hareketli (biçim farkı sızar). "
                   "Referansı video, kare klasörü ya da kare sayfası olarak verin.", file=sys.stderr)
@@ -410,7 +412,7 @@ def pano(a):
         esleme["ocr_sizinti_taramasi"] = ocr_durum
         kopya_n = max(1, a.kopya)
         for eski in glob.glob(os.path.join(cikti, "kopya-*")):
-            shutil.rmtree(eski, ignore_errors=True)   # yalnız eski kopya klasörleri; çıktı klasörünün kendisi silinmez
+            shutil.rmtree(eski, ignore_errors=True)   # only old copy folders; the output folder itself is never deleted
         for n in range(1, kopya_n + 1):
             oidler = [o["id"] for o in ogeler]
             random.Random("%s-%d" % (tohum, n)).shuffle(oidler)
@@ -436,9 +438,9 @@ def pano(a):
     return 0
 
 
-# ------------------------------------------------------------------ birleştir
+# ------------------------------------------------------------------ merge
 def kor_dosyalari(dizin, es):
-    """[(kopya no | None, yol)]. Yeni düzen: kopya-<n>/KOR-*.json. Eski düzen (eşleşme dizinin içindeyse): dizin/KOR-*.json."""
+    """[(copy no | None, path)]. New layout: kopya-<n>/KOR-*.json. Old layout (mapping inside the directory): dir/KOR-*.json."""
     out = [(int(m.group(1)), y) for y in sorted(glob.glob(os.path.join(dizin, "kopya-*", "KOR-*.json")))
            for m in [re.search(r"kopya-(\d+)", y)] if m]
     if not es.get("kopyalar"):
@@ -447,12 +449,12 @@ def kor_dosyalari(dizin, es):
 
 
 def kopyalari_oku(dizin, es):
-    """Geçerli kopyalar (öge KİMLİKLERİ üzerinden; kopya başına harf sırası eşleşmeden çözülür) + geçersizlik nedenleri."""
+    """Valid copies (via item IDs; the per-copy letter order is resolved from the mapping) + reasons for invalidity."""
     gecerli, gecersiz = [], []
     oidler = sorted(es["ogeler"])
     for no, yol in kor_dosyalari(dizin, es):
         ad = os.path.relpath(yol, dizin)
-        harita = (es.get("kopyalar") or {}).get(str(no)) or {o: o for o in oidler}   # kod → öge kimliği
+        harita = (es.get("kopyalar") or {}).get(str(no)) or {o: o for o in oidler}   # code -> item id
         kodlar = sorted(harita)
         try:
             d = json.load(open(yol, encoding="utf-8"))
@@ -484,7 +486,7 @@ def kopyalari_oku(dizin, es):
 
 
 def pano_gecerli(dizin, es):
-    """Biçim denetimi: bütün pano görselleri aynı boyutta ve ızgara aynı mı (tek biçim). Boş liste = geçerli."""
+    """Format check: all board images have the same size and the same grid (single format). Empty list = valid."""
     sorun, boyutlar = [], {}
     from PIL import Image
     for y in sorted(glob.glob(os.path.join(dizin, "kopya-*", "pano", "*.jpg"))):
@@ -589,9 +591,9 @@ def birlestir(a):
     return 1 if kalan else 0
 
 
-# ------------------------------------------------------------------ kalibrasyon / ayırt edicilik
+# ------------------------------------------------------------------ calibration / discrimination
 def alan_tablosu(satirlar_alan):
-    """{alan: [değerler]} → [(alan, n, ort, std, min, max)]"""
+    """{field: [values]} -> [(field, n, mean, std, min, max)]"""
     out = []
     for al, v in satirlar_alan.items():
         if v:
@@ -613,7 +615,7 @@ def kalibrasyon(a):
     if not perf:
         print("VERİ YETERSİZ: ögelerin performans ölçütü yok (izlenme, takipçi, kaydetme…); uydurulmaz.", file=sys.stderr)
         return 3
-    perf_iyi = {k: -v for k, v in perf.items()}  # büyük = iyi
+    perf_iyi = {k: -v for k, v in perf.items()}  # larger = better
     rho, n = spearman({k: oz[k]["ham_toplam"] for k in perf}, perf_iyi)
     rho_sira, _ = spearman({k: -oz[k]["sira"] for k in perf}, perf_iyi)
     alanlar = []
@@ -711,8 +713,9 @@ def set_kur(a):
 
 
 def yapilamadi(a):
-    """Referans < 3 iken hüküm kaydına açık 'jüri yapılamadı' satırı yazar. GEÇİŞ DEĞİLDİR (gecti=false): kapi.py bunu KALDI sayar,
-    ilerlemek yalnız KARARLAR.md'de kullanıcının (mağaza sahibinin) açık aşım cümlesiyle olur (denetim 2026-11-25 #2/#4)."""
+    """With fewer than 3 references, writes an explicit 'jury not done' row to the verdict log. NOT A PASS (gecti=false): kapi.py counts it as FAILED;
+    proceeding needs the user's (store owner's) explicit override sentence in KARARLAR.md.
+    """
     if a.referans_sayisi >= MIN_REFERANS:
         print("HATA: referans %d ≥ %d — jüri koşabilir, 'yapılamadı' yazılamaz" % (a.referans_sayisi, MIN_REFERANS), file=sys.stderr)
         return 1

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""safe_download.py kırma testi: eski kurucu dosyası alınmaz/taşınmaz; yeni, yeterli büyüklükte, bitmiş dosya alınır."""
+"""safe_download.py break test: an old owner file is not picked up/moved; a new, sufficiently large, finished file is picked up."""
 import os
 import subprocess
 import sys
@@ -32,7 +32,7 @@ def main():
     k = tempfile.mkdtemp(prefix="indirme_k_")
     h = os.path.join(tempfile.mkdtemp(prefix="indirme_h_"), "ham")
     eski = os.path.join(k, "galeri-eski.png")
-    yaz(eski, 50000, time.time() - 86400)          # dünden kalma kurucu dosyası, ad deseni de uyuyor
+    yaz(eski, 50000, time.time() - 86400)  # a owner file left from yesterday, the name pattern matches too
     bas = str(time.time())
     rc, o = kos("--kaynak", k, "--hedef", h, "--baslangic", bas, "--ad", "galeri-*.png", "--min-boyut", "1000", "--bekle", "2")
     t("kırma: yalnız ESKİ dosya var -> 1 (yeni dosya yok), eski dosya alınmaz", rc == 1 and not os.path.exists(h), o)

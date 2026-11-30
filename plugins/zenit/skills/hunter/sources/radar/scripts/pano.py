@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""pano.py KLASOR CIKTI.jpg — KLASOR/k01.png, k02.png ... karelerini tek kontakt sayfasında (en çok 4 sütun) birleştirir.
+"""pano.py FOLDER OUTPUT.jpg - joins the FOLDER/k01.png, k02.png ... frames into one contact sheet (at most 4 columns).
 
-ffmpeg bulma sırası: PATH'teki ffmpeg → imageio_ffmpeg paketi → kurulum talimatı.
+ffmpeg lookup order: ffmpeg on PATH -> imageio_ffmpeg package -> install instructions.
 """
 import glob
 import os

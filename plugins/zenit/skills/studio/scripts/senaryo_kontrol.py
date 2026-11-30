@@ -53,7 +53,7 @@ def norm(s):
 
 
 def tr_norm(s):
-    """Türkçe büyük/küçük harf güvenli normalleştirme (İ→i, I→ı yerine ascii-benzeri: karşılaştırma için i/ı eşlenir)."""
+    """Turkish-safe case normalization (dotted/dotless I mapped to ascii-like i for comparison)."""
     s = (s or "").replace("İ", "i").replace("I", "ı").lower().replace("ı", "i")
     return re.sub(r"\s+", " ", re.sub(r"[^\w\s]", " ", s)).strip()
 
@@ -62,7 +62,7 @@ MARKA_KALIPLARI = ("biz", "bizim", "bize", "bizi", "bizde", "we", "our", "ours",
 
 
 def marka_ile_basliyor(kanca, marka):
-    """R4: kanca marka/kurucu/ürün konulu açılışla başlıyorsa (ilk kelimeler) eşleşen kalıbı döndürür, yoksa None."""
+    """R4: returns the matching pattern if the hook starts with a brand/owner/product-themed opening (first words), else None."""
     k = tr_norm(kanca)
     if not k:
         return None
@@ -116,7 +116,7 @@ def main():
         eslesen = marka_ile_basliyor(k, marka)
         if eslesen:
             hata.append(f"V{no}: kanca markayla/'biz' ile başlıyor ('{eslesen}'): izleyicinin durumundan/sorusundan başla (R4)")
-        # A: açık döngü — kanca izleyicide TEK soru doğurur, cevap_an o soruyu cevaplar
+        # A: open loop - the hook raises ONE question in the viewer, cevap_an answers it
         sure = v.get("sure") if sayi_mi(v.get("sure")) else len(sh) * 4
         if not (v.get("kanca_sorusu") or "").strip():
             hata.append(f"V{no}: 'kanca_sorusu' yok (kanca izleyicide hangi TEK soruyu doğurur?) (A)")
@@ -130,7 +130,7 @@ def main():
             sinir_z = 2 if sure <= 25 else 3
             if len(zincir) > sinir_z:
                 hata.append(f"V{no}: soru zinciri {len(zincir)} halka ({sure} sn için en fazla {sinir_z}) (B)")
-        # C: kanca sıkılaştırma
+        # C: hook tightening
         if k:
             onceki = (v.get("kanca_onceki") or "").strip()
             if not onceki:
@@ -199,7 +199,7 @@ def main():
     if ard:
         hata.append("aynı kanca ailesi art arda: " + ", ".join(ard))
 
-    # ---- çeşitlilik: giriş, ortam, özne ----
+    # ---- variety: giris, ortam, ozne ----
     for alan in ("giris", "ortam"):
         eksik = [f"V{v.get('no')}" for v in V if not norm(v.get(alan))]
         if eksik:

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""ocr_kontrol.py kırma testi (denetim 2026-11-25 #6; ARAC-OCR.md): Latin metinde 1 harflik hata KALDI, doğru metin GEÇTİ,
-Türkçe harfli öğe Tesseract'sız OLCULEMEDI (çıkış 2) verir, KALDI değil. RapidOCR ortamı yoksa ATLANIR (ölçülmedi sayılır).
-Kullanım: python3 ocr_kontrol_test.py   (OCR ortamı: ~/.local/share/zenit/ocr-venv/bin/python)"""
+"""ocr_kontrol.py break test (ARAC-OCR.md): a 1-letter error in Latin text = KALDI, correct text passes,
+an item with Turkish letters without Tesseract gives OLCULEMEDI (exit 2), not KALDI. SKIPPED if there is no RapidOCR environment (counts as not measured).
+Usage: python3 ocr_kontrol_test.py   (OCR environment: ~/.local/share/zenit/ocr-venv/bin/python)"""
 import os
 import subprocess
 import sys

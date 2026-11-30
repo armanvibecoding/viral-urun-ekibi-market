@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
-"""Yayın sonrası öğrenme döngüsü: 48. saat ölçümü -> video başına DEVAM / BEKLE / ÖLDÜR + kanca/giriş ortalaması.
+"""Post-release learning loop: 48-hour measurement -> per video CONTINUE / WAIT / KILL + hook/intro averages.
 
-Veri kurucudan gelir (Instagram/TikTok içgörüleri). Betik sayı uydurmaz, boş hücreyi "veri yok" sayar.
-lessons.md'ye YAZMAZ: eklenecek 3-5 satırlık öneriyi ekrana basar; lider/kurucu onaylayıp ekler.
+Data comes from the owner (Instagram/TikTok insights). The script never invents numbers; an empty cell counts as "no data".
+It does NOT write to lessons.md: it prints a 3-5 line suggestion; the leader/owner approves and adds it.
 
-Girdi:
-  olcum.csv  sütunlar: video,platform,saat,izlenme,ort_izlenme_sn,tutma_yuzde,begeni,yorum,cta_yorum,paylasim,kaydetme
-             (şablon: ../templates/olcum.csv; yalnız saat=48 satırları kullanılır, saat boşsa 48 sayılır)
-  --plan PLAN.md  (şablon: ../templates/yayin-PLAN.md) -> kanca ailesi, giriş türü, CTA kelimesi; eksik ölçüm sayımı
+Input:
+  olcum.csv  columns: video,platform,saat,izlenme,ort_izlenme_sn,tutma_yuzde,begeni,yorum,cta_yorum,paylasim,kaydetme
+             (template: ../templates/olcum.csv; only saat=48 rows are used, an empty saat counts as 48)
+  --plan PLAN.md  (template: ../templates/yayin-PLAN.md) -> hook family, intro type, CTA word; missing-measurement count
 
-Eşikler (kaynak: ai-video-kiti/olcum-ve-test-plani.md §3, 48. saat; milyon görmüş videoların dağılımından):
-  izlenme < 2000                        -> BEKLE (veri yok; 7. günde yeniden bak, öldürülmez)
-  DEVAM : pay/iz >= %0,61 ve beğ/iz >= %1,01, ya da izlenme >= 4,7 × aynı platformdaki diğer videoların medyanı
-          (pay/iz >= %1,07 ise "GÜÇLÜ" etiketi)
-  ÖLDÜR : pay/iz < %0,21 ve beğ/iz < %0,75
-  BEKLE : diğer her durum
-  Tutma: partinin tutma medyanının altında kalıp paylaşım eşiğini de geçemeyen kanca/ilk kare sonraki partiye alınmaz.
-  Parti: >= 10 ölçülmüş videonun hiçbiri DEVAM değilse -> görüntüyü değiştir (şablon/ilk kare), kancayı değil.
-Çıkış 0 = rapor basıldı · 2 = girdi okunamadı.
-Kullanım: python3 yayin_olc.py yayin/olcum.csv --plan yayin/PLAN.md
+Thresholds (source: ai-video-kiti/olcum-ve-test-plani.md section 3, hour 48; from the distribution of million-view videos):
+  views < 2000                        -> WAIT (no data; look again on day 7, not killed)
+  CONTINUE : shares/views >= 0.61% and likes/views >= 1.01%, or views >= 4.7x the median of the other videos on the same platform
+          (if shares/views >= 1.07% the "STRONG" label applies)
+  KILL  : shares/views < 0.21% and likes/views < 0.75%
+  WAIT  : every other case
+  Retention: a hook/first frame that stays below the batch retention median and also misses the share threshold is not carried to the next batch.
+  Batch: if none of >= 10 measured videos is CONTINUE -> change the visual (template/first frame), not the hook.
+Exit: 0 = report printed, 2 = input unreadable.
+Usage: python3 yayin_olc.py yayin/olcum.csv --plan yayin/PLAN.md
 """
 import argparse
 import csv
@@ -38,7 +38,7 @@ KAT_DEVAM = 4.7
 
 
 def sayi(x):
-    """Sayı hücresi; '12400', '42,5' (Türkçe ondalık) ve '%42' kabul edilir. Binlik ayırıcı yazmayın."""
+    """Number cell; '12400', '42,5' (Turkish decimal) and '%42' are accepted. Do not write a thousands separator."""
     x = (x or "").strip().replace("%", "").replace(" ", "")
     if "," in x:
         x = x.replace(".", "").replace(",", ".")

@@ -36,7 +36,7 @@ TARANAN = ["urun", "paket", "garanti", "kargo_vaadi", "aciliyet", "itiraz_yanitl
 
 
 def normal(metin):
-    """Turkce I/i sorununu onler: hem metin hem desen ayni bicime indirgenir (ı/İ/I -> i)."""
+    """Prevents the Turkish I/i problem: both text and pattern are reduced to the same form (dotless/dotted/I -> i)."""
     return metin.replace("İ", "i").lower().replace("ı", "i").replace("i̇", "i")
 
 
@@ -199,7 +199,7 @@ def main(argv):
         if "--pazar" in args:
             i = args.index("--pazar")
             pazar = args[i + 1].upper() if i + 1 < len(args) else None
-            pazar = "UK" if pazar == "GB" else pazar  # köprü dosyaları ISO (GB) yazar; teklif tablosu UK der
+            pazar = "UK" if pazar == "GB" else pazar  # bridge files write ISO (GB); the offer table says UK
             if pazar not in PARA:
                 print(f"HATA: --pazar {'/'.join(PARA)} olmali")
                 return 2

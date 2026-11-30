@@ -20,7 +20,7 @@ Kapılar (her biri kendi betiğini koşturur; betik yoksa ya da girdi dosyası y
           lisans@V     videodaki her klibin etiketi ve kaynağı var; ürün klipleri KAYNAK.tsv satırına bağlı ve o satırda lisans
                        (kurucu|uretim|stok|yazili) + kullanim=yayin + yapay_mi + bakildi dolu; boş sütun / `kullanma` = KALDI (karar kullanıcıda, kayıt kapıda)
           hukum@V      son teslim hükmü gecti=true (juri.jsonl; yoksa puanlar.jsonl)
-          (iş başına)  defter (yukarıdaki) · sozlesme: magaza-paketi.json varsa bridge.py dogrula magaza --tam → 0 (eksik[] dolu / fiyat 0 / yer tutucu / kaynaksız marka adı = KALDI; denetim #17)
+          (iş başına)  defter (yukarıdaki) · sozlesme: magaza-paketi.json varsa bridge.py dogrula magaza --tam → 0 (eksik[] dolu / fiyat 0 / yer tutucu / kaynaksız marka adı = KALDI)
   "jüri yapılamadı" kaydı (referans < 3) GEÇİŞ DEĞİLDİR: hukum kapısı KALDI olur, ilerlemek yalnız kullanıcının (mağaza sahibinin) açık aşım cümlesiyle (AŞILDI).
   UYGULANMAZ yalnız kapının konusu o işte yoksa yazılır (mağaza kurulmamış, ayar kurgu.py biçiminde); ölçülemeyen = KALDI.
 
@@ -69,7 +69,7 @@ ASIM_RE = re.compile(r"^\s*-\s*(\d{4}-\d{2}-\d{2})\s*\|\s*kapi-asimi\s*\|\s*(kre
 
 
 def kos(komut):
-    """(çıkış kodu, son satırlar). Betik yoksa 127 (kapı kalır)."""
+    """(exit code, last lines). 127 if the script is missing (the gate FAILS)."""
     if not os.path.exists(komut[1]):
         return 127, "betik yok: %s" % komut[1]
     try:
@@ -87,7 +87,7 @@ def betik_kapisi(komut, ad):
 
 
 def son_hukumler(is_dizin, mod):
-    """{video: satır} — juri.jsonl öncelikli; yoksa puanlar.jsonl. (None, neden) dosya yoksa/bozuksa."""
+    """{video: row}; juri.jsonl first, else puanlar.jsonl. (None, reason) if the file is missing/broken."""
     for ad in ("juri.jsonl", "puanlar.jsonl"):
         yol = os.path.join(is_dizin, "elestiri", ad)
         if not os.path.exists(yol):
@@ -132,11 +132,11 @@ def k_hukum(is_dizin, mod, video=None):
         if r is None:
             return KALDI, "%s: %s için %s hükmü yok" % (kaynak, video, mod)
         kal = (r.get("kalibrasyon") or {}).get("durum")
-        if r.get("juri") == "yapilamadi":   # referans < 3: iş durmaz, "jüri yapılamadı" notuyla teslim (juri.py yapilamadi yazar)
+        if r.get("juri") == "yapilamadi":   # references < 3: work does not stop, delivered with a "jury not done" note (juri.py yapilamadi writes it)
             n, neden = r.get("referans_sayisi"), str(r.get("neden") or "").strip()
             if not isinstance(n, int) or n >= 3 or not neden:
                 return KALDI, "%s: 'jüri yapılamadı' kaydı geçersiz (referans_sayisi < 3 ve neden dolu olmalı; referans ≥ 3 ise jüri koşar)" % kaynak
-            # Denetim 2026-11-25 #2/#4: "yapılamadı" artık geçiş değil, KALDI; yalnız kullanıcının açık aşım cümlesiyle ilerler (AŞILDI görünür)
+            # "not done" is no longer a pass, it FAILS; proceeds only with the user's explicit override sentence (shown as ASILDI)
             return KALDI, "JÜRİ YAPILAMADI (referans %d < 3): %s — kullanıcının (mağaza sahibinin) açık aşım cümlesi şart (KARARLAR.md kapi-asimi), referanssız jüri notla geçmez" % (n, neden[:120])
         if r.get("gecti") is True:
             return GECTI, "%s tur %s gecti=true%s" % (kaynak, r.get("tur"), " · jüri kalibrasyonu: %s (hüküm DENEME)" % kal if kal and kal != "UYUMLU" else "")
@@ -165,14 +165,15 @@ YER_TUTUCU = re.compile(r"<[^<>|]{0,60}>|TODO")
 
 
 def yer_tutucu_var(c):
-    """Kod aralığı (`...`) içindeki <arg> komut bağımsız değişkenidir, yer tutucu sayılmaz."""
+    """<arg> inside a code span (`...`) is a command argument, not a placeholder."""
     return bool(YER_TUTUCU.search(re.sub(r"`[^`]*`", "", c)))
 
 
 def k_kontrat(yol):
-    """Kontrat kapısı = ALAN denetimi (denetim 2026-11-25 #5): satır sayısı kanıt değildir.
-    Şart: `İmza:` (tarihli) ve `İzleyici:` satırları dolu · zorunlu K1/K2/K9/K10 satırları var · her K satırında
-    Alan/Kural/Eşik/Nasıl ölçülür dolu ve `<…>` yer tutucu kalmamış · en az 5 K satırı."""
+    """Contract gate = FIELD check: line count is not evidence.
+    Required: `Imza:` (dated) and `Izleyici:` lines filled, mandatory K1/K2/K9/K10 lines present, every K line has
+    Alan/Kural/Esik/Nasil olculur filled and no `<...>` placeholder left, at least 5 K lines.
+    """
     if not os.path.exists(yol):
         return KALDI, "kontrat yok: kurgu/KURALLAR.md"
     metin = open(yol, encoding="utf-8").read()
@@ -239,12 +240,12 @@ def k_teknik(video):
         if abs(lufs + 14) > 1.0:
             return KALDI, "ses %.1f LUFS (−14 ± 1 olmalı)" % lufs
         return GECTI, "1080x1920 · %.2f sn · %.1f LUFS" % (m["sure"], lufs)
-    except Exception as e:  # ölçülemeyen = kaldı
+    except Exception as e:  # unmeasurable = failed
         return KALDI, "ölçülemedi: %r" % (e,)
 
 
 def k_lisans(is_dizin, ayar_yolu):
-    """Lisans kapısı (denetim 2026-11-25 #10): klip → etiket → KAYNAK.tsv satırı → lisans sütunları. Kapı yazıda değil kayıtta."""
+    """License gate: clip -> label -> KAYNAK.tsv row -> license columns. The gate lives in the record, not in prose."""
     if CUT_BETIK not in sys.path:
         sys.path.insert(0, CUT_BETIK)
     import malzeme_kaynak as M
@@ -354,7 +355,7 @@ def yayin_kapilari(proje, is_dizin, a):
 
 
 def asimlar(proje, gecis, is_ad):
-    """{kapı adı: (tarih, cümle)} — yalnız biçimi ve tarihi geçerli satırlar. Geçersizler ayrı listede (sessizce yutulmaz)."""
+    """{gate name: (date, sentence)}; only rows with a valid format and date. Invalid ones go to a separate list (never swallowed silently)."""
     yol = os.path.join(proje, ".ekip", "KARARLAR.md")
     gecerli, gecersiz = {}, []
     if not os.path.exists(yol):
@@ -403,7 +404,7 @@ def main():
     is_ad = os.path.basename(is_dizin.rstrip(os.sep))
     sonuc = (kredi_kapilari if a.gecis == "kredi" else yayin_kapilari)(proje, is_dizin, a)
 
-    # kapının kendisini say: listedeki her kapı türü en az bir kez koşmuş olmalı (sessizce düşen kapı = kaldı)
+    # count the gate itself: every gate kind in the list must have run at least once (a silently dropped gate = failed)
     kosan = {ad.split("@")[0] for ad, _, _ in sonuc}
     for beklenen in KAPILAR[a.gecis]:
         if beklenen.split("@")[0] not in kosan:

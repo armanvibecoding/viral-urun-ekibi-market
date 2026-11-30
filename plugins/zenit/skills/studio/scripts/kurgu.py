@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
-"""Tek video kurgusu: N plan (klip + saniye aralığı) -> 1080x1920, 30 fps, H.264 + AAC, +faststart.
+"""Single-video edit: N plans (clip + second range) -> 1080x1920, 30 fps, H.264 + AAC, +faststart.
 
-Kapılar (geçmezse kurgu YAPILMAZ):
-  - Kaynak klip yüksekliği < 1280 (720p dikey altı)      -> çıkış 3
-  - Kullanılan aralıkta sıçrama (klip_qc.sicramalar)     -> çıkış 3  (gözle bakılıp doğal denen plan: "qc_izin")
-Yazı: kanca (+ CTA hemen altında) saydam PNG katmanı; konum "oto" ise her planın orta karesinde en boş bant
-seçilir (üst / orta / alt; alt %20 ve sağ %15 hariç). Emoji videoya konmaz (kutucuk olur) -> caption'a taşı.
-Ses: klip sesi + isteğe bağlı efektler (kullanıcının kendi telifsiz dosyaları); ölç-düzelt döngüsüyle −14 LUFS.
-Çıktı: MP4 + <ad>_kontrol.jpg (her planın ortası + son kare). Kontrol karesine gözle bak.
+Gates (if they fail, NO edit is made):
+  - Source clip height < 1280 (below 720p vertical)      -> exit 3
+  - A jump in the used range (klip_qc.sicramalar)         -> exit 3  (a plan judged natural by eye: "qc_izin")
+Text: hook (+ CTA right below it) as a transparent PNG layer; if the position is "oto", the emptiest band in each plan's middle frame
+is chosen (top / middle / bottom; bottom 20% and right 15% excluded). Emoji are not put in the video (they become boxes) -> move to the caption.
+Audio: clip audio + optional effects (the user's own royalty-free files); -14 LUFS with a measure-correct loop.
+Output: MP4 + <name>_kontrol.jpg (middle of each plan + last frame). Look at the check frame by eye.
 
-Kullanım:  python3 kurgu.py ayar.json [--proje <proje_kökü>] [--font <ttf>]
-ayar.json (yollar ayar dosyasına göre göreli):
+Usage:  python3 kurgu.py ayar.json [--proje <project_root>] [--font <ttf>]
+ayar.json (paths relative to the settings file):
 {
   "planlar": [["klipler/V01_S1.mp4", 0, 4.0], ["klipler/V01_S2.mp4", 0.3, 4.0], ["klipler/V01_S3.mp4", 0, 4.0]],
-  "kanca": "Kedim bunu görünce aklı gitti",          # ya da plan başına liste: ["...", null, "..."]; " / " = satır sonu
-  "cta": null, "cta_kelime": "PİYANO",                 # cta yoksa kelime + pazar (.ekip/KARARLAR.md) ile kurulur
-  "cta_plan": -1,                                      # CTA'nın başladığı plan (varsayılan son plan; en az 3 sn)
-  "yazi_konum": "oto",                                 # oto | ust | orta | alt | piksel (yazının üst kenarı)
-  "kanca_gizle": [],                                   # yakın planda ürün yazısını örtmesin diye kancasız planlar
+  "kanca": "My cat lost it when she saw this",         # or a per-plan list: ["...", null, "..."]; " / " = line break
+  "cta": null, "cta_kelime": "PIANO",                  # without cta, built from the word + market (.ekip/KARARLAR.md)
+  "cta_plan": -1,                                      # plan where the CTA starts (default last plan; at least 3 s)
+  "yazi_konum": "oto",                                 # oto | ust | orta | alt | piksel (top edge of the text)
+  "kanca_gizle": [],                                   # plans without a hook, so it does not cover product text in close-ups
   "sfx": [{"dosya": "ses/tik.wav", "sn": 5.2, "db": -6, "hizala": true}],
   "klip_sesi_db": 0, "qc_izin": [], "pazar": null, "cikti": "kurgu/V01.mp4"
 }
@@ -36,7 +36,7 @@ from klip_qc import sicramalar  # noqa: E402
 
 HEDEF_LUFS = -14.0
 FPS = 30
-BANTLAR = {"ust": (0.10, 0.30, 0.12), "orta": (0.36, 0.56, 0.38), "alt": (0.55, 0.75, 0.57)}  # ölçüm bandı + yazı üstü
+BANTLAR = {"ust": (0.10, 0.30, 0.12), "orta": (0.36, 0.56, 0.38), "alt": (0.55, 0.75, 0.57)}  # measurement band + text top
 
 
 def gri_kare(yol, sn, w=108, h=192):
@@ -46,7 +46,7 @@ def gri_kare(yol, sn, w=108, h=192):
 
 
 def bant_yogunlugu(raw, w=108, h=192):
-    """Her bant için kenar yoğunluğu (|dx|+|dy| ortalaması); sağ %15 ve kenar boşlukları hariç."""
+    """Edge density per band (mean of |dx|+|dy|); right 15% and margins excluded."""
     x0, x1 = int(w * 0.08), int(w * 0.85)
     out = {}
     for ad, (b0, b1, _) in BANTLAR.items():
@@ -61,7 +61,7 @@ def bant_yogunlugu(raw, w=108, h=192):
 
 
 def ses_rms_db(yol, bas, son):
-    """50 ms pencerelerde dB dizisi (efekti klipteki gerçek ses anına hizalamak için)."""
+    """dB series in 50 ms windows (to align the effect to the real sound moment in the clip)."""
     import array
     import math
     raw = subprocess.run([F.ffmpeg_bul(), "-v", "error", "-ss", str(bas), "-to", str(son), "-i", yol, "-ac", "1",
@@ -74,7 +74,7 @@ def ses_rms_db(yol, bas, son):
 
 
 def hizala(db, yerel, sure):
-    """Plan saniyesine ±1,2 sn içindeki en belirgin ses yükselişi; yoksa plan saniyesi."""
+    """The most pronounced audio rise within +/-1.2 s of the plan second; else the plan second."""
     en, puan = None, 11.0
     for j in range(1, len(db)):
         t = j * 0.05
@@ -118,7 +118,7 @@ def main():
     bas = [sum(sure[:i]) for i in range(n)]
     top = sum(sure)
 
-    # ---- METİN ----
+    # ---- TEXT ----
     pazar = a.get("pazar") or F.pazar_oku(g.proje)
     cta = a.get("cta")
     if not cta and a.get("cta_kelime"):
@@ -187,7 +187,7 @@ def main():
             cta_ust = ust_px + (kanca_h + 24 if kanca_h else 0)
             if cta_ust + cblok.size[1] > F.H * 0.80:
                 uyar.append("CTA alt %20'ye taşıyor; yazi_konum'u yukarı al")
-        # her zaman dilimi için tek PNG (kanca + CTA birlikte) -> çakışma yok
+        # one PNG per time slice (hook + CTA together) -> no overlap
         sinirlar = sorted({0.0, top} | {bas[i0] for i0, _ in kbloklar} | {bas[j0] + sure[j0] for _, j0 in kbloklar}
                           | ({cta_bas} if cta_bas is not None else set()))
         for t0, t1 in zip(sinirlar, sinirlar[1:]):
@@ -200,7 +200,7 @@ def main():
                 F.katman_png(bl, p)
                 katmanlar.append((p, t0, t1))
 
-        # ---- FFMPEG GRAFİĞİ ----
+        # ---- FFMPEG GRAPH ----
         gir, fl, idx = [], [], 0
         for i, ((k, b, e), bi) in enumerate(zip(planlar, bilgi)):
             d = e - b
@@ -250,7 +250,7 @@ def main():
                    "-map", f"[{son}]", "-map", "[ao]", "-c:v", "libx264", "-preset", "medium", "-crf", "18",
                    "-pix_fmt", "yuv420p", "-r", str(FPS), "-c:a", "aac", "-b:a", "192k", "-t", f"{top:.3f}", ham])
 
-        # ---- SES: ölç -> kazanç -> tekrar ölç (tek geçiş videolar arası 8 dB fark bıraktı) ----
+        # ---- AUDIO: measure -> gain -> measure again (a single pass left an 8 dB difference between videos) ----
         i2 = F.lufs_olc(ham)
         if i2 < -60:
             shutil.copy(ham, cikti)
@@ -268,7 +268,7 @@ def main():
             if abs(i2 - HEDEF_LUFS) > 1.0:
                 uyar.append(f"ses {i2:.1f} LUFS (hedef {HEDEF_LUFS})")
 
-        # ---- KONTROL KARESİ: her planın ortası + son kare ----
+        # ---- CHECK FRAME: middle of each plan + last frame ----
         zam = [bas[i] + sure[i] / 2 for i in range(n)] + [max(top - 0.2, 0)]
         kontrol = os.path.splitext(cikti)[0] + "_kontrol.jpg"
         Image = F._pil()[0]

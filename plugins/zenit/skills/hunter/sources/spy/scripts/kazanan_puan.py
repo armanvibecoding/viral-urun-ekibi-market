@@ -36,7 +36,7 @@ def reklam_etiketi(r):
 
 
 def magaza_genc_mi(m, okuma):
-    """'E' / 'H' / '?' (okunmamış ya da kapalı)."""
+    """'E' / 'H' / '?' (unread or closed)."""
     if not m or m.get("durum") != "OK" or not o.iso_mu(m.get("ilk_urun")) or not o.sayi_mi(m.get("urun_sayisi")):
         return "?"
     yas = o.gun_farki(okuma, m["ilk_urun"])
@@ -58,7 +58,7 @@ def birim_etiketi(b, magaza):
 
 
 def hesapla(kok):
-    """(reklamlar, birimler) — etiketleri hesaplanmış kopyalar."""
+    """(ads, units): copies with labels computed."""
     reklamlar = o.oku(kok, "reklam")
     birimler = o.oku(kok, "birim")
     magazalar = {m["alan"]: m for m in o.oku(kok, "magaza")}

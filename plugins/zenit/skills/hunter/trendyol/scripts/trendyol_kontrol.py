@@ -32,26 +32,26 @@ import sys
 
 BURADA = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(BURADA, "..", "..", "..", "..", "core", "tools"))
-import business_profile as profil_mod  # noqa: E402  (danışanın işletme profili: .ekip/isletme-profili.tsv)
-import evidence_card as kanit_kart  # noqa: E402  (kanıt dosyasının kullanıcı kartı: Neden güçlü + Google viral)
+import business_profile as profil_mod  # noqa: E402  (client business profile: .ekip/isletme-profili.tsv)
+import evidence_card as kanit_kart  # noqa: E402  (user card of the evidence file: why strong + Google viral)
 
 PROFIL_YOLU = None  # --profil ile verilirse; yoksa profil.yol_bul()
-PROFIL_NOTU = []    # esik üstüne yazan profil anahtarları (denetle çıktısında "profil kullanıldı" satırı)
+PROFIL_NOTU = []    # profile keys that override thresholds (denetle prints a "profil kullanildi" line)
 ESIK_YOLU = os.path.join(BURADA, "..", "references", "esikler.tsv")
-# 19 alan = eski şema (kabul edilir); 22 alan = + rakip_tl (Trendyol'daki satış fiyatı, rakip/hedef) · alis_kaynak (alışın tedarikçi
-# kaynağı: AliExpress/1688 linki) · veto (lisans-marka / tehlikeli / riskli-kargo ...). alis_tl ASLA Trendyol perakende fiyatı değildir.
+# 19 fields = old schema (accepted); 22 fields = + rakip_tl (Trendyol selling price, competitor/target), alis_kaynak (supplier source of the purchase:
+# AliExpress/1688 link), veto (license-brand / dangerous / risky shipping ...). alis_tl is NEVER the Trendyol retail price.
 TEMEL_ALANLAR = ["no", "urun", "trendyol_link", "alis_tl", "yorum", "puan", "satici_sayisi", "satici", "gorsel_bakildi",
                  "mekanizma", "aile", "viral_db", "viral_video", "meta_reklam", "onerilen_satis_tl", "on_karar", "karar",
                  "neden", "okuma_tarihi"]
 EK_ALANLAR = ["rakip_tl", "alis_kaynak", "veto"]
-# Tedarikçi ÜRÜN sayfası (arama sonucu değil): AliExpress /item/<no> · 1688 /offer/<no> ya da detail.1688.com
+# Supplier PRODUCT page (not a search result): AliExpress /item/<no>, 1688 /offer/<no> or detail.1688.com
 URUN_SAYFASI = re.compile(r"aliexpress\.[a-z.]+/item/\d+|1688\.com/offer/\d+|detail\.1688\.com/|alibaba\.com/product-detail/", re.I)
 ALANLAR = TEMEL_ALANLAR + EK_ALANLAR
 KOTA_ALANLAR = ["tarih", "saat", "tur", "hedef", "kilit", "sonuc"]
 VIRAL_DEGERLER = ["yok", "aile-var", "ayni-urun-viral", "dogrulanamadi"]
 SIRA = {"SAT": 0, "İZLE": 1, "ELE": 2}
 OLUMSUZ_VETO = ("", "yok", "-", "hayir", "hayır", "temiz")
-# Skeptic hükmü `SAT-KOŞULLU: <eksik tek kanıt>` (denetim #21): Trendyol kaynağının "SAT (koşullu)" kararıyla aynı şey, iki yazım da kabul
+# Skeptic verdict `SAT-KOSULLU: <the one missing proof>`: same as the Trendyol source's "SAT (conditional)"; both spellings are accepted
 KOSULLU_RE = re.compile(r"^\s*SAT\s*[-–]?\s*\(?\s*KO[SŞ]ULLU\s*\)?\s*(?:[:：]\s*(?P<eksik>.*?))?\s*$", re.I)
 
 
@@ -60,7 +60,7 @@ def kosullu_eslesme(karar):
 
 
 def sat_ailesi(karar):
-    """SAT, 'SAT (koşullu)', 'SAT-KOŞULLU: x' hepsi SAT'tır; koşullu ayrı sınıf değil, eksik kanıt SAT kartında not olur."""
+    """SAT, 'SAT (conditional)' and 'SAT-KOSULLU: x' are all SAT; conditional is not a separate class, the missing proof becomes a note on the SAT card."""
     k = (karar or "").strip()
     return k == "SAT" or k == "SAT (koşullu)" or bool(kosullu_eslesme(k))
 DOGRULANAMADI = "dogrulanamadi"
@@ -100,8 +100,9 @@ def esikleri_oku():
 
 
 def profil_uygula(out):
-    """Danışanın profili eklenti varsayılanının ÜSTÜNE yazar: kat_min → kat.sat · satis_tl_min → satis_tl_min.sat.
-    Profil yoksa eşik dosyası aynen kalır. Bozuk profil ValueError (ProfilHatasi) verir, sessiz geçilmez."""
+    """The client's profile overrides the plugin default: kat_min -> kat.sat, satis_tl_min -> satis_tl_min.sat.
+    Without a profile the threshold file stays as is. A broken profile raises ValueError (ProfilHatasi); it is never skipped silently.
+    """
     del PROFIL_NOTU[:]
     p = profil_mod.oku(PROFIL_YOLU)
     if "kat_min" in p:
@@ -113,7 +114,7 @@ def profil_uygula(out):
 
 
 def sayi(metin, tam=False):
-    """Boş → None. '199,90' → 199.9; '1.299,00' → 1299.0; '10.314' → 10314 (nokta binlik). Okunamayan → ValueError."""
+    """Empty -> None. '199,90' -> 199.9; '1.299,00' -> 1299.0; '10.314' -> 10314 (dot = thousands). Unreadable -> ValueError."""
     s = (metin or "").strip().replace(" ", "").replace("TL", "").replace("₺", "")
     if s == "" or s.lower() == DOGRULANAMADI:
         return None
@@ -129,7 +130,7 @@ def sayi(metin, tam=False):
 
 
 def aralikta(deger, kural):
-    """kural: 'a-b' | '>=x' | '<=x' | 'x' (tek değer)."""
+    """rule: 'a-b' | '>=x' | '<=x' | 'x' (single value)."""
     kural = (kural or "").strip()
     if not kural:
         return False
@@ -144,7 +145,7 @@ def aralikta(deger, kural):
 
 
 def olcut_karari(esik, deger):
-    """Sayısal ölçüt → SAT / İZLE / ELE. deger None ise çağıran DOGRULANAMADI sayar."""
+    """Numeric criterion -> SAT / IZLE / ELE. If deger is None the caller counts it as UNVERIFIED."""
     if aralikta(deger, esik["sat"]):
         return "SAT"
     if aralikta(deger, esik["izle"]):
@@ -153,10 +154,11 @@ def olcut_karari(esik, deger):
 
 
 def satir_karari(r, esik, marj=None, marj_verildi=False):
-    """Döner: (on_karar, [ölçüt notları], [kontrol notları], [ELE sebepleri]).
-    YALNIZ SAT (kurucu kararı 2026-11-25): on_karar SAT-ADAYI ya da ELE. ELE yalnız KANITLI engeldir:
-    veto · kanıtlı negatif katkı (marj) · kanıtlı doygunluk (satıcı, Meta, aynı ürün viral) · eşiğin altında talep (yorum/puan) · kat < eşik.
-    dogrulanamadi / boş / ölçülemeyen ölçüt satırı DÜŞÜRMEZ: kontrol notu olur."""
+    """Returns (on_karar, [criterion notes], [check notes], [ELE reasons]).
+    SAT only: on_karar is SAT-ADAYI or ELE. ELE only for a PROVEN blocker:
+    veto, proven negative margin, proven saturation (sellers, Meta, same product viral), demand under the threshold (reviews/rating), kat < threshold.
+    An unverified / empty / unmeasurable criterion does NOT drop the row: it becomes a check note.
+    """
     notlar, kontrol, ele = [], [], []
     for ad, alan, tam, etiket in (("yorum", "yorum", True, "yorum sayısı okunamadı"), ("puan", "puan", False, "puan okunamadı"),
                                   ("satici_sayisi", "satici_sayisi", True, "satıcı sayısı okunamadı"),
@@ -170,12 +172,12 @@ def satir_karari(r, esik, marj=None, marj_verildi=False):
         else:
             notlar.append("%s=%g ELE" % (ad, v))
             ele.append("%s %g (SAT bandı %s dışı)" % (ad, v, esik[ad]["sat"]))
-    # alis_tl = TEDARİKÇİ alışı (AliExpress/1688 aynı ürün); Trendyol perakende fiyatı değil. Eşik bandı yok: engel kat'tır.
+    # alis_tl = SUPPLIER purchase (same product on AliExpress/1688), not the Trendyol retail price. No threshold band: the blocker is kat.
     alis, satis, rakip = sayi(r["alis_tl"]), sayi(r["onerilen_satis_tl"]), sayi(r.get("rakip_tl", ""))
     kaynak = (r.get("alis_kaynak") or "").strip()
     if alis is not None and kaynak and not URUN_SAYFASI.search(kaynak):
-        # Canlı rol sınavı 2026-11-25: arama sonucu/benzer ürün fiyatı alis_tl'ye yazılmış, kat 0,47 → ELE olmuştu.
-        # Aynı ürünün tedarikçi SAYFASI yoksa alış kanıt değildir: kat ölçülmez, ELE verilmez.
+        # A live role exam showed a search result / similar product price written into alis_tl, giving kat 0.47 and a wrong ELE.
+        # Without the supplier PAGE of the same product, the purchase is not evidence: kat is not measured and no ELE is given.
         notlar.append("kat=dogrulanamadi not")
         kontrol.append("alış fiyatı benzer üründen okunmuş, aynı ürünün tedarikçisi bulunamadı: kâr katı bilinmiyor")
         alis = None
@@ -200,7 +202,7 @@ def satir_karari(r, esik, marj=None, marj_verildi=False):
             notlar.append("kat=%.2f SAT" % kat)
     fiyat = satis or rakip
     if alis is None and fiyat and fiyat < float(esik["satis_tl_min"]["sat"]):
-        # canlı rol sınavı 2026-11-25: kat ölçülemediğinde satış alt sınırı da denetlenmiyordu (324 TL ürün notsuz SAT oldu)
+        # when kat cannot be measured the lower sales bound was not checked either (a 324 TL product became SAT with no note)
         kontrol.append("satış fiyatı %g TL, kârlı olması için en az %s TL: set/paketle fiyatı yükselt" % (fiyat, esik["satis_tl_min"]["sat"]))
     if rakip and satis and rakip < satis:
         kontrol.append("Trendyol'da aynı ürün %g TL, hedef satışın (%g TL) altında" % (rakip, satis))
@@ -214,7 +216,7 @@ def satir_karari(r, esik, marj=None, marj_verildi=False):
     else:
         notlar.append("viral_db=%s not" % viral)
         kontrol.append("viral tablosuna bakılamadı: Meta reklam sayısı ve satıcı sayısıyla karar verildi")
-    # Instagram/TikTok girişsiz bakılamadıysa engel DEĞİL: karar analiz.db + Meta ile verilir.
+    # If Instagram/TikTok could not be viewed without login it is NOT a blocker: the decision comes from analiz.db + Meta.
     if (r.get("viral_video") or "").strip().lower().startswith("dogrulanamadi"):
         notlar.append("ig_tt=dogrulanamadi-giris RİSK: Instagram/TikTok girişsiz bakılamadı, karar analiz.db + Meta ile")
         kontrol.append("Instagram/TikTok'ta bakılamadı (giriş gerekiyor)")
@@ -222,7 +224,7 @@ def satir_karari(r, esik, marj=None, marj_verildi=False):
     if veto.lower() not in OLUMSUZ_VETO:
         notlar.append("veto=%s ELE" % veto)
         ele.append("veto: %s" % veto)
-    # marj (tr_marj.py sonucu): kanıtlı negatif katkı → ELE; marka ROAS yok → not; ROAS hesabı tr_marj.py'de kalır
+    # margin (tr_marj.py result): proven negative margin -> ELE; no brand ROAS -> note; the ROAS calculation stays in tr_marj.py
     if marj_verildi:
         if not marj:
             kontrol.append("net kâr hesaplanmadı")
@@ -253,7 +255,7 @@ NOT_RE = re.compile(r"\s*(?:Kontrol et|ELE sebebi):.*$")
 
 
 def neden_yaz(neden, on_karar, kontrol, ele):
-    """Betiğin yazdığı bölüm her koşuda yeniden üretilir; ajanın yazdığı gerekçe korunur."""
+    """The section the script writes is regenerated every run; the reasoning the agent wrote is kept."""
     temel = NOT_RE.sub("", neden or "").strip()
     ek = ""
     if on_karar == "ELE" and ele:
@@ -264,7 +266,7 @@ def neden_yaz(neden, on_karar, kontrol, ele):
 
 
 def marj_oku(klasor, yol=None):
-    """marj-sonuc.tsv → ({urun.lower(): satır}, verildi). Dosya yoksa ({}, False)."""
+    """marj-sonuc.tsv -> ({product.lower(): row}, given). If the file is missing: ({}, False)."""
     yol = yol or os.path.join(klasor, "marj-sonuc.tsv")
     if not os.path.isfile(yol):
         return {}, False
@@ -286,7 +288,7 @@ def kanit_var(klasor, no):
 
 
 def kart(klasor, no):
-    """Kanıt dosyasının kullanıcı kartı (Neden güçlü + Google viral); kanıt yoksa None."""
+    """User card of the evidence file (why strong + Google viral); None if there is no evidence."""
     y = kanit_yolu(klasor, no)
     if not y:
         return None
@@ -294,19 +296,19 @@ def kart(klasor, no):
 
 
 def nihai(r, klasor):
-    """Kullanıcıya gidecek tek hüküm: SAT | KANIT-BEKLIYOR | ELE | DISI. Kullanıcıya yalnız SAT gider."""
+    """The single verdict that goes to the user: SAT | KANIT-BEKLIYOR | ELE | DISI. Only SAT goes to the user."""
     karar = (r["karar"] or "").strip()
     if karar == "ELE" or (not karar and r["on_karar"] == "ELE") or r["on_karar"] == "ELE":
         return "ELE"
     if karar and not sat_ailesi(karar):
-        return "DISI"          # eski İZLE vb.: denetim kaydında kalır, kullanıcıya gitmez
+        return "DISI"          # old IZLE etc.: stays in the audit record, does not go to the user
     if not karar and r["on_karar"] != "SAT-ADAYI":
         return "DISI"
     k = kart(klasor, r["no"])
     if k is None:
         return "KANIT-BEKLIYOR"
     if k.get("google_durum") == "var":
-        return "ELE"           # Google: aynı ürün daha önce viral olmuş (kanıtlı "zaten viral")
+        return "ELE"           # Google: the same product went viral before (proven "already viral")
     return "KANIT-BEKLIYOR" if k["eksik"] else "SAT"
 
 
@@ -368,7 +370,7 @@ def kota_ekle(klasor, tur, hedef, kilit="", sonuc=""):
 
 
 def kota_say(satirlar):
-    """Bugünkü satırlardan etkin istek anahtarları: (tur, hedef). iade satırı anahtarı düşürür; aynı hedefin tekrarı ikinci kez sayılmaz."""
+    """Effective request keys from today's rows: (kind, target). A refund row drops the key; a repeat of the same target is not counted twice."""
     etkin = {}
     for r in satirlar:
         if r["tur"] in ("arama", "urun"):
@@ -382,7 +384,7 @@ def kota(klasor, args):
         print("kullanım: kota durum | kaydet <arama|urun> <hedef> | iade <arama|urun> <hedef> | sonuc <ok|bos|429|403|captcha> [hedef] | kilit [sebep]")
         return 2
     esik = esikleri_oku()
-    # Günlük sayı sabit kota değil, üst güvenlik sınırıdır (varsayim). Asıl durma ölçütü: engel sinyali (kota sonuc).
+    # The daily count is an upper safety limit, not a fixed quota (assumption). The real stop criterion: block signal (kota sonuc).
     tavan = {"arama": int(esik["kota_arama_gunluk"]["sat"]), "urun": int(esik["kota_urun_gunluk"]["sat"])}
     bekleme = int(esik["kota_bekleme_sn"]["sat"])
     bugun = simdi().date().isoformat()
@@ -503,7 +505,7 @@ def denetle(yol, elenenlere_yaz=False, marj_yolu=None):
                 hata.append("satır %d: %s sayı değil: %r" % (i, alan, r[alan]))
         if r["viral_db"] and r["viral_db"] not in VIRAL_DEGERLER:
             hata.append("satır %d: viral_db %r; izinli: %s" % (i, r["viral_db"], ", ".join(VIRAL_DEGERLER)))
-        # alis_tl = tedarikçi alışı. Trendyol perakende fiyatı rakip_tl'dedir (hedef satış ve rakip fiyatı), ASLA alis_tl'de değil.
+        # alis_tl = supplier purchase. The Trendyol retail price (target sale and competitor price) is in rakip_tl, NEVER in alis_tl.
         if r["alis_tl"].strip():
             try:
                 a_, rk_ = sayi(r["alis_tl"]), sayi(r["rakip_tl"])
@@ -571,8 +573,9 @@ def denetle(yol, elenenlere_yaz=False, marj_yolu=None):
 
 # ------------------------------------------------------------------ ozet
 def ozet(yol, args):
-    """Kullanıcı özeti (kurucu kararı 2026-11-26): etiket değil açıklama. Yalnız gösterilecek ürünler; her biri için
-    neden güçlü (kanıt dosyasından) + Google'da daha önce viral oldu mu. Elenen/izlenen satır, sayı ve ürün adı basılmaz."""
+    """User summary: a description, not a label. Only products to show; for each, why it is strong (from the evidence file)
+    + whether it went viral on Google before. Eliminated/watched rows, counts and product names are not printed.
+    """
     hedef, sebep_arg = 5, None
     if "--hedef" in args:
         hedef = int(args[args.index("--hedef") + 1])
@@ -656,7 +659,7 @@ def viral(db, yol):
         except sqlite3.Error as e:
             print("UYARI: veritabanı okunamadı (%s): hepsi dogrulanamadi" % e)
     else:
-        # Danışanda analiz.db yok: eklentiyle gelen sansürlü tablo (core/knowledge/viral-products.tsv) kullanılır.
+        # No analiz.db at the client: use the redacted table shipped with the plugin (core/knowledge/viral-products.tsv).
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "core", "tools"))
         try:
             import viral_db
@@ -682,8 +685,8 @@ def viral(db, yol):
                 sonuc = "ayni-urun-viral"
                 break
             hedef = jeton(ad) | jeton((aile or "").replace("-", " "))
-            # Canlı rol sınavı 2026-11-25: tek ortak kelime ("köpek") köpek kostümünü 23 köpek yatağıyla "aile" sayıyordu.
-            # Aile = aile adı birebir aynı ya da aile adının BÜTÜN kelimeleri viral satırda geçiyor.
+            # A live role exam showed one shared word ("dog") counting a dog costume as the same family as 23 dog beds.
+            # Same family = identical family name, or ALL words of the family name appear in the viral row.
             if aile_j and ((aile or "").strip() == r["aile"].strip() or aile_j <= hedef):
                 sonuc = "aile-var"
         r["viral_db"] = sonuc
@@ -769,7 +772,7 @@ def main(argv):
                 return viral(db, rest[0])
         if komut == "sinama" and rest:
             return sinama(rest[0], rest[1:])
-    except (ValueError, OSError) as e:  # ProfilHatasi de ValueError'dır
+    except (ValueError, OSError) as e:  # ProfilHatasi is also a ValueError
         print("HATA: %s" % e)
         return 1
     print(__doc__)

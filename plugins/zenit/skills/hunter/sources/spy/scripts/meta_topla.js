@@ -1,12 +1,12 @@
 // spy · meta_topla.js
-// Meta Reklam Kütüphanesi SONUÇ sayfasında (facebook.com/ads/library/?...) javascript_tool ile çalıştırılır.
-// Yalnız okur ve insan hızında kaydırır (4–7 sn); tıklamaz, beğenmez, mesaj atmaz.
-// Kartları localStorage['__reklamavi'] içinde biriktirir; javascript_tool çıktısı ~1.000 karakterde kesildiği için
-// veri sonra meta_aktar.js ile okunur.
-// Ayar (isteğe bağlı) — aynı çağrıda bu dosyanın ÜSTÜNE bir satır ekle:
+// Run with javascript_tool on a Meta Ad Library RESULT page (facebook.com/ads/library/?...).
+// Only reads and scrolls at human speed (4-7 s); never clicks, likes or messages.
+// Accumulates cards in localStorage['__reklamavi']; since javascript_tool output is cut at ~1,000 characters,
+// the data is read afterwards with meta_aktar.js.
+// Settings (optional) - add a line ABOVE this file in the same call:
 //   window.__REKLAMAVI_AYAR = {nis: 'evcil', aile: 'U', limit: 300, dakika: 20};
-// Durum okumak: JSON.parse(localStorage.getItem('__reklamavi_durum'))
-// Erken durdurmak: localStorage.setItem('__reklamavi_dur', '1')
+// To read status: JSON.parse(localStorage.getItem('__reklamavi_durum'))
+// To stop early: localStorage.setItem('__reklamavi_dur', '1')
 (() => {
   const AYAR = Object.assign({ nis: '-', aile: 'U', siralama: '', limit: 300, dakika: 20, bosTur: 5, sifirla: false },
     window.__REKLAMAVI_AYAR || {});

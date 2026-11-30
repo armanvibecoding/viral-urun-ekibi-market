@@ -1,6 +1,6 @@
 #!/bin/sh
-# begen.sh — açık Reels videosunu ortasına çift dokunarak beğenir. YALNIZ kullanıcı izin verdiyse:
-# .ekip/KARARLAR.md içinde "beğeni izni: evet" satırı yoksa çalışmaz.
+# begen.sh - likes the open Reels video by double-tapping its middle. ONLY if the user allowed it:
+# does not run unless the permission line for likes (value: yes) exists in .ekip/KARARLAR.md.
 . "$(dirname "$0")/ortak.sh"
 grep -qi "beğeni izni: evet" "$PROJE/.ekip/KARARLAR.md" 2>/dev/null || { echo "DUR: kullanıcı beğeni izni vermedi (.ekip/KARARLAR.md)" >&2; exit 3; }
 pencere || exit 1

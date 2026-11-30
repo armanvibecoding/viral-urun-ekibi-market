@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Mixer için TASLAK ses planı (denetim 2026-11-25 #24, V3): anları ayar dosyasından betik çıkarır, Mixer yalnız onaylar/düzeltir.
+"""Mixer için TASLAK ses planı: anları ayar dosyasından betik çıkarır, Mixer yalnız onaylar/düzeltir.
 
   python3 ses_plan.py ayar.json [--drop-sn 3.43] [--muzik-bas 8.0] [--md PLAN.md] [--json PLAN.json]
 

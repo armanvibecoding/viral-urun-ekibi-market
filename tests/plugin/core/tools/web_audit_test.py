@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""web_audit.py kırma testleri (Lighthouse + axe). Kullanım: python3 web_audit_test.py → 0 hepsi doğru · 1 bir kapı tutmadı · 3 araç/Chrome yok (ölçülemedi).
+"""web_audit.py break tests (Lighthouse + axe). Usage: python3 web_audit_test.py -> 0 all correct · 1 a gate did not hold · 3 no tool/Chrome (unmeasurable).
 
-Kırma: kontrastı bilerek bozuk sayfa KALDI, temiz sayfa GEÇTİ; ana iş parçacığını kilitleyen sayfa hız KALDI, hafif sayfa GEÇTİ;
-araç yok / sürüm sabit değil → "olculemedi" (çıkış 3), asla GEÇTİ. Ağ yok: sayfalar yerel 127.0.0.1 sunucusundan açılır.
+Break: a page with deliberately bad contrast = KALDI, a clean page = pass; a page that blocks the main thread = speed KALDI, a light page = pass;
+no tool / unpinned version -> "olculemedi" (exit 3), never a pass. No network: pages are served from a local 127.0.0.1 server.
 """
 import json
 import os
@@ -48,9 +48,9 @@ def main():
         return 3
     with tempfile.TemporaryDirectory() as k:
         temiz = yaz(k, "temiz.html", SAYFA % ("", "#111111", ""))
-        bozuk = yaz(k, "bozuk-kontrast.html", SAYFA % ("", "#bbbbbb", ""))   # açık gri / beyaz = 1,91:1 (< 4,5)
+        bozuk = yaz(k, "bozuk-kontrast.html", SAYFA % ("", "#bbbbbb", ""))  # light gray / white = 1.91:1 (< 4.5)
         agir = yaz(k, "agir.html", SAYFA % ("", "#111111", "<script>var t=Date.now();while(Date.now()-t<3000){}</script>"))
-        # erişim: kontrast
+        # accessibility: contrast
         rc, c = kos(["erisim", bozuk])
         bekle("erisim: kontrastı bozuk sayfa", rc, 1, c, "color-contrast")
         rc, c = kos(["erisim", temiz])
@@ -59,12 +59,12 @@ def main():
         j = json.load(open(os.path.join(k, "sonuc.json"), encoding="utf-8"))
         sonuclar.append(j["sonuc"][0]["erisim"]["ihlaller"][0]["kural"] == "color-contrast" and j["sonuc"][0]["etiket"] == "yerel")
         print("%s json: ihlal kuralı color-contrast, etiket yerel" % ("GEÇTİ" if sonuclar[-1] else "KALDI"))
-        # hız: ana iş parçacığı kilidi
+        # speed: main-thread lock
         rc, c = kos(["hiz", agir, "--kosu", "1"])
         bekle("hiz: ana iş parçacığını 3 sn kilitleyen sayfa", rc, 1, c, "TBT")
         rc, c = kos(["hiz", temiz, "--kosu", "1"])
         bekle("hiz: hafif sayfa", rc, 0, c, "GEÇTİ")
-        # araç yok / sürüm sabit değil → ölçülemedi, GEÇTİ değil
+        # no tool / unpinned version -> unmeasurable, not a pass
         rc, c = kos(["hepsi", temiz], env={"WEB_OLCUM_DIZIN": os.path.join(k, "yok")})
         bekle("araç klasörü yok → ölçülemedi", rc, 3, c, "ÖLÇÜLEMEDİ")
         sahte = os.path.join(k, "sahte")

@@ -26,7 +26,7 @@ import sys
 try:
     import PIL
     from PIL import Image, ImageDraw, ImageFilter, ImageFont
-except ImportError as _hata:  # ham ImportError yerine anlaşılır mesaj, çıkış 3 (kurulum eksik)
+except ImportError as _hata:  # clear message instead of a raw ImportError, exit 3 (missing install)
     print("kurulum eksik: '%s' paketi bulunamadı. Kur: python3 -m pip install --user pillow (Windows: py -3 -m pip install --user pillow)" % (_hata.name or "pillow"), file=sys.stderr)
     sys.exit(3)
 

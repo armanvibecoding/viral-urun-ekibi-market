@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""METINLER.md → ocr_kontrol.py'nin beklenen metin dosyaları (<görsel adı>.txt). Denetim #24 (V3): "elle yazma, kopyala" kuralının betiği.
+"""METINLER.md → ocr_kontrol.py'nin beklenen metin dosyaları (<görsel adı>.txt). "elle yazma, kopyala" kuralının betiği.
 
   python3 beklenen_uret.py METINLER.md --cikti gorseller/ [--sadece galeri-1 …]
 

@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-""""Sonra" karesindeki ekran bölgesini "önce" karesine taşır: kadraj, plaka, arka plan "önce"den kalır, yalnız ekran değişir.
+"""Moves the screen region of the "after" frame onto the "before" frame: framing, plate and background stay from "before", only the screen changes.
 
-Neden: ChatGPT'ye "aynı fotoğraf, yalnız ekranı değiştir" denince kadrajı/plakayı da değiştirebiliyor (ölçüldü: 3 araçtan
-2'sinde). Çözüm: "sonra" karesini üret, sonra ekran + parıltı bölgesini yumuşak dairesel maskeyle "önce" karesinin üstüne koy.
-İki kare arasındaki küçük kaymayı ekranın ÇEVRESİNDEKİ halkada blok eşlemeyle bulur (ekranın içi farklı olduğu için
-eşlemeye katılmaz), "sonra" karesini o kadar kaydırıp maskeler.
+Why: when ChatGPT is told "same photo, only change the screen" it may also change the framing/plate (measured: 2 of 3 tools).
+Fix: produce the "after" frame, then lay the screen + glow region over the "before" frame with a soft circular mask.
+The small shift between the two frames is found by block matching on the ring AROUND the screen (the screen interior differs, so it
+does not take part in matching); the "after" frame is shifted by that amount and masked.
 
-Maske: iç yarıçap boyunca tam "sonra"; dış yarıçap 1,45·r'de sıfır; yumuşak kenar genişliği 0,35·r.
-Kayma araması: ±25 px (--arama ile değişir), önce 3 px adımlı kaba ızgara, sonra 1 px. Eşleme hatası yüksekse (kareler çok farklı) uyarı verir.
+Mask: fully "after" within the inner radius; zero at the outer radius 1.45*r; soft edge width 0.35*r.
+Shift search: +/-25 px (changeable with --arama), a coarse 3 px grid first, then 1 px. Warns if the matching error is high (frames very different).
 
-Kullanım:
+Usage:
   python3 ekran_tasi.py k2_once.png k3_sonra.png CX CY R k3_hizali.png
-    CX, CY : ekran merkezi ("önce" karesinin pikselinde)
-    R      : ekran yarıçapı (çerçeve dahil, px)
-Çıkış kodu: 0 = yazıldı · 1 = eşleme hatası eşiği aştı (dosya yine yazılır, panoyla bak) · 2 = girdi hatası.
+    CX, CY : screen centre (in pixels of the "before" frame)
+    R      : screen radius (frame included, px)
+Exit: 0 = written, 1 = matching error exceeded the threshold (the file is still written, check with a board), 2 = input error.
 """
 import argparse
 import sys
@@ -21,7 +21,7 @@ import sys
 try:
     import numpy as np
     from PIL import Image
-except ImportError as _hata:  # ham ImportError yerine anlaşılır mesaj, çıkış 3 (kurulum eksik)
+except ImportError as _hata:  # a clear message instead of a raw ImportError, exit 3 (missing setup)
     print("kurulum eksik: '%s' paketi bulunamadı. Kur: python3 -m pip install --user numpy pillow (Windows: py -3 -m pip install --user numpy pillow)" % (_hata.name or "numpy pillow"), file=sys.stderr)
     sys.exit(3)
 
@@ -35,7 +35,7 @@ DIS, KENAR = 1.45, 0.35
 
 
 def kayma_bul(A, B, cx, cy, r, arama):
-    """Ekranın dışındaki halkada (1,45r–4r) ortalama mutlak farkı en küçük yapan (dx, dy)."""
+    """The (dx, dy) that minimises the mean absolute difference on the ring outside the screen (1.45r-4r)."""
     h, w = A.shape[:2]
     y0, y1 = max(0, cy - 4 * r), min(h, cy + 4 * r)
     x0, x1 = max(0, cx - 4 * r), min(w, cx + 4 * r)
@@ -48,7 +48,7 @@ def kayma_bul(A, B, cx, cy, r, arama):
             return float("inf")
         return float(np.abs(a - B[by0:by1, bx0:bx1][halka]).mean())
 
-    # kaba ızgara (3 px adım), sonra en iyinin çevresinde 1 px adım
+    # coarse grid (3 px step), then 1 px step around the best
     adim = 3
     kaba = min(((fark(dx, dy), dx, dy) for dy in range(-arama, arama + 1, adim)
                 for dx in range(-arama, arama + 1, adim)), key=lambda t: t[0])
@@ -86,7 +86,7 @@ def main():
         print("HATA: arama penceresi kare dışına taşıyor; --arama küçült")
         sys.exit(2)
 
-    # sonra karesini kaymanın tersine kaydır: B2[y, x] = B[y + dy, x + dx]
+    # shift the after frame against the shift: B2[y, x] = B[y + dy, x + dx]
     B2 = np.roll(np.roll(B, -dy, axis=0), -dx, axis=1)
     yy, xx = np.mgrid[0:h, 0:w]
     m = np.clip((a.r * DIS - np.hypot(xx - a.cx, yy - a.cy)) / (a.r * KENAR), 0, 1)[..., None]

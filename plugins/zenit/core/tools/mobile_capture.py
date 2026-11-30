@@ -25,7 +25,7 @@ FARK_ESIK = 6.0
 
 
 def windows_adaylari():
-    """Windows Chrome kurulum yolları (ortam değişkenlerinden; yoksa boş). Sabit C:\\ yolu varsayılmaz."""
+    """Windows Chrome install paths (from environment variables; empty if absent). A fixed C:\\ path is never assumed."""
     out = []
     for ort in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"):
         k = os.environ.get(ort)

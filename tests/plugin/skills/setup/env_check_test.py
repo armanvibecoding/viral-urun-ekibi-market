@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""env_check.py testleri (pytest ya da doğrudan: python3 env_check_test.py → 0 hepsi geçti).
+"""env_check.py tests (pytest or directly: python3 env_check_test.py -> 0 if all passed).
 
-Sahte PATH: yalnız test klasöründeki sahte araçlar görünür. ffmpeg yok → çıkış 2 ve doğru çözüm satırı;
-tümü var → çıkış 0; --izin-onerisi hiçbir dosya yazmaz; ortam.json yol/kişisel veri taşımaz; yazılamayan klasör → çıkış 3.
-Windows'ta da çalışır (sahte araç .cmd), CI matrisinde ilk koşuda görülür.
+Fake PATH: only the fake tools in the test folder are visible. No ffmpeg -> exit 2 and the right fix line;
+all present -> exit 0; --izin-onerisi writes no file; ortam.json carries no path/personal data; unwritable folder -> exit 3.
+Also runs on Windows (fake tool .cmd); seen on the first run in the CI matrix.
 """
 import json
 import os
@@ -53,7 +53,7 @@ def test_ffmpeg_yok_cikis_2_ve_dogru_satir():
 
 
 def test_viral_media_istege_bagli_eksik_sayilmaz():
-    """zenit-media (HyperFrames eklentisi) isteğe bağlıdır: satır basılır, JSON'a bool yazılır, yokluğu çıkış kodunu değiştirmez."""
+    """zenit-media (HyperFrames plugin) is optional: a line is printed, a bool goes into the JSON, its absence does not change the exit code."""
     with tempfile.TemporaryDirectory() as d:
         rc, out = kos(HEPSI, d)
         assert rc == 0, (rc, out)

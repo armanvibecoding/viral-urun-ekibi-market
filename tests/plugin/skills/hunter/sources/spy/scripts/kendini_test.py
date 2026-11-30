@@ -81,7 +81,7 @@ def test2():
     rs = o.oku(kok, "reklam")
     dogru = dogru and g2 == 0 and len(rs) == 2 and o.oku(kok, "birim")[0]["reklam_sayisi"] == "2"
     d0, _ = kos("kayit_denetle.py", "--kok", kok)
-    with open(o.dosya_yolu(kok, "reklam"), "a", encoding="utf-8") as f:     # kır: aynı kod elle ikinci kez
+    with open(o.dosya_yolu(kok, "reklam"), "a", encoding="utf-8") as f:  # break: the same code by hand a second time
         f.write("\t".join(rs[0][c] for c in o.REKLAM_SUTUN) + "\n")
     d1, _ = kos("kayit_denetle.py", "--kok", kok)
     kayit(2, "Tekilleştirme", ("aynı kod 2 satır → denetle", d1, d1 != 0),
@@ -101,7 +101,7 @@ def test3():
     satirlar = o.oku(kok, "reklam")
     for r in satirlar:
         if r["kutuphane_kodu"] == "301":
-            r["kopya"] = "0"; r["aktif_gun"] = "67"          # kır: okunamayanı 0 / uydurma gün yaz
+            r["kopya"] = "0"; r["aktif_gun"] = "67"  # break: write the unreadable as 0 / an invented day
     o.yaz(kok, "reklam", satirlar)
     d1, cikti = kos("kayit_denetle.py", "--kok", kok)
     kayit(3, "Eksik alan = görünmüyor", ("kopya=0 + uydurma aktif_gun → denetle", d1, d1 != 0 and "0 yazılmaz" in cikti),
@@ -116,7 +116,7 @@ def test4():
     kos("nis_kelime.py", "kaydet", "--kok", kok, "--ulke", "TR", "--aile", "KONTROL", "--sorgu", "trendyol", saat="10:01:30")
     s0, _ = kos("nis_kelime.py", "sonuc", "--kok", kok, "--ulke", "TR", "--sorgu", "trendyol", "--kart", "0", saat="10:01:40")
     g3, cikti3 = kos("meta_kayit.py", "kaydet", "--kok", kok, *y, saat="10:02:00")
-    sonra, _ = sorgu_ac(kok, "kedi oyuncağı", saat="10:03:00")      # sınırlamadan sonra yeni sorgu reddedilmeli
+    sonra, _ = sorgu_ac(kok, "kedi oyuncağı", saat="10:03:00")  # a new query after the throttling must be rejected
     kok2 = kok_hazir()
     sorgu_ac(kok2)
     y2 = gt.ham_yaz(os.path.join(kok2, "ham4b"), META, [])
@@ -169,7 +169,7 @@ def test6():
 
 
 def test7():
-    """Yanlış veri → çıkış ≠ 0 (her betik) + doğru veriyle uçtan uca duman testi."""
+    """Wrong data -> exit != 0 (every script) + end-to-end smoke test with correct data."""
     kok = kok_hazir()
     sorgu_ac(kok)
     bozuklar = []
@@ -202,7 +202,7 @@ def test7():
     bozuklar.append(("desen: sütun eksik", kos("desen_say.py", yaz("d3.csv", "id,kaynak\n1,META-reklam\n"))[0]))
     bozuklar.append(("rapor: kayıt yok", kos("haftalik_rapor.py", "--kok", tempfile.mkdtemp())[0]))
     hepsi_red = all(k != 0 for _, k in bozuklar)
-    # doğru veriyle uçtan uca
+    # end to end with correct data
     g1, _ = kos("meta_kayit.py", "kaydet", "--kok", kok, *ham)
     g2, liste = kos("magaza_gecis.py", "liste", "--kok", kok)
     g3, _ = kos("magaza_gecis.py", "aktar", "--kok", kok, yaz("m3.txt", "#REKLAMAVI-MAGAZA v1\tokuma=2026-11-07\tadet=1\tparca=1/1\nornek-dukkan.com\tOK\t1\t2026-07-01\t2026-07-01\t499\tKedi yatağı\t2026-07-01\t499\t899\tkedi-yatagi\n"))
@@ -231,7 +231,7 @@ def main():
     for t in (test2, test3, test4, test5, test6, test7):
         try:
             t()
-        except Exception as e:  # test kendi hatası da DÜŞTÜ sayılır
+        except Exception as e:  # the test's own error also counts as FAILED
             SONUC.append((t.__name__[-1], t.__name__, "—", "—", "DÜŞTÜ", "istisna: %r" % e))
     print("\n| # | Test | Kırma (beklenen → görülen çıkış) | Geçiş (beklenen → görülen) | Sonuç | Not |")
     print("|---|---|---|---|---|---|")

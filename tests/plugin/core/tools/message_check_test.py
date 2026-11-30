@@ -1,4 +1,4 @@
-"""mesaj_kontrol kırma testi: kötü taslak yakalanmalı, iyi taslak geçmeli (kapı önce kırılır)."""
+"""mesaj_kontrol break test: a bad draft must be caught, a good draft must pass (the gate breaks first)."""
 import os, subprocess, sys, tempfile
 import pathlib
 BURA = str(pathlib.Path(__file__).resolve().parents[4] / "plugins" / "zenit" / "core" / "tools")

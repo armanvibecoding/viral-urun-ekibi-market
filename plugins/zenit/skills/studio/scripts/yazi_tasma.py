@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ekran yazısı taşma ölçümü (denetim 2026-11-25 #24, V3; SINAV-01-03:42 "yazı taşmasını ölçen kapı yok"): göz değil ölçüm.
+"""Ekran yazısı taşma ölçümü: göz değil ölçüm.
 
   python3 yazi_tasma.py ayar.json [--yan-pay 54]
 

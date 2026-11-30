@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
-"""Başlangıç karesi (ChatGPT) ve klip (Flow / Omni) promptlarını ŞABLONDAN üretir — elle kopyalama yok.
+"""Generates start-frame (ChatGPT) and clip (Flow / Omni) prompts FROM A TEMPLATE; no manual copying.
 
-Kilit metinleri (ürün, mekanizma, ekran) her prompta betik ekler; elle hatırlamaya bırakılmaz.
-Kontroller (biri tutmazsa çıkış 1, dosya yazılmaz):
-  - PRODUCT kilidinin tam metni her promptta birebir var mı (sayılır)
-  - AUDIO ⊆ ACTION: AUDIO'daki her ses, ACTION'daki bir kelimeye bağlı mı (ses satırı görüntüye olay ekletir:
-    "treat rolling" yazılan basışsız klipte model kendiliğinden mama döktü). Sesi sebebiyle yaz:
-    "single piano note as the white key goes down". Ortam sesi "ambient" listesine yazılır.
-  - Yasak görsel kelimeleri (8k, hyperrealistic, cinematic, masterpiece, perfect)
-Uyarı: belirsiz yön kelimesi (under, near, around) — yeri adıyla tarif et.
+The script adds the lock texts (product, mechanism, screen) to every prompt; nothing is left to memory.
+Checks (if any fails: exit 1, no file written):
+  - is the full text of the PRODUCT lock present verbatim in every prompt (counted)
+  - AUDIO within ACTION: is every sound in AUDIO tied to a word in ACTION (a sound line makes the image add events:
+    in a clip written with "treat rolling" but no press the model poured food by itself). Write the sound with its cause:
+    "single piano note as the white key goes down". Ambient sound goes in the "ambient" list.
+  - Forbidden visual words (8k, hyperrealistic, cinematic, masterpiece, perfect)
+Warning: vague direction words (under, near, around): name the place.
 
-Girdi: senaryolar.json (references/senaryo-formati.md) + kilit.txt:
-    PRODUCT: <İngilizce tek paragraf ürün kilidi>
-    MECHANISM: <isteğe bağlı: sonuç YALNIZ nereden çıkar, neye basılmazsa olmaz>
-    SCREEN: <isteğe bağlı: ekranlı üründe "screen keeps exactly the start-frame content, no new image/text, no flicker">
-    AVOID: <isteğe bağlı ek yasaklar, virgülle>
-    WRONG: <isteğe bağlı: ürünün yanlış davranışı, Flow AVOID'a eklenir>
-Kullanım:
+Input: senaryolar.json (references/senaryo-formati.md) + kilit.txt:
+    PRODUCT: <one English paragraph product lock>
+    MECHANISM: <optional: where the result comes from ONLY, what must be pressed>
+    SCREEN: <optional: for a product with a screen: "screen keeps exactly the start-frame content, no new image/text, no flicker">
+    AVOID: <optional extra bans, comma separated>
+    WRONG: <optional: the product's wrong behaviour, added to the Flow AVOID>
+Usage:
   python3 prompt_uret.py senaryolar.json kilit.txt --cikti promptlar/ [--video 1 4 7]
-  python3 prompt_uret.py senaryolar.json kilit.txt --kopyala 1 2 flow     (V01 sahne 2 Flow promptu panoya)
+  python3 prompt_uret.py senaryolar.json kilit.txt --kopyala 1 2 flow     (V01 scene 2 Flow prompt to the clipboard)
 """
 import argparse
 import os
@@ -128,7 +128,7 @@ def pano_komutu():
 
 
 def panoya(metin):
-    """Panoya kopyalar; pano aracı yoksa ya da çalışmazsa metni dosyaya yazar (Windows/Linux yedeği: dosyayı aç, elle kopyala)."""
+    """Copies to the clipboard; if there is no clipboard tool or it fails, writes the text to a file (Windows/Linux fallback: open the file, copy by hand)."""
     cmd = pano_komutu()
     if cmd is not None:
         try:

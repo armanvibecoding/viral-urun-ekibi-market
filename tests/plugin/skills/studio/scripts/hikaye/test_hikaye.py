@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Hikâye hattı uçtan uca testi (kredisiz, ağsız): sentetik stok klip + sentetik ürün PNG + sentetik müzik → 25 sn video.
+"""End-to-end test of the story pipeline (no credits, no network): synthetic stock clip + synthetic product PNG + synthetic music -> 25 s video.
 
-  python3 test_hikaye.py [--hf]     --hf: HyperFrames ile gerçek render (Node 22+, ağ gerekir); yoksa render adımı "atlandı" yazılır
-                                    ve yazısız ffmpeg birleştirme kullanılır — ses, ölçüm ve görüntü kapıları yine koşar.
-Kırma testleri: fiyatlı metin, kanca yok, eksik klip dosyası → hikaye_kur çıkış 2 olmalı.
-Çıkış 0 = hepsi geçti.
+  python3 test_hikaye.py [--hf]     --hf: real render with HyperFrames (Node 22+, needs network); otherwise the render step prints "atlandi"
+                                    and a text-less ffmpeg merge is used; the audio, measurement and image gates still run.
+Break tests: priced text, no hook, missing clip file -> hikaye_kur must exit 2.
+Exit 0 = all passed.
 """
 import copy
 import json
@@ -38,7 +38,7 @@ def muzik_yaz(yol, sr=48000, sure=40.0, drop=22.88):
     zarf = np.convolve(zarf, np.ones(2400) / 2400, mode="same")
     bas = nota(55) * np.where(t < drop, 0.0, 0.22)
     vurus = np.zeros_like(t)
-    for b in np.arange(drop, sure, 0.5):  # drop sonrası ritim: delik sayılmasın diye zarf altı sürekli pad
+    for b in np.arange(drop, sure, 0.5):  # rhythm after the drop: a continuous pad under the envelope so it does not count as a hole
         i = int(b * sr)
         vurus[i:i + 3000] += np.sin(2 * np.pi * 90 * t[:3000]) * np.exp(-t[:3000] * 40) * 0.25
     x = pad * zarf + bas + vurus
@@ -61,7 +61,7 @@ def kur(d):
     im.save(os.path.join(d, "stok", "urun.png"))
     muzik_yaz(os.path.join(d, "muzik", "parca.wav"))
     a = json.load(open(os.path.join(BURADA, "ayar-ornek.json"), encoding="utf-8"))
-    a["ses"].update({"giris_hedef": 18, "drop_oncesi_db": -12})  # sentetik müzik gerçek parçadan daha düz: drop kontrastı ayarla büyütülür
+    a["ses"].update({"giris_hedef": 18, "drop_oncesi_db": -12})  # synthetic music is flatter than a real track: drop contrast is enlarged by setting
     import shutil
     shutil.copy(os.path.join(BURADA, "on-uretim-karti-ornek.json"), os.path.join(d, "on-uretim-karti.json"))
     yol = os.path.join(d, "ayar.json")
@@ -77,7 +77,7 @@ def main():
     hf = "--hf" in sys.argv
     with tempfile.TemporaryDirectory(prefix="hikaye_test_") as d:
         yol, a = kur(d)
-        # kırma testleri (hikaye_kur --dogrula + tam kurulum kapıları)
+        # break tests (hikaye_kur --dogrula + full setup gates)
         k = copy.deepcopy(a)
         k["sahneler"][1]["ana"] = "Only 29 USD today / *buy* *now*"
         p = os.path.join(d, "kir_fiyat.json"); json.dump(k, open(p, "w"))
@@ -105,7 +105,7 @@ def main():
         kontrol("kırma: eksik klip dosyası → çıkış 2", r.returncode == 2 and "klip 0" in r.stdout, r.stdout + r.stderr)
         r = kos(sys.executable, os.path.join(BURADA, "hikaye_kur.py"), yol, "--dogrula")
         kontrol("geçerli ayar --dogrula → çıkış 0", r.returncode == 0, r.stdout + r.stderr)
-        # uçtan uca
+        # end to end
         ek = [] if hf else ["--sessiz-ffmpeg"]
         r = kos(sys.executable, os.path.join(BURADA, "uret.py"), yol, *ek)
         print(r.stdout[-1200:], r.stderr[-600:])
@@ -116,7 +116,7 @@ def main():
             kontrol("süre 25,0 ± 0,1 sn", abs(medya_sure(v) - 25.0) <= 0.1, medya_sure(v))
             o = kos(sys.executable, os.path.join(CUT, "ses_olc.py"), v, "--drop", "18.4", "--muzik_stem", os.path.join(d, "ses", "stem_" + a["ad"], "muz_teslim.wav"), "--kapi")
             kontrol("ses_olc --kapi çıkış 0", o.returncode == 0, o.stdout[-500:] + o.stderr[-300:])
-            try:  # teslim kodlaması (AAC yeniden kodlama) sonrası true peak ≤ −1 dBTP (sınav 03 tur1: −0,7 çıkıyordu)
+            try:  # true peak <= -1 dBTP after delivery encoding (AAC re-encode) (it came out -0.7 in exam 03 round 1)
                 tp = json.loads(o.stdout)["true_peak_dbtp"]
             except Exception:  # noqa: BLE001
                 tp = None
@@ -125,7 +125,7 @@ def main():
             kontrol("kurgu_kontrol --goruntu GEÇTİ (çıkış 0)", g.returncode == 0, g.stdout[-400:] + g.stderr[-300:])
             for dosya in ("_pano_4fps.jpg", "_pano10.jpg", "_kontrol.jpg"):
                 kontrol("pano " + dosya, os.path.exists(os.path.join(d, "TESLIM", a["ad"] + dosya)))
-        # VO'lu ses adımı: sentetik konuşma (5 Hz hece) + müzik duck −10 dB; kapı müzik katmanında (ses_olc --vo) ölçer
+        # audio step with VO: synthetic speech (5 Hz syllables) + music duck -10 dB; the gate measures on the music layer (ses_olc --vo)
         voyol = os.path.join(d, "ses", "vo1.wav")
         subprocess.run([FF, "-v", "error", "-y", "-f", "lavfi", "-i", "aevalsrc='0.5*sin(2*PI*300*t)*gt(sin(2*PI*5*t),0)':s=48000:d=3", voyol], check=True)
         av = json.load(open(yol, encoding="utf-8"))

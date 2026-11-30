@@ -32,14 +32,14 @@ import tempfile
 
 try:
     from PIL import Image, ImageDraw, ImageFilter, ImageFont
-except ImportError as _hata:  # ham ImportError yerine anlaşılır mesaj, çıkış 3 (kurulum eksik)
+except ImportError as _hata:  # a clear message instead of a raw ImportError, exit 3 (missing setup)
     print("kurulum eksik: '%s' paketi bulunamadı. Kur: python3 -m pip install --user pillow (Windows: py -3 -m pip install --user pillow)" % (_hata.name or "pillow"), file=sys.stderr)
     sys.exit(3)
 
 W, H, FPS = 1080, 1920, 30
 KONTUR_ORAN = 0.085
-KUTULU = False          # ayar "yazi_stil": "kutulu" → yarı saydam koyu kutu, kontursuz (tarif 01 varsayılanı)
-GUVENLI_UST, GUVENLI_ALT = 0.12, 0.80   # Reels güvenli alanı: üst %12 ve alt %20 boş
+KUTULU = False          # config "yazi_stil": "kutulu" -> semi-transparent dark box, no outline (recipe 01 default)
+GUVENLI_UST, GUVENLI_ALT = 0.12, 0.80   # Reels safe area: top 12% and bottom 20% empty
 
 
 def ffmpeg():
@@ -55,7 +55,7 @@ YEDEK_FONTLAR = ["/System/Library/Fonts/Supplemental/Arial Black.ttf", "C:/Windo
 
 
 def font_yukle(yol, boyut, agirlik):
-    if not os.path.exists(yol):  # Montserrat (OFL, Google Fonts) yoksa sistemdeki kalın font
+    if not os.path.exists(yol):  # Montserrat (OFL, Google Fonts) if missing, a bold system font
         yol = next((y for y in YEDEK_FONTLAR if os.path.exists(y)), None)
         if not yol:
             sys.exit("Kalın font bulunamadı: Montserrat'ı Google Fonts'tan indirip ayar.json 'font' alanına yaz.")
@@ -69,7 +69,7 @@ def font_yukle(yol, boyut, agirlik):
 
 
 def satirlara_bol(d, metin, f, genislik=900):
-    """Metni en fazla `genislik` px'lik satırlara böler (kurgu_kontrol.py de bu fonksiyonu kullanır)."""
+    """Splits text into lines of at most `genislik` px (kurgu_kontrol.py uses this function too)."""
     satir, liste = [], []
     for k in metin.split():
         if satir and d.textlength(" ".join(satir + [k]), font=f) > genislik:
@@ -83,16 +83,16 @@ def satirlara_bol(d, metin, f, genislik=900):
 
 
 def okunma_gerek(y):
-    """Okunma kapısı: 0,5 sn tepki + kelime başına 0,25 sn (yazı + satir2)."""
+    """Readability gate: 0.5 s reaction + 0.25 s per word (text + satir2)."""
     return 0.5 + 0.25 * len((y["yazi"] + " " + y.get("satir2", "")).split())
 
 
 def yazi_png(cikti, satirlar, font_yol, agirlik, ust_oran):
-    """satirlar: [(metin, boyut, vurgu_kelime, vurgu_renk)] — ortalı, siyah konturlu, tek kelime renkli."""
+    """satirlar: [(text, size, highlight_word, highlight_colour)], centred, black outline, one word coloured."""
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     y = int(H * ust_oran)
-    if KUTULU:  # toplam yükseklik güvenli alana sığmıyorsa yukarı kaydır
+    if KUTULU:  # shift up if the total height does not fit the safe area
         yuk = 0
         for metin, boyut, _v, _r in satirlar:
             f0 = font_yukle(font_yol, boyut, agirlik)
@@ -126,7 +126,7 @@ def plan_isle(ff, p, i, kok, tmp, a):
     sure = round(kaynak / hiz, 3)
     klip = os.path.join(kok, p["klip"])
     vf = []
-    if p.get("kirp"):  # yakınlaştırma: kaynağın 1/k'sı, merkez oranı (fx, fy) etrafında
+    if p.get("kirp"):  # zoom: 1/k of the source, around the centre fraction (fx, fy)
         k = p["kirp"]
         fx, fy = p.get("kirp_merkez", [0.5, 0.5])
         vf.append(f"crop=iw/{k}:ih/{k}:'min(max(0,iw*{fx}-iw/{k}/2),iw-iw/{k})':'min(max(0,ih*{fy}-ih/{k}/2),ih-ih/{k})'")
@@ -138,7 +138,7 @@ def plan_isle(ff, p, i, kok, tmp, a):
         z = f"(1+{k}*max(0\\,1-t/0.15))"
         vf += [f"scale=w='2*trunc({W / 2}*{z})':h='2*trunc({H / 2}*{z})':eval=frame", f"crop={W}:{H}"]
     if p.get("gecis") == "flas":
-        # tam beyaz kare "ucuz" bulundu (eleştirmen, 5 video): görüntüyü silmeden parlat, 0,12 sn'de sön
+        # a pure white frame looked "cheap" (critic, 5 videos): brighten without erasing the image, fade out in 0.12 s
         vf.append("eq=brightness='0.45*max(0\\,1-t/0.12)':contrast='1-0.25*max(0\\,1-t/0.12)':eval=frame")
     girdiler = ["-ss", f"{p['bas']:.3f}", "-t", f"{kaynak:.3f}", "-i", klip]
     pngler = []
@@ -185,7 +185,7 @@ def plan_isle(ff, p, i, kok, tmp, a):
 
 
 def yazilari_bindir(ff, video, yazilar, a, tmp, cikti):
-    """Kesimden bağımsız yazılar: her biri videonun kendi zamanında (bas–bit sn), 0,12 sn yumuşak giriş."""
+    """Texts independent of cuts: each on the video's own time (bas-bit s), 0.12 s soft entry."""
     girdiler, zincir, son = ["-i", video], [], "0:v"
     for j, y in enumerate(yazilar):
         satirlar = [(y["yazi"], y.get("boyut", 96), y.get("vurgu"), y.get("renk", "#FF2D2D"))]
@@ -195,7 +195,7 @@ def yazilari_bindir(ff, video, yazilar, a, tmp, cikti):
         yazi_png(yol, satirlar, a["font"], a.get("font_agirlik"), y.get("konum", 0.16))
         girdiler += ["-loop", "1", "-i", yol]
         bas, bit = y["bas"], y["bit"]
-        giris = f"fade=t=in:st={bas:.3f}:d=0.12:alpha=1," if bas > 0.01 else ""  # kanca yazısı ilk karede TAM görünür
+        giris = f"fade=t=in:st={bas:.3f}:d=0.12:alpha=1," if bas > 0.01 else ""  # the hook text is FULLY visible on the first frame
         zincir.append(f"[{j + 1}:v]format=rgba,{giris}fade=t=out:st={bit - 0.06:.3f}:d=0.06:alpha=1[y{j}]")
         zincir.append(f"[{son}][y{j}]overlay=0:0:shortest=1:enable='between(t,{bas:.3f},{bit:.3f})'[o{j}]")
         son = f"o{j}"
@@ -220,7 +220,7 @@ def main():
     global KONTUR_ORAN, KUTULU
     KONTUR_ORAN = a.get("kontur_oran", KONTUR_ORAN)
     KUTULU = a.get("yazi_stil") == "kutulu"
-    if KUTULU:  # tarif 01 stili: ön-üretim kartı olmadan kurgu çalışmaz
+    if KUTULU:  # recipe 01 style: no edit without a pre-production card
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         from on_uretim_karti import kart_kapisi
         ok, hk = kart_kapisi(os.path.join(kok, a["on_uretim_karti"]) if a.get("on_uretim_karti") else None)
@@ -244,7 +244,7 @@ def main():
     if a.get("yazilar"):
         yazilari_bindir(ff, ara, a["yazilar"], a, tmp, cikti)
     uyari = 0
-    for y in a.get("yazilar", []):  # okunma kapısı: kelime başına 0,25 sn + 0,5 sn tepki
+    for y in a.get("yazilar", []):  # readability gate: 0.25 s per word + 0.5 s reaction
         gerek = okunma_gerek(y)
         if y["bit"] - y["bas"] < gerek:
             uyari += 1

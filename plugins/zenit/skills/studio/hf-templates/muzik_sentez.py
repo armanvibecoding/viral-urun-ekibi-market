@@ -11,7 +11,7 @@ import wave
 
 try:
     import numpy as np
-except ImportError as _hata:  # ham ImportError yerine anlaşılır mesaj, çıkış 3 (kurulum eksik)
+except ImportError as _hata:  # clear message instead of a raw ImportError, exit 3 (missing install)
     print("kurulum eksik: '%s' paketi bulunamadı. Kur: python3 -m pip install --user numpy (Windows: py -3 -m pip install --user numpy)" % (_hata.name or "numpy"), file=sys.stderr)
     sys.exit(3)
 
@@ -22,19 +22,19 @@ def arg(a, v):
     return type(v)(sys.argv[sys.argv.index(a) + 1]) if a in sys.argv else v
 
 
-HEDEF_DROP_DB = 8.0   # kapı ≥ 6 dB (ses_olc/ses_tasarla); klip sesi + efekt karışımda oranı düşürür → 2 dB pay
+HEDEF_DROP_DB = 8.0  # gate >= 6 dB (ses_olc/ses_tasarla); clip audio + effect lower the ratio in the mix -> 2 dB margin
 
 
 def drop_artis(x, drop):
-    """ses_olc.py ile aynı tanım: drop sonrası 0,43 sn RMS / drop öncesi (−0,6 … −0,05 sn) RMS, dB."""
+    """Same definition as ses_olc.py: RMS 0.43 s after the drop / RMS before the drop (-0.6 ... -0.05 s), dB."""
     rr = lambda s: float(np.sqrt(np.mean(s ** 2)) + 1e-12)  # noqa: E731
     i = int(drop * SR)
     return 20 * np.log10(rr(x[i:i + int(0.43 * SR)]) / rr(x[i - int(0.6 * SR):i - int(0.05 * SR)]))
 
 
 def drop_payi(x, drop, hedef=HEDEF_DROP_DB):
-    """Drop artışı hedefin altındaysa drop öncesi son 0,6 sn'yi yumuşak rampayla kısar ("nefes" boşluğu).
-    Tonikten bağımsız kapı payı sağlar (sınav 04: tonik 52 → 4–5 dB çıkıyordu)."""
+    """If the drop rise is below target, softly ramps down the last 0.6 s before the drop (a "breath" gap).
+    Gives a gate margin independent of the tonic (tonic 52 gave only 4-5 dB)."""
     if drop * SR < SR or drop * SR + 0.43 * SR > len(x):
         return x
     a = drop_artis(x, drop)
@@ -103,7 +103,7 @@ def main():
         u = tt(0.3)
         return g * (np.sin(2 * np.pi * f * u) + 0.3 * np.sin(2 * np.pi * 2 * f * u)) * np.exp(-u * 11)
 
-    # Am7 – Fmaj7 – C – G (tonik = A3 = 57), bar başına bir akor
+    # Am7 - Fmaj7 - C - G (tonic = A3 = 57), one chord per bar
     akorlar = [(0, 3, 7, 10), (-4, 0, 3, 7), (3, 7, 10, 14), (-2, 2, 5, 9)]
     kok = [0, -4, 3, -2]
     for b in range(int(sure / bar) + 1):
@@ -111,7 +111,7 @@ def main():
         ak = akorlar[b % 4]
         for m in ak:
             yerles(t0, pad(hz(tonik + m), bar + 0.3, 0.55 if t0 < drop else 0.40))
-        for k in range(8):                                   # giriş ve drop sonrası kapalı hat
+        for k in range(8):  # closed hat in the intro and after the drop
             yerles(t0 + k * beat / 2, hat(0.16 if t0 < drop else 0.22), 1.0)
         if t0 >= drop:
             for k in range(4):
@@ -121,12 +121,12 @@ def main():
             for k in range(8):
                 yerles(t0 + k * beat / 2, bas(hz(tonik - 24 + kok[b % 4]), beat / 2 * 0.9, 0.5))
                 yerles(t0 + k * beat / 2 + beat / 4, pluck(hz(tonik + 12 + ak[k % 4]), 0.16))
-        elif b == drop_bar - 1:                              # drop öncesi son bar: yükselen hat kaldırımı
+        elif b == drop_bar - 1:  # last bar before the drop: rising hat build
             for k in range(8):
                 yerles(t0 + bar - 0.25 + k * 0.03, hat(0.12 + 0.02 * k))
     x = drop_payi(x, drop)
     x /= max(1.0, np.abs(x).max() / 0.9)
-    y = np.stack([x, np.roll(x, 40)], 1)                      # hafif stereo genişlik (≈0,8 ms)
+    y = np.stack([x, np.roll(x, 40)], 1)  # slight stereo width (~0.8 ms)
     with wave.open(out, "wb") as w:
         w.setnchannels(2)
         w.setsampwidth(2)

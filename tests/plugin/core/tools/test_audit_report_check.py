@@ -1,4 +1,4 @@
-"""bridge.py denetci-raporu kırma testleri: dosya yok / öz-denetim / kanıtsız GEÇTİ → olculemedi; KALDI → KALDI; tam rapor → GEÇTİ; eşik gevşerse kırılır."""
+"""bridge.py denetci-raporu break tests: missing file / self-check / unproven PASSED -> olculemedi; KALDI -> KALDI; full report -> PASSED; breaks if the threshold is loosened."""
 import pathlib
 import sys
 
@@ -29,8 +29,8 @@ def test_a_rapor_yok(tmp_path):
 
 def test_b_oz_denetim():
     assert arc.rapor_denetle("probe-search", probe().replace("auditor probe", "ÖZ-DENETİM"))[0] == arc.R_OLCULEMEDI
-    assert arc.rapor_denetle("shopper-conversion", shopper().replace("auditor probe", "builder"))[0] == arc.R_OLCULEMEDI  # = ÜRETEN
-    assert arc.rapor_denetle("shopper-conversion", shopper().replace("auditor probe", "maker"))[0] == arc.R_OLCULEMEDI  # üretici rol
+    assert arc.rapor_denetle("shopper-conversion", shopper().replace("auditor probe", "builder"))[0] == arc.R_OLCULEMEDI  # = PRODUCER
+    assert arc.rapor_denetle("shopper-conversion", shopper().replace("auditor probe", "maker"))[0] == arc.R_OLCULEMEDI  # producer role
     assert arc.rapor_denetle("probe-search", probe().replace("KİM DENETLEDİ: auditor probe\n", ""))[0] == arc.R_OLCULEMEDI
 
 
@@ -39,11 +39,11 @@ def test_hukum_yok():
 
 
 def test_c_kanitsiz_gecti():
-    assert arc.rapor_denetle("probe-search", probe(alanlar=5))[0] == arc.R_OLCULEMEDI          # alan 6 kanıtsız
+    assert arc.rapor_denetle("probe-search", probe(alanlar=5))[0] == arc.R_OLCULEMEDI          # field 6 has no evidence
     assert arc.rapor_denetle("probe-search", probe().replace("CANLI SAYFA: https://magaza.example/products/x\n", ""))[0] == arc.R_OLCULEMEDI
     assert arc.rapor_denetle("shopper-conversion", shopper(n=4))[0] == arc.R_OLCULEMEDI        # 4 < 5
     yersiz = shopper().replace("konum: ", "").replace('"', "")
-    assert arc.rapor_denetle("shopper-conversion", yersiz)[0] == arc.R_OLCULEMEDI              # konum/alıntı yok
+    assert arc.rapor_denetle("shopper-conversion", yersiz)[0] == arc.R_OLCULEMEDI              # no location/quote
     assert arc.rapor_denetle("probe-search", probe().replace("ölçüm alan", "<ölçüm alan")  .replace("yazısız", "yazısız>"))[0] == arc.R_OLCULEMEDI  # yer tutucu
     assert arc.rapor_denetle("probe-search", probe().replace("✅", "OLCULEMEDI", 1))[0] == arc.R_OLCULEMEDI
 
@@ -61,6 +61,6 @@ def test_e_gecerli_rapor():
 
 def test_f_esik_gevsemez():
     assert arc.R_MIN_SHOPPER == 5 and arc.R_MIN_KANIT >= 12 and len(arc.R_ALANLAR["probe-search"]) == 6
-    # eşik 0 yapılsa kanıtsız rapor geçerdi: gevşetme testi kırar
+    # with the threshold at 0 an unproven report would pass: the loosening test breaks it
     assert arc.rapor_denetle("shopper-conversion", shopper(n=0))[0] != arc.R_GECTI
     assert arc.rapor_denetle("probe-search", probe(alanlar=0))[0] != arc.R_GECTI

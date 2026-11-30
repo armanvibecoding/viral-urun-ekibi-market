@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""juri.py kırma testi (sentetik veri; model çağrısı, ffmpeg ve internet gerekmez; Pillow gerekir).
+"""Break tests for juri.py (synthetic data; needs no model call, ffmpeg or internet; needs Pillow).
 
-Kullanım: python3 juri_test.py  → hepsi geçerse 0. Her kural önce geçen girdide, sonra kırılmış girdide ölçülür.
+Usage: python3 juri_test.py; exit 0 if all pass. Each rule is measured first on a passing input, then on a broken one.
 """
 import glob
 import json
@@ -39,12 +39,12 @@ def gorsel(yol, renk):
 
 
 def esleme(dizin):
-    """Eşleşme jürinin dizininin DIŞINDA: <dizin>.gizli/_esleme.json (denetim 2026-11-25 #1)."""
+    """The mapping lives OUTSIDE the jury's directory: <dir>.gizli/_esleme.json."""
     return json.load(open(os.path.join(os.path.normpath(dizin) + ".gizli", "_esleme.json"), encoding="utf-8"))
 
 
 def kopya_ham(dizin, no, puanlar, sira, yapay=()):
-    """puanlar: {öge kimliği: {alan: sayı}}; sira: [öge kimliği]. Kopya kendi klasörüne, kendi harfleriyle yazar."""
+    """puanlar: {item id: {field: number}}; sira: [item id]. A copy writes to its own folder with its own letters."""
     ters = {oid: kod for kod, oid in esleme(dizin)["kopyalar"][str(no)].items()}
     d = {"puanlar": {ters[o]: v for o, v in puanlar.items()}, "sira": [ters[o] for o in sira], "yapay": [ters[o] for o in yapay]}
     kd = os.path.join(dizin, "kopya-%d" % no)
@@ -53,7 +53,7 @@ def kopya_ham(dizin, no, puanlar, sira, yapay=()):
 
 
 def kopya(dizin, no, puan, sira, yapay=()):
-    """puan: {öge kimliği: sayı} (bütün alanlara aynı sayı + alan sırasına göre küçük oynama)."""
+    """puan: {item id: number} (same number for all fields + a small variation by field order)."""
     kopya_ham(dizin, no, {k: {al: max(0, min(10, v - (i % 2))) for i, al in enumerate(ALAN)} for k, v in puan.items()}, sira, yapay)
 
 
@@ -70,7 +70,7 @@ def bizim_kodu(dizin):
 
 
 def ffmpeg_yolu():
-    """ffmpeg klasörü: FFMPEG_DIZIN ortam değişkeni ya da PATH."""
+    """ffmpeg folder: FFMPEG_DIZIN environment variable or PATH."""
     yol = os.environ.get("FFMPEG_DIZIN")
     if yol and os.path.exists(os.path.join(yol, "ffmpeg")):
         return yol
@@ -103,7 +103,7 @@ def main():
     bekle("KIRMA --referans-klasoru: 2 referans (+ txt yok sayılır) -> 1 'en az 3'", kos("pano", "--cikti", os.path.join(kok, "tur-rk2"), "--mod", "teslim", "--bizim", "V01=" + biz, "--referans-klasoru", rk2), 1, ["en az 3 gerekli"])
     bekle("KIRMA --referans-klasoru: klasör yok -> 1", kos("pano", "--cikti", os.path.join(kok, "tur-rk3"), "--mod", "teslim", "--bizim", "V01=" + biz, "--referans-klasoru", os.path.join(kok, "yok")), 1, ["bulunamadı"])
     b, kodlar, es = bizim_kodu(p)
-    # --- denetim #1: tek biçim, eşleşme ayrı dizin, kopya başına klasör ve harf sırası
+    # --- one format, mapping in a separate directory, per-copy folder and letter order
     from PIL import Image
     boyutlar = {Image.open(y).size for y in glob.glob(os.path.join(p, "kopya-*", "pano", "*.jpg"))}
     SONUC.append(("pano: bütün ögeler/kopyalar tek biçimde (1080×1536, 5×4 ızgara, 20 kare)", boyutlar == {(1080, 1536)} and es["kare_sayisi"] == 20))
@@ -120,37 +120,37 @@ def main():
     oteki = [k for k in kodlar if k != b]
     kayit = os.path.join(kok, "juri.jsonl")
 
-    # bizim video en iyi → GEÇER
+    # our video is best -> PASSES
     for n in (1, 2, 3):
         kopya(p, n, {b: 9, oteki[0]: 8, oteki[1]: 7, oteki[2]: 5}, [b] + oteki)
     bekle("birlestir: 3 kopya, bizim üstte -> 0 GEÇTİ", kos("birlestir", p, "--kayit", kayit, "--proje", kok), 0, ["GEÇTİ V01", "kalibrasyon: ölçülmedi", "hüküm DENEME"])
     r = json.loads(open(kayit, encoding="utf-8").read().splitlines()[-1])
     SONUC.append(("birlestir: kayıt satırı (gecti, mod, medyan, kalibrasyon) yazıldı",
                   r["gecti"] is True and r["mod"] == "teslim" and r["kopya"] == 3 and r["kalibrasyon"]["durum"] == "ölçülmedi" and set(r["medyan"]) == set(ALAN)))
-    # kırma: biçim farkı (bir pano başka boyutta) -> PANO GEÇERSİZ
+    # break: format difference (one board in another size) -> BOARD INVALID
     yol0 = sorted(glob.glob(os.path.join(p, "kopya-1", "pano", "*.jpg")))[0]
     yedek = open(yol0, "rb").read()
     Image.new("RGB", (216, 384), (9, 9, 9)).save(yol0)
     bekle("kırma: bir pano görseli farklı biçimde -> 1 PANO GEÇERSİZ", kos("birlestir", p, "--proje", kok), 1, ["PANO GEÇERSİZ"])
     open(yol0, "wb").write(yedek)
-    # kırma: kopya klasörü dışına yazılan KOR dosyası sayılmaz
+    # break: a KOR file written outside the copy folder does not count
     shutil.copy(os.path.join(p, "kopya-1", "KOR-1.json"), os.path.join(p, "KOR-9.json"))
     os.remove(os.path.join(p, "kopya-3", "KOR-3.json"))
     bekle("kırma: kopya klasörü dışındaki KOR dosyası yok sayılır (2 kopya -> 1)", kos("birlestir", p), 1, ["en az 3 bağımsız kopya"])
     os.remove(os.path.join(p, "KOR-9.json"))
-    # kırma: 2 kopya
+    # break: 2 copies
     bekle("kırma: 2 kopya -> 1 (tek/iki kopya hüküm değil)", kos("birlestir", p), 1, ["en az 3 bağımsız kopya"])
-    # kırma: bizim sonuncu
+    # break: ours is last
     temizle(p)
     for n in (1, 2, 3):
         kopya(p, n, {b: 7, oteki[0]: 10, oteki[1]: 9, oteki[2]: 8}, oteki + [b])
     bekle("kırma: bizim bütün referansların gerisinde -> 1", kos("birlestir", p, "--kayit", kayit), 1, ["KALDI V01", "hepsinin gerisinde"])
-    # kırma: toplam düşük
+    # break: low total
     temizle(p)
     for n in (1, 2, 3):
         kopya(p, n, {b: 6, oteki[0]: 10, oteki[1]: 5, oteki[2]: 4}, [oteki[0], b, oteki[1], oteki[2]])
     bekle("kırma: toplam < 7 -> 1", kos("birlestir", p), 1, ["KALDI V01", "toplam"])
-    # denetim #3: dururdum/gonderirdim tabanı (toplam 8,6 ve hiçbir alan < 5: eski kural GEÇİRİRDİ)
+    # dururdum/gonderirdim floor (total 8.6 and no field < 5: the old rule would PASS)
     for ad, kusurlu in (("dururdum", "dururdum"), ("gonderirdim", "gonderirdim")):
         temizle(p)
         for n in (1, 2, 3):
@@ -166,25 +166,25 @@ def main():
             ham[k] = {al: 7 - i for al in ALAN}
         kopya_ham(p, n, ham, [b] + oteki)
     bekle("taban: dururdum = gonderirdim = 6 (tam eşik) -> 0 GEÇTİ", kos("birlestir", p), 0, ["GEÇTİ V01"])
-    # medyan: bir kopya sapsa da hüküm değişmez
+    # median: one deviating copy does not change the verdict
     temizle(p)
     kopya(p, 1, {b: 9, oteki[0]: 8, oteki[1]: 7, oteki[2]: 5}, [b] + oteki)
     kopya(p, 2, {b: 9, oteki[0]: 8, oteki[1]: 7, oteki[2]: 5}, [b] + oteki)
     kopya(p, 3, {b: 3, oteki[0]: 10, oteki[1]: 9, oteki[2]: 8}, oteki + [b])
     bekle("medyan: bir kopya düşük verse de 2/3 çoğunluk -> 0, 'jüri bölündü' yazılır", kos("birlestir", p), 0, ["GEÇTİ V01", "jüri bölündü"])
-    # kırma: ayırt etmeyen kopya geçersiz
+    # break: a copy that does not discriminate is invalid
     temizle(p)
     kopya(p, 1, {b: 9, oteki[0]: 8, oteki[1]: 7, oteki[2]: 5}, [b] + oteki)
     kopya(p, 2, {b: 9, oteki[0]: 8, oteki[1]: 7, oteki[2]: 5}, [b] + oteki)
     kopya(p, 3, {k: 7 for k in kodlar}, [b] + oteki)
     bekle("kırma: bütün ögelere aynı puanı veren kopya geçersiz -> 1", kos("birlestir", p), 1, ["ayırt etmiyor", "GEÇERSİZ KOPYA"])
-    # kırma: eksik sıra / eksik öge
+    # break: missing rank / missing item
     temizle(p)
     for n in (1, 2, 3):
         kopya(p, n, {b: 9, oteki[0]: 8, oteki[1]: 7, oteki[2]: 5}, [b] + oteki[:2])
     bekle("kırma: sıralama eksik -> 1", kos("birlestir", p), 1, ["sıra bütün ögelerin"])
 
-    # denetim #1: sayaç/hesap adı sızıntısı -> PANO GEÇERSİZ (OCR gerekir; yoksa ölçülemedi diye ATLANIR, geçti sayılmaz)
+    # counter/account-name leak -> BOARD INVALID (needs OCR; without it SKIPPED as unmeasured, never counted as passed)
     if any(os.path.exists(os.path.expanduser("~/.local/share/%s/ocr-venv/bin/python" % d)) for d in ("zenit", "viral-urun-" + "ekibi")):
         from PIL import ImageDraw, ImageFont
         sz = os.path.join(kok, "g", "sizinti.png")
@@ -202,7 +202,7 @@ def main():
                   "--referans", sz, "--referans", refs[0], "--referans", refs[1], "--tohum", "1"), 1, ["PANO GEÇERSİZ", "sayaç"])
     else:
         print("ATLANDI sızıntı OCR testi: OCR ortamı yok (bu kapı bu koşuda ÖLÇÜLMEDİ)")
-    # video ögeleri maskelenir; maskeli ile maskesiz karışık pano geçersiz
+    # video items are masked; a board mixing masked and unmasked is invalid
     if ff:
         vid = os.path.join(kok, "g", "v.mp4")
         subprocess.run([os.path.join(ff, "ffmpeg"), "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=size=270x480:rate=10:duration=4", vid], capture_output=True)
@@ -222,13 +222,13 @@ def main():
                       "--referans", refs[0], "--referans", refs[1], "--referans", refs[2], "--tohum", "2", "--arayuz-maske"), 1, ["biçim farkı"])
     else:
         print("ATLANDI video maske testleri: ffmpeg yok")
-    # yapılamadı kaydı geçiş değildir
+    # a "not done" record is not a pass
     i0 = os.path.join(kok, "is-y")
     os.makedirs(i0)
     bekle("yapilamadi: kayıt gecti=false yazılır (kapı KALDI sayar)", kos("yapilamadi", i0, "--video", "V01", "--referans-sayisi", "2", "--neden", "viral referans yok"), 0, ["(mağaza sahibinin) açık cümlesi"])
     SONUC.append(("yapilamadi: juri.jsonl satırı gecti=false", json.loads(open(os.path.join(i0, "elestiri", "juri.jsonl"), encoding="utf-8").read().splitlines()[-1])["gecti"] is False))
 
-    # kalibrasyon: performansı bilinen 10 gerçek video (sentetik sayılar)
+    # calibration: 10 real videos with known performance (synthetic numbers)
     tsv = os.path.join(kok, "kal.tsv")
     with open(tsv, "w", encoding="utf-8") as f:
         f.write("kimlik\tyol\tizlenme\ttakipci\tpaylasim\tkaydetme\n")
@@ -239,7 +239,7 @@ def main():
     bekle("pano kalibrasyon: 10 öge -> 0", kos("pano", "--cikti", kd, "--mod", "kalibrasyon", "--tsv", tsv, "--tohum", "3"), 0)
     es = esleme(kd)
     kodlar = sorted(es["ogeler"])
-    perf = {k: int(es["ogeler"][k]["ad"][3:]) for k in kodlar}                # 0..9, büyük = iyi performans
+    perf = {k: int(es["ogeler"][k]["ad"][3:]) for k in kodlar}                # 0..9, larger = better performance
     iyi_sira = sorted(kodlar, key=lambda k: -perf[k])
 
     def jurile(puan_fn, sira, sabit_alan=None):
@@ -254,14 +254,14 @@ def main():
     bekle("kırma: performansın tersini sıralayan jüri -> 1 UYUMSUZ", kos("kalibrasyon", kd, "--proje", kok), 1, ["UYUMSUZ", "performansı öngörmüyor"])
     jurile(lambda k: 1 + perf[k], iyi_sira, sabit_alan="dururdum")
     bekle("kırma: hep 7 verilen alan 'ayırt etmiyor' diye işaretlenir", kos("kalibrasyon", kd, "--proje", kok), 0, ["| dururdum | 0.00 | 7–7 |", "ayırt etmiyor"])
-    # son kalibrasyon hükmün yanına yazılır
+    # the latest calibration is written next to the verdict
     temizle(p)
     b, kodlar4, _ = bizim_kodu(p)
     ot = [k for k in kodlar4 if k != b]
     for n in (1, 2, 3):
         kopya(p, n, {b: 9, ot[0]: 8, ot[1]: 7, ot[2]: 5}, [b] + ot)
     bekle("birlestir: son kalibrasyon UYUMLU ise hüküm DENEME notu basılmaz", kos("birlestir", p, "--proje", kok), 0, ["kalibrasyon: UYUMLU"], ["hüküm DENEME"])
-    # veri yetersiz: 5 öge
+    # not enough data: 5 items
     tsv2 = os.path.join(kok, "kal2.tsv")
     with open(tsv2, "w", encoding="utf-8") as f:
         f.write("kimlik\tyol\tizlenme\ttakipci\n" + "".join("vid%d\tg/k%d.png\t%d\t1000\n" % (i, i, (i + 1) * 1000) for i in range(5)))
@@ -282,7 +282,7 @@ def main():
     for n in (1, 2, 3):
         kopya_ham(kd3, n, {k: {al: 3 + i for al in ALAN} for i, k in enumerate(k3)}, k3[::-1])
     bekle("kırma: performans ölçütü olmayan set -> 3 (uydurulmaz)", kos("kalibrasyon", kd3), 3, ["VERİ YETERSİZ", "uydurulmaz"])
-    # ayırt edicilik: eski puan kaydı
+    # discrimination: old score record
     pj = os.path.join(kok, "puanlar.jsonl")
     with open(pj, "w", encoding="utf-8") as f:
         for i in range(10):
@@ -291,7 +291,7 @@ def main():
     bekle("ayirt: veri yoksa 'veri yok' (3)", kos("ayirt", os.path.join(kok, "yok.jsonl")), 3, ["veri yok"])
     bekle("set: veritabanı yoksa VERİ YOK (3)", kos("set", "--analiz-db", os.path.join(kok, "yok.db"), "--cikti", kok), 3, ["VERİ YOK"])
 
-    # Rol sınavı 2026-11-25: kare sayfası pano içinde pano olmasın; düz yatay görsel bölünmesin; profil görüntüsü panoya girmesin
+    # a frame sheet must not become a board inside a board; a plain landscape image must not be split; a profile image must not enter the board
     from PIL import Image, ImageDraw
     sys.path.insert(0, BURA) if "BURA" in globals() else sys.path.insert(0, BURASI)
     import juri as J

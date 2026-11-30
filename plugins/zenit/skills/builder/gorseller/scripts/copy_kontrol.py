@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Copy yazı sınırı denetçisi (denetim 2026-11-25 #24, V3): ajan kendi kelime/karakter sayısını saymaz, betik sayar.
+"""Copy yazı sınırı denetçisi: ajan kendi kelime/karakter sayısını saymaz, betik sayar.
 
   python3 copy_kontrol.py METINLER.md [--pazar TR|US|DE…] [--bilgi URUN-KILIDI.md …] [--toplam 40]
 

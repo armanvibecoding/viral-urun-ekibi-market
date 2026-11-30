@@ -1,26 +1,25 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Bağlantı kapısı: tüm .md dosyalarındaki ${CLAUDE_PLUGIN_ROOT}/... ve ${CLAUDE_SKILL_DIR}/... yollarının gerçekten var olduğunu denetler.
+"""Link gate: checks that every ${CLAUDE_PLUGIN_ROOT}/... and ${CLAUDE_SKILL_DIR}/... path in all .md files really exists.
 
-  python3 tools/link_check.py                 → denetler (çıkış 0 temiz · 1 kırık yol var)
-  python3 tools/link_check.py --kendini-sina  → kapıyı geçici kopyada kırar; kırılmayan kapı yeşil sayılmaz
+  python3 tools/link_check.py                 -> checks (exit 0 clean, 1 broken path found)
+  python3 tools/link_check.py --kendini-sina  -> breaks the gate in a temp copy; a gate that never breaks is not counted green
 
-Çözüm kuralları
+Resolution rules
   ${CLAUDE_PLUGIN_ROOT}  = plugins/zenit
-  ${CLAUDE_SKILL_DIR}    = yolun geçtiği belgenin içinde bulunduğu beceri klasörü (skills/<ad>/). Beceri dışındaki belgelerde
-                           (agents/, core/, tools/chatgpt/, docs/) çağıran beceri belli olmadığından yol herhangi bir becerinin
-                           klasöründe varsa geçer.
-Mağaza kolu (skills/builder) ek denetimi (eski üreticinin --check bağlantı/boyut kontrolünün karşılığı): SKILL.md yönlendiricisinde
-anılan aşama yolları ve her ASAMA.md'nin andığı references/ ve scripts/ dosyaları var olmalı; router ve aşama dosyaları boyut sınırı
-içinde kalmalı (SKILL.md ve ASAMA.md ≤ 5120 bayt, description ≤ 1024 karakter).
+  ${CLAUDE_SKILL_DIR}    = the skill folder (skills/<name>/) holding the document. In documents outside skills
+                           (agents/, core/, tools/chatgpt/, docs/) the calling skill is unknown, so a path passes if it exists in any skill folder.
+Extra check for the store arm (skills/builder), replacing the old builder's --check link/size check: stage paths named in the SKILL.md router
+and the references/ and scripts/ files each ASAMA.md mentions must exist; router and stage files must stay within size limits
+(SKILL.md and ASAMA.md <= 5120 bytes, description <= 1024 chars).
 
-ATLAMA LİSTESİ (açık; yalnız bunlar denetlenmez)
-  - içinde yer tutucu olan yollar: `<`, `>`, `*`, `…`, `...`, `{`, `}`, `$` (iç içe değişken), `NN`, `YYYY`, `XX` bölümü
-  - "örnek" ve "çıktı" yolları: bölümü ornek/örnek/cikti/çıktı olan ya da bu sözcükle başlayan (ör. cikti-klasoru, ornek-plan)
-  - örnek dosya adı: son bölümü yalnız `x` / `x.<uzantı>` olan yollar (yazım kuralı örnekleri: CONTRIBUTING.md, docs/SARTNAME.md)
-  - kullanıcı proje klasörleri: is/…, .ekip/…, ~/…  (kurulu eklentide değil, kullanıcının çalışma klasöründe yaşar)
-  - üçüncü taraf paket (plugins/zenit-media: hyperframes*, media-use becerileri): içleri değiştirilmez, bu kapı onları denetlemez
-  - kod bloğu içindeki satırlar da dahildir (komut satırı yolları en sık kırılan yerdir); yalnız yukarıdaki atlamalar uygulanır
+SKIP LIST (explicit; only these are not checked)
+  - paths with a placeholder: a segment with `<`, `>`, `*`, ellipsis, `...`, `{`, `}`, `$` (nested variable), `NN`, `YYYY`, `XX`
+  - "example" and "output" paths: a segment that is ornek/cikti (any spelling) or starts with that word (e.g. cikti-klasoru, ornek-plan)
+  - example file name: paths whose last segment is only `x` / `x.<ext>` (writing-rule examples: CONTRIBUTING.md, docs/SARTNAME.md)
+  - user project folders: is/..., .ekip/..., ~/... (live in the user's working folder, not in the installed plugin)
+  - third-party package (plugins/zenit-media: hyperframes*, media-use skills): untouched, this gate does not check them
+  - lines inside code blocks ARE included (command-line paths break most often); only the skips above apply
 """
 import os
 import re
@@ -56,7 +55,7 @@ def md_dosyalari(kok):
 
 
 def beceri_klasoru(kok, md):
-    """md bir becerinin içindeyse beceri adı, değilse None."""
+    """The skill name if the md is inside a skill, else None."""
     rel = os.path.relpath(md, os.path.join(kok, PLUG, "skills")).replace(os.sep, "/")
     if rel.startswith(".."):
         return None
@@ -73,7 +72,7 @@ def atla(yol):
 
 
 def yollar(kok):
-    """(belge, satır no, değişken, yol) üretir."""
+    """Yields (document, line no, variable, path)."""
     for md in md_dosyalari(kok):
         goreli = os.path.relpath(md, kok).replace(os.sep, "/")
         if goreli.startswith("plugins/zenit-media/") or ("/skills/" in "/" + goreli and any(("/skills/%s/" % u) in "/" + goreli for u in UCUNCU)):
@@ -83,7 +82,7 @@ def yollar(kok):
                 yield md, no, "EGIK_CIZGISIZ", satir[SLASHSIZ.search(satir).start():][:60]
             for m in VAR.finditer(satir):
                 yol = m.group(2).rstrip(".:")
-                # satır sonu noktalaması yola yapışmasın (… dosya.md. / dosya.md:)
+                # trailing punctuation must not stick to the path (... file.md. / file.md:)
                 yield md, no, m.group(1), yol
 
 
@@ -124,7 +123,7 @@ def router_yollari(metin):
 
 
 def kontrol_builder(kok):
-    """Mağaza kolu: router yolları, aşamaların andığı dosyalar, boyut sınırları."""
+    """Store arm: router paths, files the stages mention, size limits."""
     hatalar = []
     b = os.path.join(kok, PLUG, "skills", "builder")
     router = os.path.join(b, "SKILL.md")
@@ -167,7 +166,7 @@ def denetle(kok):
 
 
 def kendini_sina():
-    """Kapıyı geçici kopyada kırar: her kırma HATA üretmeli; temiz kopya 0 hata vermeli."""
+    """Breaks the gate in a temp copy: every break must produce an ERROR; the clean copy must give 0 errors."""
     gecici = tempfile.mkdtemp(prefix="link_test_")
     atla_d = shutil.ignore_patterns(".git", "dist", "node_modules", "__pycache__", ".pytest_cache", "*.ttf", "*.woff2", "*.mp3",
                                     "*.jpg", "*.png", "*.mp4", "*.zip")
@@ -177,7 +176,7 @@ def kendini_sina():
     sonuc.append(("temiz kopya → 0 hata", not h0))
     sonuc.append(("en az 50 yol denetlendi (kapı boş çalışmıyor)", n0 >= 50))
     skills = os.path.join(gecici, PLUG, "skills")
-    # 1) kırık CLAUDE_PLUGIN_ROOT yolu
+    # 1) broken CLAUDE_PLUGIN_ROOT path
     hedef = os.path.join(gecici, PLUG, "skills", "captain", "SKILL.md")
     eski = oku(hedef)
     with open(hedef, "a", encoding="utf-8") as f:
@@ -185,30 +184,30 @@ def kendini_sina():
     sonuc.append(("kırık ${CLAUDE_PLUGIN_ROOT} yolu → HATA", any("yok-boyle-dosya" in x for x in denetle(gecici)[0])))
     with open(hedef, "w", encoding="utf-8") as f:
         f.write(eski)
-    # 2) kırık CLAUDE_SKILL_DIR yolu
+    # 2) broken CLAUDE_SKILL_DIR path
     with open(hedef, "a", encoding="utf-8") as f:
         f.write("\nÇalıştır: python3 \"${CLAUDE_SKILL_DIR}/scripts/yok_betik.py\"\n")
     sonuc.append(("kırık ${CLAUDE_SKILL_DIR} yolu → HATA", any("yok_betik" in x for x in denetle(gecici)[0])))
     with open(hedef, "w", encoding="utf-8") as f:
         f.write(eski)
-    # 2b) eğik çizgisiz ${CLAUDE_SKILL_DIR}scripts/... (eskiden sessizce atlanıyordu)
+    # 2b) ${CLAUDE_SKILL_DIR}scripts/... without a slash (was silently skipped before)
     with open(hedef, "a", encoding="utf-8") as f:
         f.write("\nÇalıştır: python3 \"${CLAUDE_SKILL_DIR}scripts/var_sayilan.py\"\n")
     sonuc.append(("eğik çizgisiz ${CLAUDE_SKILL_DIR}scripts yolu → HATA", any("var_sayilan" in x for x in denetle(gecici)[0])))
     with open(hedef, "w", encoding="utf-8") as f:
         f.write(eski)
-    # 3) yer tutucu atlanır (yanlış alarm yok)
+    # 3) a placeholder is skipped (no false alarm)
     with open(hedef, "a", encoding="utf-8") as f:
         f.write("\n`${CLAUDE_PLUGIN_ROOT}/is/<NN>/yok.md` ve `${CLAUDE_SKILL_DIR}/ornek/yok.md`\n")
     sonuc.append(("yer tutucu ve örnek yolları atlanır", not denetle(gecici)[0]))
     with open(hedef, "w", encoding="utf-8") as f:
         f.write(eski)
-    # 4) builder: router'da anılan aşama dosyası silinirse
+    # 4) builder: a stage file named in the router is deleted
     asama = os.path.join(skills, "builder", "marka", "ASAMA.md")
     os.rename(asama, asama + ".gizli")
     sonuc.append(("builder aşama dosyası yok → HATA", any("marka/ASAMA.md" in x for x in denetle(gecici)[0])))
     os.rename(asama + ".gizli", asama)
-    # 5) builder: router boyut sınırı
+    # 5) builder: router size limit
     router = os.path.join(skills, "builder", "SKILL.md")
     eski_r = oku(router)
     with open(router, "a", encoding="utf-8") as f:

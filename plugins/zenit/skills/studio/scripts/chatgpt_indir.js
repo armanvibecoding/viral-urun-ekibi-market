@@ -1,7 +1,7 @@
-// ChatGPT sohbetindeki SON üretilen görseli indirir (Claude in Chrome -> javascript_tool içine yapıştır).
-// __AD__ yerine dosya adını yaz (ör. V01_S1.png). Görsel üretimi BİTMEDEN çalıştırma: önceki kare iner.
-// Dönen değer: [görsel sayısı, bayt]. İnen dosya tarayıcının İndirilenler klasörüne düşer;
-// sonra: python3 kare_hazirla.py <indirilen> is/NN-urun/kareler/V01_S1.png --referans <orijinal ürün fotoğrafı>
+// Downloads the LAST generated image in a ChatGPT chat (Claude in Chrome: paste into javascript_tool).
+// Replace __AD__ with the file name (e.g. V01_S1.png). Do not run it before image generation FINISHES: the previous frame would download.
+// Return value: [image count, bytes]. The file lands in the browser's Downloads folder;
+// then: python3 kare_hazirla.py <downloaded> is/NN-urun/kareler/V01_S1.png --referans <original product photo>
 const AD = '__AD__';
 const imgs = [...document.querySelectorAll('main img')].filter(i =>
   /^(Oluşturulan görsel|Generated image)/i.test(i.alt || '') && i.naturalWidth >= 900);

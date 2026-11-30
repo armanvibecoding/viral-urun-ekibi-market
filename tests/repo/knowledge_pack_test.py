@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""viral-products.tsv sansür testi. Kullanım: python3 tests/repo/knowledge_pack_test.py [tsv] [--db analiz.db]
-Çıkış 0 temiz · 1 KALDI. Kara liste (~/.config/zenit/yasak.txt) okunur ama içeriği HİÇBİR yere yazılmaz;
-ihlalde yalnız satır/sütun/desen sırası basılır. --db verilirse üretim iki kez koşulup bayt bayt aynılığı da ölçülür."""
+"""viral-products.tsv censorship test. Usage: python3 tests/repo/knowledge_pack_test.py [tsv] [--db analiz.db]
+Exit 0 clean · 1 KALDI. The blacklist (~/.config/zenit/yasak.txt) is read but its content is NEVER written anywhere;
+on a violation only the row/column/pattern index is printed. With --db the build is run twice and byte-for-byte equality is measured too."""
 import os
 import re
 import subprocess
@@ -43,7 +43,7 @@ def yasak_desenleri():
 
 
 def kontrol(metin, yasaklar):
-    """TSV metni -> ihlal listesi (desen adı/sırası, satır, sütun; içerik YOK)."""
+    """TSV text -> violation list (pattern name/index, row, column; NO content)."""
     ih = []
     satirlar = metin.split("\n")
     if satirlar and satirlar[-1] == "":
@@ -88,20 +88,20 @@ def main(argv):
     n = max(0, metin.count("\n") - 1)
     if n < 100:
         hata.append("çok az satır (%d)" % n)
-    # kırma 1: sahte satır YAKALANMALI
+    # break 1: a fake row MUST be caught
     sahte = metin + "\t".join(["vdeadbeef", "ornek @ornekhesap https://x", "", "", "", "1", "1", "0", "", "", "", "", "", "VIRAL-VIDEO", ""]) + "\n"
     k = kontrol(sahte, yasaklar)
     if not any("@ işareti" in x for x in k) or not any("http/www" in x for x in k):
         hata.append("KIRMA TUTMADI: @ornekhesap / https://x sahte satırı yakalanmadı (kapı ölçülmemiş)")
-    # kırma 2: fazladan sütun YAKALANMALI
+    # break 2: an extra column MUST be caught
     if not kontrol(metin.replace("\tguncelleme\n", "\tguncelleme\turl\n", 1), yasaklar):
         hata.append("KIRMA TUTMADI: ek sütun yakalanmadı")
-    # kırma 3: kara liste deseni YAKALANMALI (sentetik desen; gerçek içerik kullanılmaz)
+    # break 3: a blacklist pattern MUST be caught (synthetic pattern; no real content is used)
     ky = kontrol(metin + "\t".join(["vdeadbeef", "zzqkaranlistesinavi", "", "", "", "1", "1", "0", "", "", "", "", "", "X", ""]) + "\n",
                  [re.compile("zzqkaranlistesinavi", re.I)])
     if not any("yasak desen" in x for x in ky):
         hata.append("KIRMA TUTMADI: kara liste deseni yakalanmadı")
-    # kırma 4: telefon / e-posta / ev yolu
+    # break 4: phone / e-mail / home path
     for ad, parca in (("telefon", "+90 532 123 45 67"), ("e-posta", "ali.veli.x1y"), ("ev dizini yolu", "/Us" + "ers/biri/x")):
         satir = "\t".join(["vdeadbeef", "ornek " + (parca if ad != "e-posta" else "ali@ornek.com"), "", "", "", "1", "1", "0", "", "", "", "", "", "X", ""]) + "\n"
         if not any(ad in x or (ad == "e-posta" and "@" in x) for x in kontrol(metin + satir, [])):

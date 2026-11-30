@@ -29,7 +29,7 @@ KART_ALAN = ["kod", "sayfa", "tarih_metni", "kopya_metni", "kart_tam", "link", "
 META_ALAN = ["ulke", "sorgu", "nis", "aile", "siralama", "baslangic", "kart", "parca"]
 
 
-# ------------------------------------------------------------------ ham okuma + şema
+# ------------------------------------------------------------------ raw reading + schema
 def ham_oku(yollar):
     parcalar = {}
     meta0 = None
@@ -110,11 +110,11 @@ def baslik_coz(s, yol, no):
     return m
 
 
-# ------------------------------------------------------------------ dönüşüm
+# ------------------------------------------------------------------ conversion
 def kart_satiri(k, meta, okuma, nis_sozluk):
     ilk = o.tarih_coz(k["tarih_metni"]) if k["kart_tam"] == "1" else None
     if k["kart_tam"] != "1":
-        kopya = o.GORUNMUYOR                      # kart yapısı okunamadı: kopya da bilinmez
+        kopya = o.GORUNMUYOR  # card structure unreadable: the copy is unknown too
     else:
         n = o.kopya_coz(k["kopya_metni"])
         kopya = str(n) if n else ("1" if not k["kopya_metni"] else o.GORUNMUYOR)
@@ -138,7 +138,7 @@ def kart_satiri(k, meta, okuma, nis_sozluk):
 def birimleri_kur(kok, reklamlar):
     alan_olcek = {}
     for a in o.oku(kok, "alan"):
-        alan_olcek[(a["ulke"], a["alan"])] = a["sonuc"]           # son yazılan kazanır
+        alan_olcek[(a["ulke"], a["alan"])] = a["sonuc"]  # the last written wins
     gruplar = collections.OrderedDict()
     for r in reklamlar:
         gruplar.setdefault((r["ulke"], kp.birim_anahtari(r)), []).append(r)
@@ -222,7 +222,7 @@ def kaydet(kok, yollar, nisler_yolu):
         return
     sozluk = nk.nisler_oku(nisler_yolu)
     yeni = collections.OrderedDict()
-    for k in kartlar:                                   # aynı kod iki kez → son okuma kalır
+    for k in kartlar:  # the same code twice -> the last reading stays
         yeni[k["kod"]] = kart_satiri(k, meta, okuma, sozluk)
     reklamlar = o.oku(kok, "reklam")
     mevcut = {r["kutuphane_kodu"]: r for r in reklamlar}

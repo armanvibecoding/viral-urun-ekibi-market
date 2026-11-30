@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Altı şablonun bağımsız HyperFrames örnek kompozisyonlarını üretir: ornekler/<sablon>/index.html (+ sahne.json = parametreler).
+"""Generates standalone HyperFrames example compositions of the six templates: ornekler/<template>/index.html (+ sahne.json = parameters).
 
-  python3 ornek_uret.py [ornekler_klasoru]       sonra:  cd ornekler/<sablon> && npx hyperframes check --json
-Her örnek koyu degrade zemin + (varsa) hareket veren yüzen şekil üzerinde şablonu gösterir; kendi klibinizin üstüne koymak için
-index.html içindeki `zemin` bloğunu <video> ile değiştirin. Parametre sözlüğü sahne.json'dadır (hikâye ayarındaki "sahneler" öğesiyle aynı biçim).
+  python3 ornek_uret.py [examples_folder]       then:  cd ornekler/<template> && npx hyperframes check --json
+Each example shows the template on a dark gradient background + (if any) a floating shape that gives motion; to put it over your own clip,
+replace the `zemin` block in index.html with <video>. The parameter dict is in sahne.json (same format as the "sahneler" item in the story settings).
 """
 import json
 import os
@@ -32,10 +32,10 @@ ORNEK = {
     "son_kart_de": {"tur": "son_kart", "bas": 0, "sure": SURE, "pazar": "DE", "rozet": "−50% Nur HEUTE", "ikinci": "+ GRATIS VERSAND", "dugme": "Jetzt bestellen", "top": 780},
     "son_kart_us": {"tur": "son_kart", "bas": 0, "sure": SURE, "pazar": "US", "top": 1100},
     "dev_fiyat": {"tur": "dev_fiyat", "bas": 0, "sure": SURE, "metin": "−23€", "cikartma": "−15%", "top": 380},
-    # uzman yöntemi (R74): R1 yan yana ikili kıyas çerçevesi · R2 konuşmasız tek kurallı test + sayaç
+    # expert method (R74): R1 side-by-side comparison frame · R2 wordless single-rule test + counter
     "ikili_kiyas": {"tur": "ikili_kiyas", "bas": 0, "sure": SURE, "soru": "Hangisi 10 saniyede kurudu?", "sol_etiket": "ESKİ YÖNTEM", "sag_etiket": "ÜRÜN", "kazanan": "sag", "cevap_an": 3.6},
     "deneme_sayaci": {"tur": "deneme_sayaci", "bas": 0, "sure": SURE, "toplam": 3, "adimlar": [1.2, 2.6, 4.0], "kural": "3 leke. Tek silme."},
-    # geçiş + kapanış paketi (müşteri kitinden genelleştirildi); görsel/logo = jenerik yer tutucu SVG (YER_TUTUCU), dosya adı sahne.json'da kalır
+    # transition + closing pack (generalized from a customer kit); image/logo = generic placeholder SVG (YER_TUTUCU), the file name stays in sahne.json
     "urun_gecisi": {"tur": "urun_gecisi", "bas": 1.0, "sure": 4.0, "gorsel": "yer-tutucu-urun.svg", "kick": "YENİ", "ust1": "Evde sessiz", "ust2": "*güçlü* sonuç", "alt": "bugün dene"},
     "dip_gecis": {"tur": "dip_gecis", "z": 2.5},
     "kapanis": {"tur": "kapanis", "bas": 0.5, "sure": 4.5, "logo": "yer-tutucu-logo.svg", "marka": "MARKA", "alt_satir": "ALT SATIR", "yazi": "Şimdi dene"},
@@ -57,7 +57,7 @@ def kur(ad, sahne, klasor):
     TP.ust_perde(SURE)
     s = dict(sahne)
     tur = s.pop("tur")
-    for anahtar in ("gorsel", "logo"):   # yer tutucu SVG'yi örnek klasörüne yaz, mutlak yolunu çağrıya ver (sahne.json yalnız dosya adını tutar)
+    for anahtar in ("gorsel", "logo"):  # write the placeholder SVG into the example folder, pass its absolute path to the call (sahne.json keeps only the file name)
         if s.get(anahtar) in YER_TUTUCU:
             yol = os.path.join(klasor, ad, "assets", "img")
             os.makedirs(yol, exist_ok=True)
@@ -73,7 +73,7 @@ def kur(ad, sahne, klasor):
     with open(os.path.join(k, "meta.json"), "w", encoding="utf-8") as f:
         json.dump({"id": ad, "name": ad}, f)
     B.bitir(k, SURE, 0, [], None, "", False)
-    for gecici in ("zaman.json", "olaylar.json"):   # örnek için gerekmez
+    for gecici in ("zaman.json", "olaylar.json"):  # not needed for the example
         os.remove(os.path.join(k, gecici))
     with open(os.path.join(k, "sahne.json"), "w", encoding="utf-8") as f:
         json.dump(sahne, f, ensure_ascii=False, indent=2)

@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Shopify reklam toplayıcı kırma testleri + pilot uçtan uca (sahte veri: ../tests/).
+"""Shopify ad collector break tests + end-to-end pilot (fake data: ../tests/).
 
-  python3 toplayici_test.py            [REKLAMAVI_ANALIZ_MODUL=<proje>/veri/db.py ile adaptör de sınanır]
+  python3 toplayici_test.py            [the adapter is also tested with REKLAMAVI_ANALIZ_MODUL=<project>/veri/db.py]
 
-Her kapı önce BOZUK girdiyle çıkış ≠ 0 vermeli, sonra doğru girdiyle geçmeli (kendini_test.py kalıbı).
- 1 kuyruk üretimi (tekrar güvenli, ELE yok, IT/NL EN-yedek)   2 günlük tavan + bekleme (yükseltme reddi)
- 3 bozuk JSON → hata + gün kilidi, ertesi gün devam           4 engel izi → çıkış 3 + kilit, ertesi gün devam
- 5 kayıtsız çağrı reddi + reklam id tekilleştirme             6 Shopify: alan başına tek istek, önbellek, 429 erteleme, 3×429 dur
- 7 puan: Shopify olmayan/bilinmeyen derin kuyruğa girmez       8 adaptör: modül yoksa çıkış 4; varsa geçici DB'ye yazar
- 9 pilot uçtan uca: US/DE/TR × evcil/mutfak (6 MCP) + Chrome dökümü → işle → alan → Shopify → puan → derin kuyruk
-Çıkış: hepsi geçerse 0, biri düşerse 1 (ATLANDI geçti sayılmaz ama düşürmez).
+Each gate must first give exit != 0 with BAD input, then pass with correct input (kendini_test.py pattern).
+ 1 queue production (repeat-safe, no ELE, IT/NL EN-fallback)   2 daily cap + wait (raise rejected)
+ 3 broken JSON -> error + day lock, continue next day           4 block trace -> exit 3 + lock, continue next day
+ 5 unregistered call rejected + ad id deduplication             6 Shopify: one request per field, cache, 429 postponement, 3x429 stop
+ 7 score: non-Shopify/unknown does not enter the deep queue     8 adapter: exit 4 if the module is missing; otherwise writes to a temp DB
+ 9 pilot end to end: US/DE/TR x pets/kitchen (6 MCP) + Chrome dump -> process -> field -> Shopify -> score -> deep queue
+Exit: 0 if all pass, 1 if any fails (SKIPPED does not count as pass but does not fail).
 """
 import http.server
 import json
@@ -192,7 +192,7 @@ def test6():
         amazon = sorgu(db, "SELECT shopify, istek_sayisi FROM magaza WHERE alan='amazon.com'")
         shp = dict(sorgu(db, "SELECT alan, shopify FROM magaza"))
         yas = sorgu(db, "SELECT yas_gun, urun_sayisi FROM magaza WHERE alan='patili-ornek.example'")[0]
-        # 3× 429 → koşu durur
+        # 3x 429 -> the run stops
         db2 = yeni_db()
         for i, a in enumerate(["korumali-ornek.example", "sinir1-ornek.example", "sinir2-ornek.example",
                                "sinir3-ornek.example", "zz-son-ornek.example"]):
@@ -214,7 +214,7 @@ def test6():
 
 
 def pilot(env):
-    """US/DE/TR × evcil/mutfak — 6 MCP sorgusu + 1 Chrome dökümü."""
+    """US/DE/TR x pets/kitchen - 6 MCP queries + 1 Chrome dump."""
     db = yeni_db()
     kos("kuyruk.py", "uret", "--db", db, "--pazar", "US,DE,TR", "--nis", "evcil,mutfak")
     dosya = {("US", "evcil"): "US_evcil", ("US", "mutfak"): "US_mutfak", ("DE", "evcil"): "DE_evcil",

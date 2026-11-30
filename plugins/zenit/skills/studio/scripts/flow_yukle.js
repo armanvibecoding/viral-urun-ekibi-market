@@ -1,11 +1,11 @@
-// Google Flow'a başlangıç karesi yükleme (Claude in Chrome). Flow'un "Yükle" düğmesi dosya girişini tıklama
-// anında oluşturup siliyor; setFiles boşa düşüyor. Çalışan yöntem (ölçüldü): gizli kalıcı bir <input type=file>
-// ekle -> file_upload aracıyla dosyayı ona ver -> açık menü/perde (.cdk-overlay-backdrop) öğelerini kaldır ->
-// DataTransfer ile medya alanına dragenter/dragover/drop gönder. Arayüz değişebilir: kare medya alanında
-// GÖRÜNMEZSE kullanıcıdan tek bir sürükle-bırak iste. İlk yüklemede Flow "kullanım hakları" onayı sorar:
-// kullanıcı bir kez kabul eder.
+// Uploading a start frame to Google Flow (Claude in Chrome). Flow's "Upload" button creates the file input at click time
+// and removes it; setFiles is wasted. Working method (measured): add a hidden persistent <input type=file>
+// -> give the file to it with the file_upload tool -> remove the open menu/backdrop (.cdk-overlay-backdrop) elements ->
+// send dragenter/dragover/drop to the media area with a DataTransfer. The UI may change: if the frame does not
+// APPEAR in the media area, ask the user for a single drag-and-drop. On first upload Flow asks for a "usage rights" confirmation:
+// the user accepts once.
 
-// ADIM 1 (javascript_tool): gizli girişi ekle.
+// STEP 1 (javascript_tool): add the hidden input.
 (() => {
   let i = document.getElementById('ek-dosya');
   if (!i) { i = document.createElement('input'); i.type = 'file'; i.id = 'ek-dosya';
@@ -13,10 +13,10 @@
   return 'hazır: #ek-dosya';
 })();
 
-// ADIM 2: file_upload aracıyla dosyayı '#ek-dosya' öğesine ver (find/read_page ile ref'ini al).
+// STEP 2: give the file to the '#ek-dosya' element with the file_upload tool (get its ref via find/read_page).
 
-// ADIM 3 (javascript_tool): perdeyi kaldır ve medya alanına bırak. HEDEF seçicisini read_page ile doğrula;
-// bulunamazsa sayfanın ortasındaki öğeye bırakılır.
+// STEP 3 (javascript_tool): remove the backdrop and drop onto the media area. Verify the TARGET selector with read_page;
+// if not found, the drop goes to the element in the middle of the page.
 (() => {
   const i = document.getElementById('ek-dosya');
   if (!i || !i.files.length) return 'dosya yok: önce ADIM 2';
@@ -28,4 +28,4 @@
     HEDEF.dispatchEvent(new DragEvent(t, { bubbles: true, cancelable: true, dataTransfer: dt }));
   return 'bırakıldı: ' + i.files[0].name + ' -> ' + (HEDEF.getAttribute('aria-label') || HEDEF.tagName);
 })();
-// Sonra ekran görüntüsüyle kareyi medya alanında GÖR (yükleme %100). Görmeden üretime geçme.
+// Then SEE the frame in the media area with a screenshot (upload 100%). Do not move to production without seeing it.

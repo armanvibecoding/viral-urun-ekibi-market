@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Kanca varyasyon testi: AYNI çekimden N (≥10) kanca sürümü üretir (tek ayardan N ayar + N video) ve yayın/ölçüm kaydını yazar.
+"""Hook variation test: produces N (>=10) hook versions from the SAME shot (N settings + N videos from one setting) and writes the publish/measurement record.
 
   python3 kanca_varyasyon.py AYAR.json KANCALAR.json [--render] [--en-az 10] [--sira-saat 24]
-AYAR.json   hizli_kurgu ayarı (kutulu stil + ön-üretim kartı dahil); ilk yazı (yazilar[0] ya da planlar[0].yazi) kanca yerine geçer.
-KANCALAR.json  [{"id": "V01", "aile": "K1", "yazi": "DO NOT show this to a DOG MOM", "vurgu": "DOG MOM", "kanit": ["[037]"]}, …]
-Çıktı: AYAR yanında varyasyon_V01.json … · varyasyon/yayin-plani.md · varyasyon/kayit.tsv (olcum-ve-test-plani.md §4 sütunları).
-Kapılar (HATA → çıkış 1): ≥ --en-az (10) kanca · kimlikler ve kanca yazıları benzersiz · her aile K<n> ve kanıt numarası kanca-kutuphanesi.md'de ·
-  TR ayarında kanca ≤ 8 kelime · yalnız KANCA değişir (diğer her alan aynı çekimden gelir).
---render: her varyasyonu hizli_kurgu.py ile üretir (kart kapısı orada da işler).
-Karar eşikleri ve 48. saat kuralı: studio/references/olcum-ve-test-plani.md §3.
+AYAR.json   hizli_kurgu setting (boxed style + pre-production card included); the first text (yazilar[0] or planlar[0].yazi) stands in for the hook.
+KANCALAR.json  [{"id": "V01", "aile": "K1", "yazi": "DO NOT show this to a DOG MOM", "vurgu": "DOG MOM", "kanit": ["[037]"]}, ...]
+Output: next to AYAR varyasyon_V01.json ... · varyasyon/yayin-plani.md · varyasyon/kayit.tsv (columns of olcum-ve-test-plani.md section 4).
+Gates (ERROR -> exit 1): >= --en-az (10) hooks · ids and hook texts unique · every family K<n> and evidence number is in kanca-kutuphanesi.md ·
+  hook <= 8 words in a TR setting · only the HOOK changes (every other field comes from the same shot).
+--render: produces each variation with hizli_kurgu.py (the card gate runs there too).
+Decision thresholds and the 48th-hour rule: studio/references/olcum-ve-test-plani.md section 3.
 """
 import argparse
 import copy
@@ -82,7 +82,7 @@ def main():
             v["planlar"][0]["yazi"] = k["yazi"]
             v["planlar"][0]["vurgu"] = k.get("vurgu", "")
         v["cikti"] = "varyasyon/%s.mp4" % k["id"]
-        # ayar kök klasöre göre göreli yollar: varyasyon/ içinden bir üst klasöre göre çözülsün diye ayarı kökte yaz
+        # settings paths are relative to the root folder: write the setting at the root so they resolve one level up from varyasyon/
         yol = os.path.join(kok, "varyasyon_%s.json" % k["id"])
         json.dump(v, open(yol, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         if a.render:

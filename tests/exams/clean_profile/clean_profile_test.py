@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Temiz profil sınavı (otomatik kısım): eklenti ZIP içeriği boş bir HOME ve boş bir çalışma klasöründe captain'ı baştan başlatabiliyor mu?
+"""Clean profile exam (automatic part): can the plugin ZIP content start captain from scratch in an empty HOME and an empty working folder?
 
-Model gerektirmeyen her şey burada ölçülür; model gerektiren kısım README.md'deki 6 adımdır (danışan makinesinde elle).
-  python3 clean_profile_test.py            → çıkış 0 hepsi geçti · 1 bir adım tutmadı
-Adımlar: (1) paket içeriği (package.sh ile aynı dışlama kuralları) ZIP'e yazılıp boş klasöre açılır, gerekli dosyalar var, test yok
-(2) kanca boş profilde JSON verir ve anayasa içinde, hafıza bölümü yok (3) hooks.json komutu gerçek kabukta çalışır (Windows'ta atlanır)
-(4) setup env_check çıkış kodları: araçlar tamam → 0, ffmpeg yok → 2 + doğru satır (5) captain ilk kullanıcı sorusu işletme profilidir
-(6) hafıza varsa kanca onu da taşır. Hiçbir kişisel yol/ad yok; her şey geçici klasörde.
+Everything that needs no model is measured here; the part that needs a model is the 6 steps in README.md (by hand on the client's machine).
+  python3 clean_profile_test.py            -> exit 0 all passed · 1 a step did not hold
+Steps: (1) package content (same exclusion rules as package.sh) is written to a ZIP and unpacked into an empty folder; required files exist, no tests
+(2) the hook gives JSON in an empty profile and is inside the constitution, no memory section (3) the hooks.json command runs in a real shell (skipped on Windows)
+(4) setup env_check exit codes: tools OK -> 0, ffmpeg missing -> 2 + the right line (5) captain's first user question is the business profile
+(6) if memory exists the hook carries it too. No personal path/name anywhere; everything lives in a temp folder.
 """
 import fnmatch
 import json
@@ -29,7 +29,7 @@ def t(ad, ok, ayrinti=""):
 
 
 def dislanir(yol):
-    """tools/package.sh'taki Claude ZIP dışlama kuralları."""
+    """Claude ZIP exclusion rules from tools/package.sh."""
     parcalar = yol.parts
     if any(p in ("__pycache__", ".pytest_cache", "tests", "exams") for p in parcalar):
         return True
@@ -63,7 +63,7 @@ def main():
             z.extractall(ac)
         kurulu = ac / "zenit"
 
-        # 1 paket içeriği
+        # 1 package content
         gerekli = [".claude-plugin/plugin.json", "hooks/hooks.json", "hooks/durum-yukle.py", "core/rules/constitution.md",
                    "core/knowledge/mekanik-dersler.md", "skills/captain/SKILL.md", "skills/captain/references/isletme-profili.md",
                    "skills/setup/SKILL.md", "skills/setup/scripts/env_check.py"]
@@ -72,7 +72,7 @@ def main():
         sizan = [str(p.relative_to(kurulu)) for p in kurulu.rglob("*") if p.is_file() and dislanir(p.relative_to(kurulu))]
         t("paket içeriğinde test/sınav dosyası yok", not sizan, sizan[:5])
 
-        # 2 kanca, boş profil
+        # 2 hook, empty profile
         rc, cikti = hook(kurulu, proje, home)
         try:
             ctx = json.loads(cikti)["hookSpecificOutput"]["additionalContext"]
@@ -85,12 +85,12 @@ def main():
         t("anayasa metni kanca çıktısında tam", bool(anayasa) and anayasa in ctx)
         t("boş profilde hafıza bölümü yok (sessiz kalır)", "EKİP HAFIZASI" not in ctx)
 
-        # 3 hooks.json komutu gerçek kabukta
+        # 3 hooks.json command in a real shell
         komut = json.loads((kurulu / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]["SessionStart"][0]["hooks"][0]["command"]
         t("hooks.json komutu python3 ve py -3 yedeğini içerir", "python3" in komut and "py -3" in komut and "sh " not in komut.split("python3")[0], komut)
         if not WIN:
             env = dict(os.environ, CLAUDE_PLUGIN_ROOT=str(kurulu), CLAUDE_PROJECT_DIR=str(proje), HOME=str(home))
-            r = subprocess.run(komut, shell=True, capture_output=True, env=env)  # test: hooks.json satırının kendisi kabukta koşar
+            r = subprocess.run(komut, shell=True, capture_output=True, env=env)  # test: the hooks.json line itself runs in the shell
             try:
                 ok = bool(anayasa) and anayasa in json.loads(r.stdout.decode("utf-8"))["hookSpecificOutput"]["additionalContext"]
             except (ValueError, KeyError):
@@ -102,10 +102,10 @@ def main():
         else:
             print("atlandı (Windows): hooks.json komutunun kabukta koşusu danışan makinesinde README adım 2'dedir")
 
-        # 4 env_check çıkış kodları (sahte PATH)
+        # 4 env_check exit codes (fake PATH)
         env_check = kurulu / "skills" / "setup" / "scripts" / "env_check.py"
         sys.path.insert(0, str(KOK / "tests" / "plugin" / "skills" / "setup"))
-        import env_check_test as ect  # sahte araç üreticisi ve kos() aynı kaynaktan
+        import env_check_test as ect  # fake tool maker and kos() from the same source
         rc, out = ect.kos(ect.HEPSI, str(proje))
         t("env_check tüm araçlar var → çıkış 0", rc == 0, (rc, out[-200:]))
         rc, out = ect.kos([a for a in ect.HEPSI if a != "ffmpeg"], str(proje))
@@ -113,26 +113,26 @@ def main():
         t("env_check .ekip/ortam.json yazdı", (proje / ".ekip" / "ortam.json").is_file())
         t("env_check betiği paketteki kopya ile aynı", ect.BETIK != str(env_check) and env_check.read_text(encoding="utf-8") == pathlib.Path(ect.BETIK).read_text(encoding="utf-8"))
 
-        # 5 captain ilk kullanıcı sorusu
+        # 5 captain's first user question
         cap = (kurulu / "skills" / "captain" / "SKILL.md").read_text(encoding="utf-8")
         prof = (kurulu / "skills" / "captain" / "references" / "isletme-profili.md").read_text(encoding="utf-8")
         t("captain: ortam.json yoksa setup önerir", "ortam.json" in cap and "`setup`" in cap)
         t("captain: ürün avından önce işletme profili sorulur", "isletme-profili.tsv" in cap and "`hunter`'dan önce" in cap)
         t("ilk soru kapıda ödeme", "1. Kapıda ödeme kullanıyor musun?" in prof)
 
-        # 6 hafıza varsa kanca onu taşır
+        # 6 if memory exists the hook carries it
         (proje / ".ekip").mkdir(exist_ok=True)
         (proje / ".ekip" / "DURUM.md").write_text("# DURUM\n- Sıradaki adım: deneme\n", encoding="utf-8")
         rc, cikti = hook(kurulu, proje, home)
         ctx = json.loads(cikti)["hookSpecificOutput"]["additionalContext"]
         t("hafıza varsa kanca DURUM.md'yi taşır", "EKİP HAFIZASI" in ctx and "Sıradaki adım: deneme" in ctx)
 
-        # kişisel iz
+        # personal traces
         yasak = ["/Us" + "ers/", "C:" + "\\Users"]
         bulunan = []
         for g in ("core/rules/constitution.md", "core/knowledge/mekanik-dersler.md", "hooks/durum-yukle.py", "skills/setup/SKILL.md", "skills/setup/scripts/env_check.py"):
             if not (kurulu / g).is_file():
-                continue  # yokluğu adım 1'de kırmızı
+                continue  # its absence is red in step 1
             m = (kurulu / g).read_text(encoding="utf-8")
             bulunan += [g for y in yasak if y in m]
         t("yeni dosyalarda kişisel yol yok", not bulunan, bulunan)

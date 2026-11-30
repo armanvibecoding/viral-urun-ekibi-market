@@ -96,7 +96,7 @@ class Karne:
         self.h1 = bugun - datetime.timedelta(days=14)
 
     def pencere(self, satirlar, anahtar):
-        """(bu hafta, önceki hafta) satır listeleri."""
+        """(this week, previous week) row lists."""
         bu, once = [], []
         for r in satirlar:
             t = tarih(anahtar(r))
@@ -108,7 +108,7 @@ class Karne:
                 once.append(r)
         return bu, once
 
-    # --- her fonksiyon: (değer metni, değişim metni, örnek metni, eksik kaynak ya da None, ham değer)
+    # --- each function: (value text, change text, sample text, missing source or None, raw value)
     def avci(self):
         yol = os.path.join(self.p, "is", "firsat", "ivme.csv")
         t = tablo(yol)
@@ -286,7 +286,7 @@ def main():
         m = re.search(r"\b(\d+)\b", ornek)
         if ham is not None and m and int(m.group(1)) < 5 and "az örnek" not in ornek:
             ornek += " (az örnek)"
-        # 3 hafta üst üste veri yok mu (farklı haftalardaki önceki kayıtlar + bu koşu)
+        # no data 3 weeks in a row? (earlier records from different weeks + this run)
         onceki = [g for g in gecmis if g.get("tarih") and (bugun - datetime.date.fromisoformat(g["tarih"])).days >= 6]
         haftalar = {}
         for g in onceki:

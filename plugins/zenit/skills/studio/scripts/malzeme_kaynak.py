@@ -1,26 +1,26 @@
 #!/usr/bin/env python3
-"""Malzeme kaynağı ve lisans kaydı (KAYNAK.tsv): klip ↔ kaynak eşleşmesi ve lisans durumu. Kapılar bu modülü kullanır
-(kurgu_kontrol `malzeme` kuralı · kapi.py yayin `lisans@V`). Kayıt kurucunun/lider­in elindedir; karar kurucuda, kayıt kapıdadır.
+"""Material source and license record (KAYNAK.tsv): clip <-> source matching and license status. Gates use this module
+(kurgu_kontrol `malzeme` rule, kapi.py yayin `lisans@V`). The record is kept by the owner/leader; the decision is the owner's, the record is at the gate.
 
-KAYNAK.tsv (sekmeyle ayrılmış, ilk satır başlık; `#` ile başlayan satır yok sayılır). Sütunlar:
-  vaka · dosya · kaynak · cekim · kullanilacak_aralik · not          (eski sütunlar; `dosya` eşleşme anahtarıdır)
-  lisans    kurucu (kurucunun kendi çekimi) | uretim (bizim ürettiğimiz: Flow/ChatGPT) | stok (lisanslı stok, LISANS.md) |
-            yazili (satıcı/tedarikçi yazılı ticari izin) | boş/yok/sinav-ici = lisanssız
-  kullanim  sinav | yayin   (yalnız `yayin` olan malzeme yayına girer)
-  yapay_mi  evet | hayir    (tedarikçi videosu yapay zekâ üretimi mi; `evet` + lisans ≠ uretim = gerçek ürün görüntüsü değil)
-  bakildi   YYYY-AA-GG      (kaynağın var olduğuna ve lisans metnine en son bakılan gün)
-Boş sütun = KALDI (yayın kapısında). Eski dosyada bu sütunlar hiç yoksa hepsi boş sayılır.
+KAYNAK.tsv (tab separated, first line is the header; lines starting with `#` are ignored). Columns:
+  vaka, dosya, kaynak, cekim, kullanilacak_aralik, not          (old columns; `dosya` is the matching key)
+  lisans    kurucu (owner's own shot) | uretim (produced by us: Flow/ChatGPT) | stok (licensed stock, LISANS.md) |
+            yazili (seller/supplier written commercial permission) | empty/yok/sinav-ici = unlicensed
+  kullanim  sinav | yayin   (only material marked `yayin` goes to release)
+  yapay_mi  evet | hayir    (is the supplier video AI-generated; `evet` + license != uretim = not real product footage)
+  bakildi   YYYY-MM-DD      (the last day the source's existence and license text were checked)
+An empty column = KALDI (at the release gate). If an old file has none of these columns, all are treated as empty.
 """
 import csv
 import os
 import re
 
-URUN_TURLERI = ("urun", "urun_elde", "telefon", "sokum")   # ürünün kendisini gösteren klip türleri (klip_etiket.json `tur`)
+URUN_TURLERI = ("urun", "urun_elde", "telefon", "sokum")   # clip kinds that show the product itself (klip_etiket.json `tur`)
 LISANS_TAMAM = ("kurucu", "uretim", "stok", "yazili")
 
 
 def bul(baslangic, acik=None):
-    """KAYNAK.tsv yolu: açıkça verilen, yoksa başlangıç klasöründen yukarı (en çok 6 üst) KAYNAK.tsv · tedarikci/ · malzeme/. Yoksa None."""
+    """KAYNAK.tsv path: the one given explicitly, else going up from the start folder (at most 6 levels) KAYNAK.tsv, tedarikci/ or malzeme/. None if absent."""
     if acik:
         return acik if os.path.isfile(acik) else None
     d = os.path.abspath(baslangic if os.path.isdir(baslangic) else os.path.dirname(baslangic))
@@ -43,9 +43,10 @@ def oku(yol):
 
 
 def esle(satirlar, metin, vaka=None):
-    """Etiketin kaynak metnini (ör. "tedarikçi ilan videosu ae-3256812808567181.mp4 17.6s") KAYNAK.tsv satırlarına bağlar.
-    Satır `dosya` adı (uzantılı ya da uzantısız) metinde geçiyorsa eşleşir. `vaka` KAYNAK.tsv'deki bir vaka adıysa yalnız o vakanın
-    satırları sayılır (başka vakanın klibi = yanlış ürün)."""
+    """Links the label's source text (e.g. "supplier listing video ae-3256812808567181.mp4 17.6s") to KAYNAK.tsv rows.
+    A row matches if its `dosya` name (with or without extension) appears in the text. If `vaka` is a case name in KAYNAK.tsv, only that case's
+    rows count (another case's clip = wrong product).
+    """
     m = (metin or "").lower()
     vakalar = {s.get("vaka", "") for s in satirlar}
     havuz = [s for s in satirlar if not (vaka and vaka in vakalar) or s.get("vaka") == vaka]
@@ -62,7 +63,7 @@ def kullanilabilir(satir):
 
 
 def lisans_sorunu(satir):
-    """Yayın için lisans eksiği (boş liste = tamam)."""
+    """License gaps for release (empty list = ok)."""
     s = []
     if satir.get("lisans", "").lower() not in LISANS_TAMAM:
         s.append("lisans %s (kurucu|uretim|stok|yazili olmalı)" % (satir.get("lisans") or "boş"))
@@ -76,7 +77,7 @@ def lisans_sorunu(satir):
 
 
 def klip_kaynaklari(ayar, etiketler, klasor_vaka=None, satirlar=None):
-    """[(klip adı, tür, kaynak metni, [eşleşen satırlar])] — yalnız ürün türündeki klipler. ayar: hizli_kurgu ayarı (dict)."""
+    """[(clip name, kind, source text, [matching rows])], only product-kind clips. ayar: hizli_kurgu config (dict)."""
     out, gorulen = [], set()
     for p in ayar.get("planlar", []):
         if not isinstance(p, dict):

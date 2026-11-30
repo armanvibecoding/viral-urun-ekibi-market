@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Oturum başında / sıkıştırma sonrasında çalışma anayasasını ve proje hafızasını bağlama yükler.
+"""Loads the working constitution and project memory into context at session start / after compaction.
 
-Windows, macOS ve Linux'ta aynı çalışır (kabuk betiği yok). Çıktı tek bir JSON nesnesidir:
-{"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "<metin>"}}
-Hafıza yoksa yalnız anayasa ve eklenti satırları basılır.
+Works the same on Windows, macOS and Linux (no shell script). The output is a single JSON object:
+{"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "<text>"}}
+Without memory only the constitution and plugin lines are printed.
 """
 import glob
 import json

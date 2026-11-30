@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""excel_writer.py: bütün ürün bulma becerilerinin (hunter kaynakları: instagram, meta reklam, aliexpress, trendyol) ortak Excel yazıcısı.
+"""excel_writer.py: shared Excel writer for all product-finding skills (hunter sources: instagram, meta ads, aliexpress, trendyol).
 
-Kullanım:
-  python3 excel_writer.py --urunler <urunler.tsv> --kaynak <radar|spy|aliexpress|trendyol> --cikti <dosya.xlsx>
-                       [--ayrinti <ham.tsv|.csv|.md>] [--ayrinti-gizli] [--bos-izinli] [--kopya <klasör ya da dosya.xlsx>]
+Usage:
+  python3 excel_writer.py --urunler <urunler.tsv> --kaynak <radar|spy|aliexpress|trendyol> --cikti <file.xlsx>
+                       [--ayrinti <raw.tsv|.csv|.md>] [--ayrinti-gizli] [--bos-izinli] [--kopya <folder or file.xlsx>]
 
-Girdi urunler.tsv (sekme, başlıklı, UTF-8), 12 alan:
+Input urunler.tsv (tab, with header, UTF-8), 12 fields:
   urun, link, ilgi, ilgi_sayi, alis, satis, para, marj_kat, karar, neden, kaynak, tarih
 
-Çıktı tam 3 sayfa: "Ürünler" (10 sütun) · "Ayrıntı" (ham tablo) · "Nasıl okunur".
-aliexpress/trendyol (hunter; YALNIZ SAT, kurucu kararı 2026-11-25): çağıran "Ürünler"e yalnız SAT satırı verir; ham tablo `--ayrinti-gizli` ile gizli "Ayrıntı"
-sayfasında denetim için kalır; hiç SAT yoksa `--bos-izinli` ile Ürünler boş (yalnız başlık) yazılır. "SAT (koşullu)" ayrı sınıf değil: girdide
-görülürse SAT'a çevrilir, eksik kanıt neden sütununda "Kontrol et: ..." notu olur.
-Yazmadan önce doğrular (tutmazsa çıkış 1, dosya yazılmaz); yazdıktan sonra dosyayı yeniden açıp ölçer (tutmazsa çıkış 1).
-Çıkış: 0 TAMAM · 1 veri ya da doğrulama hatası · 2 kullanım hatası · 3 openpyxl yok.
-Gerekli paket: openpyxl  (kur: python3 -m pip install --user openpyxl)
+Output is exactly 3 sheets: "Urunler" (10 columns), "Ayrinti" (raw table), "Nasil okunur".
+aliexpress/trendyol (hunter; SAT ONLY): the caller gives only SAT rows to "Urunler"; the raw table stays in a hidden "Ayrinti" sheet for audit with
+`--ayrinti-gizli`; if there is no SAT row, `--bos-izinli` writes Urunler empty (header only). "SAT (conditional)" is not a separate class: if seen
+in the input it becomes SAT, and the missing proof becomes a "Kontrol et: ..." note in the reason column.
+Validates before writing (on failure exit 1, no file written); after writing it reopens and measures the file (on failure exit 1).
+Exit: 0 OK, 1 data or validation error, 2 usage error, 3 openpyxl missing.
+Required package: openpyxl  (install: python3 -m pip install --user openpyxl)
 """
 import argparse
 import csv
@@ -51,7 +51,7 @@ class Hata(Exception):
 
 
 def sayi(metin, alan, satir):
-    """Boş → None; ondalık virgül kabul edilir ('2,4' → 2.4; '1.250,5' → 1250.5)."""
+    """Empty -> None; decimal comma accepted ('2,4' -> 2.4; '1.250,5' -> 1250.5)."""
     s = (metin or "").strip().replace(" ", "")
     if s == "":
         return None
@@ -73,7 +73,7 @@ def tsv_oku(yol):
 
 
 def urunleri_dogrula(yol, bos_izinli=False):
-    """Girdiyi doğrular. Döner: [{alan: değer}] (sayılar float/None, tarih datetime.date)."""
+    """Validates the input. Returns [{field: value}] (numbers float/None, date as datetime.date)."""
     if not os.path.isfile(yol):
         raise Hata("urunler dosyası yok: %s" % yol)
     satirlar = tsv_oku(yol)
@@ -96,7 +96,7 @@ def urunleri_dogrula(yol, bos_izinli=False):
             raise Hata("satır %d: urun boş" % i)
         if r["link"] and not r["link"].lower().startswith("http"):
             raise Hata("satır %d: link http ile başlamıyor: %r" % (i, r["link"]))
-        km = re.match(r"^SAT\s*[-–]\s*KO[SŞ]ULLU\s*(?:[:：]\s*(.*?))?\s*$", r["karar"], re.I)   # eski yazım `SAT-KOŞULLU: <eksik>` / "SAT (koşullu)" → SAT + not
+        km = re.match(r"^SAT\s*[-–]\s*KO[SŞ]ULLU\s*(?:[:：]\s*(.*?))?\s*$", r["karar"], re.I)   # old spelling `SAT-KOSULLU: <missing>` / "SAT (conditional)" -> SAT + note
         if km or r["karar"] == "SAT (koşullu)":
             r["karar"] = "SAT"
             if km and km.group(1) and not r["neden"]:
@@ -120,7 +120,7 @@ def urunleri_dogrula(yol, bos_izinli=False):
 
 
 def ayrinti_oku(yol):
-    """Ham tabloyu olduğu gibi okur: [[hücre]] (ilk satır sütun adları)."""
+    """Reads the raw table as is: [[cell]] (first row = column names)."""
     if not os.path.isfile(yol):
         raise Hata("ayrıntı dosyası yok: %s" % yol)
     uz = os.path.splitext(yol)[1].lower()
@@ -236,7 +236,7 @@ def yaz(urunler, kaynak, cikti, ayrinti, ham_baslik_yedek, ayrinti_gizli=False):
 
 
 def olc(cikti, beklenen_satir):
-    """Dosyayı yeniden açar ve 6 ölçüm yapar. Döner: hata listesi."""
+    """Reopens the file and runs 6 measurements. Returns a list of errors."""
     from openpyxl import load_workbook
     hatalar = []
     wb = load_workbook(cikti)
@@ -294,7 +294,7 @@ def main(argv=None):
             print("HATA: ölçüm tutmadı: %s" % h)
         return 1
     if a.kopya:
-        # dosya yolu (.xlsx ile biten ya da var olan dosya) → o dosyaya; aksi halde klasör
+        # file path (ending in .xlsx or an existing file) -> that file; otherwise a folder
         dosya_mi = a.kopya.lower().endswith(".xlsx") or os.path.isfile(a.kopya)
         hedef_dizin = os.path.dirname(os.path.abspath(a.kopya)) if dosya_mi else a.kopya
         os.makedirs(hedef_dizin, exist_ok=True)

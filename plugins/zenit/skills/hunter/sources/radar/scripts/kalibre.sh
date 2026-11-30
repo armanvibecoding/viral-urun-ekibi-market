@@ -1,14 +1,14 @@
 #!/bin/sh
-# kalibre.sh — iPhone Yansıtma penceresini bulur, ilk ekran görüntüsünü alır ve konum.env'yi (yoksa) varsayılanlarla yazar.
-# Sabit ekran koordinatı yoktur: tüm tık/kaydırma noktaları her çağrıda pencere konumundan hesaplanır.
-# Pencere İÇİNDEKİ düğmelerin yeri (geri oku, kullanıcı adı, arama kutusu) iPhone modeline göre değişebilir:
-# bu yüzden ip.png'yi AÇIP bakmak ve konum.env'yi düzeltmek gerekir (KALİBRASYON GEREKLİ).
+# kalibre.sh: finds the iPhone Mirroring window, takes the first screenshot and writes konum.env (if missing) with defaults.
+# There are no fixed screen coordinates: every click/swipe point is computed from the window position on each call.
+# The place of the buttons INSIDE the window (back, username, search box) can change with the iPhone model:
+# so open ip.png, look, and fix konum.env (CALIBRATION REQUIRED).
 . "$(dirname "$0")/ortak.sh"
 pencere || exit 1
 echo "pencere (mantıksal nokta): x=$X y=$Y genişlik=$W yükseklik=$H"
 if [ ! -f "$D/konum.env" ]; then
   cat > "$D/konum.env" <<KON
-# ip.png (900 px yükseklik) koordinatları. Başlangıç değerleri tek bir iPhone'da ölçüldü — ip.png'de DOĞRULA.
+# coordinates of ip.png (900 px tall). Starting values were measured on a single iPhone: VERIFY on ip.png.
 GERI_X=35; GERI_Y=120      # sol üst geri oku
 HESAP_X=90; HESAP_Y=751    # Reels videosunda kullanıcı adı
 ARAMA_X=190; ARAMA_Y=118   # Ara sekmesinde arama kutusu

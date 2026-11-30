@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
-"""skills/gorseller/scripts/ocr_kontrol.py: sentetik kartta doğru metin geçer, tek harfi farklı beklenti (İ ↔ I) ❌ verir.
-RapidOCR yoksa atlanır (geliştirme aracı; pakete girmez)."""
+"""skills/gorseller/scripts/ocr_kontrol.py: on a synthetic card the correct text passes; an expectation differing by one letter (I-dot vs I) gives a failure.
+Skipped without RapidOCR (a development tool; not in the package).
+"""
 import os
 import subprocess
 import sys
@@ -38,5 +39,5 @@ def test_dogru_metin_gecer_ve_harf_hatasi_yakalanir():
         kart(g)
         kod, cikti = calistir(g, "İNCE GÖVDE|TEK DÜĞME|120 MM|30 G|USB ŞARJ")
         assert kod == 0, cikti
-        kod, cikti = calistir(g, "INCE GÖVDE|TEK DÜĞME|120 MM|30 G|USB ŞARJ")  # İ yerine I
+        kod, cikti = calistir(g, "INCE GÖVDE|TEK DÜĞME|120 MM|30 G|USB ŞARJ")  # I instead of I-dot
         assert kod == 1, cikti

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""tests/builder ortak yolları: denetlenen şey `plugins/zenit/skills/builder` (tek kaynak; üretici kalktı)."""
+"""Shared paths for tests/builder: the subject under test is `plugins/zenit/skills/builder` (single source; the generator is gone)."""
 import os
 from pathlib import Path
 
@@ -9,8 +9,9 @@ ASAMALAR = ["urun-analiz", "teklif", "marka", "metinler", "gorseller", "shopify-
 
 
 def _coz(p):
-    """Eski üretici düzenindeki göreli yolu (skills/<aşama>/SKILL.md, src/core/<dosya>, src/tek/SKILL.md)
-    üretilen builder klasöründeki karşılığına çevirir."""
+    """Maps a relative path from the old generator layout (skills/<stage>/SKILL.md, src/core/<file>, src/tek/SKILL.md)
+    to its counterpart in the generated builder folder.
+    """
     p = tuple(p)
     if p[:1] == ("skills",):
         p = p[1:]
@@ -20,7 +21,7 @@ def _coz(p):
     if p[:2] == ("src", "tek"):
         return p[2:]
     if p[:2] == ("src", "ortak"):
-        for s in ASAMALAR:  # ortak dosyanın kopyası aşamaların references/ klasörlerinde durur (hepsi birebir aynı)
+        for s in ASAMALAR:  # a copy of the shared file lives in each stage's references/ folder (all byte-identical)
             y = os.path.join(KOK, s, "references", *p[2:])
             if os.path.isfile(y):
                 return (s, "references") + p[2:]

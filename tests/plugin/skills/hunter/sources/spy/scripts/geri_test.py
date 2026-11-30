@@ -32,7 +32,7 @@ def tr_tarih(iso):
 
 
 def ham_yaz(yol_taban, meta, kartlar, parca=1):
-    """kartlar: [[kod, sayfa, tarih_metni, kopya_metni, kart_tam, link, cta, medya, govde], ...] → parça dosyaları."""
+    """kartlar: [[kod, sayfa, tarih_metni, kopya_metni, kart_tam, link, cta, medya, govde], ...] -> part files."""
     n = max(1, parca)
     boy = (len(kartlar) + n - 1) // n if kartlar else 0
     yollar = []

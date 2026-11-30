@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Ortak yardımcılar: ffmpeg bulma, medya ölçümü, font seçimi, pazar okuma, yazı katmanı (PNG).
+"""Shared helpers: ffmpeg lookup, media measurement, font selection, market reading, text layer (PNG).
 
-Çapraz platform (macOS / Windows / Linux). Bağımlılık: Python 3.8+, Pillow (yazı ve pano için).
-ffmpeg bulma sırası: PATH (shutil.which) -> imageio_ffmpeg paketi -> kurulum talimatıyla çıkış.
-Doğrudan çalıştırılırsa ortam raporu verir:  python3 ffaraclar.py [--font-test cikti.png]
+Cross-platform (macOS / Windows / Linux). Dependencies: Python 3.8+, Pillow (for text and boards).
+ffmpeg lookup order: PATH (shutil.which) -> imageio_ffmpeg package -> exit with install instructions.
+Run directly it prints an environment report:  python3 ffaraclar.py [--font-test out.png]
 """
 import json
 import os
@@ -12,7 +12,7 @@ import shutil
 import subprocess
 import sys
 
-for _akis in (sys.stdout, sys.stderr):  # Windows konsolunda Türkçe karakter hatasını önle
+for _akis in (sys.stdout, sys.stderr):  # avoid Turkish-character errors on the Windows console
     try:
         _akis.reconfigure(encoding="utf-8", errors="replace")
     except Exception:
@@ -60,7 +60,7 @@ def ffprobe_bul():
 
 
 def calistir(cmd, yakala=False):
-    """Komutu çalıştırır; hata olursa stderr kuyruğunu gösterip çıkar."""
+    """Runs the command; on error shows the stderr tail and exits."""
     r = subprocess.run(cmd, capture_output=True)
     if r.returncode != 0:
         kuyruk = r.stderr.decode("utf-8", "replace")[-1500:]
@@ -69,7 +69,7 @@ def calistir(cmd, yakala=False):
 
 
 def medya_bilgi(yol):
-    """{'sure': sn, 'w': px, 'h': px, 'ses': bool, 'fps': float}. ffprobe yoksa `ffmpeg -i` çıktısından okur."""
+    """{'sure': s, 'w': px, 'h': px, 'ses': bool, 'fps': float}. Falls back to `ffmpeg -i` output if ffprobe is missing."""
     if not os.path.exists(yol):
         sys.exit(f"dosya yok: {yol}")
     fp = ffprobe_bul()
@@ -103,7 +103,7 @@ def lufs_olc(yol):
 # ---------------- pazar ve metin ----------------
 
 def pazar_oku(proje_kok="."):
-    """`.ekip/KARARLAR.md` içindeki SON '| pazar |' satırından 'TR' ya da 'ABD' döndürür; yoksa None."""
+    """Returns 'TR' or 'ABD' from the LAST '| pazar |' row in `.ekip/KARARLAR.md`; None if absent."""
     yol = os.path.join(proje_kok, ".ekip", "KARARLAR.md")
     if not os.path.exists(yol):
         return None
@@ -118,11 +118,11 @@ def pazar_oku(proje_kok="."):
     k = son.lower()
     if "türk" in k or k.startswith("tr"):
         return "TR"
-    return "ABD"  # yurt dışı: İngilizce
+    return "ABD"  # abroad: English
 
 
 def tr_buyuk(s):
-    """Türkçe doğru büyük harf (upper() 'i'yi 'I' yapar; burada 'İ' olur)."""
+    """Turkish-correct uppercase (plain upper() turns 'i' into 'I'; here it becomes the dotted capital)."""
     return s.replace("i", "İ").replace("ı", "I").upper()
 
 
@@ -136,7 +136,7 @@ _EMOJI = re.compile("[\U0001F000-\U0001FAFF\U00002600-\U000027BF\U0001F1E6-\U000
 
 
 def emoji_temizle(s):
-    """Videodaki yazıdan emojiyi çıkarır (fontlar emojiyi kutucuk çizer). (temiz_metin, çıkarıldı_mı)."""
+    """Strips emoji from video text (fonts draw emoji as boxes). (clean_text, was_removed)."""
     t = _EMOJI.sub("", s)
     t = re.sub(r"[ \t]{2,}", " ", t).strip()
     return t, t != s.strip()
@@ -156,18 +156,18 @@ def _aday_fontlar():
         l += ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
               "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
               "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf"]
-    if shutil.which("fc-list"):  # fontconfig: Türkçe karakter kümesini destekleyen kalın fontlar
+    if shutil.which("fc-list"):  # fontconfig: bold fonts that support the Turkish character set
         r = subprocess.run(["fc-list", ":style=Bold:charset=11e 11f 130 131 15e 15f", "file"], capture_output=True)
         l += [x.strip().rstrip(":") for x in r.stdout.decode("utf-8", "replace").splitlines() if x.strip()]
     return [x for x in l if x and os.path.exists(x)]
 
 
 def turkce_destekli(font_yolu):
-    """Her Türkçe harfi, kesin olmayan bir glifle (U+E000) karşılaştırır; aynı çiziliyorsa harf fontta yok."""
+    """Compares each Turkish letter with an unmapped glyph (U+E000); if drawn the same, the letter is missing in the font."""
     try:
         from PIL import Image, ImageDraw, ImageFont
     except ImportError:
-        return True  # ölçülemedi; font testi karesine gözle bakılır
+        return True  # not measurable; the font test frame is checked by eye
     try:
         f = ImageFont.truetype(font_yolu, 48)
     except Exception:
@@ -194,7 +194,7 @@ def font_bul(tercih=None):
     sys.exit("Türkçe destekli kalın font bulunamadı; --font ile bir .ttf ver (ör. Arial Bold, DejaVu Sans Bold).")
 
 
-# ---------------- yazı katmanı ----------------
+# ---------------- text layer ----------------
 
 def _pil():
     try:
@@ -205,7 +205,7 @@ def _pil():
 
 
 def satirlara_bol(metin, font, max_gen):
-    """' / ' elle satır sonu; uzun satır kelimeden kaydırılır."""
+    """' / ' is a manual line break; a long line is wrapped at word boundaries."""
     satirlar = []
     for parca in metin.split(" / "):
         kel, cur = parca.split(), ""
@@ -222,7 +222,7 @@ def satirlara_bol(metin, font, max_gen):
 
 
 def yazi_blogu(metin, font_yolu, boyut, max_gen=900):
-    """Saydam RGBA blok döndürür (ortalanmış satırlar, siyah kontur, hafif gölge)."""
+    """Returns a transparent RGBA block (centered lines, black outline, light shadow)."""
     Image, ImageDraw, ImageFilter, ImageFont = _pil()
     f = ImageFont.truetype(font_yolu, boyut)
     satirlar = satirlara_bol(metin, f, max_gen)
@@ -256,7 +256,7 @@ def katman_png(bloklar, cikti):
 
 
 def font_test(cikti, font_yolu=None):
-    """Seçilen fontla Türkçe test karesi (gri zemin) üretir; gözle bakılır."""
+    """Produces a Turkish test frame (gray background) with the chosen font; checked by eye."""
     Image = _pil()[0]
     fy = font_bul(font_yolu)
     zemin = Image.new("RGBA", (W, 600), (90, 110, 130, 255))

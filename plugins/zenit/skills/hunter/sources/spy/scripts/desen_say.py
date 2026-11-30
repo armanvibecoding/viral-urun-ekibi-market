@@ -27,7 +27,7 @@ ORG = {"aykirilik": 4.7, "paylasim": 0.0061, "begeni_ab": 0.0101}
 
 
 def sayi(v):
-    """'12000' · '0,61' · '1,5' → float; ham sayı yazılır (12B/1,2MN yazılmaz)."""
+    """'12000' · '0,61' · '1,5' -> float; raw numbers are written (12B/1,2MN are not)."""
     v = (v or "").strip().replace(" ", "")
     v = v.replace(",", ".") if (v.count(",") == 1 and "." not in v) else v.replace(",", "")
     try:

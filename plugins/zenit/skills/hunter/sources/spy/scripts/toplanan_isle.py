@@ -71,7 +71,7 @@ def mcp_coz(metin):
 
 
 def _yaz(c, r):
-    """Tekil yaz: aynı ad_id ikinci kez gelirse yalnız okuma_tarihi ve boş alanlar tazelenir."""
+    """Unique write: if the same ad_id comes a second time, only okuma_tarihi and empty fields are refreshed."""
     c.execute("""INSERT INTO reklam(ad_id,page_id,page_name,pazar,nis,sorgu,baslik,govde,olusturma,yayin_tarihi,
                  snapshot_url,hedef_alan,hedef_yol,kopya,kaynak,kuyruk_id,ilk_gorulme,okuma_tarihi)
                  VALUES (:ad_id,:page_id,:page_name,:pazar,:nis,:sorgu,:baslik,:govde,:olusturma,:yayin_tarihi,
@@ -154,14 +154,14 @@ def isle_chrome(c, kid, yollar, nisler_yolu):
 
 
 def birim(r):
-    """Sayfa kimliği: MCP page_id; Chrome'da page_id yok → 'sayfa:<ad>'."""
+    """Page id: MCP page_id; Chrome has no page_id -> 'sayfa:<name>'."""
     if r["page_id"]:
         return r["page_id"]
     return "sayfa:" + o.norm(r["page_name"] or "?")
 
 
 def sayfa_ozeti(c, pazar=None):
-    """{(pazar, birim): {...}} — basari_puani.py da bunu kullanır."""
+    """{(market, unit): {...}}; basari_puani.py uses this too."""
     bugun = t.bugun_str()
     sql = "SELECT * FROM reklam" + (" WHERE pazar=?" if pazar else "")
     rs = c.execute(sql, (pazar,) if pazar else ()).fetchall()

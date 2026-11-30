@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Ad sistemi kapısı (0.4.0). Tek kaynak: plugins/zenit/core/rules/name-map.tsv
+"""Name system gate (0.4.0). Single source: plugins/zenit/core/rules/name-map.tsv
 
-  python3 tools/ad_check.py                 → kapıları koşar (çıkış 0 temiz · 1 hata)
-  python3 tools/ad_check.py --kendini-sina  → her kapıyı geçici kopyada kırar; kırılmayan kapı yeşil sayılmaz
+  python3 tools/ad_check.py                 -> runs the gates (exit 0 clean, 1 error)
+  python3 tools/ad_check.py --kendini-sina  -> breaks each gate in a temp copy; a gate that never breaks is not counted green
 
-Kapılar: a) beceri klasör adı = name = haritadaki yeni ad (alias hariç) · b) agents/ = haritadaki 3 ajan (maker, auditor, jury) ·
-c) beceri ve ajan adları tek havuzda benzersiz · d) `alias=var` eski ad için yalnız SKILL.md içeren alias klasörü;
-`alias=kaldirildi` eski adın klasörü YOK (0.6.0: 0.5.0'da kaldırılacağı duyurulan 8 eski ad silindi) ·
-`alias=birlesti` (v1 Faz 2b: radar, spy -> hunter; cut -> studio) eski adın klasörü YOK ve `skills/<ad>` · `zenit:<ad>` biçiminde hiçbir yerde anılmaz
-(serbest metindeki sıradan kelime olarak "cut", "radar", "spy" yasak değildir; yalnız beceri yolu/çağrı adı olarak geri dönüş yakalanır) ·
-e) eski kimlikler izinli yerler dışında geçmiyor · f) description "<Kod adı> (" ile başlar ·
-g) her mod için core/modes/<ajan>/<mod>.md var; core/modes/ altındaki her dosya haritada; ajan dosyasının mod tablosu haritadaki her modu içerir.
+Gates: a) skill folder name = name = the new name in the map (alias excluded), b) agents/ = the 3 agents in the map (maker, auditor, jury),
+c) skill and agent names are unique in one pool, d) `alias=var`: an alias folder holding only SKILL.md for the old name;
+`alias=kaldirildi`: NO folder for the old name (0.6.0: the 8 old names announced for removal in 0.5.0 were deleted),
+`alias=birlesti` (v1 phase 2b: radar, spy -> hunter; cut -> studio): NO folder for the old name and it is never mentioned as `skills/<name>` or `zenit:<name>`
+("cut", "radar", "spy" as ordinary words in free text are not banned; only a comeback as a skill path/call name is caught),
+e) old identifiers do not appear outside allowed places, f) description starts with "<Code name> (",
+g) every mode has core/modes/<agent>/<mode>.md; every file under core/modes/ is in the map; the agent file's mode table lists every mode in the map.
 """
 import os
 import re
@@ -21,7 +21,7 @@ import tempfile
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLUG = os.path.join("plugins", "zenit")
 HARITA = os.path.join(PLUG, "core", "rules", "name-map.tsv")
-UCUNCU_EKLENTI = "plugins/zenit-media/"   # isteğe bağlı üçüncü taraf paket (imzalı, içi değiştirilmez); bu kapı onu taramaz
+UCUNCU_EKLENTI = "plugins/zenit-media/"   # optional third-party package (signed, contents untouched); this gate does not scan it
 METIN = (".md", ".py", ".sh", ".js", ".mjs", ".json", ".yml", ".yaml", ".tsv", ".csv", ".txt", ".swift", ".gitattributes")
 ATLA_DIZIN = {".git", "dist", "node_modules", "__pycache__", ".pytest_cache", "licenses"}
 ALIAS_ISARET = re.compile(r"<!--\s*alias:\s*([a-z]+)\s*-->")
@@ -198,8 +198,9 @@ def denetle(kok):
 
 
 def alias_fikstur_ekle(gecici):
-    """v1: gerçek eski-ad yönlendirmesi (alias=var) kalmadı. (d) kapısının kırma testi için geçici kopyaya sentetik bir
-    alias eklenir (gerçek harita/klasörler değişmez); zaten alias=var varsa dokunmaz."""
+    """v1: no real old-name redirect (alias=var) is left. To break-test gate (d), a synthetic alias is added to the temp copy
+    (the real map/folders stay unchanged); if an alias=var already exists it is left alone.
+    """
     yol = os.path.join(gecici, HARITA)
     satirlar = oku(yol).splitlines()
     baslik = satirlar[0].split("\t")
@@ -207,7 +208,7 @@ def alias_fikstur_ekle(gecici):
     if any(r["tur"] == "beceri" and r["eski"] != "-" and r.get("alias", "var") == "var" for r in satir):
         return
     ornek = next(r for r in satir if r["tur"] == "beceri" and r["mod"] == "")
-    sentetik = "eski" + "ad"  # parçalı yazılır: bu dosyanın kendisi (e) kapısında eski kimlik olarak yakalanmasın
+    sentetik = "eski" + "ad"  # written in pieces: so this file itself is not caught as an old identifier by gate (e)
     yeni = dict(ornek, eski=sentetik, alias="var")
     with open(yol, "a", encoding="utf-8") as f:
         f.write("\t".join(yeni[k] for k in baslik) + "\n")
@@ -218,7 +219,7 @@ def alias_fikstur_ekle(gecici):
 
 
 def kendini_sina():
-    """Kopya yalnız gereken dosyaları taşır; her kırma ilgili harf kodunda HATA üretmeli."""
+    """The copy carries only the needed files; every break must produce an ERROR under the matching letter code."""
     gecici = tempfile.mkdtemp(prefix="ad_test_")
     atla = shutil.ignore_patterns(".git", "dist", "node_modules", "__pycache__", ".pytest_cache", "*.ttf", "*.woff2", "*.mp3",
                                   "*.jpg", "*.png", "zenit-media")

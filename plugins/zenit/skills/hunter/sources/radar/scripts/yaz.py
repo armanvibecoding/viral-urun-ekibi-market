@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""yaz.py METIN — iPhone Yansıtma'ya klavye TUŞ KODLARIYLA yazar (macOS).
+"""yaz.py TEXT: types into iPhone Mirroring with keyboard KEY CODES (macOS).
 
-iPhone Yansıtma unicode klavye olaylarını yok sayıyor; tuş kodlarını ise iPhone'un klavye düzenine göre
-yorumluyor ve bu düzen değişebiliyor. Düzen, bu dosyanın yanındaki `klavye` dosyasından okunur: us (varsayılan) | tr.
-Yazdıktan sonra arama kutusundaki metni ekran görüntüsünde kontrol et; bozuksa `klavye` dosyasını değiştir.
-Yalnız a-z, 0-9, nokta, tire, alt çizgi ve boşluk yazılır (kullanıcı adı aramak için yeterli).
+iPhone Mirroring ignores unicode keyboard events, and it interprets key codes by the iPhone's keyboard layout,
+which can change. The layout is read from the `klavye` file next to this file: us (default) | tr.
+After typing, check the text in the search box on a screenshot; if wrong, change the `klavye` file.
+Only a-z, 0-9, dot, hyphen, underscore and space are typed (enough to search a username).
 """
 import os
 import subprocess
@@ -20,7 +20,7 @@ try:
     duzen = open(os.path.join(D, 'klavye'), encoding='utf-8').read().strip()
 except OSError:
     duzen = 'us'
-if duzen == 'tr':  # iPhone TR-Q düzeni: i = US ' (39), . = US / (44), - = US = (24)
+if duzen == 'tr':  # iPhone TR-Q layout: i = US ' (39), . = US / (44), - = US = (24)
     K.update({'i': 39, '.': 44, '-': 24})
 
 if len(sys.argv) < 2:

@@ -20,7 +20,7 @@ import random
 import re
 import sys
 
-# Eski yazım `SAT-KOŞULLU: <eksik>` artık ayrı sınıf DEĞİL: SAT'tır, eksik kanıt SAT kartında "ilk testte kontrol et" notudur (kurucu kararı 2026-11-25)
+# The old form `SAT-CONDITIONAL: <missing>` is no longer a separate class: it is SAT, and the missing proof is a "check in the first test" note on the SAT card
 KOSULLU_RE = re.compile(r"^\s*SAT\s*[-–]?\s*\(?\s*KO[SŞ]ULLU\s*\)?\s*(?:[:：]\s*(?P<eksik>[^—–]*?))?\s*(?:[—–].*)?$", re.I)
 ITEM_RE = re.compile(r"(?:item/|/i/|productId=)(\d{9,20})")
 DNA_ESIK = 4
@@ -114,7 +114,7 @@ def dna_say(metin):
 
 
 def ve_say(eksik):
-    """'numune ve alıcı videosu' → 2 (tek eksik kanıt kuralı)."""
+    """'sample and buyer video' -> 2 (single-missing-proof rule)."""
     return len([x for x in re.split(r"\s(?:ve|ile|and)\s|[;+&]|,\s", eksik.strip(), flags=re.I) if x.strip()])
 
 
@@ -222,12 +222,12 @@ def nihai(k, proje):
     if kk is None:
         return "KANIT-BEKLIYOR"
     if kk.get("google_durum") == "var":
-        return "ELE"           # Google: aynı ürün daha önce viral olmuş (kanıtlı "zaten viral")
+        return "ELE"  # Google: the same product went viral before (proven "already viral")
     return "KANIT-BEKLIYOR" if kk["eksik"] else "SAT"
 
 
 def kart(k, proje):
-    """Kanıt dosyasının kullanıcı kartı (Neden güçlü + Google viral; core/tools/evidence_card.py); kanıt yoksa None."""
+    """User card of the evidence file (Why strong + Google viral; core/tools/evidence_card.py); None if no evidence."""
     m = KANIT_RE.search(" ".join(v for a, v in k.items() if not a.startswith("_")))
     if not (m and os.path.isfile(os.path.join(proje, m.group(1)))):
         return None
@@ -237,7 +237,7 @@ def kart(k, proje):
 
 
 def ozet(yol, hedef, proje):
-    """Kullanıcı özeti (kurucu kararı 2026-11-26): etiket değil açıklama; her ürün için neden güçlü + Google viral cümlesi."""
+    """User summary: an explanation, not a label; for each product a why-strong + Google-viral sentence."""
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "core", "tools"))
     import evidence_card as kanit_kart
     baslik, kayitlar = tablo_oku(yol)

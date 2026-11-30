@@ -18,7 +18,7 @@ import wave
 
 try:
     import numpy as np
-except ImportError as _hata:  # ham ImportError yerine anlaşılır mesaj, çıkış 3 (kurulum eksik)
+except ImportError as _hata:  # a clear message instead of a raw ImportError, exit 3 (missing setup)
     print("kurulum eksik: '%s' paketi bulunamadı. Kur: python3 -m pip install --user numpy (Windows: py -3 -m pip install --user numpy)" % (_hata.name or "numpy"), file=sys.stderr)
     sys.exit(3)
 
@@ -33,7 +33,7 @@ def r(c):
 
 
 def vo_karistir(girdi, cikti, vo, duck_db, sure):
-    """Müziği VO altında duck eder (sidechain), VO'yu ekler, −14 LUFS'a çeker."""
+    """Ducks the music under the VO (sidechain), adds the VO, brings it to -14 LUFS."""
     cmd = [FF, "-v", "error", "-y", "-i", girdi]
     for v in vo:
         cmd += ["-i", v["dosya"]]
@@ -52,7 +52,7 @@ def vo_karistir(girdi, cikti, vo, duck_db, sure):
 
 
 def duck_stem(muz, vo, duck_db, cikti):
-    """Müzik stem'ine aynı VO sidechain duck'ını uygular: ses_olc --vo sıçramayı bu katmanda (konuşmasız) ölçer."""
+    """Applies the same VO sidechain duck to the music stem: ses_olc --vo measures the jump on this layer (no speech)."""
     cmd = [FF, "-v", "error", "-y", "-i", muz]
     for v in vo:
         cmd += ["-i", v["dosya"]]
@@ -79,7 +79,7 @@ def main():
     r([FF, "-v", "error", "-y", "-i", os.path.join(D, video), "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-vf", "tpad=stop_mode=clone:stop_duration=2",
        "-t", sure + 2, "-c:v", "libx264", "-crf", "16", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", pad])
     drop, muzik_bas = float(s["drop"]), float(s["muzik_bas"])
-    if s.get("sfx_otomatik"):   # HyperFrames olaylarından (kesme/yazı/CTA/kanıt) SFX eşlemesi: studio/hf-templates/sfx_esle.py
+    if s.get("sfx_otomatik"):   # SFX mapping from HyperFrames events (cut/text/CTA/proof): studio/hf-templates/sfx_esle.py
         sys.path.insert(0, os.path.join(CUT, "..", "hf-templates"))
         import sfx_esle
         sfx_esle.klasor_hazirla(sfx_klasor)
@@ -109,7 +109,7 @@ def main():
     if n0 > cf:
         g[n0 - cf:n0] = np.linspace(10 ** (G / 20), 1, cf)
     y = x * g[:, None]
-    if taban > 0 and n0 > SR:  # giriş düzleme: sessiz boşluk → sıçrama olmasın
+    if taban > 0 and n0 > SR:  # entry smoothing: a silent gap must not cause a jump
         h = int(0.1 * SR)
         m = n0 // h
         e = 10 * np.log10((y[:m * h].reshape(m, h, 2) ** 2).mean((1, 2)) + 1e-12)
@@ -145,7 +145,7 @@ def main():
     print("ses_tasarla çıkış", p.returncode, (p.stdout.strip().splitlines() or [""])[-1][:300])
     if p.returncode != 0:
         sys.exit(p.returncode)
-    # AAC yeniden kodlaması true peak'i ~+1 dB şişiriyordu (ses_tasarla çıkışı −1,7 → teslim −0,7 dBTP; sınav 03 tur1): −2 dBFS limiter → −1,3 dBTP
+    # the AAC re-encode inflated true peak by ~1 dB (ses_tasarla output -1.7 -> delivery -0.7 dBTP; exam 03 round 1): -2 dBFS limiter -> -1.3 dBTP
     cikti = os.path.join(D, "TESLIM", ad + ".mp4")
     os.makedirs(os.path.dirname(cikti), exist_ok=True)
     ara = cikti if not s.get("vo") else os.path.join(D, "ses", ad + "_vosuz.mp4")

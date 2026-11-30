@@ -1,30 +1,30 @@
 #!/usr/bin/env python3
-"""Malzeme yeterliliği kapısı: video planı × klip planı × kredi tavanı. Kredi onayından ÖNCE koşar.
+"""Material sufficiency gate: video plan x clip plan x credit ceiling. Runs BEFORE credit approval.
 
-Neden: 30'luk seride özne (araç) başına 5 klip vardı; aynı aracın 3. videosu her araçta "kopya" diye
-eleştiriden geçmedi ve tavan dolduğu için kurtarılamadı (lessons.md H/78, SKILL.md "Flow ve kredi").
+Why: in the 30-video series each subject (tool) had 5 clips; the 3rd video of the same tool failed critique as a "copy" for every tool
+and could not be rescued because the ceiling was full (lessons.md H/78, SKILL.md "Flow and credits").
 
-Kurallar (özne = araç/sahne; V = o öznenin video sayısı):
- 1) klip:   K >= 5 + 3*(V-2)  (en az 5)  -> 2 video 5 klip, 3 video 8 klip, 4 video 11 klip
- 2) içerik: ekran/"sonra" içerik sayısı >= V (her videoya ayrı bir "sonra")
- 3) ortak klip: en fazla 4 videoda ve ardışık iki videoda (no farkı 1) değil
- 4) kredi:  (gerekli yeni klip) * kredi_klip * (1 + yedek) <= tavan   (720p = 12 kredi/klip, yedek 0,15)
-Mevcut (önceden üretilmiş) klip kredi istemez.
+Rules (subject = tool/scene; V = that subject's video count):
+ 1) clips:   K >= 5 + 3*(V-2)  (at least 5)  -> 2 videos 5 clips, 3 videos 8 clips, 4 videos 11 clips
+ 2) content: screen/"after" content count >= V (a separate "after" for each video)
+ 3) shared clip: in at most 4 videos and never in two consecutive videos (no difference 1)
+ 4) credits: (new clips needed) * credit_per_clip * (1 + reserve) <= ceiling   (720p = 12 credits/clip, reserve 0.15)
+Existing (already produced) clips need no credits.
 
-Girdi: (a) 30-VIDEO-PLANI-v3.md biçiminde plan (araç tablosu "Ekran içerikleri" sütunlu, ortak tablo
-"Kullanılan videolar" sütunlu, video tablosu "| No | Araç |"; "(A, 6 klip)" mevcut klip sayılır) ya da
+Input: (a) a plan in the 30-VIDEO-PLANI-v3.md format (tool table with an "Ekran icerikleri" column, shared table with a
+"Kullanilan videolar" column, video table "| No | Arac |"; "(A, 6 clips)" counts as existing clips) or
 (b) JSON:
   {"tavan": 800, "kredi_klip": 12, "yedek": 0.15,
    "araclar": {"C1": {"klip": 5, "icerik": 2, "mevcut": 0}, ...},
    "videolar": [{"no": 1, "arac": "C1"}, ...],
    "ortak": {"O1": [3, 11, 19, 26], ...}}
-Çıkış 0 = yeterli · 1 = en az bir yetersiz ya da tavan aşıldı (alternatifler basılır) · 2 = girdi okunamadı.
+Exit: 0 = sufficient, 1 = at least one insufficient or ceiling exceeded (alternatives are printed), 2 = input unreadable.
 
-Kullanım:
+Usage:
   python3 malzeme_kontrol.py 30-VIDEO-PLANI-v3.md --klip 5 --tavan 800
   python3 malzeme_kontrol.py plan.json
-  bayraklar: --klip N (planlı klip, araç başına; JSON'daki değeri ezer) · --icerik N (en az içerik) ·
-             --mevcut A=6 · --tavan X · --kredi-klip 12 · --yedek 0.15
+  flags: --klip N (planned clips per tool; overrides the JSON value), --icerik N (minimum content),
+         --mevcut A=6, --tavan X, --kredi-klip 12, --yedek 0.15
 """
 import argparse
 import json
@@ -83,10 +83,10 @@ def maliyet(klip, ka):
 
 
 def en_cok_video(satirlar, ortak_yeni, ka):
-    """Tavan içinde en çok video: önce her özne 2 video (5 klip), sonra +3 klip ile +1 video."""
+    """Most videos within the ceiling: first 2 videos per subject (5 clips), then +3 clips for +1 video."""
     butce = ka["tavan"] / (ka["kredi_klip"] * (1 + ka["yedek"])) - ortak_yeni  # klip cinsinden
     secim = {}
-    # kredi istemeyen (mevcut klipli) özneler önce
+    # subjects that need no credits (existing clips) first
     for s in sorted(satirlar, key=lambda s: -s["mevcut"]):
         hedef = min(s["V"], 2)
         yeni = max(0, gerekli_klip(hedef) - s["mevcut"])

@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""İSTİSNA aracı: karede üretilemeyen hareketli ekran içeriğini kurguda bindirir.
+"""EXCEPTION tool: overlays moving screen content in the edit when it cannot be produced in the frame.
 
-Varsayılan kural: ekran içeriği başlangıç karesinde üretilir, klipte SCREEN LOCK ile sabit kalır, değişim kesimde
-(references/ekran-bindirme.md). Bu betik animasyonu (video ya da görsel) daire/elips/dikdörtgen maskeyle ekranın içine
-koyar; cam yansıması eklemez (ayrı katman gerekir).
-Kamera yalnız sabit / yavaş doğrusal hareket olmalı: konum ve boyut ilk kare -> son kare arasında doğrusal
-enterpolasyonla izlenir. Koordinatlar KLİBİN kendi pikselinde (ilk/son kareyi PNG çıkarıp ölç).
+Default rule: the screen content is produced in the start frame, stays fixed in the clip with SCREEN LOCK, and the change happens at the cut
+(references/ekran-bindirme.md). This script places the animation (video or image) inside the screen with a circle/ellipse/rectangle mask;
+it adds no glass reflection (that needs a separate layer).
+The camera must only be fixed / a slow linear move: position and size are tracked by linear interpolation between the first and last frame.
+Coordinates are in the CLIP's own pixels (export the first/last frame as PNG and measure).
 
-Kullanım:
-  python3 ekran_bindir.py klip.mp4 anim.mp4 cikti.mp4 --x0 360 --y0 520 --d0 180 [--x1 .. --y1 .. --d1 ..]
+Usage:
+  python3 ekran_bindir.py clip.mp4 anim.mp4 out.mp4 --x0 360 --y0 520 --d0 180 [--x1 .. --y1 .. --d1 ..]
         [--sekil daire|dikdortgen] [--en-boy 1.0] [--parlaklik 0.0] [--gri]
-  --kareler klip.mp4   -> ölçüm için <klip>_ilk.png ve <klip>_son.png çıkarır, başka bir şey yapmaz.
-Sonra ZORUNLU: klip_qc.py <cikti> --pano ile her karede bindirme ekranın içinde mi, kenardan taşıyor mu bak.
+  --kareler clip.mp4   -> writes <clip>_ilk.png and <clip>_son.png for measuring, does nothing else.
+Then MANDATORY: klip_qc.py <out> --pano and check in every frame that the overlay stays inside the screen and does not spill over the edge.
 """
 import argparse
 import os

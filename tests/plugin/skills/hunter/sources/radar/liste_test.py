@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""radar/scripts/liste.py testleri (eski baslat/platform/kontrol/ekle .sh betiklerinin Python karşılığı; çıktı ve çıkış kodları aynı).
-pytest ya da doğrudan: python3 liste_test.py → 0 hepsi geçti."""
+"""Tests for radar/scripts/liste.py (the Python counterpart of the old baslat/platform/kontrol/ekle .sh scripts; same output and exit codes).
+pytest or directly: python3 liste_test.py -> 0 if all passed.
+"""
 import os
 import pathlib
 import subprocess
@@ -49,7 +50,7 @@ def test_ekle_hatali_girdi_cikis_2():
     with tempfile.TemporaryDirectory() as d:
         assert kos(d, "ekle", SATIR)[0] == 2  # baslat yok
         kos(d, "baslat")
-        assert kos(d, "ekle", "a|b|c")[0] == 2  # 8 alan değil
+        assert kos(d, "ekle", "a|b|c")[0] == 2  # not 8 fields
         rc, _, err = kos(d, "ekle", "a|@z|1|2|3|4|SAT|n")
         assert rc == 2 and "KARAR" in err
         assert kos(d, "ekle", "")[0] == 2

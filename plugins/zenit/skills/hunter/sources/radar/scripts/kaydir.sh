@@ -1,7 +1,7 @@
 #!/bin/sh
-# kaydir.sh asagi|yukari|sonraki [adet=1] — pencere ortasında gerçek tekerlek olayı (kay). Koordinat pencereden hesaplanır.
-#   asagi/yukari: ızgarada ~yarım ekran · sonraki: Reels'te bir sonraki video (hızlı fiske)
-# Adım büyüklükleri tek bir makinede ölçüldü; kaymıyorsa KAY_TIK / KAY_PX ile artır.
+# kaydir.sh asagi|yukari|sonraki [adet=1] - a real wheel event at the window center (scroll). Coordinates are computed from the window.
+#   asagi/yukari: ~half a screen in the grid · sonraki: the next video in Reels (quick flick)
+# Step sizes were measured on a single machine; if it does not scroll, raise KAY_TIK / KAY_PX.
 . "$(dirname "$0")/ortak.sh"
 pencere || exit 1
 onde || one_getir

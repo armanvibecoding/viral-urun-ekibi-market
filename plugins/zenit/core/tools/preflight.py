@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Ön uçuş: üretime (kredi, kare üretimi, jüri) BAŞLAMADAN eksikleri tek komutla söyler. Hiçbir şey üretmez, değiştirmez, ağa çıkmaz.
 
-Neden (denetim 2026-11-25, V6): 7 sınavın 6'sında ilk tur kaybı rolün yargısından değil ön koşuldan çıktı (malzeme yok, referans yok, araç yok,
+Neden: 7 sınavın 6'sında ilk tur kaybı rolün yargısından değil ön koşuldan çıktı (malzeme yok, referans yok, araç yok,
 kütüphane başlığı yok). Bu betik o dört soruyu bir dakikada sorar.
 
   python3 preflight.py hepsi [--ozellik 01..07] [--is is/NN-urun] [--pazar US] [--referans-kok K] [--yayin]
@@ -34,16 +34,16 @@ for _a in (sys.stdout, sys.stderr):
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
 EKL = os.path.dirname(os.path.dirname(BURASI))
-SINAV = os.path.abspath(os.path.join(BURASI, "..", "..", "..", "..", "tests", "exams"))  # sınav fikstürleri yalnız depoda (eklentiyle gitmez)
-REF = os.environ.get("ON_UCUS_REF") or os.path.join(EKL, "skills", "studio", "references")   # ON_UCUS_REF yalnız kırma testi için
+SINAV = os.path.abspath(os.path.join(BURASI, "..", "..", "..", "..", "tests", "exams"))  # exam fixtures exist only in the repo (not shipped with the plugin)
+REF = os.environ.get("ON_UCUS_REF") or os.path.join(EKL, "skills", "studio", "references")  # ON_UCUS_REF only for the break test
 HOME = os.path.expanduser("~")
 OZELLIKLER = {"01": ("01-urun-videosu", "video", "video"), "02": ("02-kanca-senaryo", "kanca", "video"), "03": ("03-hikaye-videosu", "video", "video"),
               "04": ("04-ses-muzik", None, "ses"), "05": ("05-gorsel", "gorsel", "gorsel"), "06": ("06-urun-avi", None, "urun-avi"),
-              "07": ("07-site", "site", "site")}   # özellik → (klasör, jüri referans türü, araç grubu)
+              "07": ("07-site", "site", "site")}  # feature -> (folder, jury reference type, tool group)
 PAZAR_UYUM = {"US": {"US"}, "TR": {"TR"}, "DE": {"DE", "UK", "FR", "ES", "US"}, "UK": {"UK", "DE", "FR", "ES", "US"},
               "FR": {"DE", "UK", "FR", "ES", "US"}, "ES": {"DE", "UK", "FR", "ES", "US"}}
 EKSIK, OLCULEMEZ, TAMAM = "EKSİK", "olculemez", "TAMAM"
-sorunlar = []   # (kapı, durum, neden, düzelt)
+sorunlar = []  # (gate, state, reason, fix)
 
 
 def bildir(kapi, durum, neden, duzelt=""):
@@ -59,7 +59,7 @@ def modul(yol, ad):
 
 # ------------------------------------------------------------------ malzeme
 def malzeme(klasor, yayin=False):
-    """Gerçek ürün görüntüsü kaydı: KAYNAK.tsv (klasörde ya da en çok 6 üstte; tedarikci/, malzeme/ altında da aranır)."""
+    """Real product footage record: KAYNAK.tsv (in the folder or up to 6 levels up; also searched under tedarikci/, malzeme/)."""
     mk = modul(os.path.join(EKL, "skills", "studio", "scripts", "malzeme_kaynak.py"), "malzeme_kaynak")
     yol = mk.bul(klasor)
     if not yol:
@@ -119,7 +119,7 @@ def referans(tsv, pazar, tur, kok, ad=None):
         bildir(ad, EKSIK, neden + " — kör jüri kapısı olculemedi/KALDI kalır", "≥ 3 gerçekten izlenmiş pazar-uyumlu video kare panosu topla; referanslar.tsv'yi doldur")
 
 
-# ------------------------------------------------------------------ araç
+# ------------------------------------------------------------------ tool
 def ffmpeg_var():
     if os.environ.get("FFMPEG_DIZIN"):
         d = os.environ["FFMPEG_DIZIN"]
@@ -198,7 +198,7 @@ def arac(icin):
                "python3 -m venv ~/.local/share/zenit/excel-venv && …/bin/python -m pip install --only-binary=:all: openpyxl==3.1.5 et-xmlfile==2.0.0")
 
 
-# ------------------------------------------------------------------ kütüphane
+# ------------------------------------------------------------------ library
 def kutuphane():
     def oku(ad):
         y = os.path.join(REF, ad)
@@ -219,7 +219,7 @@ def kutuphane():
     for p in ("US", "UK", "DE", "FR", "ES", "TR"):
         if not os.path.isfile(os.path.join(REF, "pazar-kartlari", p + ".md")):
             bildir("kutuphane", EKSIK, "pazar kartı yok: pazar-kartlari/%s.md" % p, "kartı _sablon.md'den yaz")
-    if kut and sah:   # kartın kendi sınaması: şablon kart her pazarda geçmeli (kütüphane ile betik ayrışmadıysa)
+    if kut and sah:  # the card's own self-test: the template card must pass in every market (if library and script have not diverged)
         k = modul(os.path.join(EKL, "skills", "studio", "scripts", "on_uretim_karti.py"), "on_uretim_karti")
         for p in k.PAZARLAR:
             h = k.dogrula(k.sablon(p))
@@ -227,7 +227,7 @@ def kutuphane():
                 bildir("kutuphane", EKSIK, "on_uretim_karti şablonu %s pazarında geçmiyor: %s" % (p, h[0]), "kütüphane ile betik uyumsuz; on_uretim_karti.py sablon --pazar %s" % p)
 
 
-# ------------------------------------------------------------------ özellik
+# ------------------------------------------------------------------ feature
 def ozellik(no, a):
     klasor, tur, grup = OZELLIKLER[no]
     arac(grup)

@@ -1,20 +1,20 @@
 # -*- coding: utf-8 -*-
-"""Görsel içi yazıyı OCR ile okuyup beklenen metinle karşılaştırır (görsel QA, kapı K2).
+"""Reads text inside an image with OCR and compares it with the expected text (image QA, gate K2).
 
-  python scripts/ocr_kontrol.py <görsel> <beklenen.txt | "satır1|satır2"> [--dil tr|en] [--json]
+  python scripts/ocr_kontrol.py <image> <expected.txt | "line1|line2"> [--dil tr|en] [--json]
 
-Beklenen: her satır bir metin öğesi (başlık satırları ayrı ayrı yazılabilir). Karşılaştırma büyük/küçük
-harfe duyarsız ama Türkçe harfe DUYARLI (İ≠I, ı≠i, ş≠s ...). Çıkış kodu: 0 = bütün öğeler bulundu ve
-fazla yazı yok, 1 = eksik/yanlış öğe ya da fazla yazı, 2 = OCR çalışmadı ya da Türkçe harf doğrulanamadı (olculemedi; hata yok).
+Expected: each line is one text item (headline lines can be written separately). Comparison is case-insensitive but SENSITIVE to
+Turkish letters (dotted vs dotless I, s vs s-cedilla ...). Exit code: 0 = all items found and no extra text, 1 = missing/wrong item or
+extra text, 2 = OCR did not run or Turkish letters could not be verified (olculemedi; no error).
 
-Motor (karma): RapidOCR ana okuyucudur (küçük ve açık/koyu yazıda güçlü) ama Çince/İngilizce modeli
-İ/Ö/Ş/Ğ/Ü/Ç'yi I/O/S/G/U/C okur. Bu yüzden Türkçe harf içeren öğe Tesseract 5 + `tur` verisiyle birebir
-doğrulanır (dil verisi klasörü `OCR_TESSDATA` ortam değişkeniyle verilir; yoksa `TESSDATA_PREFIX`). Tesseract yoksa o öğe "gözle" kalır.
-Eşleşme (denetim 2026-11-25 #6, kırma testi ARAC-OCR.md): Latin metinde (Türkçe özel harf içermeyen öğe) BİREBİR — normalize edilmiş
-beklenen, okunan satırda aynen geçmeli (boşluk ve O/0 farkı yok sayılır); 1 harf eksik/fazla/değişik = hata (eski %90 benzerlik
-"KLEBEBLAT ABZIEHN" ve "ANZIEHEN"i geçiriyordu). Türkçe harfli öğe Tesseract'ta birebir; Tesseract yoksa "gözle" kalır ve sonuç
-KALDI değil OLCULEMEDI'dir (çıkış 2): gerçek bir yazım hatası bulunmadı, ölçülemedi.
-Beklenenle eşleşmeyen ≥ 3 harfli RapidOCR satırı "fazla yazı"dır (ör. girdi fotoğrafından taşınan logo).
+Engine (mixed): RapidOCR is the main reader (strong on small and light/dark text) but its Chinese/English model reads the Turkish capital
+letters with diacritics as plain Latin I/O/S/G/U/C. So an item with Turkish letters is verified exactly with Tesseract 5 + `tur` data (the
+language data folder is given via the `OCR_TESSDATA` environment variable; else `TESSDATA_PREFIX`). Without Tesseract that item stays "gozle" (by eye).
+Matching (break test in ARAC-OCR.md): for Latin text (an item with no Turkish special letters) EXACT - the normalized expected text must
+appear verbatim in the read line (whitespace and O/0 differences ignored); 1 letter missing/extra/different = error (the old 90% similarity
+let "KLEBEBLAT ABZIEHN" and "ANZIEHEN" pass). A Turkish-letter item is exact in Tesseract; without Tesseract it stays "gozle" and the result
+is OLCULEMEDI, not KALDI (exit 2): no real typo was found, it could not be measured.
+A RapidOCR line of >= 3 letters that matches nothing expected is "extra text" (e.g. a logo carried over from the input photo).
 """
 import argparse
 import difflib
@@ -41,8 +41,8 @@ def norm(s, dil):
 
 
 def ocr_satirlar(yol, buyut=False):
-    """buyut=False: tam görsel tek geçiş. buyut=True: üst üste binen 5 yatay şerit, her biri 2×
-    (küçük punto teknik satırlar tam görselde algılanmıyor; 2026-11-18 bir müşteri galerisinde ölçüldü)."""
+    """buyut=False: whole image in one pass. buyut=True: 5 overlapping horizontal strips, each 2x
+    (small-print technical lines were not detected on the full image; measured on a customer gallery)."""
     import numpy as np
     import cv2
     from rapidocr_onnxruntime import RapidOCR
@@ -108,7 +108,7 @@ def yeniden_oku(im, kutu):
 
 
 def oran_hesap(nb, o):
-    # OCR'ın O/0 karışıklığı yazım hatası sayılmaz (ikisi de O'ya eşlenir)
+    # OCR's O/0 confusion is not a typo (both map to O)
     nb, o = nb.replace("0", "O"), o.replace("0", "O")
     r = difflib.SequenceMatcher(None, nb, o).ratio()
     r = max(r, difflib.SequenceMatcher(None, nb.replace(" ", ""), o.replace(" ", "")).ratio())
@@ -118,12 +118,12 @@ def oran_hesap(nb, o):
 
 
 def birebir(nb, o):
-    """Latin metin: normalize beklenen, okunan satırda AYNEN geçer (boşluk ve O/0 yok sayılır). Oran 1.0 ya da 0.0 döner."""
+    """Latin text: the normalized expected text appears EXACTLY in the read line (whitespace and O/0 ignored). Returns ratio 1.0 or 0.0."""
     a, b = nb.replace("0", "O").replace(" ", ""), o.replace("0", "O").replace(" ", "")
     return 1.0 if a and a in b else 0.0
 
 
-TR_OZEL = set("İıŞşĞğÜüÖöÇçÂâÎîÛû")  # şapkalı ünlüler de (RapidOCR "HÂLLİ"yi okuyamaz; rol sınavı 05)
+TR_OZEL = set("İıŞşĞğÜüÖöÇçÂâÎîÛû")  # circumflex vowels too (RapidOCR cannot read them)
 
 
 def latin(b):
@@ -145,13 +145,13 @@ def en_iyi(nb, on, kati=False):
 
 
 def kontrol(yol, beklenen, dil):
-    """Karma: RapidOCR ana okuyucu (küçük ve açık-koyu yazıda güçlü, Türkçe harfi göremez); Tesseract `tur`
-    yalnız Türkçe harf içeren öğeyi birebir doğrular. Türkçe harfli öğe Tesseract'sız ya da Tesseract
-    okuyamazsa "gözle" kalır (geçmiş sayılmaz)."""
+    """Mixed: RapidOCR is the main reader (strong on small light/dark text, cannot see Turkish letters); Tesseract `tur`
+    verifies only items with Turkish letters exactly. A Turkish-letter item stays "gozle" if Tesseract is missing or
+    cannot read it (not counted as passed)."""
     satirlar, im = ocr_satirlar(yol)
     on = [norm(s["metin"], dil) for s in satirlar]
     eksik = [b for b in beklenen if en_iyi(katla(norm(b, dil)), [katla(o) for o in on], latin(b))[0] < (0.999 if latin(b) else 0.90)]
-    if eksik:  # küçük punto: 2× büyütülmüş şeritlerde ikinci geçiş
+    if eksik:  # small print: second pass on 2x enlarged strips
         ek, _ = ocr_satirlar(yol, buyut=True)
         satirlar = satirlar + [dict(x, ek=True) for x in ek if norm(x["metin"], dil) not in on]
         on = [norm(s["metin"], dil) for s in satirlar]
@@ -167,7 +167,7 @@ def kontrol(yol, beklenen, dil):
         esik = 0.999 if kati else 0.90
         en, en_i = en_iyi(katla(nb), [katla(o) for o in on], kati)
         okunan = satirlar[en_i]["metin"] if en_i is not None else ""
-        if kati and en < esik:   # birebir bulunamadı: kullanılan satır olarak en benzerini yine de işaretle (fazla yazı sayılmasın)
+        if kati and en < esik:  # not found exactly: still mark the most similar line as used (so it is not counted as extra text)
             _, yakin = en_iyi(katla(nb), [katla(o) for o in on])
             if yakin is not None:
                 en_i = yakin
@@ -181,12 +181,12 @@ def kontrol(yol, beklenen, dil):
             kullanilan.add(en_i)
         durum = "tamam" if en >= esik else "hata"
         if durum == "tamam" and dil == "tr" and set(b) & TR_OZEL:
-            # Türkçe harf: RapidOCR göremez; Tesseract birebir okumalı
+            # Turkish letter: RapidOCR cannot see it; Tesseract must read it exactly
             t_en, t_i = en_iyi(nb, ton) if ton else (0.0, None)
             if t_en >= 0.999:
                 okunan = okunan + " | tesseract: " + ton[t_i]
             elif ton and t_i is not None and en_iyi(katla(nb), [katla(ton[t_i])])[0] >= 0.999:
-                durum, okunan = "hata", "tesseract: " + ton[t_i]  # harfler aynı, Türkçe harf farklı = yazım hatası
+                durum, okunan = "hata", "tesseract: " + ton[t_i]  # letters are the same, the Turkish letter differs = typo
             else:
                 durum = "gozle"
         oran_g = en if not kati else (1.0 if durum == "tamam" else round(oran_hesap(katla(nb), katla(norm(okunan.split(" | ")[0], dil))), 2) if okunan else 0.0)
@@ -195,7 +195,7 @@ def kontrol(yol, beklenen, dil):
     fazla = []
     for i in range(len(satirlar)):
         if satirlar[i].get("ek"):
-            continue  # şerit geçişinin satırları yalnız eksik öğe aramak içindir; şerit kenarı yarım satır üretir
+            continue  # strip-pass lines only serve to find missing items; a strip edge produces half lines
         if i in kullanilan or len(re.sub(r"[^\w]", "", satirlar[i]["metin"])) < 3:
             continue
         o = katla(on[i])
@@ -223,7 +223,7 @@ def main():
         return 2
     gecti = all(s["tamam"] for s in sonuc) and not fazla
     hata_var = bool(fazla) or any(s["durum"] == "hata" for s in sonuc)
-    olculemedi = not hata_var and any(s["durum"] == "gozle" for s in sonuc)   # yalnız Türkçe harf doğrulanamadı: KALDI değil olculemedi
+    olculemedi = not hata_var and any(s["durum"] == "gozle" for s in sonuc)  # only Turkish letters could not be verified: olculemedi, not KALDI
     if a.json:
         print(json.dumps({"gecti": gecti, "motor": motor, "ogeler": sonuc, "fazla": fazla}, ensure_ascii=False, indent=1))
     else:

@@ -27,7 +27,7 @@ def kos(betik, args, icerik, klasor, ad="girdi.csv", env=None):
         f.write(icerik)
     p = subprocess.run([sys.executable, betik] + [a.replace("{G}", yol) for a in args],
                        capture_output=True, text=True, cwd=klasor,
-                       env={**os.environ, "VUE_PROFIL": os.path.join(klasor, "yok-profil.tsv"), **(env or {})})  # hermetik: gerçek profil sızmaz
+                       env={**os.environ, "VUE_PROFIL": os.path.join(klasor, "yok-profil.tsv"), **(env or {})})  # hermetic: no real profile leaks in
     return p.returncode, p.stdout + p.stderr
 
 
@@ -69,7 +69,7 @@ def main():
         # 9) Uyari: dogrulanmamis oran kullanimi raporlanir (TR KDV)
         kod, c = kos(MARJ, ["{G}"], MB + "x,TR,TRY,599,150,40,0,1,0,3,0,8,120,3,\n", k)
         bekle("marj TR dogrulanmamis KDV uyarisi", kod, c, 0, ["UYARI", "TR.kdv_yuzde"])
-        # 9b) Profil: TR'de kapıda ödeme %30 x 25 TL = 7,50 TL inişe eklenir; profil yoksa 0; ABD'yi etkilemez; bozuk profil -> 1
+        # 9b) Profile: in TR cash on delivery 30% x 25 TL = 7.50 TL is added to the drop; 0 without a profile; does not affect US; broken profile -> 1
         pr = os.path.join(k, "p.tsv")
         satir_tr = MB + "x,TR,TRY,599,150,40,0,1,0,3,0,8,120,3,\n"
         kod0, c0 = kos(MARJ, ["{G}"], satir_tr, k)
@@ -115,11 +115,11 @@ def main():
         bekle("ivme bekleyen listesi", kod, c, 0, ["OLCUM GUNU: Eski", "TOPLAM: 1"])
         bekle("ivme bekleyen yeni olani listelemez", 0, "" if "OLCUM GUNU: Yeni" in c else "ok", 0, ["ok"])
 
-    # denetim #21: skeptic hükmü `SAT-KOŞULLU: <eksik tek kanıt>`: firsat_kontrol denetle ve excel_hazirla tanır
+    # skeptic verdict `SAT-KOSULLU: <the one missing proof>`: firsat_kontrol denetle and excel_hazirla recognise it
     with tempfile.TemporaryDirectory() as k2:
         TB = ("| ürün | link | satış | fiyat | dna | a | b | c | d | durum | not |\n|---|---|---|---|---|---|---|---|---|---|---|\n"
               "| X | https://www.aliexpress.com/item/1005001234567890.html | 2300 sold (ürün sayfası) | 12.99 normal | 1111100 | 2 | 2 | 2 | 2 | %s | is/firsat/kanit/01.md |\n")
-        # kurucu kararı 2026-11-25: SAT-KOŞULLU ayrı sınıf değil, eski yazım SAT sayılır (eksik kanıt = SAT kartı notu); hata vermez
+        # SAT-KOSULLU is not a separate class; the old spelling counts as SAT (missing proof = a note on the SAT card); no error
         for durum, beklenen, parca in (("SAT-KOŞULLU: numune", 0, "0 sorun"), ("SAT-KOŞULLU", 0, "0 sorun"),
                                        ("SAT-KOŞULLU: numune ve alıcı videosu", 0, "0 sorun"), ("SAT", 0, "0 sorun")):
             kod, c = kos(FIRSAT, ["denetle", "{G}"], TB % durum, k2, "adaylar.md")
@@ -146,7 +146,7 @@ def main():
                 bekle("excel_hazirla durum=%r -> %s" % (durum, beklenen), 0 if n == 1 and rows[1][8] == beklenen and parca in rows[1][9] else 1,
                       str(rows[1:]), 0)
 
-    # YALNIZ SAT (kurucu kararı 2026-11-25): (a)-(f)
+    # SAT ONLY: (a)-(f)
     with tempfile.TemporaryDirectory() as k3:
         proje = os.path.join(k3, "proje")
         firsat = os.path.join(proje, "is", "firsat")
@@ -209,7 +209,7 @@ def main():
         bekle("(f) özet <= 10 satır", 0 if len(c.strip().splitlines()) <= 10 else 1, c, 0)
         kod, c = ozet_md(y, "--hedef", "1")
         bekle("(f) hedef 1 ulaşıldı -> 'Sebep' satırı yok", 0 if "elendi" not in c else 1, c, 0)
-        # Excel hazırlayıcı: Ürünler yalnız SAT
+        # Excel preparer: Products are SAT only
         import excel_hazirla as eh2
         out = os.path.join(k3, "u3.tsv")
         n = eh2.hazirla(y, None, proje, out)

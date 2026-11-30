@@ -1,27 +1,21 @@
 #!/bin/sh
-# Zenit eklentisinden ChatGPT'ye yüklenebilir plugin ZIP'i üretir. Kaynağa DOKUNMAZ.
-# Çıktı: dist/chatgpt/zenit/ (dönüştürülmüş kopya) + dist/zenit-CHATGPT-v<sürüm>.zip
-# ZIP git içinde TUTULMAZ (dist/ .gitignore'da): her sürümde GitHub Releases sayfasına yüklenir (tools/package.sh iki ZIP'i de üretir).
-# Kullanım: sh tools/build_chatgpt.sh   (depo kökünden ya da herhangi bir yerden)
-# Dönüşüm özeti:
-#   - hooks/ ve agents/ pakete girmez; hook'un işi captain SKILL.md başına talimat olur.
-#   - HyperFrames becerileri artık ayrı isteğe bağlı eklentidir (plugins/zenit-media); bu paket yalnız ana eklentiyi dönüştürür, onları içermez:
-#     render yerel Node 22+ + Chrome + CLI ister (ChatGPT'de yok); terim dönüşümü Apache-2.0 dosyalarını değiştirirdi.
-#   - 3 ajan (maker, auditor, jury) -> 3 rol becerisi (skills/<ajan>/SKILL.md), aynı sohbette uygulanan rol; her rol becerisine
-#     mod listesi yazılır. 28 mod dosyası core/modes/<ajan>/<mod>.md -> skills/ekip-bilgi/references/modes/<ajan>/<mod>.md (bayt bayt
-#     değil, yol/terim dönüşümüyle). Mağaza kolu işi builder aşama dosyalarında da durur; mod dosyaları aynı işin rol anlatımıdır.
-#   - builder becerisi DÖNÜŞTÜRÜLMEDEN kopyalanır (kaynağı iki yüzey için yazılmış ve ChatGPT'de koşulmuş; ek not girmez).
-#   - Köprü (core/tools/bridge.py + core/knowledge/niche-map.tsv + core/contracts/) skills/ekip-bilgi/references/ altına bayt bayt girer;
-#     .mcp.json girmez (ChatGPT kendi Shopify bağlantısını kullanır).
-#   - Kök plugin.json'a com.openai arayüz bloğu (görünen ad, kısa açıklama, örnek istekler) yazılır.
-#   - skills/studio/scripts/hikaye/ (HyperFrames hikâye hattı) pakete GİRMEZ.
-#   - core/ -> skills/ekip-bilgi/references/ (ayrı bilgi skill'i); tools/chatgpt/overlay/ (alt klasörler dahil) -> skills/ekip-bilgi/references/chatgpt/
-#   - Tarifler: core/playbooks/ (betik sürümü) pakete GİRMEZ; tools/chatgpt/overlay/playbooks/ (betiksiz: talimat + çıta + 10 maddelik öz-denetim + kanca/sahne/pazar özeti + hazır istemler) girer;
-#     \${CLAUDE_PLUGIN_ROOT}/core/playbooks/ yolları betiksiz sürüme çevrilir.
-#   - ${CLAUDE_SKILL_DIR} / ${CLAUDE_PLUGIN_ROOT} -> paket köküne göreli yol; Claude'a özgü terimler nötr dile.
-#   - Kökte plugin.json (agent-plugins şeması) + .claude-plugin/plugin.json (aynı ad/sürüm/açıklama).
-#   - core/contracts/ (kollar arası arayüz sözleşmesi) ve core/ altındaki betik/veri dosyaları (.py, .tsv, .json) dönüştürülmeden,
-#     bayt bayt kopyalanır (terim dönüşümü kodu ve summary.json özetlerini bozardı).
+# Builds a ChatGPT-uploadable plugin ZIP from the Zenit plugin. Never touches the source.
+# Output: dist/chatgpt/zenit/ (converted copy) + dist/zenit-CHATGPT-v<version>.zip (dist/ is gitignored; upload the ZIP to GitHub Releases; tools/package.sh builds both ZIPs).
+# Usage: sh tools/build_chatgpt.sh (from anywhere). Exit: 0 ok, non-zero on a failed gate.
+# Conversion summary:
+#   - hooks/ and agents/ are left out; the hook's job becomes an instruction at the top of the captain SKILL.md.
+#   - HyperFrames skills are a separate optional plugin (plugins/zenit-media) and are not included (they need local Node 22+, Chrome and the CLI; term conversion would alter Apache-2.0 files).
+#   - 3 agents (maker, auditor, jury) become 3 role skills (skills/<agent>/SKILL.md) applied in the same chat, each listing its modes. The 28 mode files
+#     core/modes/<agent>/<mode>.md go to skills/ekip-bilgi/references/modes/<agent>/<mode>.md (path/term conversion, not byte-for-byte).
+#   - The builder skill is copied UNCONVERTED (its source already targets both surfaces).
+#   - Bridge (core/tools/bridge.py + core/knowledge/niche-map.tsv + core/contracts/) is copied byte-for-byte under skills/ekip-bilgi/references/; .mcp.json is left out.
+#   - The root plugin.json gets a com.openai interface block (display name, short description, example prompts).
+#   - skills/studio/scripts/hikaye/ (HyperFrames story pipeline) is left out.
+#   - core/ -> skills/ekip-bilgi/references/; tools/chatgpt/overlay/ -> skills/ekip-bilgi/references/chatgpt/
+#   - Playbooks: core/playbooks/ (scripted) is left out; the script-free overlay playbooks go in and paths are rewritten to them.
+#   - ${CLAUDE_SKILL_DIR} / ${CLAUDE_PLUGIN_ROOT} become package-relative paths; Claude-specific terms become neutral.
+#   - Root plugin.json (agent-plugins schema) + .claude-plugin/plugin.json (same name/version/description).
+#   - core/contracts/ and the script/data files under core/ (.py, .tsv, .json) are copied byte-for-byte (term conversion would break code and summary.json).
 set -e
 KOK="$(cd "$(dirname "$0")/.." && pwd)"
 KAYNAK="$KOK/plugins/zenit"
@@ -55,10 +49,10 @@ def yaz(p, s):
     with open(p, "w", encoding="utf-8") as f:
         f.write(s)
 
-# ---------- 1) Metin dönüşümü ----------
+# ---------- 1) Text conversion ----------
 def yol_cevir(s, skill):
     """skill: dosyanın ait olduğu skill adı (CLAUDE_SKILL_DIR için) ya da None."""
-    # Tarifler: betik sürümü pakete girmez; her yol betiksiz ChatGPT sürümüne (tools/chatgpt/overlay/playbooks/) bağlanır.
+    # Playbooks: the scripted version is excluded; every path points to the script-free ChatGPT version (tools/chatgpt/overlay/playbooks/).
     s = s.replace("${CLAUDE_PLUGIN_ROOT}/core/playbooks/", "skills/ekip-bilgi/references/chatgpt/playbooks/")
     s = s.replace("${CLAUDE_PLUGIN_ROOT}/core/", "skills/ekip-bilgi/references/")
     s = s.replace("tools/chatgpt/overlay/", "skills/ekip-bilgi/references/chatgpt/")
@@ -71,7 +65,7 @@ def yol_cevir(s, skill):
     s = s.replace("CLAUDE_PROJECT_DIR", "PROJE_DIZINI")
     return s
 
-# Sıra önemli: uzun ifade önce.
+# Order matters: longer phrases first.
 TERIM = [
     ("Claude in Chrome ile yap", "tarayıcı otomasyonuyla yap"),
     ("Claude in Chrome", "tarayıcı otomasyon eklentisi"),
@@ -111,7 +105,7 @@ def terim_cevir(s):
         s = s.replace(a, b)
     return s
 
-# ---------- 2) ChatGPT notları ----------
+# ---------- 2) ChatGPT notes ----------
 GENEL_NOT = """> **ChatGPT'de çalışma notu** (paket dönüştürücüsü ekledi; aşağıdaki adımlar silinmedi, burada nasıl okunacağı yazıyor)
 > 1. **Cevap biçimi:** her mesaj ADHD dostu — ilk satır yapılacak iş, numaralı adımlar, her mesajda durum, liste ≤5, giriş/kapanış nezaketi yok. Tam kurallar: `skills/ekip-bilgi/references/rules/adhd-style.md`.
 > 2. **Hafıza:** `.ekip/` klasörü yok. `DURUM.md` / `KARARLAR.md` / `DERSLER.md` okunur/yazılır denen her yerde cevabın sonundaki **DURUM bloğunu** kullan (biçim: `skills/captain/SKILL.md`). Kullanıcı eski bir DURUM bloğu yapıştırırsa oradan devam et; bloktaki kararları yeniden sorma.
@@ -176,7 +170,7 @@ OZEL = {
     ],
 }
 
-# v1 Faz 2b: beceriler birleşti (radar + spy -> hunter kaynakları; cut -> studio aşama 7–9). Notlar kaynak etiketiyle ilgili becerinin notlarına eklenir.
+# skills were merged (radar + spy -> hunter sources; cut -> studio stages 7-9). Notes are appended to the matching skill's notes by source label.
 OZEL["hunter"] += ["Instagram kaynağı: " + n for n in OZEL.pop("radar")] + ["Meta reklam kaynağı: " + n for n in OZEL.pop("spy")]
 OZEL["studio"] += ["Kurgu (aşama 7–9): " + n for n in OZEL.pop("cut")]
 
@@ -236,7 +230,7 @@ def frontmatter_ayir(s):
             alanlar[k.strip()] = v
     return alanlar, s[m.end():]
 
-# ChatGPT'nin beceri seçimini yanıltacak ortam ifadeleri (açıklamada).
+# environment phrases in descriptions that would mislead ChatGPT's skill selection.
 ACIKLAMA_DUZELT = [
     ("Hafızayı (.ekip/) kurar ve okur", "Hafızayı her cevabın sonundaki DURUM bloğuyla tutar"),
     ("Mac'te iPhone Yansıtma ile, Windows'ta ve her yerde Chrome'da instagram.com ile çalışır.",
@@ -252,15 +246,15 @@ def fm_yaz(ad, aciklama):
 # ---------- 3) Skill'ler ----------
 skills_k = os.path.join(kaynak, "skills")
 skills_h = os.path.join(hedef, "skills")
-# HyperFrames (Apache-2.0, yerel render) ayrı eklentidir (plugins/zenit-media), ana eklentide yoktur — ChatGPT paketine girmez (gerekçe dosya başında).
+# HyperFrames (Apache-2.0, local render) is a separate plugin (plugins/zenit-media) and stays out of the ChatGPT package (see the header).
 HARIC = set()
-# Dönüştürülmeden kopyalanan beceriler (iki yüzey için yazılmış kaynak; içinde ${CLAUDE_...} olmamalı — sondaki kapı ölçer).
+# Skills copied unconverted (source written for both surfaces; must contain no ${CLAUDE_...}; the final gate checks).
 HAM = {"builder"}
 def alias_mi(d):
     y = os.path.join(skills_k, d, "SKILL.md")
     return os.path.isfile(y) and "<!-- alias:" in oku(y)
 
-# Eski ad yönlendirmeleri (alias işaretli) ChatGPT paketine girmez.
+# Old-name redirects (alias-marked) stay out of the ChatGPT package.
 skill_adlari = sorted(d for d in os.listdir(skills_k) if os.path.isdir(os.path.join(skills_k, d)) and d not in HARIC and not alias_mi(d))
 
 for ad in sorted(HAM & set(skill_adlari)):
@@ -292,7 +286,7 @@ for ad in skill_adlari:
                     ust = LIDER_BASI + "\n" + not_blogu(ad)
                 else:
                     ust = not_blogu(ad)
-                # Not, ilk başlıktan hemen sonra girer.
+                # The note goes right after the first heading.
                 parca = govde.split("\n", 2)
                 if parca[0] == "" and parca[1].startswith("# "):
                     govde = "\n" + parca[1] + "\n\n" + ust + parca[2].lstrip("\n")
@@ -323,15 +317,15 @@ for ad in ajanlar:
         govde = "\n" + ust + govde
     yaz(os.path.join(skills_h, ad, "SKILL.md"), fm_yaz(alan["name"], alan["description"]) + govde)
 
-# Hikâye hattı (HyperFrames render + yerel ffmpeg/Node) ChatGPT'de çalışmaz: pakete girmez (betiksiz tarif 02 anlatır).
+# The story pipeline (HyperFrames render + local ffmpeg/Node) cannot run in ChatGPT: excluded (script-free playbook 02 covers it).
 shutil.rmtree(os.path.join(skills_h, "studio", "scripts", "hikaye"), ignore_errors=True)
 
 # ---------- 5) Ortak bilgi -> ekip-bilgi skill'i ----------
 bilgi_h = os.path.join(skills_h, "ekip-bilgi")
 MOD_BECERI = {"modes/maker/mixer.md": "studio"}
 for kok, dirs, files in os.walk(os.path.join(kaynak, "core")):
-    # core/modes/ (28 mod dosyası) pakete girer: skills/ekip-bilgi/references/modes/<ajan>/<mod>.md (rol becerileri bunlara atıf yapar).
-    # core/playbooks/ (betik sürümü) girmez: ChatGPT'ye tools/chatgpt/overlay/playbooks/ (betiksiz) gider.
+    # core/modes/ (28 mode files) are included: skills/ekip-bilgi/references/modes/<agent>/<mode>.md (role skills cite them).
+    # core/playbooks/ (scripted) is excluded: ChatGPT gets tools/chatgpt/overlay/playbooks/ (script-free).
     dirs[:] = sorted(d for d in dirs if d not in ATLA_AD and not (d == "playbooks" and os.path.samefile(kok, os.path.join(kaynak, "core"))))
     for f in sorted(files):
         if f in ATLA_AD or f.endswith("_test.py"):
@@ -340,12 +334,12 @@ for kok, dirs, files in os.walk(os.path.join(kaynak, "core")):
         hp = os.path.join(bilgi_h, "references", os.path.relpath(kp, os.path.join(kaynak, "core")))
         if "contracts" in os.path.relpath(kok, os.path.join(kaynak, "core")).replace(os.sep, "/").split("/") \
                 or f.endswith((".py", ".tsv", ".json")):
-            # Sözleşme kaynağıyla bayt bayt aynı kalır (summary.json); betik/veri dosyasına terim dönüşümü yapılmaz.
+            # Stays byte-identical to the contract source (summary.json); no term conversion on script/data files.
             os.makedirs(os.path.dirname(hp), exist_ok=True)
             with open(kp, "rb") as g, open(hp, "wb") as h:
                 h.write(g.read().replace(b"\r\n", b"\n"))
             continue
-        # mod dosyasındaki ${CLAUDE_SKILL_DIR} onu çağıran becerinin klasörüdür (mixer -> studio)
+        # ${CLAUDE_SKILL_DIR} in a mode file is the calling skill's folder (mixer -> studio)
         yaz(hp, terim_cevir(yol_cevir(oku(kp), MOD_BECERI.get(os.path.relpath(kp, os.path.join(kaynak, "core")).replace(os.sep, "/")))))
 cg = os.path.join(os.path.dirname(os.path.dirname(kaynak)), "tools", "chatgpt", "overlay")  # depo kökü/tools/chatgpt/overlay
 if os.path.isdir(cg):
@@ -441,7 +435,7 @@ Başlangıç: sohbette "ekibi başlat" yaz → `captain` becerisi devreye girer.
 | Beceri | Tür |
 |---|---|
 """ + "\n".join(satirlar) + "\n")
-# Kapı: markdown'da çözülmemiş Claude değişkeni kalmamalı.
+# Gate: no unresolved Claude variable may remain in markdown.
 kalan = []
 for kok, _, files in os.walk(hedef):
     for f in files:
@@ -449,7 +443,7 @@ for kok, _, files in os.walk(hedef):
             kalan.append(os.path.relpath(os.path.join(kok, f), hedef))
 if kalan:
     raise SystemExit("HATA: çözülmemiş ${CLAUDE_...}: " + ", ".join(kalan))
-# Kapı: ham kopyalanan becerinin dosyaları kaynakla bayt bayt aynı; mağaza kolu ajanı beceriye dönüşmemiş.
+# Gate: raw-copied skill files are byte-identical to the source; the store-arm agent was not turned into a skill.
 for ad in HAM & set(skill_adlari):
     for kok, _, files in os.walk(os.path.join(skills_k, ad)):
         for f in files:
@@ -468,12 +462,12 @@ print("beceri: %d (%d iş akışı + %d rol becerisi [%s] + ekip-bilgi) · mod d
       % (len(tum_beceri) + 1, len(skill_adlari), len(ajanlar), ", ".join(ajanlar), sum(len(v) for v in mod_say.values())))
 PY
 
-# Tekrar üretilebilir ZIP: sabit zaman damgası, sıralı dosya listesi, ek alan yok.
+# Reproducible ZIP: fixed timestamp, sorted file list, no extra fields.
 find "$HEDEF" -exec touch -h -t 202601010000 {} +
 ( cd "$DIST/chatgpt" && find zenit -type f | LC_ALL=C sort | zip -q -X -@ "$ZIP" )
 ADET=$(find "$HEDEF" -type f | wc -l | tr -d ' ')
 BOYUT=$(wc -c < "$ZIP" | tr -d ' ')
 echo "klasör: $HEDEF ($ADET dosya)"
 echo "zip: $ZIP ($BOYUT bayt)"
-# Kapı: boyut tavanı (resmî sınır bulunamadı; güvenli tavan 2,5 MB — fontlar ve stil çapası ~1 MB).
+# Gate: size ceiling (no official limit found; safe ceiling 2.5 MB, fonts and style anchor ~1 MB).
 [ "$BOYUT" -le 2621440 ] || { echo "HATA: zip $BOYUT bayt > 2621440"; exit 1; }

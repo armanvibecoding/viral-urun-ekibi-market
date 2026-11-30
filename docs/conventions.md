@@ -22,7 +22,7 @@ Bu kurallar kalıcıdır; PR kontrol listesi ve [CONTRIBUTING.md](../CONTRIBUTIN
 - Kapı ve test eşikleri gevşetilmez; kırma testi tutmayan kapı ölçülmemiş sayılır.
 - Değişen kodun testi vardır ve geçer. Ölçülemeyen şey "geçti" sayılmaz, `olculemedi` yazılır.
 - Kişisel veri denetimi: `bash tools/privacy_check.sh` temiz çıkmalı.
-- Gate: `tools/style_check.py` (planned). Bu kapı yazılana kadar kurallar elle denetlenir.
+- Kapı: `python3 tools/style_check.py` (çıkış 0; kırma testi `tests/repo/style_check_test.py`, istisnalar `tools/style-exempt.txt`).
 
 ## PR kontrol listesi
 1. Dal açıldı, ana dala doğrudan yazılmadı.

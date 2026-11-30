@@ -43,7 +43,7 @@ AI_ETIKET = re.compile(r"\s*\[(ai-gorsel|ai-metin|kullanici-gorsel)\s*:\s*([^\]]
 
 
 class ManifestHata(Exception):
-    """Temanın okunamadığı durum (çıkış kodu 3)."""
+    """The theme could not be read (exit 3)."""
 
 
 def json_oku(yol):
@@ -52,7 +52,7 @@ def json_oku(yol):
             t = f.read()
     except OSError as e:
         raise ManifestHata("Dosya okunamadı: %s (%s)" % (yol, e.strerror or e))
-    # Shopify JSON dosyaları /* … */ yorumuyla başlayabilir; yalnız baştaki yorum blokları atılır.
+    # Shopify JSON files may start with a /* ... */ comment; only leading comment blocks are stripped.
     while True:
         s = t.lstrip()
         if not s.startswith("/*"):
@@ -68,7 +68,7 @@ def json_oku(yol):
 
 
 def yerel_sozlukler(kok):
-    """t:… etiketlerini çözmek için sırayla tr, sonra varsayılan schema yerel dosyaları."""
+    """Local schema files, tr first then the default, used to resolve t:... labels."""
     out = []
     for ad in ("locales/tr.schema.json", "locales/en.default.schema.json"):
         y = os.path.join(kok, ad)
@@ -76,7 +76,7 @@ def yerel_sozlukler(kok):
             try:
                 out.append(json_oku(y))
             except ManifestHata:
-                pass        # yerel dosyası bozuksa etiket anahtar olarak kalır; tema çalışmasını durdurmaz
+                pass        # if the local file is broken the label stays as the key; theme processing does not stop
     return out
 
 
@@ -95,7 +95,7 @@ def coz(deger, sozlukler):
 
 
 def ai_ayristir(info):
-    """info sonundaki etiketi ayrıştırır; yoksa None."""
+    """Parses the tag at the end of info; None if missing."""
     if not isinstance(info, str):
         return None
     m = AI_ETIKET.search(info)
@@ -142,7 +142,7 @@ class Tema:
     def blok_schema(self, tip, bolum_sch):
         for b in (bolum_sch or {}).get("blocks") or []:
             if isinstance(b, dict) and b.get("type") == tip and "settings" in b:
-                return b       # bölümün kendi içinde tanımlı blok
+                return b       # block defined inside the section itself
         if tip not in self._blok:
             y = os.path.join(self.kok, "blocks", "%s.liquid" % tip)
             self._blok[tip] = liquid_schema(y) if os.path.exists(y) else None
@@ -163,7 +163,7 @@ class Tema:
                  "kaynak": kaynak}
             if yol_oneki is not None:
                 y["yol"] = yol_oneki + a["id"]
-                y["yama_yolu"] = "%s.%s" % (yama_oneki, a["id"])   # t4_yama.py'nin yol biçimi: bölüm/blok/altblok.ayar
+                y["yama_yolu"] = "%s.%s" % (yama_oneki, a["id"])   # t4_yama.py path format: section/block/subblock.setting
             if tip == "ikon":
                 y["secenekler"] = [o.get("value") for o in a.get("options", []) if isinstance(o, dict)]
             if mevcut is not None:
@@ -173,7 +173,7 @@ class Tema:
         return out
 
     def bloklar(self, bloklar, sira, ust_yol, bolum_sch, sonuc, ust_yama):
-        """Şablondaki blok ağacını (iç içe) düz listeye açar; yalnız yuvası olan bloklar kayda girer."""
+        """Flattens the (nested) block tree of a template into a list; only blocks with slots are recorded."""
         anahtarlar = [k for k in (sira or list((bloklar or {}).keys())) if k in (bloklar or {})]
         anahtarlar += [k for k in (bloklar or {}) if k not in anahtarlar]
         for bid in anahtarlar:
@@ -260,7 +260,7 @@ def uret(kok):
     gorseller = [y for y in tum if y["tip"] == "gorsel"]
     ai_gorsel = [y for y in gorseller if y["ai"] and y["ai"]["tur"] == "gorsel"]
     ai_metin = [y for y in tum if y["ai"] and y["ai"]["tur"] == "metin"]
-    # Etiketsiz görsel yuvaları şema düzeyinde (kaynak + ayar) tekil listelenir; yerleştirilmiş sayısı ayrıca verilir.
+    # Untagged image slots are listed once at schema level (source + setting); the placed count is given separately.
     etiketsiz = {}
     for y in gorseller:
         if not (y["ai"] and y["ai"]["tur"] in ("gorsel", "kullanici-gorsel")):
@@ -290,7 +290,7 @@ def uret(kok):
 
 
 def guvenli_ac(zip_yolu, hedef):
-    """Zip'i hedef klasöre açar; yol sızması, mutlak yol, bağlantı ve aşırı boyut reddedilir."""
+    """Extracts the zip to the target folder; path escape, absolute path, links and excessive size are rejected."""
     try:
         z = zipfile.ZipFile(zip_yolu)
     except (zipfile.BadZipFile, OSError) as e:
@@ -310,7 +310,7 @@ def guvenli_ac(zip_yolu, hedef):
             if not os.path.realpath(os.path.join(hedef_kok, ad)).startswith(hedef_kok + os.sep):
                 raise ManifestHata("Zip reddedildi: güvensiz yol '%s'" % i.filename)
         z.extractall(hedef_kok)
-    # Tek üst klasöre sarılmış zip'i çöz: templates/ içeren dizini bul.
+    # Unwrap a zip wrapped in one top folder: find the directory containing templates/.
     for ust, dizinler, _ in os.walk(hedef_kok):
         if "templates" in dizinler and "sections" in dizinler:
             return ust
@@ -318,7 +318,7 @@ def guvenli_ac(zip_yolu, hedef):
 
 
 def calistir(girdi, cikti=None):
-    """Manifesti üretir; (manifest, kod) döner. cikti verilirse JSON yazılır."""
+    """Builds the manifest; returns (manifest, code). The JSON is written if cikti is given."""
     gecici = None
     try:
         if os.path.isfile(girdi) and girdi.lower().endswith(".zip"):

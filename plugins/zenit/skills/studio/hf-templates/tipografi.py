@@ -1,32 +1,23 @@
-"""HyperFrames tipografi + geçiş şablonları (kanca · tipografi · geçiş paketi). Kredisiz, ağsız üretim; yalnız HTML + GSAP metni yazar.
+"""HyperFrames typography and transition templates (hook, text, transition pack).
+Offline and credit-free: only writes HTML + GSAP text. Imported by bloklar.py (baglan(P, T)); scene types go in the config JSON as "tur": "ig_kutu" etc.
 
-Altı yazı şablonu (hepsi parametreli: metin, vurgu kelime(ler), renk, konum, süre):
-  ig_kutu       (a) IG-yerli beyaz kutu, siyah yazı; vurgu kelime renkli kutu
-  kalin_kontur  (b) kalın sans, beyaz + siyah kontur/gölge; vurgu kelime renkli
-  karaoke       (c) kelime kelime karaoke vurgu (kelime sırayla renk + büyüme)
-  tepki         (d) "I'm sorry but WHAT?!" tepki/şok: küçük cümle + dev kelime çarpması
-  cta_rozet     (e) "Comment 'X'" yorum-anahtar rozeti + zıplayan ok
-  sayac         (f) kanıt / rakam sayacı (0 → N, bitişte çarpma)
-  donusum       kanca ↔ CTA dönüşümlü (pencereler listesi; ayrı bitiş kartı yok)
-TR/AB referans paketi (REFERANSLAR 0.6): uzman_kutu (siyah kutu BÜYÜK HARF), tek_kelime (kelime kelime, göğüs hizası), altyazi + iki_katman (büyük kanca + küçük
-  konuşma altyazısı), son_kart (mağazanın gerçek teklif rozeti · AB teklif/kargo rozeti + düğme · ABD Comment/LINK IN BIO), dev_fiyat (dev kırmızı vuruş); ig_kutu'ya vurgu_stil="renk" + emoji.
-Geçiş + kapanış paketi (genel; müşteri kitinden taşındı): urun_gecisi (ürün sahnesi 0,7 sn çapraz geçiş), dip_gecis (kesimden önce kararma → açılış), kapanis (logo + marka + alt satır, son 0,8 sn siyaha fade; yumusak=px).
-Klip katmanı: klipler() — plan başına geçiş (whip | punch | kesim), bölünmüş ekran, donmuş "sorun anı", yakın çekim (z0).
-Yazı metni sözdizimi (bloklar.W ile aynı): '/' satır kırar · '*kelime*' ya da '*iki kelime*' vurgu · '_' kelime içi boşluk.
+Text templates: ig_kutu, kalin_kontur, karaoke, tepki, cta_rozet, sayac, donusum (hook <-> CTA alternation).
+TR/EU reference pack: uzman_kutu, tek_kelime, altyazi + iki_katman, son_kart, dev_fiyat.
+Transition/closing pack: urun_gecisi, dip_gecis, kapanis. Clip layer: klipler() (whip | punch | cut, split screen, frozen frame, close-up).
+Text syntax (same as bloklar.W): '/' breaks a line, '*word*' highlights, '_' is an in-word space.
 
-Güvenli alan (IG arayüzü, 1080×1920): üst 220 px ve alt 420 px boş, sağ 130 px boş. Kanca: 0. karede görünür, ≤ 2 satır, ≤ 7 kelime.
-Kullanım: bloklar.py bu modülü içe aktarır (baglan(P, T)); sahne türleri ayar JSON'unda "tur": "ig_kutu" vb. yazılır.
+Safe area (IG UI, 1080x1920): top 220 px, bottom 420 px, right 130 px stay empty. Hook: visible on frame 0, <= 2 lines, <= 7 words.
 """
 import json
 import os
 import re
 
 P = T = None
-OL = []          # ses olayları (sfx_esle.py okur): {"t": sn, "tur": yazi|kesme|kanit|cta|sok, ...}
+OL = []          # sound events (read by sfx_esle.py): {"t": sec, "tur": yazi|kesme|kanit|cta|sok, ...}
 _SAYAC = [0]
 IKI_YARI = 540
 GUVENLI_UST, GUVENLI_ALT = 220, 420   # px (1080×1920)
-OKUMA_ALT = 1330                       # yeni öğeler (altyazı, son kart) için önerilen alt sınır: HyperFrames dikey kılavuzu (168–1330 bandı)
+OKUMA_ALT = 1330                       # suggested lower bound for new items (captions, end card): HyperFrames vertical guide (168-1330 band)
 KANCA_KELIME_MAX, KANCA_SATIR_MAX = 7, 2
 KANCA_TURLERI = ("kanca", "ig_kutu", "kalin_kontur", "karaoke", "tepki", "donusum", "uzman_kutu", "tek_kelime", "iki_katman")
 
@@ -78,7 +69,7 @@ def satirlar(metin, vurgu=None):
 
 
 def buyuk(s, dil="en"):
-    """Büyük harf: TR'de i→İ, ı→I (str.upper() Türkçe'yi bozar)."""
+    """Uppercase: in Turkish i->I-dot and dotless-i->I (str.upper() breaks it)."""
     if dil == "tr":
         s = s.replace("i", "İ").replace("ı", "I")
     return s.upper()
@@ -89,7 +80,7 @@ def kelime_sayisi(sat):
 
 
 def kanca_kapisi(sat, bas, ad):
-    """İlk karedeki yazı (bas < 0,05) kanca sayılır: ≤ 2 satır, ≤ 7 kelime (saha: kısa kanca)."""
+    """Text on the first frame (bas < 0.05) counts as the hook: <= 2 lines, <= 7 words."""
     if float(bas) < 0.05 and (len(sat) > KANCA_SATIR_MAX or kelime_sayisi(sat) > KANCA_KELIME_MAX):
         raise SystemExit("HATA: kanca (%s) %d satır / %d kelime; en çok %d satır, %d kelime" %
                          (ad, len(sat), kelime_sayisi(sat), KANCA_SATIR_MAX, KANCA_KELIME_MAX))
@@ -97,7 +88,7 @@ def kanca_kapisi(sat, bas, ad):
 
 def _kap(pid, bas, sure, ic, track=4):
     P.append('<div id="%s" class="clip" data-start="%s" data-duration="%s" data-track-index="%d">%s</div>' % (pid, _r(bas), _r(sure), track, ic))
-    if float(bas) >= 0.05:   # kanca dışı yazılar kısa yumuşak girer: büyük beyaz kutunun tek karede belirmesi görüntü kapısında sıçrama sayılır
+    if float(bas) >= 0.05:   # non-hook text enters softly: a big white box popping in on one frame counts as a jump in the visual gate
         _t('tl.fromTo("#%s .tx",{opacity:0},{opacity:1,duration:0.12,ease:"none"},%s);' % (pid, _r(bas)))
 
 
@@ -118,9 +109,9 @@ def _kelimeler_html(pid, sat, sarma=None):
 
 
 def _pop(pid, n, bas, adim, ilk):
-    """Kelime kelime pop-in: ilk `ilk` kelime 0. karede görünür (hafif çarpma), kalanlar `adim` (0,08–0,12 sn) arayla opacity 0'dan girer."""
+    """Word-by-word pop-in: the first `ilk` words show on frame 0, the rest enter from opacity 0 every `adim` (0.08-0.12 s)."""
     for i in range(n):
-        if ilk >= n and n > 0:      # tüm satır 0. karede okunur (küçük resim = tam kanca); pop = kelime sırasıyla zıplama
+        if ilk >= n and n > 0:      # the whole line is readable on frame 0 (thumbnail = full hook); pop = word-by-word bounce
             _t('tl.fromTo("#%sw%d",{scale:1},{keyframes:[{scale:1.22,duration:0.05,ease:"power2.out"},{scale:1,duration:0.08,ease:"power2.in"}]},%s);' % (pid, i, _r(bas + i * adim)))
         elif i < ilk:
             _t('tl.fromTo("#%sw%d",{scale:1.2},{scale:1,duration:0.14,ease:"power3.out"},%s);' % (pid, i, _r(bas)))
@@ -138,7 +129,7 @@ def _ilk(ilk_kare, bas, n):
 
 
 def sigdir(sat, boy, ek_em=0.0, genislik=760, faktor=0.62):
-    """Satır sarmasın: en uzun satır (karakter × ~0,62 em (Montserrat 800–900 + kelime boşluğu; 0,57 ile ig_kutu kancası 3 satıra sarıldı, ölçüldü) + ek) genislik px'e sığacak yazı boyu (üst sınır = istenen boy)."""
+    """No wrapping: font size so the longest line (chars x ~0.62 em, measured: 0.57 let an ig_kutu hook wrap to 3 lines) fits genislik px (capped at the requested size)."""
     maxc = max(sum(len(k) for k, _ in s) + len(s) - 1 for s in sat) if sat else 1
     return int(min(boy, genislik / (maxc * faktor + ek_em)))
 
@@ -150,9 +141,10 @@ def _stil(top, boy, renk, ek=""):
 # ---------------------------------------------------------------- (a) IG-yerli kutu
 def ig_kutu(bas, sure, metin, vurgu=None, renk="#FFE600", top=300, boy=96, adim=0.1, ilk_kare=None, vurgu_stil="kutu", emoji="",
             kutu_renk=None, yazi_renk=None, buyuk_harf=False, dil="en", pid=None, genislik=760):
-    """genislik: yazı satırının sığacağı px (varsayılan 760 = eski davranış; kapsayıcı genislik+20 px, ortalı).
-    vurgu_stil: 'kutu' (vurgu kelime renkli kutu) | 'renk' (yalnız yazı rengi; TR01/AB01: beyaz kutu + TEK kırmızı kelime). emoji: son kelimeye eklenir.
-    kutu_renk/yazi_renk: siyah kutu beyaz yazı (uzman_kutu) için. buyuk_harf: dil='tr' için i→İ."""
+    """genislik: px the text line must fit (default 760 = old behaviour; container genislik+20 px, centered).
+    vurgu_stil: 'kutu' (highlight word in a coloured box) | 'renk' (text colour only: white box + ONE red word). emoji: appended to the last word.
+    kutu_renk/yazi_renk: black box with white text (uzman_kutu). buyuk_harf: i->I-dot for dil='tr'.
+    """
     pid = _id(pid, "igk")
     if buyuk_harf:
         metin = buyuk(metin, dil)
@@ -176,12 +168,12 @@ def ig_kutu(bas, sure, metin, vurgu=None, renk="#FFE600", top=300, boy=96, adim=
 
 
 def uzman_kutu(bas, sure, metin, vurgu=None, renk="#FFE600", top=300, boy=92, dil="en", **k):
-    """Siyah kutu, beyaz KALIN BÜYÜK HARF (uzman/acil; TR03, TR05); vurgu kelime sarı yazı."""
+    """Black box, white BOLD UPPERCASE (expert/urgent); highlight word in yellow."""
     ig_kutu(bas, sure, metin, vurgu=vurgu, renk=renk, top=top, boy=boy, vurgu_stil="renk", kutu_renk="rgba(0,0,0,0.80)", yazi_renk="#ffffff",
             buyuk_harf=True, dil=dil, **k)
 
 
-# ---------------------------------------------------------------- (b) kalın kontur
+# ---- (b) bold outline ----
 def kalin_kontur(bas, sure, metin, vurgu=None, renk="#FFE600", top=300, boy=118, adim=0.1, ilk_kare=None, buyuk_harf=False, dil="en", pid=None):
     pid = _id(pid, "kk")
     if buyuk_harf:
@@ -198,7 +190,7 @@ def kalin_kontur(bas, sure, metin, vurgu=None, renk="#FFE600", top=300, boy=118,
 
 # ---------------------------------------------------------------- (c) karaoke
 def karaoke(bas, sure, metin, vurgu=None, renk="#FFE600", top=300, boy=104, adim=0.3, zamanlar=None, pid=None):
-    """Tüm satır 0. karede görünür (soluk); kelimeler sırayla renk + büyüme alır. zamanlar: kelime başına saniye (yoksa adim aralığı)."""
+    """Whole line visible on frame 0 (dim); words take colour + growth in turn. zamanlar: seconds per word (else the adim interval)."""
     pid = _id(pid, "kar")
     sat = satirlar(metin, vurgu)
     kanca_kapisi(sat, bas, pid)
@@ -217,9 +209,9 @@ def karaoke(bas, sure, metin, vurgu=None, renk="#FFE600", top=300, boy=104, adim
     OL.append({"t": _r(bas), "tur": "yazi", "sablon": "karaoke"})
 
 
-# ---------------------------------------------------------------- (d) tepki / şok
+# ---- (d) reaction / shock ----
 def tepki(bas, sure, ust, buyuk, vurgu=None, renk="#FFE600", top=300, boy=100, adim=0.1, slam=0.35, pid=None):
-    """ust: küçük cümle ("Im sorry but"), buyuk: dev kelime ("WHAT?!"). Küçük cümle 0. karede; dev kelime `slam` sn sonra çarpar."""
+    """ust: small sentence ("Im sorry but"), buyuk: giant word ("WHAT?!"). Small sentence on frame 0; the giant word slams `slam` s later."""
     pid = _id(pid, "tk")
     sat = satirlar(ust, vurgu)
     toplam = kelime_sayisi(sat) + 1
@@ -227,7 +219,7 @@ def tepki(bas, sure, ust, buyuk, vurgu=None, renk="#FFE600", top=300, boy=100, a
         raise SystemExit("HATA: kanca (%s) %d kelime / %d satır; en çok %d kelime, %d satır" % (pid, toplam, len(sat) + 1, KANCA_KELIME_MAX, KANCA_SATIR_MAX))
     ic, n = _kelimeler_html(pid, sat)
     boy = sigdir(sat, boy, ek_em=0.3)
-    bboy = int(min(250, 740 / (len(buyuk) * 0.68)))      # dev kelime güvenli genişliğe sığar (kontur + italik payı)
+    bboy = int(min(250, 740 / (len(buyuk) * 0.68)))      # the giant word fits the safe width (outline + italic allowance)
     ic = ('<div class="ust kk" style="font-size:%dpx">%s</div><div class="buyuk" id="%sb" style="font-size:%dpx" data-layout-allow-overlap data-layout-allow-overflow>%s</div>'
           % (boy, ic, pid, bboy, buyuk))
     _kap(pid, bas, sure, '<div class="tx tk" style="top:%dpx;--vurgu:%s">%s</div>' % (top, renk, ic))
@@ -246,12 +238,12 @@ _OK = '<svg class="ok" id="%sok" viewBox="0 0 24 24" fill="none" stroke="#fff" s
 
 
 def cta_rozet(bas, sure, anahtar, on="Comment", alt="", renk="#16A34A", top=1130, boy=68, pid=None):
-    """Yeşil rozet: Comment “ANAHTAR” + alt satır + zıplayan ok. Konum alt güvenli alanın (y ≥ 1500) üstünde kalır."""
+    """Green badge: Comment "KEY" + sub-line + bouncing arrow. Stays above the bottom safe area (y >= 1500)."""
     pid = _id(pid, "cta")
     if top + 330 > 1920 - GUVENLI_ALT:
         raise SystemExit("HATA: cta_rozet top=%d alt güvenli alana (y≥%d) giriyor" % (top, 1920 - GUVENLI_ALT))
     alt_html = ""
-    if alt:   # isteğe bağlı alt satır (saha: ekranda yalnız Comment "X"; "DM link" caption'da); okunma tabanı: 0,5 + 0,3 sn/kelime
+    if alt:   # optional sub-line (field rule: only Comment "X" on screen; "DM link" goes in the caption); read-time floor: 0.5 + 0.3 s/word
         sat = satirlar(alt)
         a_ic, _n = _kelimeler_html(pid, sat)
         alt_html = '<div class="alt kk" id="%sa">%s</div>' % (pid, a_ic)
@@ -267,9 +259,9 @@ def cta_rozet(bas, sure, anahtar, on="Comment", alt="", renk="#16A34A", top=1130
     OL.append({"t": _r(bas), "tur": "cta"})
 
 
-# ---------------------------------------------------------------- (f) kanıt / rakam sayacı
+# ---- (f) proof / number counter ----
 def sayac(bas, sure, deger, sonek="%", onek="", etiket="", vurgu=None, renk="#FFE600", top=420, boy=84, sayim=0.9, pid=None):
-    """0 → deger sayımı (deterministik: zaman çizgisi tween'i), bitişte çarpma. Fiyat/para birimi yok (onek '$' kapıdan geçmez)."""
+    """Counts 0 -> deger (deterministic: timeline tween), slams at the end. No price/currency (an '$' prefix fails the gate)."""
     pid = _id(pid, "say")
     sat = satirlar(etiket, vurgu)
     et_html, n = _kelimeler_html(pid, sat)
@@ -286,12 +278,12 @@ def sayac(bas, sure, deger, sonek="%", onek="", etiket="", vurgu=None, renk="#FF
     OL.append({"t": son, "tur": "kanit", "ses": "ding", "sablon": "sayac"})
 
 
-# ---------------------------------------------------------------- (g) tek kelime (TR06/TR04): kelime kelime, BÜYÜK HARF, sarı-beyaz, göğüs hizası
+# ---- (g) single word: word by word, UPPERCASE, yellow-white, chest height ----
 _OKK = '<svg class="kok" id="%sok" width="150" height="150" viewBox="0 0 24 24" fill="none" stroke="#E11D2E" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 4px 0 rgba(0,0,0,0.6));position:absolute;left:-10px;top:-170px"><path d="M4 4l15 15"/><path d="M19 8v11H8"/></svg>'
 
 
 def tek_kelime(bas, sure, metin, adim=0.4, renkler=("#FFE600", "#FFFFFF"), top=820, boy=150, ok=False, dil="en", pid=None):
-    """Ekranda tek kelime; sırayla değişir (sarı-beyaz dönüşümlü), BÜYÜK HARF, göğüs hizası (top 700–1000). Kelime ≥ 0,3 sn. ok=True: kırmızı ok."""
+    """One word on screen, changing in turn (yellow-white alternating), UPPERCASE, chest height (top 700-1000). Word >= 0.3 s. ok=True: red arrow."""
     pid = _id(pid, "tw")
     kel = [k for s_ in satirlar(metin) for k, _ in s_]
     n = len(kel)
@@ -318,15 +310,15 @@ def tek_kelime(bas, sure, metin, adim=0.4, renkler=("#FFE600", "#FFFFFF"), top=8
         else:
             _t('tl.to("#%sw%d",{opacity:0,duration:0.12,ease:"power2.in"},%s);' % (pid, i, _r(bas + sure - 0.14)))
     for i in range(1, n):
-        _t('tl.set("#%sw%d",{opacity:0},0);' % (pid, i))      # başlangıç durumu (fromTo ilk sırada olduğundan ayrıca)
+        _t('tl.set("#%sw%d",{opacity:0},0);' % (pid, i))      # initial state (separate because fromTo comes first)
     if ok:
         _t('tl.fromTo("#%sok",{x:0,y:0},{x:14,y:14,duration:0.3,ease:"sine.inOut",yoyo:true,repeat:%d},%s);' % (pid, max(1, int((sure - 0.2) / 0.3)), _r(bas + 0.2)))
     OL.append({"t": _r(bas), "tur": "yazi", "sablon": "tek_kelime"})
 
 
-# ---------------------------------------------------------------- (h) küçük konuşma altyazısı + iki katman (TR04, AB01, AB04)
+# ---- (h) small speech caption + two layers ----
 def altyazi(bas, sure, metin, top=1080, boy=48, renk="#FFFFFF", pid=None):
-    """İkinci katman: küçük beyaz konuşma altyazısı (kanca yazısının altında). Alt güvenli alana (y ≥ 1500) girmez."""
+    """Second layer: small white speech caption under the hook text. Stays out of the bottom safe area (y >= 1500)."""
     pid = _id(pid, "alt")
     sat = satirlar(metin)
     n_sat = max(1, int(sum(len(k) for s_ in sat for k, _ in s_) * boy * 0.6 / 740) + 1)
@@ -338,7 +330,7 @@ def altyazi(bas, sure, metin, top=1080, boy=48, renk="#FFFFFF", pid=None):
 
 
 def iki_katman(bas, sure, kanca, altyazi_ayar, pid="ik"):
-    """Büyük kanca + küçük konuşma altyazısı birlikte. kanca: {"sablon": ..., ...}; altyazi_ayar: {"metin": ..., "top": ...}."""
+    """Big hook + small speech caption together. kanca: {"sablon": ..., ...}; altyazi_ayar: {"metin": ..., "top": ...}."""
     cfg = dict(kanca)
     ad = cfg.pop("sablon")
     if ad not in SABLON:
@@ -347,10 +339,12 @@ def iki_katman(bas, sure, kanca, altyazi_ayar, pid="ik"):
     altyazi(bas=bas, sure=sure, pid=pid + "a", **dict(altyazi_ayar))
 
 
-# ---------------------------------------------------------------- (i) pazar son kartı: mağaza teklif rozeti · AB indirim/kargo rozeti + düğme · ABD Comment/LINK IN BIO
+# ---- (i) market end card: store offer badge, EU discount/shipping badge + button, US Comment/LINK IN BIO ----
 def son_kart(bas, sure, pazar, rozet="", ikinci="", dugme="", anahtar="", top=900, pid=None):
-    """TR/DE/AB: kırmızı rozet = mağazanın GERÇEK teklifi (rozet=…; ör. "ÜCRETSİZ KARGO", "KAPIDA ÖDEME" yalnız mağaza sunuyorsa). Varsayılan YOK. DE/AB: kırmızı teklif rozeti (rozet=… doğrulanmış teklif), `ikinci` (ör. kargo) ve düğme.
-    ABD: anahtar varsa Comment “X” rozeti, yoksa LINK IN BIO. Metinleri çağıran verir (indirim/fiyat metni = doğrulanmış iddia; hikâye hattında fiyat_izin ister)."""
+    """TR/DE/EU: red badge = the store's REAL offer (rozet=...; e.g. free shipping or cash on delivery only if the store offers it). No default.
+    DE/EU: red offer badge (rozet=... verified offer), `ikinci` (e.g. shipping) and a button.
+    US: Comment "X" badge if a key is given, else LINK IN BIO. The caller supplies the texts (discount/price text = verified claim; the story pipeline needs fiyat_izin).
+    """
     pid = _id(pid, "sk")
     pz = str(pazar).upper()
     if pz not in ("TR", "DE", "AB", "US"):
@@ -386,9 +380,9 @@ def son_kart(bas, sure, pazar, rozet="", ikinci="", dugme="", anahtar="", top=90
     OL.append({"t": _r(bas), "tur": "cta"})
 
 
-# ---------------------------------------------------------------- (j) dev fiyat/indirim vuruşu (AB04 "−23€")
+# ---- (j) giant price/discount hit ----
 def dev_fiyat(bas, sure, metin, renk="#E11D2E", top=380, boy=260, cikartma="", pid=None):
-    """Dev kırmızı vuruş (beyaz kontur): çarpar (2,2×→1×) + sarsıntı; isteğe bağlı pembe yuvarlak çıkartma (cikartma='−15%'). Metin doğrulanmış tekliftir."""
+    """Giant red hit (white outline): slams (2.2x -> 1x) + shake; optional pink round sticker (cikartma='-15%'). The text is a verified offer."""
     pid = _id(pid, "df")
     boy = int(min(boy, 740 / (len(metin) * 0.66)))
     ck = '<div class="cikartma" id="%sc" data-layout-allow-overlap>%s</div>' % (pid, cikartma) if cikartma else ""
@@ -401,19 +395,19 @@ def dev_fiyat(bas, sure, metin, renk="#E11D2E", top=380, boy=260, cikartma="", p
     OL.append({"t": _r(bas + 0.2), "tur": "sok"})
 
 
-# ---------------------------------------------------------------- (k) ikili kıyas çerçevesi (R1) + deneme sayacı (R2) — uzman yöntemi (R74)
+# ---- (k) two-way comparison frame + attempt counter (expert method) ----
 _TIK = ('<svg class="iktik" id="%sT" width="220" height="220" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="3.4" stroke-linecap="round" '
         'stroke-linejoin="round" style="position:absolute;left:%dpx;top:640px;filter:drop-shadow(0 6px 0 rgba(0,0,0,0.6));opacity:0"><circle cx="12" cy="12" r="10" fill="rgba(0,0,0,0.55)"/>'
         '<path d="M7 12.5l3.2 3.2L17 8.8"/></svg>')
-IK_ETIKET_TOP = 1120       # etiket rozetleri (yükseklik ~90 px) y ≤ 1330 bandında biter
+IK_ETIKET_TOP = 1120       # label badges (~90 px tall) end inside the y <= 1330 band
 IK_MERKEZ = {"sol": 270, "sag": 810}
 
 
-IK_SORU_BOY, IK_SORU_GENISLIK = 116, 820   # soru kutusu: telefonda okunur (eski: tek satır ≈ 42 px); 2 satıra bölününce yazı büyür
+IK_SORU_BOY, IK_SORU_GENISLIK = 116, 820   # question box: readable on a phone (old: one line ~42 px); splitting into 2 lines makes the text bigger
 
 
 def _soru_bol(soru):
-    """Tek cümleyi (≥ 3 kelime) karakter sayısı dengeli 2 satıra böler ("a b / c d"); kısa soru tek satır kalır. Sigdir satır başına sığdırır → yazı ~2× büyür."""
+    """Splits one sentence (>= 3 words) into 2 lines balanced by character count ("a b / c d"); a short question stays on one line. Sigdir fits per line, so text is ~2x bigger."""
     k = str(soru).split()
     if len(k) < 3:
         return str(soru)
@@ -422,9 +416,10 @@ def _soru_bol(soru):
 
 
 def ikili_kiyas(bas, sure, soru, sol_etiket, sag_etiket, kazanan=None, cevap_an=None, renk="#FFE600", top=300, pid=None, boy=IK_SORU_BOY):
-    """R1 (uzman yöntemi, R74): dikey bölünmüş ekran ÇERÇEVESİ. İki video alanı (sol/sağ 540 px) çağıranın klibidir; burada yalnız orta çizgi, iki etiket rozeti
-    ve üstte TEK soru kutusu var. kazanan='sol'|'sag' verilirse `cevap_an`da (mutlak sn; varsayılan bas + sure×0,7) kazanan tarafa tik + diğer tarafa hafif karartma.
-    Soru tek soru olmalı: tek '?' ve ≤ 7 kelime. Kıyas sonucu GERÇEK çekimle gösterilir (kazananı uydurma)."""
+    """R1 (expert method): vertical split-screen FRAME. The two video areas (left/right 540 px) are the caller's clips; this draws only the centre line,
+    two label badges and ONE question box on top. With kazanan='sol'|'sag', at `cevap_an` (absolute s; default bas + sure*0.7) the winner gets a tick and the other side a light dim.
+    The question must be single: one '?' and <= 7 words. The comparison result is shown with REAL footage (never invent a winner).
+    """
     pid = _id(pid, "ikk")
     sat = satirlar(soru)
     if str(soru).count("?") != 1:
@@ -461,9 +456,10 @@ def ikili_kiyas(bas, sure, soru, sol_etiket, sag_etiket, kazanan=None, cevap_an=
 
 
 def deneme_sayaci(bas, sure, toplam, adimlar, kural="3 leke. Tek silme.", renk="#FFE600", top_kural=300, top_sayac=520, pid=None):
-    """R2 (uzman yöntemi, R74): konuşmasız tek kurallı test. Üstte tek satır kural, altında '0/N' sayaç; `adimlar` = N adet MUTLAK saniye (artan,
-    bas'tan sonra, bitişten önce): her adımda sayaç k/N'e atlar, sonuncuda yeşile döner. Adım zamanları gerçek çekimdeki sonuç anlarına bağlanır (uydurma ilerleme yok).
-    Sayaç durumları üst üste duran ayrı öğelerdir (deterministik: tween seek'te yeniden kurulur)."""
+    """R2 (expert method): silent single-rule test. One rule line on top, a '0/N' counter below; `adimlar` = N ABSOLUTE seconds (increasing,
+    after bas, before the end): at each step the counter jumps to k/N and turns green on the last. Step times map to real result moments in the footage (no fake progress).
+    Counter states are separate stacked items (deterministic: tweens are rebuilt on seek).
+    """
     pid = _id(pid, "dsy")
     toplam = int(toplam)
     adimlar = [float(a) for a in (adimlar or [])]
@@ -493,14 +489,14 @@ def deneme_sayaci(bas, sure, toplam, adimlar, kural="3 leke. Tek silme.", renk="
     _cik(pid, bas, sure)
 
 
-# ---------------------------------------------------------------- geçiş + kapanış (ürün çapraz geçişi · dip · logo/marka kapanışı)
-VARLIK = []                    # (kaynak yol, hedef ad): varliklari_kopyala(klasor) assets/img/ altına kopyalar
+# ---- transition + closing (product cross-fade, dip, logo/brand closing) ----
+VARLIK = []                    # (source path, target name): varliklari_kopyala(klasor) copies them under assets/img/
 VARLIK_UZANTI = (".png", ".jpg", ".jpeg", ".webp", ".svg")
 UG_BG = "radial-gradient(ellipse 90% 60% at 50% 62%, #1d2b4f 0%, #0e1530 55%, #070b1a 100%)"
 
 
 def _varlik(yol, ad):
-    """Görsel/logo dosyasını doğrular, kopyalanacaklar listesine yazar, HTML'de kullanılacak göreli yolu döndürür."""
+    """Validates the image/logo file, queues it for copying, returns the relative path to use in HTML."""
     if not yol or not os.path.isfile(str(yol)):
         raise SystemExit("HATA: %s dosyası bulunamadı: %r (yolu kontrol et; dosya depoya konmaz, çağıran verir)" % (ad, yol))
     if not str(yol).lower().endswith(VARLIK_UZANTI):
@@ -515,7 +511,7 @@ def _varlik(yol, ad):
 
 
 def varliklari_kopyala(klasor):
-    """urun_gecisi/kapanis görsellerini <klasor>/assets/img/ altına kopyalar (zaten oradaysa dokunmaz)."""
+    """Copies urun_gecisi/kapanis images under <klasor>/assets/img/ (untouched if already there)."""
     import shutil
     hedef_k = os.path.join(klasor, "assets", "img")
     os.makedirs(hedef_k, exist_ok=True)
@@ -531,9 +527,10 @@ def _esc(x):
 
 def urun_gecisi(bas, sure, gorsel=None, kick="", ust1="", ust2="", alt="", gecis=0.7, w=570, ust=640, top_yazi=300, alt_top=1180,
                 bg=UG_BG, boy1=104, boy2=120, renk="#FFE600", pid=None):
-    """Ürün sahnesi `gecis` (0,7) sn çapraz geçişle girer: önceki klibin son `gecis` sn'si üstüne opacity 0→1, ilk 1 sn scale 1.06→1,0 + parlaklık 0,6→1;
-    yazılar geçişten 0,3 sn sonra opacity+y ile yumuşak girer. `bas` = ürünün oturduğu an (ritim/drop); sahne bas−gecis'te başlar → bas ≥ gecis olmalı
-    (GSAP'e negatif konum verilmez). gorsel: ürün PNG/JPG/SVG yolu (None → yalnız zemin + yazı). Tek yazı katmanı: kick · ust1 · ust2 (vurgu rengi) · alt."""
+    """The product scene enters with a `gecis` (0.7) s cross-fade: opacity 0->1 over the last `gecis` s of the previous clip, scale 1.06->1.0 + brightness 0.6->1 in the first 1 s;
+    text enters softly 0.3 s after the transition (opacity + y). `bas` = the moment the product lands (rhythm/drop); the scene starts at bas-gecis, so bas >= gecis is required
+    (GSAP gets no negative position). gorsel: product PNG/JPG/SVG path (None = background + text only). One text layer: kick, ust1, ust2 (accent colour), alt.
+    """
     pid = _id(pid, "ug")
     bas, sure, gecis = float(bas), float(sure), float(gecis)
     if not 0.2 <= gecis <= 1.5:
@@ -579,8 +576,9 @@ def urun_gecisi(bas, sure, gorsel=None, kick="", ust1="", ust2="", alt="", gecis
 
 
 def dip_gecis(z, once=0.35, ac=0.6, yogunluk=0.7, renk="#000000", pid=None):
-    """Sert kesmeyi yumuşatır (ürünsüz videoda sahne→sahne): kesim z'den `once` (0,35) sn ÖNCE kararma 0→yogunluk, z'den sonra `ac` (0,6) sn'de açılış.
-    z ≥ once olmalı (GSAP'e negatif konum verilmez). Yazı katmanı yok."""
+    """Softens a hard cut (scene to scene in a product-less video): fade 0->yogunluk `once` (0.35) s BEFORE cut z, reopen over `ac` (0.6) s after z.
+    z >= once is required (GSAP gets no negative position). No text layer.
+    """
     z, once, ac = float(z), float(once), float(ac)
     pid = _id(pid, "dip")
     if not 0.0 < yogunluk <= 1.0:
@@ -599,9 +597,10 @@ KAPANIS_FADE, KAPANIS_FADE_YUMUSAK = 0.8, 1.4
 
 
 def kapanis(bas, sure, logo, marka, alt_satir="", yazi="", yumusak=0, kapan_sn=None, top_yazi=300, top_logo=640, logo_boy=300, zemin="#07080d", pid=None):
-    """Kapanış: [yazi (isteğe bağlı tek satır CTA)] + logo (daire maske, fade+scale 0,82→1) + marka adı + alt satır; son `kapan_sn` (0,8; yumusak ise 1,4) sn siyaha fade.
-    En çok 2 yazı katmanı (CTA + marka/alt satır); logo görsel katmandır. Süre sonu = bas+sure. logo: PNG/JPG/SVG yolu (çağıran verir, depoya girmez).
-    yumusak: px; >0 → logo ve alt satıra hafif odak yumuşatma (düz/karanlık sahneden sonra görüntü-gürültü kapısı için) + uzun (1,4 sn) kararma."""
+    """Closing: [yazi (optional one-line CTA)] + logo (circle mask, fade + scale 0.82->1) + brand name + sub-line; fade to black over the last `kapan_sn` (0.8; 1.4 if yumusak) s.
+    At most 2 text layers (CTA + brand/sub-line); the logo is a visual layer. End = bas+sure. logo: PNG/JPG/SVG path (caller supplies it, never committed).
+    yumusak: px; >0 softens focus on the logo and sub-line (for the image-noise gate after a flat/dark scene) and uses the longer (1.4 s) fade.
+    """
     pid = _id(pid, "kp")
     bas, sure, yumusak = float(bas), float(sure), float(yumusak)
     kapan = (KAPANIS_FADE_YUMUSAK if yumusak > 0 else KAPANIS_FADE) if kapan_sn is None else float(kapan_sn)
@@ -612,11 +611,11 @@ def kapanis(bas, sure, logo, marka, alt_satir="", yazi="", yumusak=0, kapan_sn=N
         raise SystemExit("HATA: kapanis sure=%.2f çok kısa: logo girişi + %.1f sn kararma için en az %.1f sn gerekir" % (sure, kapan, 1.7 + kapan))
     sat = satirlar(yazi) if yazi else []
     if sat:
-        kanca_kapisi(sat, 0.0, pid)   # CTA da ≤ 2 satır / ≤ 7 kelime
+        kanca_kapisi(sat, 0.0, pid)   # the CTA also stays <= 2 lines / <= 7 words
     if top_yazi < GUVENLI_UST or top_logo + logo_boy + 250 > OKUMA_ALT:
         raise SystemExit("HATA: kapanis konum güvenli alanın dışında (top_yazi≥%d, top_logo+logo_boy+250≤%d)" % (GUVENLI_UST, OKUMA_ALT))
     bit = _r(bas + sure)
-    # zemin (logoyu taşıyan koyu perde) + logo disk
+    # background (dark veil carrying the logo) + logo disc
     P.append('<div id="%sz" class="clip" data-start="%s" data-duration="%s" data-track-index="3"><div class="kpz" id="%szi" style="background:%s"></div></div>' % (pid, _r(bas), _r(sure), pid, zemin))
     _t('tl.fromTo("#%szi",{opacity:0},{opacity:1,duration:0.7,ease:"sine.inOut"},%s);' % (pid, _r(bas)))
     if sat:
@@ -635,20 +634,21 @@ def kapanis(bas, sure, logo, marka, alt_satir="", yazi="", yumusak=0, kapan_sn=N
     _t('tl.fromTo("#%sa",{opacity:0,y:16},{opacity:1,y:0,duration:0.6,ease:"power2.out"},%s);' % (pid, _r(bas + 0.75)))
     if alt_satir:
         _t('tl.fromTo("#%sb",{opacity:0,y:12},{opacity:1,y:0,duration:0.6,ease:"power2.out"},%s);' % (pid, _r(bas + 0.95)))
-    # son siyaha fade (en üst katman)
+    # final fade to black (top layer)
     P.append('<div id="%sk" class="clip" data-start="%s" data-duration="%s" data-track-index="10"><div class="kpk" id="%ski"></div></div>' % (pid, _r(bit - kapan), _r(kapan), pid))
     _t('tl.fromTo("#%ski",{opacity:0},{opacity:1,duration:%s,ease:"sine.in"},%s);' % (pid, _r(kapan), _r(bit - kapan)))
 
 
-# ---------------------------------------------------------------- kanca ↔ CTA dönüşümlü
+# ---- hook <-> CTA alternation ----
 SABLON = {"ig_kutu": ig_kutu, "kalin_kontur": kalin_kontur, "karaoke": karaoke, "tepki": tepki, "cta_rozet": cta_rozet, "sayac": sayac,
           "uzman_kutu": uzman_kutu, "tek_kelime": tek_kelime, "altyazi": altyazi, "son_kart": son_kart, "dev_fiyat": dev_fiyat,
           "ikili_kiyas": ikili_kiyas, "deneme_sayaci": deneme_sayaci}
 
 
 def donusum(pencereler, kanca, cta, pid="dn", bas=None, sure=None):
-    """Ekranda kanca yazısı ile CTA sırayla değişir (saha K15). pencereler: [[bas, bit], ...]; çift sıra kanca, tek sıra CTA.
-    kanca/cta: {"sablon": "ig_kutu", ...şablon parametreleri (bas/sure hariç)}. İlk pencere bas=0 olmalı (kanca ilk karede)."""
+    """Hook text and CTA alternate on screen. pencereler: [[bas, bit], ...]; even entries are the hook, odd entries the CTA.
+    kanca/cta: {"sablon": "ig_kutu", ...template params (except bas/sure)}. The first window must have bas=0 (hook on frame 0).
+    """
     if not pencereler or float(pencereler[0][0]) > 0.05:
         raise SystemExit("HATA: donusum ilk pencere 0. saniyede başlamalı (kanca ilk karede)")
     for k, (a, b) in enumerate(pencereler):
@@ -664,7 +664,7 @@ def ust_perde(sure):
     P.append('<div id="ustperde" class="clip" data-start="0" data-duration="%s" data-track-index="2"><div class="ustperde"></div></div>' % _r(sure))
 
 
-# ---------------------------------------------------------------- klip katmanı: geçişler, bölünmüş ekran, donmuş kare, yakın çekim
+# ---- clip layer: transitions, split screen, frozen frame, close-up ----
 GECIS_OV = {"whip": 0.16, "punch": 0.0, "kesim": 0.0}
 
 
@@ -674,8 +674,9 @@ def _vid(id_, dosya, bas, sure, stil=""):
 
 
 def klipler(plan, t_, gecisler, sure):
-    """plan: [{i, tur: klip|bolunmus|donuk, dosya, dosya2?, etiket1?, etiket2?, z0?, z1?, hiz?}] kesim aralığı i → t_[i]..t_[i+1].
-    gecisler[k]: k. kesimde (klip k-1 → k) geçiş: whip | punch | kesim. Yan etki: P/T/OL doldurur."""
+    """plan: [{i, tur: klip|bolunmus|donuk, dosya, dosya2?, etiket1?, etiket2?, z0?, z1?, hiz?}], cut interval i -> t_[i]..t_[i+1].
+    gecisler[k]: transition at cut k (clip k-1 -> k): whip | punch | kesim. Side effect: fills P/T/OL.
+    """
     plan = sorted(plan, key=lambda p: p["i"])
     for sira, p in enumerate(plan):
         i = p["i"]
@@ -702,7 +703,7 @@ def klipler(plan, t_, gecisler, sure):
         if p.get("tur") == "donuk":
             P.append('<div id="%shalka" class="clip" data-start="%s" data-duration="%s" data-track-index="3"><div class="sorunhalka" id="%shi"></div></div>' % (vid_id, _r(bas), _r(bit - bas), vid_id))
             _t('tl.fromTo("#%shi",{opacity:0},{opacity:1,duration:0.25,ease:"power2.out"},%s);' % (vid_id, _r(bas)))
-        # geçiş hareketi: giren klip (bu klip) ve çıkan klip (bir önceki)
+        # transition motion: incoming clip (this one) and outgoing clip (the previous)
         if i >= 1:
             onceki = "a%d" % (plan[sira - 1]["i"]) if sira > 0 else None
             if g == "whip" and onceki:
