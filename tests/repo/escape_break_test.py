@@ -19,7 +19,7 @@ import sys
 import tempfile
 
 KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-EKL = os.path.join(KOK, "plugins", "viral-urun-ekibi")
+EKL = os.path.join(KOK, "plugins", "zenit")
 KURGU = os.path.join(EKL, "skills", "studio", "scripts", "kurgu_kontrol.py")
 MOBIL = os.path.join(EKL, "core", "tools", "mobile_capture.py")
 SINAV_KOS = os.path.join(KOK, "tools", "exam_runner.py")

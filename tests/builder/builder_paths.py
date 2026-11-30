@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""tests/builder ortak yolları: denetlenen şey `plugins/viral-urun-ekibi/skills/builder` (tek kaynak; üretici kalktı)."""
+"""tests/builder ortak yolları: denetlenen şey `plugins/zenit/skills/builder` (tek kaynak; üretici kalktı)."""
 import os
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-KOK = str(REPO / "plugins" / "viral-urun-ekibi" / "skills" / "builder")
+KOK = str(REPO / "plugins" / "zenit" / "skills" / "builder")
 ASAMALAR = ["urun-analiz", "teklif", "marka", "metinler", "gorseller", "shopify-kurulum"]
 
 

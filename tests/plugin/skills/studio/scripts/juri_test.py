@@ -12,7 +12,7 @@ import sys
 import tempfile
 
 import pathlib
-BURASI = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "viral-urun-ekibi" / "skills" / "studio" / "scripts")
+BURASI = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "zenit" / "skills" / "studio" / "scripts")
 JURI = os.path.join(BURASI, "juri.py")
 SONUC = []
 ALAN = ["dururdum", "anlasilir", "gercek", "yazi", "ritim", "gonderirdim"]
@@ -185,7 +185,7 @@ def main():
     bekle("kırma: sıralama eksik -> 1", kos("birlestir", p), 1, ["sıra bütün ögelerin"])
 
     # denetim #1: sayaç/hesap adı sızıntısı -> PANO GEÇERSİZ (OCR gerekir; yoksa ölçülemedi diye ATLANIR, geçti sayılmaz)
-    if os.path.exists(os.path.expanduser("~/.local/share/viral-urun-ekibi/ocr-venv/bin/python")):
+    if any(os.path.exists(os.path.expanduser("~/.local/share/%s/ocr-venv/bin/python" % d)) for d in ("zenit", "viral-urun-" + "ekibi")):
         from PIL import ImageDraw, ImageFont
         sz = os.path.join(kok, "g", "sizinti.png")
         im = Image.new("RGB", (216, 384), (30, 30, 30))

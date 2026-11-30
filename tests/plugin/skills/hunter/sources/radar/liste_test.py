@@ -7,7 +7,7 @@ import subprocess
 import sys
 import tempfile
 
-BETIK = str(pathlib.Path(__file__).resolve().parents[6] / "plugins" / "viral-urun-ekibi" / "skills" / "hunter" / "sources" / "radar" / "scripts" / "liste.py")
+BETIK = str(pathlib.Path(__file__).resolve().parents[6] / "plugins" / "zenit" / "skills" / "hunter" / "sources" / "radar" / "scripts" / "liste.py")
 SATIR = "Ürün A | @hesapA | 1M|20K|marka değil|site 10€|AL|iyi"
 
 

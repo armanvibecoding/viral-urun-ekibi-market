@@ -18,11 +18,11 @@ import tempfile
 import urllib.parse
 
 import pathlib
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[7] / "plugins" / "viral-urun-ekibi" / "skills" / "hunter" / "sources" / "spy" / "scripts"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[7] / "plugins" / "zenit" / "skills" / "hunter" / "sources" / "spy" / "scripts"))
 import ortak as o  # noqa: E402
 
 import pathlib
-BURASI = str(pathlib.Path(__file__).resolve().parents[7] / "plugins" / "viral-urun-ekibi" / "skills" / "hunter" / "sources" / "spy" / "scripts")
+BURASI = str(pathlib.Path(__file__).resolve().parents[7] / "plugins" / "zenit" / "skills" / "hunter" / "sources" / "spy" / "scripts")
 TR_AY = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
 
 

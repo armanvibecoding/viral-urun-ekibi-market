@@ -20,7 +20,7 @@ import sys
 import tempfile
 
 KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-EKL = os.path.join(KOK, "plugins", "viral-urun-ekibi")
+EKL = os.path.join(KOK, "plugins", "zenit")
 CUT = os.path.join(EKL, "skills", "studio", "scripts")
 KOS = os.path.join(KOK, "tools", "exam_runner.py")
 sys.path.insert(0, CUT)

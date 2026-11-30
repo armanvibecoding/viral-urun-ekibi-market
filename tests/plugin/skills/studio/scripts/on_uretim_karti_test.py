@@ -8,7 +8,7 @@ import sys
 import tempfile
 
 import pathlib
-B = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "viral-urun-ekibi" / "skills" / "studio" / "scripts")
+B = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "zenit" / "skills" / "studio" / "scripts")
 sys.path.insert(0, B)
 from on_uretim_karti import dogrula, sablon  # noqa: E402
 

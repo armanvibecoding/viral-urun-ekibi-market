@@ -11,7 +11,7 @@ import sys
 import tempfile
 import zipfile
 
-ARAC = pathlib.Path(__file__).resolve().parents[4] / "plugins" / "viral-urun-ekibi" / "core" / "tools" / "theme_manifest.py"
+ARAC = pathlib.Path(__file__).resolve().parents[4] / "plugins" / "zenit" / "core" / "tools" / "theme_manifest.py"
 
 DEMO = """<div>{{ section.settings.heading }}</div>
 {% schema %}

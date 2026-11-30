@@ -18,7 +18,7 @@ import tempfile
 import zipfile
 
 KOK = pathlib.Path(__file__).resolve().parents[3]
-E = KOK / "plugins" / "viral-urun-ekibi"
+E = KOK / "plugins" / "zenit"
 WIN = os.name == "nt"
 SONUC = []
 
@@ -42,7 +42,7 @@ def zip_yap(hedef):
         for y in sorted(E.rglob("*")):
             g = y.relative_to(E)
             if y.is_file() and not dislanir(g) and "node_modules" not in g.parts:
-                z.write(y, "viral-urun-ekibi/" + g.as_posix())
+                z.write(y, "zenit/" + g.as_posix())
 
 
 def hook(kurulu, proje, home, bin_dir=None):
@@ -61,7 +61,7 @@ def main():
         zip_yap(zip_yolu)
         with zipfile.ZipFile(zip_yolu) as z:
             z.extractall(ac)
-        kurulu = ac / "viral-urun-ekibi"
+        kurulu = ac / "zenit"
 
         # 1 paket içeriği
         gerekli = [".claude-plugin/plugin.json", "hooks/hooks.json", "hooks/durum-yukle.py", "core/rules/constitution.md",

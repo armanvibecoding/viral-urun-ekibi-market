@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""analiz.db -> plugins/viral-urun-ekibi/core/knowledge/viral-products.tsv (SANSÜRLÜ, deterministik).
+"""analiz.db -> plugins/zenit/core/knowledge/viral-products.tsv (SANSÜRLÜ, deterministik).
 
 Kullanım: python3 tools/knowledge_pack.py <analiz.db> [--cikti DOSYA]
 
@@ -14,7 +14,7 @@ import sqlite3
 import sys
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EKLENTI = os.path.join(KOK, "plugins", "viral-urun-ekibi")
+EKLENTI = os.path.join(KOK, "plugins", "zenit")
 VARSAYILAN_CIKTI = os.path.join(EKLENTI, "core", "knowledge", "viral-products.tsv")
 KATALOG = os.path.join(EKLENTI, "core", "knowledge", "product-catalog.md")
 

@@ -6,7 +6,7 @@
   python3 tools/link_check.py --kendini-sina  → kapıyı geçici kopyada kırar; kırılmayan kapı yeşil sayılmaz
 
 Çözüm kuralları
-  ${CLAUDE_PLUGIN_ROOT}  = plugins/viral-urun-ekibi
+  ${CLAUDE_PLUGIN_ROOT}  = plugins/zenit
   ${CLAUDE_SKILL_DIR}    = yolun geçtiği belgenin içinde bulunduğu beceri klasörü (skills/<ad>/). Beceri dışındaki belgelerde
                            (agents/, core/, tools/chatgpt/, docs/) çağıran beceri belli olmadığından yol herhangi bir becerinin
                            klasöründe varsa geçer.
@@ -19,7 +19,7 @@ ATLAMA LİSTESİ (açık; yalnız bunlar denetlenmez)
   - "örnek" ve "çıktı" yolları: bölümü ornek/örnek/cikti/çıktı olan ya da bu sözcükle başlayan (ör. cikti-klasoru, ornek-plan)
   - örnek dosya adı: son bölümü yalnız `x` / `x.<uzantı>` olan yollar (yazım kuralı örnekleri: CONTRIBUTING.md, docs/SARTNAME.md)
   - kullanıcı proje klasörleri: is/…, .ekip/…, ~/…  (kurulu eklentide değil, kullanıcının çalışma klasöründe yaşar)
-  - üçüncü taraf paket (plugins/viral-media: hyperframes*, media-use becerileri): içleri değiştirilmez, bu kapı onları denetlemez
+  - üçüncü taraf paket (plugins/zenit-media: hyperframes*, media-use becerileri): içleri değiştirilmez, bu kapı onları denetlemez
   - kod bloğu içindeki satırlar da dahildir (komut satırı yolları en sık kırılan yerdir); yalnız yukarıdaki atlamalar uygulanır
 """
 import os
@@ -29,7 +29,7 @@ import sys
 import tempfile
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PLUG = os.path.join("plugins", "viral-urun-ekibi")
+PLUG = os.path.join("plugins", "zenit")
 UCUNCU = ("hyperframes", "hyperframes-cli", "hyperframes-registry", "media-use")
 ATLA_DIZIN = {".git", "dist", "node_modules", "__pycache__", ".pytest_cache", ".hyperframes"}
 SLASHSIZ = re.compile(r"\$\{(?:CLAUDE_PLUGIN_ROOT|CLAUDE_SKILL_DIR)\}(?=[A-Za-z0-9_.~-])")
@@ -76,7 +76,7 @@ def yollar(kok):
     """(belge, satır no, değişken, yol) üretir."""
     for md in md_dosyalari(kok):
         goreli = os.path.relpath(md, kok).replace(os.sep, "/")
-        if goreli.startswith("plugins/viral-media/") or ("/skills/" in "/" + goreli and any(("/skills/%s/" % u) in "/" + goreli for u in UCUNCU)):
+        if goreli.startswith("plugins/zenit-media/") or ("/skills/" in "/" + goreli and any(("/skills/%s/" % u) in "/" + goreli for u in UCUNCU)):
             continue
         for no, satir in enumerate(oku(md).splitlines(), 1):
             if SLASHSIZ.search(satir):

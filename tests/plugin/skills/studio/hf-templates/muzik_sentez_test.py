@@ -8,7 +8,7 @@ import wave
 import numpy as np
 
 import pathlib
-BURA = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "viral-urun-ekibi" / "skills" / "studio" / "hf-templates")
+BURA = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "zenit" / "skills" / "studio" / "hf-templates")
 sys.path.insert(0, BURA)
 import muzik_sentez as ms  # noqa: E402
 

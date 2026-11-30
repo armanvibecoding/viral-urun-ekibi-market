@@ -9,7 +9,7 @@ import sys
 import tempfile
 
 import pathlib
-BURASI = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "viral-urun-ekibi" / "skills" / "studio" / "scripts")
+BURASI = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "zenit" / "skills" / "studio" / "scripts")
 sys.path.insert(0, BURASI)
 SONUC = []
 

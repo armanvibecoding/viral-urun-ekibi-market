@@ -12,7 +12,7 @@ import sys
 import tempfile
 
 KOK = pathlib.Path(__file__).resolve().parents[5]
-E = KOK / "plugins" / "viral-urun-ekibi"
+E = KOK / "plugins" / "zenit"
 BETIK = E / "skills" / "hunter" / "scripts" / "urun_skor.py"
 MARJ = E / "skills" / "hunter" / "scripts" / "marj_hesap.py"
 BELGE = E / "core" / "knowledge" / "good-product.md"

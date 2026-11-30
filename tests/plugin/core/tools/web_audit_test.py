@@ -12,7 +12,7 @@ import sys
 import tempfile
 
 import pathlib
-BURADA = str(pathlib.Path(__file__).resolve().parents[4] / "plugins" / "viral-urun-ekibi" / "core" / "tools")
+BURADA = str(pathlib.Path(__file__).resolve().parents[4] / "plugins" / "zenit" / "core" / "tools")
 BETIK = os.path.join(BURADA, "web_audit.py")
 sys.path.insert(0, BURADA)
 import web_audit as web_olcum  # noqa: E402

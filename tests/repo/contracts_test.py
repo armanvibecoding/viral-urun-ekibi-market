@@ -20,7 +20,7 @@ import sys
 import tempfile
 
 KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-ORTAK = os.path.join(KOK, "plugins", "viral-urun-ekibi", "core")
+ORTAK = os.path.join(KOK, "plugins", "zenit", "core")
 PAKET = os.path.join(ORTAK, "tools", "bridge.py")
 SOZ = os.path.join(ORTAK, "contracts")
 AD = {"urun": "product", "magaza": "store", "video": "video"}  # köprü dosyası kısa adı -> contracts/examples ve şema dosya adı
@@ -61,7 +61,7 @@ def teklif_satir(baslik, **k):
 
 
 def yerel_testler(k):
-    """Birleşmede yerel köprüden (eski plugins/viral-urun-ekibi/sozlesme/break_test.py) taşınan kapılar."""
+    """Birleşmede yerel köprüden (eski plugins/zenit/sozlesme/break_test.py) taşınan kapılar."""
     dog = os.path.join(SOZ, "package_validate.py")
     u = json.loads(oku(os.path.join(SOZ, "examples", "product-package.json")))
     m = json.loads(oku(os.path.join(SOZ, "examples", "store-package.json")))

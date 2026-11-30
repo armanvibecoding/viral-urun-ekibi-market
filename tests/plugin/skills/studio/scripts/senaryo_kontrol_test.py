@@ -9,7 +9,7 @@ import sys
 import tempfile
 
 import pathlib
-B = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "viral-urun-ekibi" / "skills" / "studio" / "scripts")
+B = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "zenit" / "skills" / "studio" / "scripts")
 KONTROL = os.path.join(B, "senaryo_kontrol.py")
 sonuc = []
 

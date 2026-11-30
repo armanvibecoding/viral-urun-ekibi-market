@@ -8,7 +8,7 @@ import sys
 import tempfile
 
 import pathlib
-KOK = str(pathlib.Path(__file__).resolve().parents[4] / "plugins" / "viral-urun-ekibi")
+KOK = str(pathlib.Path(__file__).resolve().parents[4] / "plugins" / "zenit")
 # (betik, hangi paket yoksa düşmeli)
 BETIKLER = [
     ("skills/studio/scripts/ekran_tasi.py", "numpy"), ("skills/studio/scripts/ses_olc.py", "numpy"),

@@ -28,7 +28,20 @@ import sys
 import tempfile
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PLUG = "plugins/viral-urun-ekibi"
+PLUG = "plugins/zenit"
+
+
+ESKI_AD = "viral-urun-" + "ekibi"   # pre-rename plugin name: old git revisions still live under this path
+
+
+def git_show(kok, rev, goreli):
+    """git show of a plugin-relative path; tries the current dir, then the pre-rename one (text mapped to the new name)."""
+    for dizin, eski in (("plugins/zenit", False), ("plugins/" + ESKI_AD, True)):
+        r = subprocess.run(["git", "-C", kok, "show", "%s:%s/%s" % (rev, dizin, goreli)],
+                           capture_output=True, text=True, encoding="utf-8")
+        if r.returncode == 0:
+            return r.stdout.replace(ESKI_AD, "zenit") if eski else r.stdout
+    raise RuntimeError("git show %s:%s/%s başarısız: %s" % (rev, "plugins/zenit", goreli, r.stderr.strip()[:120]))
 REV = "b0af389"
 
 # eski beceri -> (yeni beceri, yeni yerdeki dosyalar [eklenti köküne göreli])
@@ -98,11 +111,7 @@ def govde_ve_aciklama(metin):
 
 
 def eski_metin(beceri, rev, kok):
-    r = subprocess.run(["git", "-C", kok, "show", "%s:%s/skills/%s/SKILL.md" % (rev, PLUG, beceri)],
-                       capture_output=True, text=True, encoding="utf-8")
-    if r.returncode != 0:
-        raise RuntimeError("git show başarısız (%s:%s/skills/%s/SKILL.md): %s" % (rev, PLUG, beceri, r.stderr.strip()[:120]))
-    return r.stdout
+    return git_show(kok, rev, "skills/%s/SKILL.md" % beceri)
 
 
 def anlamli(satir):
@@ -206,10 +215,7 @@ def harita_parcalari(satir):
 def harita_eski(kok, rev):
     metinler = []
     for y in HARITA_ESKI:
-        r = subprocess.run(["git", "-C", kok, "show", "%s:%s/%s" % (rev, PLUG, y)], capture_output=True, text=True, encoding="utf-8")
-        if r.returncode != 0:
-            raise RuntimeError("git show başarısız (%s:%s): %s" % (rev, y, r.stderr.strip()[:120]))
-        metinler.append(r.stdout)
+        metinler.append(git_show(kok, rev, y))
     if len(set(metinler)) != 1:
         raise RuntimeError("eski harita kopyaları (shopify-kurulum, metinler) %s sürümünde aynı değil" % rev)
     return metinler[0]

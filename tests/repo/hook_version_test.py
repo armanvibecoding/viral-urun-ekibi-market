@@ -8,7 +8,7 @@ import sys
 import tempfile
 
 KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-EKLENTI = os.path.join(KOK, "plugins", "viral-urun-ekibi")
+EKLENTI = os.path.join(KOK, "plugins", "zenit")
 HOOK = os.path.join(EKLENTI, "hooks", "durum-yukle.py")
 sonuc = []
 

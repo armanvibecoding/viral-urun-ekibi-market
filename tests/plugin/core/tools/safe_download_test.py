@@ -7,7 +7,7 @@ import tempfile
 import time
 
 import pathlib
-BURASI = str(pathlib.Path(__file__).resolve().parents[4] / "plugins" / "viral-urun-ekibi" / "core" / "tools")
+BURASI = str(pathlib.Path(__file__).resolve().parents[4] / "plugins" / "zenit" / "core" / "tools")
 SONUC = []
 
 

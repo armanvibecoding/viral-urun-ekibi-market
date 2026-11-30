@@ -1,0 +1,14 @@
+{
+  "surum": "2",
+  "kaynak": "plugins/zenit/core/contracts (tek kaynak)",
+  "dosyalar": {
+    "examples/product-package.json": "33d8f6a7e989bdb1d95e9c19e8105d879a190e72bdd1cc06a9332fe813f5dc28",
+    "examples/store-package.json": "098cc6f78496645871024a4e63a92b50da3814b14c2efda586c2bcbd3c955a0a",
+    "examples/video-package.json": "fb2a5c2ef6d6db78bb77ecdbb2d79be53b61d85131e32eb9883d2472654a784d",
+    "interface-contract.md": "3b1cf86c3f6826cb2c2c7ddddfa62d65b6da918e22bc020f84d58c19f43ff3e5",
+    "package_validate.py": "8c194f37c9bbb995e1cf8b2a1c65cb818f74aa84b978a911991e3d594aab3e7e",
+    "product-package.schema.json": "51097fe4fba01b793a27cd865133091c68205f8b0fba1c186f55105e2166f60d",
+    "store-package.schema.json": "80241d5da5e845fb3630eab81a77186a9851f150bff34ed1873b256f1052b5ef",
+    "video-package.schema.json": "c45d695a84ceec00a38dc6c43177801414432194bd9597172f501086c7e91c16"
+  }
+}

@@ -15,7 +15,7 @@ import sys
 import tempfile
 
 import pathlib
-BURASI = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "viral-urun-ekibi" / "skills" / "captain" / "scripts")
+BURASI = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "zenit" / "skills" / "captain" / "scripts")
 EKLENTI = os.path.abspath(os.path.join(BURASI, "..", "..", ".."))
 KAPI = os.path.join(BURASI, "kapi.py")
 BUGUN = datetime.date.today().isoformat()

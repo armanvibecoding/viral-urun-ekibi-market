@@ -8,7 +8,7 @@ import sys
 import tempfile
 
 import pathlib
-B = str(pathlib.Path(__file__).resolve().parents[6] / "plugins" / "viral-urun-ekibi" / "skills" / "builder" / "gorseller" / "scripts")
+B = str(pathlib.Path(__file__).resolve().parents[6] / "plugins" / "zenit" / "skills" / "builder" / "gorseller" / "scripts")
 CK, BU = os.path.join(B, "copy_kontrol.py"), os.path.join(B, "beklenen_uret.py")
 sonuc = []
 

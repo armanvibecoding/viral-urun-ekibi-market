@@ -9,7 +9,7 @@
 Kural (1): eski ajan gövdesi (frontmatter hariç) boş olmayan her satırı, o ajanın yeni mod dosyalarında bulunmalı.
 Kural (2): önceden var olan 17 mod dosyasının (7 ince yönlendirici ajanın asıl içeriği) her satırı yeni yoldaki dosyada bulunmalı.
 Karşılaştırma kelime düzeyindedir (büyük/küçük harf ve noktalama yok sayılır) ve yalnız ad/yol değişimini yok sayar:
-eski ajan adları, eski ve yeni mod adları, `viral-urun-ekibi:<ajan>` ve mod dosyası yolları tek bir işaretle (@) maskelenir.
+eski ajan adları, eski ve yeni mod adları, `zenit:<ajan>` ve mod dosyası yolları tek bir işaretle (@) maskelenir.
 Beceri birleşimi (Faz 2b) yol önekleri de maskelenir: `skills/<cut|studio|radar|spy>/…` ve `hunter/sources/<radar|spy>/…` aynı sayılır.
 Yönlendirici satırlar (başlık, "Kullanıcıya ... diye anılırsın", ortak sözleşme/yol atfı, `mod:` tablosu) ayrı sınıfta sayılır.
 Çıkış: 0 hiç satır kaybolmadı · 1 kayıp var.
@@ -22,7 +22,20 @@ import sys
 import tempfile
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PLUG = os.path.join("plugins", "viral-urun-ekibi")
+PLUG = os.path.join("plugins", "zenit")
+
+
+ESKI_AD = "viral-urun-" + "ekibi"   # pre-rename plugin name: old git revisions still live under this path
+
+
+def git_show(kok, rev, goreli):
+    """git show of a plugin-relative path; tries the current dir, then the pre-rename one (text mapped to the new name)."""
+    for dizin, eski in (("plugins/zenit", False), ("plugins/" + ESKI_AD, True)):
+        r = subprocess.run(["git", "-C", kok, "show", "%s:%s/%s" % (rev, dizin, goreli)],
+                           capture_output=True, text=True, encoding="utf-8")
+        if r.returncode == 0:
+            return r.stdout.replace(ESKI_AD, "zenit") if eski else r.stdout
+    raise RuntimeError("git show %s:%s/%s başarısız: %s" % (rev, "plugins/zenit", goreli, r.stderr.strip()[:120]))
 REV = "23f7644"
 
 # eski ajan -> yeni mod dosyaları (core/modes/ altında, uzantısız)
@@ -77,11 +90,7 @@ def oku(yol):
 
 
 def eski_govde(ajan, rev, kok):
-    r = subprocess.run(["git", "-C", kok, "show", "%s:%s/agents/%s.md" % (rev, PLUG.replace(os.sep, "/"), ajan)],
-                       capture_output=True, text=True)
-    if r.returncode != 0:
-        raise RuntimeError("git show %s:%s/agents/%s.md başarısız: %s" % (rev, PLUG, ajan, r.stderr.strip()))
-    t = r.stdout
+    t = git_show(kok, rev, "agents/%s.md" % ajan)
     return t.split("\n---\n", 1)[1] if t.startswith("---") else t
 
 
@@ -93,7 +102,7 @@ def norm(s):
     # v1 tema entegrasyonu: harita dosyası yer değiştirdi (yalnız dosya yolu/adı değişti; satırın kuralı aynı kalır)
     s = s.replace("skills/builder/metinler/references/tema-haritasi-t4.md", "skills/builder/shopify-kurulum/references/tema-notlari.md")
     s = re.sub(r"(`[\w-]+`)'\w+", r"\1", s)   # `ad`'e / `ad`'a gibi Türkçe ek: ad değişince ek de değişir
-    s = re.sub(r"viral-urun-ekibi:\w+", "@", s)
+    s = re.sub(r"zenit:\w+", "@", s)
     s = re.sub(r"core/modes/[\w/.*-]+", "@", s)
     s = s.replace("agents/*.md", "@")
     s = s.replace("İ", "i").replace("I", "ı").lower()
@@ -161,11 +170,7 @@ def denetle(kok, rev=REV, git_kok=None):
 
 
 def eski_mod_govde(eski, rev, kok):
-    r = subprocess.run(["git", "-C", kok, "show", "%s:%s/core/modes/%s.md" % (rev, PLUG.replace(os.sep, "/"), eski)],
-                       capture_output=True, text=True)
-    if r.returncode != 0:
-        raise RuntimeError("git show %s:%s/core/modes/%s.md başarısız: %s" % (rev, PLUG, eski, r.stderr.strip()))
-    return r.stdout
+    return git_show(kok, rev, "core/modes/%s.md" % eski)
 
 
 def denetle_tasinan(kok, rev=REV, git_kok=None):

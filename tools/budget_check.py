@@ -7,7 +7,7 @@
 Kapılar (HATA → çıkış 1):
   0. Beceri kümesi tam olarak 5 klasör: captain, hunter, studio, builder, setup (v1 Faz 2b: cut -> studio, radar + spy -> hunter).
   1. Çekirdek beceri SKILL.md: ≤ 120 satır VE ≤ 12 000 bayt (satır sınırı uzun satırla aşılmasın diye ikisi birlikte).
-     Kapsam dışı: builder (modülün kendi 5 120 bayt sınırı var). Üçüncü taraf paket (plugins/viral-media) bu kapının dışındadır (ayrı eklenti, imzalı).
+     Kapsam dışı: builder (modülün kendi 5 120 bayt sınırı var). Üçüncü taraf paket (plugins/zenit-media) bu kapının dışındadır (ayrı eklenti, imzalı).
   2. Ajan dosyası (ince yönlendirici) ≤ 6 000 bayt ve ajan sayısı tam 3 (maker, auditor, jury); mod dosyası (core/modes/<ajan>/<mod>.md) ≤ 10 240 bayt.
   3. Tek kaynak: aşağıdaki kuralların tam metni yalnız `core/rules/guardrails.md`'de yaşar; izinli dosyalar dışında parmak izi
      görülürse HATA (diğer dosyalar kimliğe atıf yapar: SES-01, ICE-01 …). Kimlik `guardrails.md`'de tanımlı olmalı.
@@ -43,7 +43,7 @@ def oku(y):
 
 
 def denetle(kok):
-    e = os.path.join(kok, "plugins", "viral-urun-ekibi")
+    e = os.path.join(kok, "plugins", "zenit")
     hata, uyari = [], []
     goreli = lambda y: os.path.relpath(y, e).replace(os.sep, "/")
     beceriler = [y for y in sorted(glob.glob(os.path.join(e, "skills", "*", "SKILL.md")))
@@ -115,8 +115,8 @@ def denetle(kok):
 def kendini_sina():
     """Kapıyı geçici kopyada tek tek kır; her kırma HATA üretmeli (kırılmayan kapı yeşil sayılmaz)."""
     gecici = tempfile.mkdtemp(prefix="butce_test_")
-    hedef = os.path.join(gecici, "plugins", "viral-urun-ekibi")
-    shutil.copytree(os.path.join(KOK, "plugins", "viral-urun-ekibi"), hedef,
+    hedef = os.path.join(gecici, "plugins", "zenit")
+    shutil.copytree(os.path.join(KOK, "plugins", "zenit"), hedef,
                     ignore=shutil.ignore_patterns("*.ttf", "*.jpg", "__pycache__"))
     temiz, _, _, _ = denetle(gecici)
     sonuc = [("temiz kopya → 0 hata", not temiz)]

@@ -1,4 +1,4 @@
-# Kurulum — claude.ai veya ChatGPT'de "Viral Ürün Ekibi" Projesi
+# Kurulum — claude.ai veya ChatGPT'de "Zenit" Projesi
 
 Kod bilmen gerekmez. 10 dakikada bir Proje açıp talimatı ve bilgi dosyalarını yüklersin; sonra sohbette
 "şu ürün viral olur mu", "buna benzer ne var", "şu ürüne 30 video yaz" diye sorarsın.
@@ -15,14 +15,14 @@ yoluna gir. Aşağıdaki dosyalar orada. (Sana doğrudan `proje-paketi` klasör�
 
 ## A) claude.ai (Claude)
 1. claude.ai'ye gir → sol menüde **Projects** (Projeler) → **Create project** (Proje oluştur).
-2. Ad: `Viral Ürün Ekibi` → oluştur.
+2. Ad: `Zenit` → oluştur.
 3. Sağdaki **Project knowledge** bölümünde **Set project instructions** (Proje talimatı) → `TALIMAT.md` içeriğini yapıştır → kaydet.
 4. Aynı bölümde **+ Add content → Upload from device** → `yuklenecek/` klasöründeki 9 dosyanın hepsini seç → yükle.
 5. Proje içinde yeni sohbet başlat ve aşağıdaki örnek mesajlardan birini yaz.
 
 ## B) ChatGPT
 1. chatgpt.com'a gir → sol menüde **Projects** → **New project** (Yeni proje).
-2. Ad: `Viral Ürün Ekibi` → oluştur.
+2. Ad: `Zenit` → oluştur.
 3. Proje sayfasında **Instructions** (Talimatlar) → `TALIMAT.md` içeriğini yapıştır → kaydet.
 4. **Add files** (Dosya ekle) → `yuklenecek/` klasöründeki 9 dosyayı yükle. (Planına göre proje başına dosya sınırı olabilir; 9 dosya çoğu planda sığar.)
 5. Proje içinde yeni sohbet başlat.

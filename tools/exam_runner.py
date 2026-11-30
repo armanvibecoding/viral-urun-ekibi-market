@@ -40,7 +40,7 @@ for _a in (sys.stdout, sys.stderr):
         pass
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EKL = os.path.join(KOK, "plugins", "viral-urun-ekibi")
+EKL = os.path.join(KOK, "plugins", "zenit")
 SINAV = os.environ.get("SINAV_KOK") or os.path.join(KOK, "tests", "exams")  # SINAV_KOK yalnız kırma testi için
 CUT = os.path.join(EKL, "skills", "studio", "scripts")
 STUDIO = os.path.join(EKL, "skills", "studio", "scripts")

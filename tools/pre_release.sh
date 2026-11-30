@@ -3,7 +3,7 @@
 # Kullanım: sh tools/pre_release.sh [SINAV_CIKTI_KOK] [--referans-kok KLASOR]
 #   SINAV_CIKTI_KOK   <kök>/<özellik>/<tur>/<vaka>/ düzeninde 7 sınavın çıktı kökü (ortam değişkeni de olur). Yoksa çıkış 2: ölçülmeyen sınav yeşil sayılmaz.
 #   --referans-kok    referanslar.tsv yollarının çözüleceği klasör (ortam: SINAV_REFERANS_KOK)
-#   FFMPEG_DIZIN      ffmpeg/ffprobe'un durduğu klasör (PATH'te yoksa); OCR ortamı ~/.local/share/viral-urun-ekibi/ocr-venv varsa kullanılır.
+#   FFMPEG_DIZIN      ffmpeg/ffprobe'un durduğu klasör (PATH'te yoksa); OCR ortamı ~/.local/share/zenit/ocr-venv varsa kullanılır.
 # Çıkış: 0 hepsi GEÇTİ · 1 en az bir KALDI · 2 kullanım hatası (sınav çıktı kökü yok) · 3 KALDI yok ama ölçülemeyen/bekleyen var (sürüm için yeterli DEĞİL).
 # (geri_test.py bağımsız değişken ister, kendi başına test değildir: dışarıda.)  Birim testi çıkış 3 = ölçülemedi (ör. araç yok); tek satırlık özette ayrı sayılır ve sürümü engeller.
 KOK="$(cd "$(dirname "$0")/.." && pwd)"

@@ -9,7 +9,7 @@ import sys
 import tempfile
 
 import pathlib
-BURADA = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "viral-urun-ekibi" / "skills" / "studio" / "hf-templates")
+BURADA = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "zenit" / "skills" / "studio" / "hf-templates")
 sys.path.insert(0, BURADA)
 sys.path.insert(0, os.path.join(BURADA, "..", "scripts", "hikaye"))
 import bloklar as B  # noqa: E402

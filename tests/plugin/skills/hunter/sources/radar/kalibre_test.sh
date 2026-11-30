@@ -1,7 +1,7 @@
 #!/bin/sh
 # kalibre.sh kırma testi (macOS/iPhone gerekmez): ortak.sh ve ekran.sh sahtelenir; konum.env yeni yazılırken uyarı çıkmalı,
 # konum.env zaten varsa (kullanıcı doğrulamış) uyarı TEKRAR çıkmamalı. Çıkış 0 = hepsi geçti.
-BURADA=$(cd "$(dirname "$0")/../../../../../../plugins/viral-urun-ekibi/skills/hunter/sources/radar/scripts" && pwd)
+BURADA=$(cd "$(dirname "$0")/../../../../../../plugins/zenit/skills/hunter/sources/radar/scripts" && pwd)
 T=$(mktemp -d "${TMPDIR:-/tmp}/kalibre_test.XXXXXX") || exit 2
 trap 'rm -rf "$T"' EXIT
 cp "$BURADA/kalibre.sh" "$T/kalibre.sh"

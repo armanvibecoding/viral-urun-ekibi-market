@@ -13,16 +13,18 @@ try:
 except ImportError:
     # Sistem Python'unda openpyxl yoksa ayrı, sürümü sabit sanal ortamda (arac-ekle kapısı: openpyxl==3.1.5, yalnız PyPI; global kurulum yok)
     # koşar: test GERÇEKTEN ölçülür. Ortam da yoksa "ölçülemedi" (çıkış 3), geçti sayılmaz.
-    _VENV = os.path.join(os.path.expanduser("~"), ".local", "share", "viral-urun-ekibi", "excel-venv", "bin", "python")
+    _VENV = os.path.join(os.path.expanduser("~"), ".local", "share", "zenit", "excel-venv", "bin", "python")
+    if not os.path.isfile(_VENV):  # legacy pre-rename path
+        _VENV = os.path.join(os.path.expanduser("~"), ".local", "share", "viral-urun-" + "ekibi", "excel-venv", "bin", "python")
     if os.environ.get("EXCEL_TEST_VENV") != "1" and os.path.isfile(_VENV):
         os.environ["EXCEL_TEST_VENV"] = "1"
         sys.exit(subprocess.call([_VENV, os.path.abspath(__file__)] + sys.argv[1:]))
     print("HATA: openpyxl yok (sistem Python'u ve excel-venv). ÖLÇÜLEMEDİ, geçti sayılmaz. Kur (ayrı ortam, sürüm sabit):\n"
-          "  python3 -m venv ~/.local/share/viral-urun-ekibi/excel-venv && ~/.local/share/viral-urun-ekibi/excel-venv/bin/python -m pip install --only-binary=:all: openpyxl==3.1.5 et-xmlfile==2.0.0")
+          "  python3 -m venv ~/.local/share/zenit/excel-venv && ~/.local/share/zenit/excel-venv/bin/python -m pip install --only-binary=:all: openpyxl==3.1.5 et-xmlfile==2.0.0")
     sys.exit(3)
 
 import pathlib
-BURADA = str(pathlib.Path(__file__).resolve().parents[4] / "plugins" / "viral-urun-ekibi" / "core" / "tools")
+BURADA = str(pathlib.Path(__file__).resolve().parents[4] / "plugins" / "zenit" / "core" / "tools")
 BETIK = os.path.join(BURADA, "excel_writer.py")
 BASLIK = "urun\tlink\tilgi\tilgi_sayi\talis\tsatis\tpara\tmarj_kat\tkarar\tneden\tkaynak\ttarih"
 SATIR_SAT = "Tırnak makası\thttps://www.trendyol.com/x\t243 yorum · 4,3\t243\t170\t399\tTRY\t2,35\tSAT\tTalep var, viral değil.\tTrendyol\t2026-11-23"

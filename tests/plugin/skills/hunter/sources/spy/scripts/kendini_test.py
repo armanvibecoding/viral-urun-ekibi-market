@@ -14,7 +14,7 @@ import sys
 import tempfile
 
 import pathlib
-BURASI = str(pathlib.Path(__file__).resolve().parents[7] / "plugins" / "viral-urun-ekibi" / "skills" / "hunter" / "sources" / "spy" / "scripts")
+BURASI = str(pathlib.Path(__file__).resolve().parents[7] / "plugins" / "zenit" / "skills" / "hunter" / "sources" / "spy" / "scripts")
 sys.path.insert(0, BURASI)
 import ortak as o  # noqa: E402
 import geri_test as gt  # noqa: E402

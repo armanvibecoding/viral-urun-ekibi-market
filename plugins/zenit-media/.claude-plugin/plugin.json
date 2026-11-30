@@ -1,0 +1,20 @@
+{
+  "name": "zenit-media",
+  "displayName": "Viral Medya (HyperFrames)",
+  "version": "0.1.0",
+  "description": "İsteğe bağlı: HyperFrames (HeyGen, Apache-2.0) hareketli tasarım becerileri. HTML'den video, kinetik yazı, geçiş, altyazı, hazır blok kataloğu ve medya aracı (müzik, ses efekti, seslendirme). Zenit eklentisi bunsuz da çalışır (ffmpeg yolu); videoya hareketli yazı/efekt katmanı istiyorsan kur.",
+  "author": {
+    "name": "Zenit"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "hyperframes",
+    "hareketli-tasarim",
+    "video",
+    "kinetik-yazi",
+    "turkce"
+  ],
+  "homepage": "https://github.com/armanvibecoding/viral-urun-ekibi-market",
+  "repository": "https://github.com/armanvibecoding/viral-urun-ekibi-market",
+  "privacyPolicyUrl": "https://github.com/armanvibecoding/viral-urun-ekibi-market/blob/main/PRIVACY.md"
+}

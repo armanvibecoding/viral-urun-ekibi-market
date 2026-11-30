@@ -1,11 +1,11 @@
 #!/bin/sh
-# Viral Ürün Ekibi eklentisinden ChatGPT'ye yüklenebilir plugin ZIP'i üretir. Kaynağa DOKUNMAZ.
-# Çıktı: dist/chatgpt/viral-urun-ekibi/ (dönüştürülmüş kopya) + dist/viral-urun-ekibi-CHATGPT-v<sürüm>.zip
+# Zenit eklentisinden ChatGPT'ye yüklenebilir plugin ZIP'i üretir. Kaynağa DOKUNMAZ.
+# Çıktı: dist/chatgpt/zenit/ (dönüştürülmüş kopya) + dist/zenit-CHATGPT-v<sürüm>.zip
 # ZIP git içinde TUTULMAZ (dist/ .gitignore'da): her sürümde GitHub Releases sayfasına yüklenir (tools/package.sh iki ZIP'i de üretir).
 # Kullanım: sh tools/build_chatgpt.sh   (depo kökünden ya da herhangi bir yerden)
 # Dönüşüm özeti:
 #   - hooks/ ve agents/ pakete girmez; hook'un işi captain SKILL.md başına talimat olur.
-#   - HyperFrames becerileri artık ayrı isteğe bağlı eklentidir (plugins/viral-media); bu paket yalnız ana eklentiyi dönüştürür, onları içermez:
+#   - HyperFrames becerileri artık ayrı isteğe bağlı eklentidir (plugins/zenit-media); bu paket yalnız ana eklentiyi dönüştürür, onları içermez:
 #     render yerel Node 22+ + Chrome + CLI ister (ChatGPT'de yok); terim dönüşümü Apache-2.0 dosyalarını değiştirirdi.
 #   - 3 ajan (maker, auditor, jury) -> 3 rol becerisi (skills/<ajan>/SKILL.md), aynı sohbette uygulanan rol; her rol becerisine
 #     mod listesi yazılır. 28 mod dosyası core/modes/<ajan>/<mod>.md -> skills/ekip-bilgi/references/modes/<ajan>/<mod>.md (bayt bayt
@@ -24,11 +24,11 @@
 #     bayt bayt kopyalanır (terim dönüşümü kodu ve summary.json özetlerini bozardı).
 set -e
 KOK="$(cd "$(dirname "$0")/.." && pwd)"
-KAYNAK="$KOK/plugins/viral-urun-ekibi"
+KAYNAK="$KOK/plugins/zenit"
 DIST="$KOK/dist"
-HEDEF="$DIST/chatgpt/viral-urun-ekibi"
+HEDEF="$DIST/chatgpt/zenit"
 SURUM="$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1],encoding="utf-8"))["version"])' "$KAYNAK/.claude-plugin/plugin.json")"
-ZIP="$DIST/viral-urun-ekibi-CHATGPT-v$SURUM.zip"
+ZIP="$DIST/zenit-CHATGPT-v$SURUM.zip"
 
 [ -f "$KAYNAK/.claude-plugin/plugin.json" ] || { echo "HATA: kaynak eklenti yok: $KAYNAK"; exit 1; }
 command -v python3 >/dev/null || { echo "HATA: python3 gerekli"; exit 1; }
@@ -130,7 +130,7 @@ OZEL = {
         "**Kod yorumlayıcıda senin yaptıkların:** Python betikleri, ffmpeg kurgusu, Excel/CSV/TSV dosyaları. Tarayıcı JS betikleri (`*.js`) ve macOS/iPhone araçları (`*.swift`, iPhone `.sh` betikleri) burada çalışmaz.",
         "`scripts/yayin_olc.py` (48. saat ölçümü) kod yorumlayıcıda koşulur; içgörü sayılarını kullanıcı girer.",
         "Mağaza işi (`builder`) bu pakette tam çalışır: görsel üretimi bu sohbette, Shopify yazımı ChatGPT'nin Shopify bağlantısıyla (Çalışma modu şart). Mağaza kolu rolleri `maker` ve `auditor` modlarıdır; aşama dosyaları aynı işi tek seste de yürütür. Oturum modeli notu (Fable) burada geçersizdir.",
-        "HyperFrames becerileri (`viral-media` eklentisi) bu pakette **yok**: hareketli tasarım render'ı yerel Node + Chrome ister. Yönlendirme tablosundaki hareketli tasarım satırı burada `studio` kurgu notundaki yolla yürür.",
+        "HyperFrames becerileri (`zenit-media` eklentisi) bu pakette **yok**: hareketli tasarım render'ı yerel Node + Chrome ister. Yönlendirme tablosundaki hareketli tasarım satırı burada `studio` kurgu notundaki yolla yürür.",
     ],
     "radar": [
         "Instagram/telefon taramasını **kullanıcı yapar**: Reels ekran görüntüsü, video linki ya da hesap adı yükler; sen okur, ayıklar, tabloya yazarsın.",
@@ -252,7 +252,7 @@ def fm_yaz(ad, aciklama):
 # ---------- 3) Skill'ler ----------
 skills_k = os.path.join(kaynak, "skills")
 skills_h = os.path.join(hedef, "skills")
-# HyperFrames (Apache-2.0, yerel render) ayrı eklentidir (plugins/viral-media), ana eklentide yoktur — ChatGPT paketine girmez (gerekçe dosya başında).
+# HyperFrames (Apache-2.0, yerel render) ayrı eklentidir (plugins/zenit-media), ana eklentide yoktur — ChatGPT paketine girmez (gerekçe dosya başında).
 HARIC = set()
 # Dönüştürülmeden kopyalanan beceriler (iki yüzey için yazılmış kaynak; içinde ${CLAUDE_...} olmamalı — sondaki kapı ölçer).
 HAM = {"builder"}
@@ -364,7 +364,7 @@ for ad in ajanlar:
             raise SystemExit("HATA: mod dosyası pakette yok: skills/ekip-bilgi/references/modes/%s/%s.md" % (ad, m))
 yaz(os.path.join(bilgi_h, "SKILL.md"), fm_yaz(
     "ekip-bilgi",
-    "Viral Ürün Ekibi'nin ortak bilgi bankası: viral ürün DNA'sı (kapılar, 7 ölçüt, M1–M14 mekanizmaları), marka skoru, "
+    "Zenit'in ortak bilgi bankası: viral ürün DNA'sı (kapılar, 7 ölçüt, M1–M14 mekanizmaları), marka skoru, "
     "sözlük, ADHD dostu cevap kuralları, 600+ ürünlük Instagram kataloğu, 116 viral video kreatif notu, 80 değerlendirilmiş "
     "AliExpress adayı ve ölçülmüş dersler. \"Şu ürün viral olur mu\", \"buna benzer ne var\", \"bu kategoride hangi kanca tuttu\", "
     "\"bu ürünü daha önce inceledik mi\", \"bu hesap marka mı\" sorularında ve diğer ekip becerileri skills/ekip-bilgi/references/ "
@@ -407,17 +407,17 @@ kok_mf = {
     "name": kaynak_mf["name"],
     "version": kaynak_mf["version"],
     "description": aciklama,
-    "author": kaynak_mf.get("author", {"name": "Viral Ürün Ekibi"}),
+    "author": kaynak_mf.get("author", {"name": "Zenit"}),
     "license": kaynak_mf.get("license", "MIT"),
     "keywords": kaynak_mf.get("keywords", []),
     "extensions": {"com.openai": {"interface": {
-        "displayName": kaynak_mf.get("displayName", "Viral Ürün Ekibi"),
+        "displayName": kaynak_mf.get("displayName", "Zenit"),
         "shortDescription": "Ürün bul, mağaza kur, video üret",
         "longDescription": ("Tek liderli Türkçe e-ticaret ekibi. Ürünü bulur ve kanıtla doğrular, teklifi kurar, Shopify mağazasını "
                             "açar (marka adı, logo, galeri görselleri, site metni, kurulum ve site denetimi), AI video senaryosunu ve "
                             "karelerini hazırlar, kurguyu yapar. Her adımda kararı ekip verir, gerekçesini tek satırda söyler; sen "
                             "onaylarsın. Mağaza ve görsel adımları için Çalışma modu ve Shopify bağlantısı gerekir."),
-        "developerName": kaynak_mf.get("author", {}).get("name", "Viral Ürün Ekibi"),
+        "developerName": kaynak_mf.get("author", {}).get("name", "Zenit"),
         "category": "Productivity",
         "capabilities": ["Interactive", "Write"],
         "defaultPrompt": ["Ekibi başlat", "Bu ürün için mağaza kur. Ülke: Türkiye", "Bu ürüne video yap"],
@@ -433,7 +433,7 @@ shutil.copy2(lisans, os.path.join(hedef, "LICENSE"))
 satirlar = []
 for ad in tum_beceri + ["ekip-bilgi"]:
     satirlar.append("| `%s` | %s |" % (ad, "rol" if ad in ajanlar else ("bilgi" if ad == "ekip-bilgi" else "iş akışı")))
-yaz(os.path.join(hedef, "README.md"), """# Viral Ürün Ekibi — ChatGPT paketi
+yaz(os.path.join(hedef, "README.md"), """# Zenit — ChatGPT paketi
 
 Bu klasör `tools/build_chatgpt.sh` ile üretildi; elle düzenleme (bir sonraki üretimde silinir).
 Başlangıç: sohbette "ekibi başlat" yaz → `captain` becerisi devreye girer. Hafıza her cevabın sonundaki DURUM bloğudur.
@@ -470,7 +470,7 @@ PY
 
 # Tekrar üretilebilir ZIP: sabit zaman damgası, sıralı dosya listesi, ek alan yok.
 find "$HEDEF" -exec touch -h -t 202601010000 {} +
-( cd "$DIST/chatgpt" && find viral-urun-ekibi -type f | LC_ALL=C sort | zip -q -X -@ "$ZIP" )
+( cd "$DIST/chatgpt" && find zenit -type f | LC_ALL=C sort | zip -q -X -@ "$ZIP" )
 ADET=$(find "$HEDEF" -type f | wc -l | tr -d ' ')
 BOYUT=$(wc -c < "$ZIP" | tr -d ' ')
 echo "klasör: $HEDEF ($ADET dosya)"

@@ -6,7 +6,7 @@ import sys
 import tempfile
 
 import pathlib
-BURADA = str(pathlib.Path(__file__).resolve().parents[6] / "plugins" / "viral-urun-ekibi" / "skills" / "builder" / "teklif" / "scripts")
+BURADA = str(pathlib.Path(__file__).resolve().parents[6] / "plugins" / "zenit" / "skills" / "builder" / "teklif" / "scripts")
 BETIK = os.path.join(BURADA, "teklif_kontrol.py")
 SABLON = os.path.join(BURADA, "..", "assets")
 BASLIK = open(os.path.join(SABLON, "teklif.tsv"), encoding="utf-8").read()

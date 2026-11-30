@@ -67,4 +67,4 @@ AŞAMA 9 — TESLİM
 
 ## Mağaza koluna geri dönüş (isteğe bağlı)
 Mağaza `builder` ile kurulduysa teslimde `video-paketi.json` ver: her MP4 için dosya, ölçü (ölçerek), süre, kullanım (`reklam` | `pdp-galeri` | `hero`; hangisinin mağazaya gireceğini kullanıcı söyler), altyazı dili. Mağaza kolu yalnız `pdp-galeri` ve `hero` olanları yükler.
-Biçim (alan adları değişmez): depodaki `plugins/viral-urun-ekibi/core/contracts/` klasörü — `interface-contract.md` (alan tablosu), `*.schema.json` (zorunlu alan ve biçim), `ornek/` (geçerli örnek), `package_validate.py` (kod yorumlayıcıda doğrulama).
+Biçim (alan adları değişmez): depodaki `plugins/zenit/core/contracts/` klasörü — `interface-contract.md` (alan tablosu), `*.schema.json` (zorunlu alan ve biçim), `ornek/` (geçerli örnek), `package_validate.py` (kod yorumlayıcıda doğrulama).

@@ -20,7 +20,7 @@ import sys
 import tempfile
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GORELI = os.path.join("plugins", "viral-urun-ekibi")
+GORELI = os.path.join("plugins", "zenit")
 BUTCE = 4500
 DERS_BUTCE = 6000
 KARAKTER_BUTCE = 2500

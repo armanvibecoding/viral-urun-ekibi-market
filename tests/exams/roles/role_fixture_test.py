@@ -10,7 +10,7 @@ aynı; her modun bir sabit girdisi ve bir "eksik girdi" vakası var; brief'in il
 import json, re, sys
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[3] / "plugins" / "viral-urun-ekibi"          # eklenti kökü
+KOK = Path(__file__).resolve().parents[3] / "plugins" / "zenit"          # eklenti kökü
 ROLLER = Path(__file__).resolve().parent
 hatalar = []
 

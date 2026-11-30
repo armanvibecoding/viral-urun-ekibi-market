@@ -6,7 +6,7 @@ import tempfile
 from unittest import mock
 
 import pathlib
-B = str(pathlib.Path(__file__).resolve().parents[4] / "plugins" / "viral-urun-ekibi" / "core" / "tools")
+B = str(pathlib.Path(__file__).resolve().parents[4] / "plugins" / "zenit" / "core" / "tools")
 sys.path.insert(0, B)
 import mobile_capture as mobil_ekran  # noqa: E402
 

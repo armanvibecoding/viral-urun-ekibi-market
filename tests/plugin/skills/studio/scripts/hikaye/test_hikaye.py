@@ -18,7 +18,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 import pathlib
-BURADA = str(pathlib.Path(__file__).resolve().parents[6] / "plugins" / "viral-urun-ekibi" / "skills" / "studio" / "scripts" / "hikaye")
+BURADA = str(pathlib.Path(__file__).resolve().parents[6] / "plugins" / "zenit" / "skills" / "studio" / "scripts" / "hikaye")
 sys.path.insert(0, BURADA)
 from _arac import FF, CUT, sure as medya_sure  # noqa: E402
 

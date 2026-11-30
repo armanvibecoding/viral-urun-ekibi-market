@@ -9,7 +9,7 @@ import sys
 import tempfile
 
 import pathlib
-BURADA = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "viral-urun-ekibi" / "skills" / "hunter" / "scripts")
+BURADA = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "zenit" / "skills" / "hunter" / "scripts")
 MARJ = os.path.join(BURADA, "marj_hesap.py")
 IVME = os.path.join(BURADA, "ivme_olc.py")
 FIRSAT = os.path.join(BURADA, "firsat_kontrol.py")

@@ -7,7 +7,7 @@ import sys
 import tempfile
 
 import pathlib
-BURASI = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "viral-urun-ekibi" / "skills" / "captain" / "scripts")
+BURASI = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "zenit" / "skills" / "captain" / "scripts")
 KARNE = os.path.join(BURASI, "karne_uret.py")
 SONUC = []
 

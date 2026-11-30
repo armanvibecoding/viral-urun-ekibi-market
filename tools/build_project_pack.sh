@@ -3,7 +3,7 @@
 # Kullanım: sh tools/build_project_pack.sh   (depo kökünden)
 set -e
 KOK="$(cd "$(dirname "$0")/.." && pwd)"
-E="$KOK/plugins/viral-urun-ekibi"
+E="$KOK/plugins/zenit"
 H="$KOK/tools/chatgpt/project-pack/yuklenecek"
 mkdir -p "$H"
 rm -f "$H"/*.md

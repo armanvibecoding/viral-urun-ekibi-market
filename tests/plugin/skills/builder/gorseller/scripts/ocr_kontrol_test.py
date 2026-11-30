@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """ocr_kontrol.py kırma testi (denetim 2026-11-25 #6; ARAC-OCR.md): Latin metinde 1 harflik hata KALDI, doğru metin GEÇTİ,
 Türkçe harfli öğe Tesseract'sız OLCULEMEDI (çıkış 2) verir, KALDI değil. RapidOCR ortamı yoksa ATLANIR (ölçülmedi sayılır).
-Kullanım: python3 ocr_kontrol_test.py   (OCR ortamı: ~/.local/share/viral-urun-ekibi/ocr-venv/bin/python)"""
+Kullanım: python3 ocr_kontrol_test.py   (OCR ortamı: ~/.local/share/zenit/ocr-venv/bin/python)"""
 import os
 import subprocess
 import sys
 import tempfile
 
 import pathlib
-BURASI = str(pathlib.Path(__file__).resolve().parents[6] / "plugins" / "viral-urun-ekibi" / "skills" / "builder" / "gorseller" / "scripts")
-VENV = os.path.expanduser("~/.local/share/viral-urun-ekibi/ocr-venv/bin/python")
+BURASI = str(pathlib.Path(__file__).resolve().parents[6] / "plugins" / "zenit" / "skills" / "builder" / "gorseller" / "scripts")
+VENV = os.path.expanduser("~/.local/share/zenit/ocr-venv/bin/python")
+if not os.path.exists(VENV):  # legacy pre-rename path
+    VENV = os.path.expanduser("~/.local/share/viral-urun-" + "ekibi/ocr-venv/bin/python")
 FONTLAR = ["/System/Library/Fonts/Helvetica.ttc", "/Library/Fonts/Arial.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"]
 
 

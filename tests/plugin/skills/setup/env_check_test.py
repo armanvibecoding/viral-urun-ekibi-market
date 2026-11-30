@@ -12,7 +12,7 @@ import subprocess
 import sys
 import tempfile
 
-BETIK = str(pathlib.Path(__file__).resolve().parents[4] / "plugins" / "viral-urun-ekibi" / "skills" / "setup" / "scripts" / "env_check.py")
+BETIK = str(pathlib.Path(__file__).resolve().parents[4] / "plugins" / "zenit" / "skills" / "setup" / "scripts" / "env_check.py")
 WIN = os.name == "nt"
 HEPSI = ["python3", "py", "ffmpeg", "ffprobe", "node", "git", "bash"]
 
@@ -53,15 +53,15 @@ def test_ffmpeg_yok_cikis_2_ve_dogru_satir():
 
 
 def test_viral_media_istege_bagli_eksik_sayilmaz():
-    """viral-media (HyperFrames eklentisi) isteğe bağlıdır: satır basılır, JSON'a bool yazılır, yokluğu çıkış kodunu değiştirmez."""
+    """zenit-media (HyperFrames eklentisi) isteğe bağlıdır: satır basılır, JSON'a bool yazılır, yokluğu çıkış kodunu değiştirmez."""
     with tempfile.TemporaryDirectory() as d:
         rc, out = kos(HEPSI, d)
         assert rc == 0, (rc, out)
-        assert "viral-media (isteğe bağlı)" in out, out
+        assert "zenit-media (isteğe bağlı)" in out, out
         veri = json.load(open(os.path.join(d, ".ekip", "ortam.json"), encoding="utf-8"))
         assert isinstance(veri["istege_bagli"]["viral_media"], bool)
         assert "viral_media" not in veri["araclar"]
-        assert not any("viral-media" in s for s in veri["eksik"])
+        assert not any("zenit-media" in s for s in veri["eksik"])
 
 
 def test_hepsi_var_cikis_0():

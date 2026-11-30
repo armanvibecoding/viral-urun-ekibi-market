@@ -21,7 +21,7 @@ import tempfile
 import threading
 
 import pathlib
-BURASI = str(pathlib.Path(__file__).resolve().parents[7] / "plugins" / "viral-urun-ekibi" / "skills" / "hunter" / "sources" / "spy" / "scripts")
+BURASI = str(pathlib.Path(__file__).resolve().parents[7] / "plugins" / "zenit" / "skills" / "hunter" / "sources" / "spy" / "scripts")
 VERI = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tests")  # sahte veri testle birlikte durur (tests/plugin/skills/hunter/sources/spy/tests)
 PY = sys.executable
 SONUC = []

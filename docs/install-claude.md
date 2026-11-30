@@ -1,7 +1,7 @@
-# Claude parçası: Viral Ürün Ekibi eklentisi
+# Claude parçası: Zenit eklentisi
 
 Hattın tamamı burada çalışır: Instagram'da ürün bulma, AliExpress ve Trendyol tarama, Shopify mağaza kurulumu ve site denetimi (3 ajan, 28 mod),
-Google Flow'da üretim, ffmpeg ile kurgu, kendiliğinden tutulan hafıza. Eklentinin kendisi `plugins/viral-urun-ekibi/` klasöründedir
+Google Flow'da üretim, ffmpeg ile kurgu, kendiliğinden tutulan hafıza. Eklentinin kendisi `plugins/zenit/` klasöründedir
 (katalog `.claude-plugin/marketplace.json` bunu gösterir). Sürüm: 1.0.0. Güncelledikten sonra oturumu yeniden başlat.
 
 ## Güncel sürüm nasıl kontrol edilir?
@@ -14,13 +14,13 @@ Google Flow'da üretim, ffmpeg ile kurgu, kendiliğinden tutulan hafıza. Eklent
 | Nerede kullanıyorsun? | Ne indir / yaz | Nereye yükle |
 |---|---|---|
 | **Claude Code** (terminal, önerilen) | ZIP gerekmez: aşağıdaki iki `/plugin` komutu | Claude Code içinde |
-| **claude.ai veya Claude uygulaması** | [Releases](https://github.com/armanvibecoding/viral-urun-ekibi-market/releases/latest) → `viral-urun-ekibi-CLAUDE-v1.0.0.zip` (açma) | **Customize → Plugins → Add → Upload plugin** |
+| **claude.ai veya Claude uygulaması** | [Releases](https://github.com/armanvibecoding/viral-urun-ekibi-market/releases/latest) → `zenit-CLAUDE-v1.0.0.zip` (açma) | **Customize → Plugins → Add → Upload plugin** |
 
-Claude ZIP'inde tam ana eklenti vardır (5 beceri, ajanlar, kancalar, ortak bilgi). Video efekti (HyperFrames) isteğe bağlı ayrı pakettir: `viral-media-CLAUDE-v0.1.0.zip`. Ajanlar ve kancalar Cowork ile Claude Code'da çalışır;
+Claude ZIP'inde tam ana eklenti vardır (5 beceri, ajanlar, kancalar, ortak bilgi). Video efekti (HyperFrames) isteğe bağlı ayrı pakettir: `zenit-media-CLAUDE-v0.1.0.zip`. Ajanlar ve kancalar Cowork ile Claude Code'da çalışır;
 claude.ai sohbeti bunları hata vermeden yok sayar (resmî doküman: [claude.com/docs/plugins/build](https://claude.com/docs/plugins/build)).
 Bu yüzden hattın tamamı için Claude Code önerilir.
 
-> **Claude'a yüklenecek dosya `viral-urun-ekibi-CLAUDE-vX.zip` (~2,5 MB).** Releases → Assets altından indir; GitHub'ın otomatik "Source code" arşivi yanlış dosyadır. Dosya 18 kB gibi küçükse yanlış dosyayı indirmişsin demektir. ZIP'in boyut sınırı resmî dokümanda kişisel hesap için belirtilmemiş; yükleme reddederse
+> **Claude'a yüklenecek dosya `zenit-CLAUDE-vX.zip` (~2,5 MB).** Releases → Assets altından indir; GitHub'ın otomatik "Source code" arşivi yanlış dosyadır. Dosya 18 kB gibi küçükse yanlış dosyayı indirmişsin demektir. ZIP'in boyut sınırı resmî dokümanda kişisel hesap için belirtilmemiş; yükleme reddederse
 Claude Code yolunu kullan.
 
 ## Claude Code kurulumu (3 adım)
@@ -29,20 +29,20 @@ Claude Code yolunu kullan.
 2. Eklentiyi kur:
    ```
    /plugin marketplace add armanvibecoding/viral-urun-ekibi-market
-   /plugin install viral-urun-ekibi@viral-urun-market
+   /plugin install zenit@zenit
    ```
-   Video efekti (hareketli yazı/geçiş) istiyorsan ek olarak: `/plugin install viral-media@viral-urun-market` (isteğe bağlı; ana eklenti bunsuz da çalışır).
+   Video efekti (hareketli yazı/geçiş) istiyorsan ek olarak: `/plugin install zenit-media@zenit` (isteğe bağlı; ana eklenti bunsuz da çalışır).
    Güncellemeleri kendiliğinden almak için: `/plugin` → Marketplaces → Enable auto-update.
-3. Boş bir klasörde `claude` çalıştır ve yaz: `/viral-urun-ekibi:captain`. Lider hafıza klasörünü (`.ekip/`) kurar, eksik araçları kontrol eder ve hedef ülkeni (Türkiye/ABD) sorar.
+3. Boş bir klasörde `claude` çalıştır ve yaz: `/zenit:captain`. Lider hafıza klasörünü (`.ekip/`) kurar, eksik araçları kontrol eder ve hedef ülkeni (Türkiye/ABD) sorar.
 
 ## Gereksinimler
 
 - Claude Pro, Max veya Ultra planı · Google Chrome (Chrome'a "Claude" eklentisini kur, Claude Code'da `/chrome` ile bağla).
 - Mac: `brew install ffmpeg` ve `python3 -m pip install --user openpyxl pillow imageio-ffmpeg numpy`.
 - Mac + iPhone modu: `/mcp` → computer-use → Enable; Sistem Ayarları'nda Erişilebilirlik ve Ekran Kaydı izni; iPhone Yansıtma'yı bir kez elle aç. Windows'ta iPhone modu yok, tarayıcı modu çalışır.
-- Hareketli tasarım (HyperFrames, isteğe bağlı `viral-media` eklentisi) için yerelde Node 22+ ve Chrome.
+- Hareketli tasarım (HyperFrames, isteğe bağlı `zenit-media` eklentisi) için yerelde Node 22+ ve Chrome.
 - Ölçüm araçları: `ffprobe` (ffmpeg ile gelir), Türkçe harfli görsel yazısı için **Tesseract** (`brew install tesseract tesseract-lang`), görsel yazı kapısı için **RapidOCR** (`core/tools/preflight.py` kurulum komutunu yazar; yoksa kapı `olculemedi` kalır, "geçti" sayılmaz). Eksik Python paketi (numpy, Pillow) betik başında "kurulum eksik: pip install …" mesajı ve çıkış 3 verir.
-- **İlk iş:** `python3 plugins/viral-urun-ekibi/core/tools/preflight.py hepsi` (eklentiyi kurduysan `${CLAUDE_PLUGIN_ROOT}` yolu) hangi araç ve kapının eksik olduğunu tek listede gösterir; hiçbir şey kurmaz.
+- **İlk iş:** `python3 plugins/zenit/core/tools/preflight.py hepsi` (eklentiyi kurduysan `${CLAUDE_PLUGIN_ROOT}` yolu) hangi araç ve kapının eksik olduğunu tek listede gösterir; hiçbir şey kurmaz.
 
 ### Hesaplar ve maliyet
 
@@ -66,14 +66,14 @@ Oturum yoksa ekip girişte durur; senin yerine hesap açmaz, şifre girmez.
 
 PowerShell'de sırayla `winget install Git.Git`, `winget install Python.Python.3.12`, `winget install Gyan.FFmpeg`,
 sonra `py -m pip install --user openpyxl pillow imageio-ffmpeg numpy`. Komutlarda `python3` yerine `py -3` kullanılır
-(`python3` yazmak Microsoft Store'u açar). Oturum kancası da `python3`, olmazsa `py -3` dener; betikleri `PYTHONUTF8=1` ile çalıştır. Kurulumdan sonra `setup` becerisini (ya da `python3 plugins/viral-urun-ekibi/skills/setup/scripts/env_check.py`) çalıştır: eksik araçları ve çözüm komutunu yazar.
+(`python3` yazmak Microsoft Store'u açar). Oturum kancası da `python3`, olmazsa `py -3` dener; betikleri `PYTHONUTF8=1` ile çalıştır. Kurulumdan sonra `setup` becerisini (ya da `python3 plugins/zenit/skills/setup/scripts/env_check.py`) çalıştır: eksik araçları ve çözüm komutunu yazar.
 </details>
 
 Depo herkese açıktır; ayrı erişim gerekmez. Kendi çatalını (fork) kuracaksan komuttaki depo adını kendininkiyle değiştir.
 
 ## Beceriler, ajanlar ve ortak bilgi
 
-**Beceriler** (`plugins/viral-urun-ekibi/skills/`)
+**Beceriler** (`plugins/zenit/skills/`)
 
 | Beceri | Ne yapar |
 |---|---|
@@ -82,13 +82,13 @@ Depo herkese açıktır; ayrı erişim gerekmez. Kendi çatalını (fork) kuraca
 | `hunter` | Ürün avı, tek giriş "ürün bul". Kaynaklar: AliExpress (viral DNA'dan henüz viral olmamış aday + "zaten viral mi" kontrolü), Trendyol (aşağıda), Instagram Reels/Keşfet (viral ürün videolarını izler, ölçütlerle ayıklar, Excel'e kaydeder; Mac: iPhone Yansıtma, her yerde: Chrome) ve Meta Reklam Kütüphanesi (niş niş US/TR/AB kazanan reklam ve ürün taraması; mağaza → AliExpress eşleme). |
 | `studio` | Ürün kartı, 30 senaryo, ChatGPT ile başlangıç kareleri, Google Flow ile klip üretimi ve kurgu: klip kalite kontrolü, ekran üstü yazı, efekt, ses normalizasyonu, teslim (aşama 7–9). |
 | `hunter` (Trendyol) | Trendyol'da ilgi gören, henüz viral olmamış, ucuz ürünü bulur; net marj, tedarik ve fiyat şeffaflığı riskini hesaplar. Satış senin Shopify mağazanda. |
-| `viral-media` eklentisi (isteğe bağlı): `hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use` | Hareketli tasarım katmanı (HeyGen'in açık kaynak HyperFrames paketi, Apache-2.0, değiştirilmeden): HTML'den video, kinetik yazı, geçiş, altyazı, ~450 hazır blok; render yerelde Node 22+ ve Chrome ister. `studio` aşama 8b'de, yüklüyse çağrılır; yoksa ffmpeg yolu. |
+| `zenit-media` eklentisi (isteğe bağlı): `hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use` | Hareketli tasarım katmanı (HeyGen'in açık kaynak HyperFrames paketi, Apache-2.0, değiştirilmeden): HTML'den video, kinetik yazı, geçiş, altyazı, ~450 hazır blok; render yerelde Node 22+ ve Chrome ister. `studio` aşama 8b'de, yüklüyse çağrılır; yoksa ffmpeg yolu. |
 
-**Ajanlar** (`plugins/viral-urun-ekibi/agents/`, 3 ajan, 28 mod): `maker` (üreten: `scout`, `story`, `decoder`, `mixer`, `atlas-*`, `muse-*`, `copy-*`, `forge-*`, `architect-*`), `auditor` (denetleyen: `skeptic`, `sentinel-*`, `probe-*`, `shopper-*`, `fixer`, `director`) ve `jury` (kör video ve görsel jürisi: `video`, `image`).
+**Ajanlar** (`plugins/zenit/agents/`, 3 ajan, 28 mod): `maker` (üreten: `scout`, `story`, `decoder`, `mixer`, `atlas-*`, `muse-*`, `copy-*`, `forge-*`, `architect-*`), `auditor` (denetleyen: `skeptic`, `sentinel-*`, `probe-*`, `shopper-*`, `fixer`, `director`) ve `jury` (kör video ve görsel jürisi: `video`, `image`).
 Brief'in ilk satırı `mod: <ad>` olur; ajan o modun dosyasını (`core/modes/<ajan>/<mod>.md`) okur. Her modun kod adı,
-Türkçe rolü ve modeli: `plugins/viral-urun-ekibi/core/rules/team.md`. Eski adlar için: `core/rules/name-map.tsv`. 1.0.0'de eski beceri adları kaldırıldı (`core/rules/name-map.tsv` `alias=kaldirildi`); yalnız Trendyol avının eski adı bir sürüm daha `hunter`'a (kaynak Trendyol) yönlendirir.
+Türkçe rolü ve modeli: `plugins/zenit/core/rules/team.md`. Eski adlar için: `core/rules/name-map.tsv`. 1.0.0'de eski beceri adları kaldırıldı (`core/rules/name-map.tsv` `alias=kaldirildi`); yalnız Trendyol avının eski adı bir sürüm daha `hunter`'a (kaynak Trendyol) yönlendirir.
 
-**Ortak bilgi** (`plugins/viral-urun-ekibi/core/`): marka skoru, viral DNA, sözlük ve `core/knowledge/` altında ürün kataloğu,
+**Ortak bilgi** (`plugins/zenit/core/`): marka skoru, viral DNA, sözlük ve `core/knowledge/` altında ürün kataloğu,
 kreatif notlar, fırsat geçmişi, üretim deneyimi, dersler.
 
 ### Mağaza kolu nasıl çalışır?
@@ -127,7 +127,7 @@ flowchart LR
    yalnız onaylı iddialar, mağaza linki. Teslimde `teslim/video-paketi.json` çıkar (`bridge.py video-yaz`).
 4. `pdp-galeri` / `hero` işaretli videolar ürün sayfası galerisine girer; `reklam` işaretliler mağazaya yüklenmez.
 
-Üç dosyanın şeması ve doğrulayıcısı: `plugins/viral-urun-ekibi/core/contracts/` (alan tablosu: `interface-contract.md`).
+Üç dosyanın şeması ve doğrulayıcısı: `plugins/zenit/core/contracts/` (alan tablosu: `interface-contract.md`).
 Üretim yapmadan uçtan uca deneme: `python3 tests/repo/contracts_test.py`.
 
 ## Kullanım örnekleri

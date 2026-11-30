@@ -9,7 +9,7 @@ import sys
 import tempfile
 
 import pathlib
-B = str(pathlib.Path(__file__).resolve().parents[6] / "plugins" / "viral-urun-ekibi" / "skills" / "builder" / "gorseller" / "scripts")
+B = str(pathlib.Path(__file__).resolve().parents[6] / "plugins" / "zenit" / "skills" / "builder" / "gorseller" / "scripts")
 PM = os.path.join(B, "panel_medyan.py")
 BO = ["tipografi", "renk", "kompozisyon", "urun", "metin", "nise", "mobil"]
 sonuc = []

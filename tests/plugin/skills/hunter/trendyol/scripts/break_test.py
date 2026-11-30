@@ -11,7 +11,7 @@ import sys
 import tempfile
 
 import pathlib
-BURADA = str(pathlib.Path(__file__).resolve().parents[6] / "plugins" / "viral-urun-ekibi" / "skills" / "hunter" / "trendyol" / "scripts")
+BURADA = str(pathlib.Path(__file__).resolve().parents[6] / "plugins" / "zenit" / "skills" / "hunter" / "trendyol" / "scripts")
 KONTROL = os.path.join(BURADA, "trendyol_kontrol.py")
 MARJ = os.path.join(BURADA, "tr_marj.py")
 ALANLAR = ("no urun trendyol_link alis_tl yorum puan satici_sayisi satici gorsel_bakildi mekanizma aile viral_db viral_video "

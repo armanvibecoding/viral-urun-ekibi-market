@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ad sistemi kapısı (0.4.0). Tek kaynak: plugins/viral-urun-ekibi/core/rules/name-map.tsv
+"""Ad sistemi kapısı (0.4.0). Tek kaynak: plugins/zenit/core/rules/name-map.tsv
 
   python3 tools/ad_check.py                 → kapıları koşar (çıkış 0 temiz · 1 hata)
   python3 tools/ad_check.py --kendini-sina  → her kapıyı geçici kopyada kırar; kırılmayan kapı yeşil sayılmaz
@@ -7,7 +7,7 @@
 Kapılar: a) beceri klasör adı = name = haritadaki yeni ad (alias hariç) · b) agents/ = haritadaki 3 ajan (maker, auditor, jury) ·
 c) beceri ve ajan adları tek havuzda benzersiz · d) `alias=var` eski ad için yalnız SKILL.md içeren alias klasörü;
 `alias=kaldirildi` eski adın klasörü YOK (0.6.0: 0.5.0'da kaldırılacağı duyurulan 8 eski ad silindi) ·
-`alias=birlesti` (v1 Faz 2b: radar, spy -> hunter; cut -> studio) eski adın klasörü YOK ve `skills/<ad>` · `viral-urun-ekibi:<ad>` biçiminde hiçbir yerde anılmaz
+`alias=birlesti` (v1 Faz 2b: radar, spy -> hunter; cut -> studio) eski adın klasörü YOK ve `skills/<ad>` · `zenit:<ad>` biçiminde hiçbir yerde anılmaz
 (serbest metindeki sıradan kelime olarak "cut", "radar", "spy" yasak değildir; yalnız beceri yolu/çağrı adı olarak geri dönüş yakalanır) ·
 e) eski kimlikler izinli yerler dışında geçmiyor · f) description "<Kod adı> (" ile başlar ·
 g) her mod için core/modes/<ajan>/<mod>.md var; core/modes/ altındaki her dosya haritada; ajan dosyasının mod tablosu haritadaki her modu içerir.
@@ -19,9 +19,9 @@ import sys
 import tempfile
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PLUG = os.path.join("plugins", "viral-urun-ekibi")
+PLUG = os.path.join("plugins", "zenit")
 HARITA = os.path.join(PLUG, "core", "rules", "name-map.tsv")
-UCUNCU_EKLENTI = "plugins/viral-media/"   # isteğe bağlı üçüncü taraf paket (imzalı, içi değiştirilmez); bu kapı onu taramaz
+UCUNCU_EKLENTI = "plugins/zenit-media/"   # isteğe bağlı üçüncü taraf paket (imzalı, içi değiştirilmez); bu kapı onu taramaz
 METIN = (".md", ".py", ".sh", ".js", ".mjs", ".json", ".yml", ".yaml", ".tsv", ".csv", ".txt", ".swift", ".gitattributes")
 ATLA_DIZIN = {".git", "dist", "node_modules", "__pycache__", ".pytest_cache", "licenses"}
 ALIAS_ISARET = re.compile(r"<!--\s*alias:\s*([a-z]+)\s*-->")
@@ -137,7 +137,7 @@ def denetle(kok):
     birlesen = sorted({r["eski"] for r in beceri if r.get("alias") == "birlesti"})
     eskiler = sorted({r["eski"] for r in h if r["eski"] != "-" and r.get("alias") != "birlesti"}, key=len, reverse=True)
     desen = re.compile(r"(?<![\w-])(%s)(?![\w-])" % "|".join(re.escape(e) for e in eskiler))
-    birlesen_desen = re.compile(r"(?:skills/|viral-urun-ekibi:)(%s)(?![\w-])" % "|".join(re.escape(e) for e in birlesen)) if birlesen else None
+    birlesen_desen = re.compile(r"(?:skills/|zenit:)(%s)(?![\w-])" % "|".join(re.escape(e) for e in birlesen)) if birlesen else None
     alias_dizin = {os.path.join(skills, r["eski"]) for r in beceri if r["eski"] != "-" and r.get("alias", "var") not in ("kaldirildi", "birlesti")}
     for dizin, altlar, dosyalar_ in os.walk(kok):
         altlar[:] = [a for a in altlar if a not in ATLA_DIZIN]
@@ -149,7 +149,7 @@ def denetle(kok):
                 continue
             yol = os.path.join(dizin, f)
             goreli = os.path.relpath(yol, kok).replace(os.sep, "/")
-            if goreli in (HARITA.replace(os.sep, "/"), "CHANGELOG.md"):
+            if goreli in (HARITA.replace(os.sep, "/"), "CHANGELOG.md", "docs/MIGRATION.md"):  # history and migration notes may name the old plugin
                 continue
             if goreli.startswith(UCUNCU_EKLENTI):
                 continue
@@ -221,7 +221,7 @@ def kendini_sina():
     """Kopya yalnız gereken dosyaları taşır; her kırma ilgili harf kodunda HATA üretmeli."""
     gecici = tempfile.mkdtemp(prefix="ad_test_")
     atla = shutil.ignore_patterns(".git", "dist", "node_modules", "__pycache__", ".pytest_cache", "*.ttf", "*.woff2", "*.mp3",
-                                  "*.jpg", "*.png", "viral-media")
+                                  "*.jpg", "*.png", "zenit-media")
     shutil.copytree(KOK, gecici, dirs_exist_ok=True, ignore=atla)
     sonuc = []
     alias_fikstur_ekle(gecici)
@@ -271,7 +271,7 @@ def kendini_sina():
         kir("e) birleşmiş becerinin yolu yeniden anıldı → HATA", os.path.join(gecici, "README.md"),
             lambda t: t + "\nBkz. `skills/%s/scripts/x.py`.\n" % bb["eski"], "e")
         kir("e) birleşmiş becerinin çağrı adı yeniden anıldı → HATA", os.path.join(gecici, "README.md"),
-            lambda t: t + "\nÇağır: viral-urun-ekibi:%s\n" % bb["eski"], "e")
+            lambda t: t + "\nÇağır: zenit:%s\n" % bb["eski"], "e")
         sonuc.append(("e) birleşmiş adın sıradan kelime olarak geçmesi yasak DEĞİL (yanlış alarm yok)",
                       not any("birleşmiş" in x for x in denetle(gecici))))
     kir("f) description kod adıyla başlamıyor → HATA", os.path.join(agents, a0["yeni"] + ".md"),

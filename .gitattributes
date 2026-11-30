@@ -1,6 +1,6 @@
 # Mağaza kolu ve sözleşme dosyaları her platformda aynı bayt olmalı.
-plugins/viral-urun-ekibi/skills/builder/** text=auto eol=lf
-plugins/viral-urun-ekibi/core/contracts/** text=auto eol=lf
+plugins/zenit/skills/builder/** text=auto eol=lf
+plugins/zenit/core/contracts/** text=auto eol=lf
 *.ttf binary
 *.jpg binary
 *.png binary

@@ -6,7 +6,7 @@ import tempfile
 from unittest import mock
 
 import pathlib
-B = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "viral-urun-ekibi" / "skills" / "studio" / "scripts")
+B = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "zenit" / "skills" / "studio" / "scripts")
 sys.path.insert(0, B)
 import prompt_uret  # noqa: E402
 
