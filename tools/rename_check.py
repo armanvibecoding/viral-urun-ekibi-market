@@ -14,7 +14,7 @@ import tempfile
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Built from pieces so this file does not contain the old names itself.
-ESKI = ("viral-urun-" + "ekibi", "viral-" + "media", "viral-urun-" + "market", "Viral Ürün " + "Ekibi", "Viral Urun " + "Ekibi")
+ESKI = ("viral-urun-" + "ekibi", "viral-" + "media", "viral-urun-" + "market", "Viral Ürün " + "Ekibi", "Viral Urun " + "Ekibi", "Viral " + "Medya")
 DESEN = re.compile("(?:%s)" % "|".join(re.escape(e) for e in ESKI) + "(?!-market)", re.I)
 # viral-urun-market (marketplace id) must stay forbidden even though it ends in "-market".
 DESEN_MARKET = re.compile(re.escape("viral-urun-" + "market"), re.I)

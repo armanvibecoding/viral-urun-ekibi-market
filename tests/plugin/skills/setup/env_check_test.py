@@ -52,15 +52,15 @@ def test_ffmpeg_yok_cikis_2_ve_dogru_satir():
         assert veri["araclar"]["ffmpeg"] is False and veri["araclar"]["ffprobe"] is True
 
 
-def test_viral_media_istege_bagli_eksik_sayilmaz():
+def test_zenit_media_istege_bagli_eksik_sayilmaz():
     """zenit-media (HyperFrames plugin) is optional: a line is printed, a bool goes into the JSON, its absence does not change the exit code."""
     with tempfile.TemporaryDirectory() as d:
         rc, out = kos(HEPSI, d)
         assert rc == 0, (rc, out)
         assert "zenit-media (isteğe bağlı)" in out, out
         veri = json.load(open(os.path.join(d, ".ekip", "ortam.json"), encoding="utf-8"))
-        assert isinstance(veri["istege_bagli"]["viral_media"], bool)
-        assert "viral_media" not in veri["araclar"]
+        assert isinstance(veri["istege_bagli"]["zenit_media"], bool)
+        assert "zenit_media" not in veri["araclar"]
         assert not any("zenit-media" in s for s in veri["eksik"])
 
 

@@ -19,6 +19,7 @@
 
 ## 2. Claude Code
 
+0. Eski adlı bir kurulum varsa (ad haritası `docs/MIGRATION.md` içinde): `claude plugin list` ve `claude plugin marketplace list` çıktısında o adlardan biri görünüyorsa önce `docs/MIGRATION.md` 1. adımını uygula, sonra aşağıya geç.
 1. Kontrol: `claude --version`. Çıkarsa 2. adıma geç; komut yoksa kullanıcıya şu satırları oturum içinde yazmasını söyle ve dur:
    ```
    /plugin marketplace add armanvibecoding/viral-urun-ekibi-market

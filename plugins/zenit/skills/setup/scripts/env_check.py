@@ -88,7 +88,7 @@ def ffmpeg_var():
         return False
 
 
-def viral_media_var():
+def zenit_media_var():
     """Is the optional zenit-media plugin (HyperFrames skills) installed? Checks the sibling folder (repo or plugin cache) and the installed
     plugin record; False if not found. Not counted as missing: without it the motion-text layer stays on the ffmpeg path.
     """
@@ -144,7 +144,7 @@ def olc(ortam_bayragi):
         "python_komutu": py_komut,
         "node_surum": node_s.lstrip("vV") if node_s else "yok",
         "araclar": araclar,
-        "istege_bagli": {"viral_media": viral_media_var()},
+        "istege_bagli": {"zenit_media": zenit_media_var()},
         "ortam_turu": tur,
         "chrome_uzantisi": "kullanici-dogrulasin",
         "eksik": eksik,
@@ -192,7 +192,7 @@ def main(argv):
     print("Ortam: %s · Python %s · komut: %s" % (sonuc["isletim_sistemi"], sonuc["python"], sonuc["python_komutu"]))
     for ad, var in sonuc["araclar"].items():
         print("  %-8s %s" % (ad, "var" if var else "YOK"))
-    print("  zenit-media (isteğe bağlı): %s" % ("var" if sonuc["istege_bagli"]["viral_media"] else
+    print("  zenit-media (isteğe bağlı): %s" % ("var" if sonuc["istege_bagli"]["zenit_media"] else
           "yok (video efekti istersen: /plugin install zenit-media@zenit; yoksa hareketli yazı ffmpeg ile kalır)"))
     print("  Chrome + Claude uzantısı: ben göremem; Chrome'u açıp uzantının bağlı olduğunu sen doğrula.")
     if sonuc["ortam_turu"] == "sorulacak":

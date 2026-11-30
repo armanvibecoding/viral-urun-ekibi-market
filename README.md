@@ -12,7 +12,7 @@ Türkçe · [English](README.en.md)
 
 ## Ne yapar
 
-1. **Ürün bulur.** AliExpress, Trendyol, Instagram ve Meta reklamlarında henüz viral olmamış ürünü arar, kanıtla eler, SAT / İZLE / ELE diye sıralar.
+1. **Ürün bulur.** AliExpress, Trendyol, Instagram ve Meta reklamlarında henüz viral olmamış ürünü arar, kanıtla eler, yalnız SAT olanı gösterir.
 2. **Kreatif üretir.** Senaryo, başlangıç kareleri, klipler, ffmpeg kurgusu; her adımda ölçüm kapısı.
 3. **Mağaza kurar.** Plan, görseller, site metinleri ve Shopify kurulumu; sonunda site denetimi.
 

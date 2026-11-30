@@ -45,4 +45,4 @@ Mevcut kullanıcılar: `/plugin` → Marketplaces → zenit → Update.
 ## Doğrulama
 `claude plugin validate plugins/zenit` uyarısız geçer; arayüz sözleşmesi 49/49, mağaza kolu testleri, kurgu, kapı, toplayıcı ve kırma testleri geçer.
 
-Tam liste: [CHANGELOG.md](../CHANGELOG.md).
+Tam liste: [CHANGELOG.md](../../CHANGELOG.md).

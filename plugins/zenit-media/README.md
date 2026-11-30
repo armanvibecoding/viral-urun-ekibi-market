@@ -1,4 +1,4 @@
-# Viral Medya (zenit-media) — isteğe bağlı ek eklenti
+# Zenit Media (zenit-media) — isteğe bağlı ek eklenti
 
 Ana eklenti **Zenit** bunsuz çalışır. Bu eklenti yalnızca videoya **hareketli tasarım katmanı** (kinetik yazı, geçiş,
 sayaç, UI kartı, altyazı) eklemek istediğinde gerekir. İçeriği HeyGen'in açık kaynak HyperFrames becerileridir
