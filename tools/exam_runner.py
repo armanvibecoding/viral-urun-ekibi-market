@@ -780,7 +780,7 @@ def hepsi(a):
             cikis, durumlar = 1, [("cikti", KALDI)]
             satirlar.append("%s: KALDI (çıktı klasörü yok: %s)" % (o, os.path.relpath(d, kok)))
         else:
-            cikis, durumlar, _ = kos_ozellik(a, o, d, os.path.join(d, "SONUC-HEPSI.md"), sessiz=True)  # the previous SONUC.md (hand-rolled record) is not overwritten
+            cikis, durumlar, _ = kos_ozellik(a, o, d, os.path.join(d, "SONUC-HEPSI.md"), sessiz=True)  # the previous result file (hand-rolled record) is not overwritten
             satirlar.append("%s: %s (%s) %s" % (o, {0: "GEÇTİ", 1: "KALDI", 3: "TAMAMLANMADI"}[cikis], os.path.relpath(d, kok),
                                                " ".join("%s=%s" % (v, d_) for v, d_ in durumlar)))
         cikislar.append(cikis)

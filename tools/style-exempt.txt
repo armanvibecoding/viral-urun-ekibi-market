@@ -61,3 +61,7 @@ tests/plugin/skills/hunter/sources/spy/scripts/kendini_test.py|tr-doc|docstring 
 tools/exam_runner.py|tr-doc|docstring is user-facing usage text
 tools/knowledge_pack.py|tr-doc|docstring is user-facing usage text
 tools/build_chatgpt.sh|tr-comment|markdown lines inside a generated Python string, not comments
+plugins/zenit/skills/builder/teklif/scripts/teklif_kontrol.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/hunter/scripts/firsat_kontrol.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/hunter/scripts/ivme_olc.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/hunter/scripts/urun_skor.py|tr-doc|docstring is user-facing usage text

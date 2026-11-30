@@ -133,7 +133,7 @@ def oku_girdi(yol):
 
 
 def marj_sonuc_oku(yol):
-    """marj_hesap.py --cikti TSV'si: urun -> carpan."""
+    """Read the TSV written by marj_hesap.py: product -> multiplier."""
     with open(yol, encoding="utf-8", newline="") as f:
         okuyucu = csv.DictReader(f, delimiter="\t")
         if not {"urun", "carpan"} <= set(okuyucu.fieldnames or []):
@@ -142,7 +142,7 @@ def marj_sonuc_oku(yol):
 
 
 def esik_satis(usd, kur, a=None):
-    """Ithalatta marj %50'yi (carpan 2,0) gecmek icin en az satis fiyati (TL); marj_hesap.py ile ayni formul."""
+    """Minimum sale price (TL) for an imported product to exceed a 50% margin (multiplier 2.0); same formula as marj_hesap.py."""
     a = a or {}
     g = a.get("gumruk_orani", VARSAYILAN["gumruk_orani"]) / 100
     beyan = a.get("beyanname_tl", VARSAYILAN["beyanname_tl"])
@@ -154,7 +154,7 @@ def esik_satis(usd, kur, a=None):
 
 
 def carpan_hesapla(a, uyarilar):
-    """(carpan | None, neden). Eksik girdi = None (tahmin yok)."""
+    """Return (multiplier | None, reason). Missing input gives None (no guessing)."""
     if a["carpan"] is not None:
         return a["carpan"], "marj_hesap carpani"
     satis = a["satis_tl"]
@@ -184,7 +184,7 @@ def carpan_hesapla(a, uyarilar):
 
 
 def kapilar(a, carpan, carpan_not):
-    """-> {kod: (sonuc, neden)}, uzakliklar[list]."""
+    """Return ({gate code: (result, reason)}, distances list)."""
     k, uz = {}, []
     ithalat = a["model"] == "ithalat"
     satis = a["satis_tl"]
@@ -220,7 +220,7 @@ def kapilar(a, carpan, carpan_not):
         k["K2"] = (BILINMEZ, "satıcı sayısı / en düşük TR fiyat / satış fiyatı eksik")
     else:
         k["K2"] = (GECTI, f"{tr(s, 0)} satıcı, en düşük {tr(d, 0)} TL")
-    # K3 talep (engel olmaz)
+    # K3 demand (never blocks)
     kaynaklar = talep_kaynaklari(a)
     if kaynaklar:
         k["K3"] = (GECTI, "kanıt: " + ", ".join(kaynaklar))
@@ -329,7 +329,7 @@ def degerlendir(a, carpan_ek=None, uyarilar=None):
     if engeller:
         karar = "ELE"
     elif gk["K1"][0] != GECTI or gk["K6"][0] != GECTI:
-        karar = "DOĞRULA"  # marj ya da tedarik olculmeden SAT verilmez; kanitli engel de yok -> ELE degil
+        karar = "DOĞRULA"  # no SAT before margin or supply is measured; there is no proven blocker either, so not ELE
     elif toplam >= ESIKLER["sat_puan"]:
         karar = "SAT"
     elif toplam >= ESIKLER["kosullu_puan"]:

@@ -70,7 +70,7 @@ def tekrar(klasor, terimler):
 
 
 def tablo_oku(yol):
-    """Markdown tablosundaki satirlari {baslik: deger} sozlugu olarak dondurur (ilk tablo basligina gore)."""
+    """Return the rows of a Markdown table as {header: value} dicts (keyed by the first table header)."""
     with open(yol, encoding="utf-8", errors="replace") as f:
         satirlar = [s.rstrip("\n") for s in f]
     baslik, kayitlar = None, []

@@ -128,7 +128,7 @@ class GercekSablon(unittest.TestCase):
         yeni = json.loads(open(cikti, encoding="utf-8").read())
         sira = yeni["sections"]["faq"]["block_order"]
         self.assertEqual(sira[sira.index("q_teslim") + 1], "q_yeni")
-        # haric yoksa blok eklenemez
+        # a block cannot be inserted without an excluded section
         veri.pop("haric")
         r, cikti = self.yamala("page.faq.json", veri)
         self.assertEqual(r.returncode, 1, r.stdout)

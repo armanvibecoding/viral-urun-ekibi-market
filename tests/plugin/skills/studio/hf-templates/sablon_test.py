@@ -49,9 +49,9 @@ def test_kanca_ilk_karede_gorunur():
 def test_kanca_siniri():
     _yeni()
     assert _kirilir(TP.ig_kutu, 0, 2.0, "bir iki / üç dört / beş")  # 3 lines
-    assert _kirilir(TP.kalin_kontur, 0, 2.0, "one two three four five six seven eight")  # 8 kelime
-    assert _kirilir(TP.tepki, 0, 2.0, "a b c d e f g", "WHAT?!")                        # 7 + dev kelime = 8
-    TP.kalin_kontur(0, 2.0, "one two three four five six seven")                        # 7 kelime serbest
+    assert _kirilir(TP.kalin_kontur, 0, 2.0, "one two three four five six seven eight")  # 8 words
+    assert _kirilir(TP.tepki, 0, 2.0, "a b c d e f g", "WHAT?!")                        # 7 + giant word = 8
+    TP.kalin_kontur(0, 2.0, "one two three four five six seven")                        # 7 words allowed
     TP.kalin_kontur(1.0, 2.0, "bir iki / üç dört / beş")  # not a hook (bas >= 0.05): no limit
 
 
@@ -97,7 +97,7 @@ def test_tr_ab_paketi():
     assert _kirilir(TP.tek_kelime, 0, 1, "a b c d", adim=0.5)
     assert _kirilir(TP.tek_kelime, 0, 3, "a b", top=1500)
     assert _kirilir(TP.son_kart, 0, 2, "FR")
-    assert _kirilir(TP.son_kart, 0, 2, "DE")                                           # AB'de rozet metni zorunlu (uydurma teklif yok)
+    assert _kirilir(TP.son_kart, 0, 2, "DE")                                           # badge text is mandatory in the EU (no invented offer)
     assert _kirilir(TP.son_kart, 0, 2, "DE", rozet="X", ikinci="Y", dugme="Z", top=1200)
     assert _kirilir(TP.altyazi, 0, 2, "metin", top=1500)
     assert _kirilir(TP.iki_katman, 0, 2, {"sablon": "yok"}, {"metin": "x"})

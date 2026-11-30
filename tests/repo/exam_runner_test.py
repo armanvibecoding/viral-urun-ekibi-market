@@ -63,7 +63,7 @@ def kos(oz, cikti, *ek, env=None):
 
 
 def kapi(md, vaka, ad):
-    """Read the gate status from the case section of SONUC.md."""
+    """Read the gate status from the case section of the result file."""
     bol = md.split("## %s " % vaka)[1].split("\n## ")[0] if ("## %s " % vaka) in md else ""
     m = re.search(r"^\| %s \| ([^|]+) \|" % re.escape(ad), bol, re.M)
     return m.group(1).strip() if m else None

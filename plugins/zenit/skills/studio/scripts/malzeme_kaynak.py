@@ -44,7 +44,7 @@ def oku(yol):
 
 def esle(satirlar, metin, vaka=None):
     """Links the label's source text (e.g. "supplier listing video ae-3256812808567181.mp4 17.6s") to KAYNAK.tsv rows.
-    A row matches if its `dosya` name (with or without extension) appears in the text. If `vaka` is a case name in KAYNAK.tsv, only that case's
+    A row matches if its file-name column (with or without extension) appears in the text. If `vaka` is a case name in KAYNAK.tsv, only that case's
     rows count (another case's clip = wrong product).
     """
     m = (metin or "").lower()

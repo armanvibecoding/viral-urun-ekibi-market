@@ -50,7 +50,7 @@ def main():
         return 3
     S = os.path.join(a.referans_kok, "sinav-kosu")
     v1 = os.path.join(S, "01-urun-videosu")
-    # (a) + (b): ffmpeg gerekir
+    # (a) + (b): ffmpeg is required
     try:
         sys.path.insert(0, os.path.join(EKL, "skills", "studio", "scripts"))
         import ffaraclar as F

@@ -152,8 +152,8 @@ def spearman(a, b):
 
 # ------------------------------------------------------------------ board
 # every item has the SAME format (20 frames, 5x4 grid, 216x384 frame); for video items, or with --arayuz-maske, the account name / like counter strip
-# is masked identically on EVERY item (ours included); the mapping is NOT in the directory the jury reads (`<cikti>.gizli/_esleme.json`);
-# each copy has its own folder and letter order (`<cikti>/kopya-<n>/`).
+# is masked identically on EVERY item (ours included); the mapping is NOT in the directory the jury reads (it sits in a hidden sibling folder, file `_esleme.json`);
+# each copy has its own folder and letter order (`kopya-<n>/`).
 KARE_SAYISI, SUTUN, TILE_W, TILE_H = 20, 5, 216, 384
 KOPYA_SAYISI = 3
 _OCR_ALT = ("Scripts", "python.exe") if os.name == "nt" else ("bin", "python")

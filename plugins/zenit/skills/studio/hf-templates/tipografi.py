@@ -675,7 +675,7 @@ def _vid(id_, dosya, bas, sure, stil=""):
 
 def klipler(plan, t_, gecisler, sure):
     """plan: [{i, tur: klip|bolunmus|donuk, dosya, dosya2?, etiket1?, etiket2?, z0?, z1?, hiz?}], cut interval i -> t_[i]..t_[i+1].
-    gecisler[k]: transition at cut k (clip k-1 -> k): whip | punch | kesim. Side effect: fills P/T/OL.
+    gecisler[k]: transition at cut k (clip k-1 -> k): whip | punch | kesim (hard cut). Side effect: fills P/T/OL.
     """
     plan = sorted(plan, key=lambda p: p["i"])
     for sira, p in enumerate(plan):

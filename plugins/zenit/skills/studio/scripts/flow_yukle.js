@@ -13,7 +13,7 @@
   return 'hazır: #ek-dosya';
 })();
 
-// STEP 2: give the file to the '#ek-dosya' element with the file_upload tool (get its ref via find/read_page).
+// STEP 2: give the file to the attachment input element ('#ek-dosya') with the file_upload tool (get its ref via find/read_page).
 
 // STEP 3 (javascript_tool): remove the backdrop and drop onto the media area. Verify the TARGET selector with read_page;
 // if not found, the drop goes to the element in the middle of the page.

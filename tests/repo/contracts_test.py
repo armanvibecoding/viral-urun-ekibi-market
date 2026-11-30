@@ -153,7 +153,7 @@ def yerel_testler(k):
     kod, c = kos(PAKET, "urun-yaz", "--cikti", cikti, "--ad", "x", "--foto", "a.jpg", "--pazar", "Mars")
     test("kırma: tanınmayan pazar -> çıkış != 0, dosya yazılmadı", kod != 0 and not os.path.exists(cikti), c)
 
-    # magaza-oku --cikti-dizin + claim gate
+    # store reader output-directory option + claim gate
     mp = os.path.join(SOZ, "examples", "store-package.json")
     kd = os.path.join(k, "kurgu")
     kod, c = kos(PAKET, "magaza-oku", mp, "--cikti", os.path.join(k, "kilit.md"), "--cikti-dizin", kd)
@@ -201,7 +201,7 @@ def yerel_testler(k):
     test("kurgu_kontrol --magaza-paketi sağlık cümlesi geçer + bilgi notu -> 0",
          kod == 0 and "[saglik-sonuc]" in c and NOT in c and "GEÇTİ" in c, c)
 
-    # video-yaz --cikti + video-sec
+    # video writer output option + video selector
     teslim = os.path.join(k, "teslim2")
     os.makedirs(teslim)
     vc = os.path.join(k, "is", "magaza", "video-paketi.json")

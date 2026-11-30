@@ -35,7 +35,7 @@ sys.path.insert(0, os.path.join(BURADA, "..", "..", "..", "..", "core", "tools")
 import business_profile as profil_mod  # noqa: E402  (client business profile: .ekip/isletme-profili.tsv)
 import evidence_card as kanit_kart  # noqa: E402  (user card of the evidence file: why strong + Google viral)
 
-PROFIL_YOLU = None  # --profil ile verilirse; yoksa profil.yol_bul()
+PROFIL_YOLU = None  # set when --profil is given; otherwise profil.yol_bul() is used
 PROFIL_NOTU = []    # profile keys that override thresholds (denetle prints a "profil kullanildi" line)
 ESIK_YOLU = os.path.join(BURADA, "..", "references", "esikler.tsv")
 # 19 fields = old schema (accepted); 22 fields = + rakip_tl (Trendyol selling price, competitor/target), alis_kaynak (supplier source of the purchase:
@@ -384,7 +384,7 @@ def kota(klasor, args):
         print("kullanım: kota durum | kaydet <arama|urun> <hedef> | iade <arama|urun> <hedef> | sonuc <ok|bos|429|403|captcha> [hedef] | kilit [sebep]")
         return 2
     esik = esikleri_oku()
-    # The daily count is an upper safety limit, not a fixed quota (assumption). The real stop criterion: block signal (kota sonuc).
+    # The daily count is an upper safety limit, not a fixed quota (assumption). The real stop criterion is a block signal (a quota result).
     tavan = {"arama": int(esik["kota_arama_gunluk"]["sat"]), "urun": int(esik["kota_urun_gunluk"]["sat"])}
     bekleme = int(esik["kota_bekleme_sn"]["sat"])
     bugun = simdi().date().isoformat()

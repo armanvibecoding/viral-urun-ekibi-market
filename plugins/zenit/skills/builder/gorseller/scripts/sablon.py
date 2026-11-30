@@ -1,22 +1,22 @@
 # -*- coding: utf-8 -*-
 """
-Galeri sablonu prototipi: urun fotografi + metin JSON -> 1080x1080 PNG.
+Gallery template prototype: product photo + text JSON -> 1080x1080 PNG.
 
-Ilke: gorsel model yalniz urunu/sahneyi uretir; TUM yazi, ikon ve duzen burada
-PIL ile basilir (Turkce harf hatasi ve dogrulanmamis iddia riski sifirlanir).
+Principle: the image model produces only the product/scene; ALL text, icons and layout are drawn
+here with PIL (this removes the risk of broken Turkish letters and unverified claims).
 
-Yalniz Pillow kullanir (numpy yok). Fontlar: skill icindeki ../assets/fonts
-(OFL lisansli, Google Fonts). Baska klasor icin MK_FONT_DIR ortam degiskeni.
+Uses Pillow only (no numpy). Fonts: ../assets/fonts inside the skill
+(OFL licensed, Google Fonts). Set the MK_FONT_DIR environment variable to use another folder.
 
-Magaza Kurucu'da ANA yontem degildir: gorsel model gorselin tamamini uretir.
-Bu script yalniz yardimcidir (bozuk Turkce baslik duzeltme, kutu-icerigi /
-karsilastirma gibi bilgi kartlari). Bkz. ../references/sablon-py.md
+This is NOT the main method in the store builder: the image model produces the whole image.
+This script is only a helper (fixing broken Turkish headings, info cards such as box contents /
+comparison). See ../references/sablon-py.md
 
 CLI:
   python sablon.py --tpl ana-fayda --urun x.png --json metin.json --out y.png [--palet acik|koyu] [--arka-plan sahne.png]
-  python sablon.py --demo --urun x.jpg --outdir cikti     # 5 sablon x 2 palet
-Cikis kodu: 0 = tum olcumler gecti, 2 = olcum hatasi (kontrast / min yazi / tasma),
-3 = Pillow surumu eski (Pillow >= 10 gerekir: rounded_rectangle; 9.5'te ValueError ile coker).
+  python sablon.py --demo --urun x.jpg --outdir cikti     # 5 templates x 2 palettes
+Exit code: 0 = all measurements passed, 2 = measurement failure (contrast / minimum text size / overflow),
+3 = Pillow too old (Pillow >= 10 required: rounded_rectangle; 9.5 crashes with ValueError).
 """
 import argparse
 import json
@@ -50,9 +50,9 @@ def pillow_kontrol():
               "gorsel model uretsin (sablon.py ana yol degildir).", file=sys.stderr)
         sys.exit(3)
 
-W = 1080           # cikti boyu
-S = 2              # ic supersampling (kenar yumusatma icin 2x cizip kucultulur)
-MIN_PX = 40        # 1080'de en kucuk yazi (telefonda ~360px -> ~13px)
+W = 1080           # output size
+S = 2              # internal supersampling (draw at 2x and downscale for smooth edges)
+MIN_PX = 40        # smallest text at 1080 (about 13px on a ~360px phone width)
 MIN_KONTRAST = 4.5
 M = 60             # kenar boslugu
 
@@ -373,7 +373,7 @@ def daire(tv, merkez, cap, renk):
 
 
 def scrim(tv, y0, y1, yukari=True):
-    """Sahne gorseli uzerinde yazi icin palet zemini -> saydam gecis."""
+    """Palette-colored backdrop for text over a scene image, fading to transparent."""
     if not tv.sahne_var:
         return
     h = s(y1 - y0)
