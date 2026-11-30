@@ -1,77 +1,52 @@
-<p align="center">
-  <img src="docs/assets/social-preview.png" alt="Viral Ürün Ekibi" width="720">
-</p>
+> Give this link to an agent (Claude or Codex) and say "install Zenit": it reads [INSTALL.md](INSTALL.md) and sets it up. Manual steps below.
 
-<h1 align="center">Viral Ürün Ekibi</h1>
+# Zenit
 
-<p align="center">
-  <b>Find a viral product, build the Shopify store, produce the AI product video:<br>a Turkish-language Claude Code team driven from one command.</b>
-</p>
+[Türkçe](README.md) · English
 
-<p align="center">
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
-  <img alt="Version 0.5.0" src="https://img.shields.io/badge/version-0.5.0-brightgreen">
-  <a href="https://github.com/armanvibecoding/viral-urun-ekibi-market/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/armanvibecoding/viral-urun-ekibi-market/actions/workflows/ci.yml/badge.svg"></a>
-</p>
+**Zenit: a direct-working team for e-commerce. It finds the product, makes the creative, builds the store.**
 
-<p align="center"><a href="README.md">Türkçe</a> · English</p>
+[![CI](https://github.com/armanvibecoding/viral-urun-ekibi-market/actions/workflows/ci.yml/badge.svg)](https://github.com/armanvibecoding/viral-urun-ekibi-market/actions/workflows/ci.yml)
+![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-informational)
+[![License: MIT](https://img.shields.io/badge/license-MIT-informational)](LICENSE)
 
-**Viral Ürün Ekibi** ("Viral Product Team") is a Claude Code plugin: one lead skill plus a team of sub-agents that
-(1) scouts viral product videos on Instagram Reels/Explore, (2) finds not-yet-viral look-alikes on AliExpress from the shared
-"viral DNA" of winners, (3) builds the Shopify store for a validated product (brand, gallery images, copy, setup, site audit),
-(4) plans and generates AI product videos with ChatGPT (start frames) and Google Flow (clips) and (5) edits them with ffmpeg
-(QC, captions, SFX, loudness). The arms hand work to each other through JSON bridge files. It ships with a knowledge base distilled
-from hundreds of analysed products and videos and keeps per-project memory in a `.ekip/` folder.
+## What it does
 
-All user-facing text is Turkish; contributions and issues in English are welcome.
+1. **Finds the product.** Searches AliExpress, Trendyol, Instagram and Meta ads for products that are not viral yet, rejects weak ones with evidence.
+2. **Makes the creative.** Scripts, start frames, clips, ffmpeg edit; a measured gate at every step.
+3. **Builds the store.** Plan, visuals, site copy and Shopify setup, then a site audit.
+
+## Install
+
+```
+/plugin marketplace add armanvibecoding/viral-urun-ekibi-market
+/plugin install zenit@zenit
+```
+
+Optional motion-design skills: `/plugin install zenit-media@zenit`. From a shell: `claude plugin marketplace add ...` and `claude plugin install zenit@zenit`. ZIP routes for claude.ai and ChatGPT: [docs/install-claude.md](docs/install-claude.md), [docs/install-chatgpt.md](docs/install-chatgpt.md) (Turkish).
 
 ## Quick start
 
-**Claude Code (recommended)**
+Open Claude Code in a project folder and type `find a viral product` (Turkish works best). The entry point is always `captain`; it hands work to `hunter`, `studio` or `builder`. Progress lives in `.ekip/DURUM.md`.
 
-1. Install Claude Code and sign in (`claude` → `/login`).
-2. Install the plugin:
-   ```
-   /plugin marketplace add armanvibecoding/viral-urun-ekibi-market
-   /plugin install viral-urun-ekibi@viral-urun-market
-   ```
-3. In an empty folder run `claude` and type `/viral-urun-ekibi:captain`.
+## Layout
 
-**ChatGPT**
-
-1. Download `viral-urun-ekibi-CHATGPT-v0.5.0.zip` from the [latest release](https://github.com/armanvibecoding/viral-urun-ekibi-market/releases/latest) (do not unzip). Claude.ai / Claude app users take `viral-urun-ekibi-CLAUDE-v0.5.0.zip` instead (Customize → Plugins → Add → Upload plugin).
-2. ChatGPT → **Plugins** → upload the ZIP.
-3. Start a new chat: `Ekibi başlat. Pazarım Türkiye.` ("Start the team. My market is Turkey.")
-
-Prerequisites: Claude Pro/Max/Ultra, Google Chrome, `ffmpeg` and `python3 -m pip install --user openpyxl pillow imageio-ffmpeg numpy`.
-The iPhone-mirroring mode is Mac-only; the browser mode works everywhere. Full setup (Windows included): [docs/install-claude.md](docs/install-claude.md) and [docs/install-chatgpt.md](docs/install-chatgpt.md) (Turkish).
-
-## How it works
-
-```mermaid
-flowchart LR
-    A["Product arm<br/>find, validate, offer"] -- urun-paketi.json --> B["Store arm<br/>brand, images, copy, Shopify"]
-    B -- magaza-paketi.json --> C["Video arm<br/>scripts, clips, editing"]
-    C -- video-paketi.json --> B
-    L(("captain")) -.manages.-> A
-    L -.-> B
-    L -.-> C
+```
+plugins/zenit/        the plugin: skills, agents, core, hooks
+plugins/zenit-media/  optional: HyperFrames skills
+tools/                gates and packaging
+tests/                tests and exams
+docs/                 documentation (Turkish)
 ```
 
-The store-building arm (`builder` skill) ships inside the same plugin. Schemas for the three bridge files live in
-`plugins/viral-urun-ekibi/core/contracts/`.
+## Documentation
 
-## Red lines
+[Index](docs/README.md) · [Getting started](docs/getting-started.md) · [Architecture](docs/architecture.md) · [Conventions](docs/conventions.md) · [Releasing](docs/releasing.md) · [Migration from the old name](docs/MIGRATION.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Privacy](PRIVACY.md)
 
-The team asks for approval before any step that spends money (Flow credits, orders, ads), never types passwords, never follows,
-comments or DMs on Instagram, and never invents numbers it cannot verify.
+## Status
 
-## Disclaimer
+Version 1.0.0 (pre-release). Changes: [CHANGELOG.md](CHANGELOG.md). Independent open-source project, not affiliated with Instagram, Meta, AliExpress, Shopify, Google, OpenAI or Anthropic. The team recommends; it guarantees no sales or results. User-facing text is Turkish; issues and PRs in English are welcome.
 
-Independent open-source project, not affiliated with Instagram, Meta, AliExpress, Shopify, Google, OpenAI or Anthropic. You are responsible
-for complying with those services' terms and local regulations. No income or outcome is promised. See [PRIVACY.md](PRIVACY.md).
+## License
 
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) (Turkish; English PRs welcome), [SECURITY.md](SECURITY.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
-License: [MIT](LICENSE). The optional `viral-media` plugin (HyperFrames skills) is Apache-2.0 (© HeyGen, Inc.): [THIRD_PARTY_NOTICES.md](plugins/viral-media/THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE). The optional `zenit-media` plugin ships HyperFrames skills under Apache-2.0: [THIRD_PARTY_NOTICES.md](plugins/zenit-media/THIRD_PARTY_NOTICES.md).
