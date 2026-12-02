@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Builder becerisi (tek paket düzeni): kökte tek SKILL.md, geçerli YAML, router yolları var,
-aşama dosyaları ASAMA.md (frontmatter'sız), LF, boyut. Eski üretici testinin (zip kuran) klasörü doğrudan denetleyen eşleniği."""
+"""Builder skill (single-package layout): one SKILL.md at the root, valid YAML, router paths exist,
+stage files are ASAMA.md (no frontmatter), LF, size. The counterpart of the old generator test (which built a zip) that checks the folder directly.
+"""
 import os
 import re
 import unittest

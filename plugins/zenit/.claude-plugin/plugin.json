@@ -1,0 +1,23 @@
+{
+  "name": "zenit",
+  "displayName": "Zenit",
+  "version": "1.0.0",
+  "description": "Tek liderli e-ticaret ekibi: Instagram'da viral ürün bulma, AliExpress ve Trendyol'da henüz viral olmamış ürün avı (Trendyol fırsat avı), teklif, Shopify mağaza kurulumu (marka, görsel, metin, site denetimi), ChatGPT + Google Flow ile AI video üretimi ve ffmpeg kurgu",
+  "author": {
+    "name": "Zenit"
+  },
+  "license": "MIT",
+  "keywords": [
+    "e-ticaret",
+    "dropshipping",
+    "viral",
+    "ai-video",
+    "shopify",
+    "magaza",
+    "turkce"
+  ],
+  "homepage": "https://github.com/armanvibecoding/viral-urun-ekibi-market",
+  "repository": "https://github.com/armanvibecoding/viral-urun-ekibi-market",
+  "icon": "./.claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://github.com/armanvibecoding/viral-urun-ekibi-market/blob/main/PRIVACY.md"
+}

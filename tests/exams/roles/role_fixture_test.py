@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Ajan/mod fikstürlerinin dosya/şema testi (ajan koşturmaz, kredi harcamaz).
+"""File/schema test of the agent/mode fixtures (runs no agent, spends no credits).
 
-Düzen: roles/<ajan>/<mod>.json (3 ajan, her mod için bir dosya: bir sabit girdi + bir "eksik girdi" vakası).
-Doğrular: her ajan dosyasının (agents/*.md) bir fikstür klasörü var; fikstür modları ajan tanımındaki mod tablosuyla
-aynı; her modun bir sabit girdisi ve bir "eksik girdi" vakası var; brief'in ilk satırı `mod: <ad>`; eksik girdi vakası
-`dur` bekler; ortak sözleşme eksik girdide durmayı yazıyor.
-Çıkış: 0 hepsi tamam · 1 hata.
+Layout: roles/<agent>/<mode>.json (3 agents, one file per mode: one fixed input + one "missing input" case).
+Checks: every agent file (agents/*.md) has a fixture folder; fixture modes equal the mode table in the agent definition;
+every mode has one fixed input and one "missing input" case; the first line of the brief is `mod: <name>`; the missing-input case
+expects `dur` (stop); the shared contract says to stop on missing input.
+Exit: 0 all fine, 1 error.
 """
 import json, re, sys
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[3] / "plugins" / "viral-urun-ekibi"          # eklenti kökü
+KOK = Path(__file__).resolve().parents[3] / "plugins" / "zenit"          # plugin root
 ROLLER = Path(__file__).resolve().parent
 hatalar = []
 

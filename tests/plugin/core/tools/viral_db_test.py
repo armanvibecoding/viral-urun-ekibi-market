@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""viral_db.py testi: bilinen viral ürün -> ayni-urun-viral, ilgisiz -> yok, tablo yoksa dogrulanamadi. Çıkış 0 geçti, 1 kaldı."""
+"""viral_db.py test: a known viral product -> ayni-urun-viral, unrelated -> yok, no table -> dogrulanamadi. Exit 0 passed, 1 failed."""
 import os
 import sys
 import tempfile
 
 import pathlib
-BURADA = str(pathlib.Path(__file__).resolve().parents[4] / "plugins" / "viral-urun-ekibi" / "core" / "tools")
+BURADA = str(pathlib.Path(__file__).resolve().parents[4] / "plugins" / "zenit" / "core" / "tools")
 sys.path.insert(0, BURADA)
 import viral_db  # noqa: E402
 
@@ -24,16 +24,16 @@ else:
 s = viral_db.ara("kuantum uzay gemisi muz soyucu kazan")
 if s["durum"] != "yok":
     hata.append("ilgisiz ürün -> %s (beklenen yok)" % s["durum"])
-# aile: ürün adı eşleşmez ama aile bilinen bir viral ürünle kesişir
+# family: the product name does not match but the family intersects a known viral product
 vr = [r for r in satirlar if r["hukum"] in viral_db.VIRAL_HUKUMLER and r["aile"]]
 if vr:
     s = viral_db.ara("tamamen ilgisiz sözcükler burada", aile=vr[0]["aile"])
     if s["durum"] != "aile-var":
         hata.append("aile=%s -> %s (beklenen aile-var)" % (vr[0]["aile"], s["durum"]))
-# kırma: tablo yoksa yeşil olmamalı
+# break: must not be green when the table is missing
 if viral_db.ara("herhangi", tsv=os.path.join(tempfile.gettempdir(), "yok-boyle-bir-tsv.tsv"))["durum"] != "dogrulanamadi":
     hata.append("tablo yokken dogrulanamadi dönmedi")
-# kırma: ürün sözcükleri bozulursa ayni-urun düşmeli
+# break: if the product words are corrupted, ayni-urun must drop
 if virallar:
     bozuk = " ".join(w[::-1] for w in virallar[0]["ad_jenerik"].split())
     if viral_db.ara(bozuk)["durum"] == "ayni-urun-viral":

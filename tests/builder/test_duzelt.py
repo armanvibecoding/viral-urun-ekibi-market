@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""skills/gorseller/scripts/duzelt.py: sentetik görsellerle (başka mağaza görseli kullanılmaz)."""
+"""skills/gorseller/scripts/duzelt.py: with synthetic images (no other store's images are used)."""
 import os
 import subprocess
 import sys
@@ -20,7 +20,7 @@ def calistir(*arg, cwd=None):
 
 
 def gorsel(yol, kutu):
-    """Krem zeminde koyu ürün kutusu."""
+    """Dark product box on a cream background."""
     im = Image.new("RGB", (600, 600), KREM)
     ImageDraw.Draw(im).rounded_rectangle(kutu, radius=30, fill=(40, 60, 90))
     im.save(yol)
@@ -36,7 +36,7 @@ class Zemin(unittest.TestCase):
 
     def test_kenara_degen_urun_red_ve_dosya_yok(self):
         girdi, cikti = os.path.join(self.tmp, "kenar.png"), os.path.join(self.tmp, "out.png")
-        gorsel(girdi, (0, 150, 320, 450))          # sol kenara değiyor
+        gorsel(girdi, (0, 150, 320, 450))          # touches the left edge
         r = calistir("zemin", girdi, cikti, HEDEF)
         self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
         self.assertIn("RED", r.stdout)
@@ -44,7 +44,7 @@ class Zemin(unittest.TestCase):
 
     def test_duzgun_gorsel_gecer(self):
         girdi, cikti = os.path.join(self.tmp, "iyi.png"), os.path.join(self.tmp, "out.png")
-        gorsel(girdi, (150, 150, 450, 450))        # her kenarda %25 boşluk
+        gorsel(girdi, (150, 150, 450, 450))        # 25% margin on every edge
         r = calistir("zemin", girdi, cikti, HEDEF)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertTrue(os.path.exists(cikti))
@@ -54,7 +54,7 @@ class Zemin(unittest.TestCase):
             for p in [(2, 2), (597, 2), (2, 597), (597, 597)]:
                 renk = im.getpixel(p)
                 self.assertTrue(all(abs(a - b) <= 3 for a, b in zip(renk, hedef)), (p, renk))
-            self.assertEqual(im.getpixel((300, 300)), (40, 60, 90))   # ürün boyanmadı
+            self.assertEqual(im.getpixel((300, 300)), (40, 60, 90))   # the product was not painted
 
     def test_kenar_kucultme(self):
         girdi, cikti = os.path.join(self.tmp, "k.png"), os.path.join(self.tmp, "k_out.png")

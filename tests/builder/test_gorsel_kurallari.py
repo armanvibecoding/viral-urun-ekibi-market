@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""0.3.4 görsel metin + tipografi kuralları pakette duruyor mu (ilk gerçek ChatGPT koşusundan)."""
+"""Checks that the 0.3.4 image text + typography rules are in the package (from the first real ChatGPT run)."""
 import os
 
 from builder_paths import oku, yol  # noqa: E402
@@ -15,15 +15,15 @@ def test_gorsele_lojistik_yazisi_yasak():
                   "kampanya", "teslimat", "DEVAM KARTI'ndaki onaylı metinlerden",
                   "[DOĞRULA] işaretli bilgi görsele yazılmaz"):
         assert parca in blok, parca
-    # kural her skill'e kopyalanır (metinler dahil)
+    # the rule is copied to every skill (texts included)
     for s in ("gorseller", "metinler", "marka"):
         assert "- Görsel metni (0.3.4" in oku("skills", s, "references", "01-kurallar.md"), s
-    # prompt YASAKLAR bloğu ve kabul listesi
+    # prompt FORBIDDEN block and accept list
     p = oku(*G, "uretim-promptlari.md")
     yasak = p[p.index("**YASAKLAR.**"):p.index("**ÇIKTI (kare).**")]
     assert "'Ücretsiz kargo'" in yasak and "garanti" in yasak
     assert "Onaysız vaat" in oku(*G, "kabul-kontrolu.md")
-    # eski izin geri gelmesin: görsel şablonlarında kargo güven satırı yok
+    # the old allowance must not return: no shipping trust line in the image templates
     assert "Ücretsiz kargo · 14 gün iade" not in p
     assert "güven satırı" not in p.lower() and "GUVEN_SATIRI" not in p
     assert "yalnız mağaza kuralıysa" not in oku(*G, "adim-4-fotograf-plani.md")
@@ -56,8 +56,8 @@ def test_tek_zemin_hex():
     for parca in ("Tek zemin HEX'i", "TEK ve AYNI zemin HEX'ini", "`scripts/duzelt.py zemin`", "Farklı zeminli görsel RED"):
         assert parca in b, parca
     p = oku(*G, "uretim-promptlari.md")
-    assert "Zemin düz {RENK_ZEMIN} (galeriyle aynı HEX)" in p          # B1 artık koyu değil
-    assert "Zemin düz {RENK_METIN}. Kartlar" not in p                    # G2 koyu durak kapandı
+    assert "Zemin düz {RENK_ZEMIN} (galeriyle aynı HEX)" in p          # B1 is no longer dark
+    assert "Zemin düz {RENK_METIN}. Kartlar" not in p                    # G2 dark stop is closed
     assert "yalnız M2 kullanılır" in p
     k = oku(*G, "kabul-kontrolu.md")
     assert "Tek zemin HEX'i (0.3.4)" in k and "farklı zemin" in k
@@ -70,7 +70,7 @@ def test_detay_etiketi_buyutec_ve_sus_cizgisi_yasak():
     yasak = p[p.index("**YASAKLAR.**"):p.index("**ÇIKTI (kare).**")]
     for parca in ("'DETAY 01'", "'detay' kelimesi", "büyüteç dairesi", "süs çizgisi"):
         assert parca in yasak, parca
-    # şablonlarda başlık altı vurgu çizgisi kalmadı
+    # no under-title accent line left in the templates
     assert "48×4" not in p and "başlık altı kısa çizgi" not in p
     assert "büyüteç dairesi" in oku(*G, "kabul-kontrolu.md")
 
@@ -90,7 +90,7 @@ def test_urun_kadraji_doldurur_ve_kayma_kontrolu():
 def test_onayli_fiyat_degismez_ve_hukuk_kisiti_eklenmedi():
     c = oku("src", "ortak", "00-calisma-tarzi.md")
     assert "ONAYLI DEĞER DEĞİŞMEZ" in c and "onaylanan fiyat" in c
-    # 0.3.4 kuralları kalite kuralıdır; sağlık/hukuk yasağı eklenmedi
+    # the 0.3.4 rules are quality rules; no health/legal ban was added
     t = oku("src", "ortak", "tasarim-dili.md")
     b = t[t.index("## 9. "):]
     for kelime in ("sağlık", "mevzuat", "hukuk"):
@@ -104,7 +104,7 @@ def test_ortak_istem_bloklari_dosyasi():
                   "karakter karakter aynıdır", "{ZEMİN_HEX}", "gravürü SİL", "en az 5 parça",
                   "transparent background PNG, alfa kanallı", "32 pikselde bile okunur"):
         assert parca in o, parca
-    # teste özgü ürün bloğa sızmadı (genel şablon)
+    # no test-specific product leaked into the block (generic template)
     s3 = o[o.index("## 3. Blok 2"):o.index("## 4. Blok 3")]
     assert "#0F2B2E" not in s3 and "makas" not in s3
     assert "ortak-istem-bloklari.md" in oku("skills", "gorseller", "SKILL.md")
@@ -119,10 +119,10 @@ def test_g1_once_ve_stil_eki():
     assert "Önce yalnız G1" in oku("skills", "gorseller", "SKILL.md")
     t = oku("src", "ortak", "tasarim-dili.md")
     assert "**G1 önce:**" in t and "ürün fotoğrafı + onaylı G1" in t
-    # çapadan yalnız tipografi hiyerarşisi/boşluk; renk DEVAM KARTI'ndan
+    # from the anchor only typography hierarchy/spacing; colour comes from the CONTINUATION CARD
     p = oku(*G, "uretim-promptlari.md")
     assert "rengi ve ürünü ALMA: renk DEVAM KARTI'ndan" in p and "rengi ve ürünü ALMA" in o.replace("Rengi", "rengi")
-    assert "kargo/iade satırını" not in p      # eski açık zeminli SESSA çapası gitti
+    assert "kargo/iade satırını" not in p      # the old light-background SESSA anchor is gone
 
 
 def test_tipografi_tarifi_ve_baslik_boyu():
@@ -135,8 +135,8 @@ def test_tipografi_tarifi_ve_baslik_boyu():
     assert "dikeyden 8–12° eğik; boyu tuval yüksekliğinin %80'i" in o
     assert "ürünün renginden OLMAZ" in o
     p = oku(*G, "uretim-promptlari.md")
-    assert "cap 76 px" not in p and "Başlık küçük ve ince" not in p     # ince/küçük başlık kökü
-    assert "metinsiz; metni site yazar" not in p and "sakin alan: web sitesi" not in p   # boş sol yarı kökü
+    assert "cap 76 px" not in p and "Başlık küçük ve ince" not in p     # thin/small title root
+    assert "metinsiz; metni site yazar" not in p and "sakin alan: web sitesi" not in p   # empty left half root
 
 
 def test_g2_makro_kart_ve_gosterilen_teslim():
@@ -154,7 +154,7 @@ def test_stil_capasi_yeni_kareler():
                                      "g2-makro-kartlar.jpg", "g3-isaret-cizgileri.jpg"]
 
 
-# ---------------------------------------------------------------- 0.3.6 (hazır istem modu; test13 = 0.3.5'in gerçek ChatGPT koşusu)
+# ---------------------------------------------------------------- 0.3.6 (ready-prompt mode; test13 = the real ChatGPT run of 0.3.5)
 ISTEM = G + ("istemler",)
 URUN_SABLONLARI = ("g0-feed.md", "g1.md", "g2.md", "g2-makro.md", "g3.md", "g4.md", "g5.md", "b1-masaustu.md", "b2-mobil.md")
 GRAVUR = "gravür, üretici logosu, amblem, kazıma yazı, harf ya da rakam YOK (Ek 1'de üründe görünen küçük gravürü SİL, kopyalama)"
@@ -175,7 +175,7 @@ def test_hazir_istem_sablonlari_var():
         assert "İstemi sen YAZMAZSIN" in m and "KELİMESİ KELİMESİNE" in m, f
         assert "Kısaltma, özetleme, yeniden yazma" in m and "YASAK" in m, f
         assert m.count("=== İSTEM BAŞI ===") == 1 and m.count("=== İSTEM SONU ===") == 1, f
-        # teste özgü ürün şablona sızmadı: istem gövdesinde somut HEX ve "makas" yok
+        # no test-specific product leaked into the template: no concrete HEX and no "scissors" in the prompt body
         g = istem_govdesi(m)
         assert "#0F2B2E" not in g and "makas" not in g.lower(), f
 
@@ -188,11 +188,11 @@ def test_her_urun_sablonunda_yer_tutucu_ve_sabit_kilit():
         for yt in ("{ÜRÜN_ADI_VE_ÖLÇÜ}", "{ÜRÜN_KİLİDİ_PARÇALARI}", "{ZEMİN_HEX}", "{METİN_HEX}", "{İKİNCİL_HEX}",
                    "{VURGU_HEX}", "{ÜRÜN_RENGİ}", "{DÜZELTME}"):
             assert yt in g, (f, yt)
-        if f == "g0-feed.md":  # feed karesi yazısız (Merchant Center image_link kuralı, 0.4.0)
+        if f == "g0-feed.md":  # feed frame has no text (Merchant Center image_link rule, 0.4.0)
             assert "BU KAREDE HİÇBİR YAZI YOK" in g and "{BAŞLIK" not in g, f
         else:
             assert "{BAŞLIK_SATIRLARI}" in g or "{SATIR_METİNLERİ}" in g or "{BAŞLIK}" in g, f
-        # sabit cümleler: tek görsel, girdi fotoğrafı yok sayılır, gravür silme, kilit, font, tek renk başlık, kenar payı
+        # fixed sentences: single image, input photo ignored, engraving erased, lock, font, single-colour title, edge margin
         for sabit in ("YALNIZ 1 görsel üret: kolaj, ızgara, yan yana varyasyon, çok panel",
                       "içindeki yazı, logo, zemin ve düzen YOK SAYILIR", "ÜRÜN KİLİDİ: Ek 1 ürünün TEK doğru kaynağıdır",
                       GRAVUR, KILIT_SON, "parça sayısı", "Barlow Condensed SemiBold ya da Oswald benzeri dar grotesk",
@@ -201,20 +201,20 @@ def test_her_urun_sablonunda_yer_tutucu_ve_sabit_kilit():
                       "her kenarda tuvalin en az %7'si boş zemin", "çizgi ikon", "METİNLER (yalnız bunlar, birebir):",
                       "ÇIKTI: tek görsel"):
             assert sabit in g, (f, sabit)
-        # doldurulmamış yer tutucu dışındaki her şey sabit: üç blok bütün şablonlarda karakter karakter aynı
+        # everything except an unfilled placeholder is fixed: the three blocks are character-identical in all templates
         for ad, bas, son in (("kilit", "ÜRÜN KİLİDİ:", "RENK (yalnız bunlar):"), ("sistem", "RENK (yalnız bunlar):", "DÜZEN ("),
                              ("yasak", "YASAKLAR:", "{DÜZELTME}")):
             bloklar.setdefault(ad, set()).add(g[g.index(bas):g.index(son)].strip())
-        # yer tutucu adları yalnız BÜYÜK HARF + alt çizgi
+        # placeholder names are UPPERCASE + underscore only
         assert all(re.fullmatch(r"[A-ZÇĞİÖŞÜ0-9_]+", x) for x in re.findall(r"\{([^}]+)\}", g)), f
     assert all(len(v) == 1 for v in bloklar.values()), {k: len(v) for k, v in bloklar.items()}
-    # G1 dışındakilerde Ek 2 onaylı G1; başlık boyu G1 ve bannerlarda %9–11
+    # outside G1 the approved G1 of Annex 2 applies; title size G1 and 9-11% on banners
     for f in URUN_SABLONLARI:
         g = istem_govdesi(oku(*ISTEM, f))
         assert ("Ek 2 = aynı markanın onaylı galeri karesi" in g) == (f != "g1.md"), f
     for f in ("g1.md", "b1-masaustu.md", "b2-mobil.md"):
         assert "%9–11'i" in istem_govdesi(oku(*ISTEM, f)), f
-    # ortak dosyadaki bloklar şablonlardakiyle aynı
+    # blocks in the shared file match those in the templates
     o = oku(*G, "ortak-istem-bloklari.md")
     for v in bloklar.values():
         assert list(v)[0] in o
@@ -262,7 +262,7 @@ def test_zemin_vurgu_marka_adiminda_ve_font_adi():
     for parca in ("Tek çağrı = tek görsel", "koyu nötr zemin", "Poppins/Montserrat/geniş geometrik = RED", "TEK renk",
                   "%9–11", "YOK SAYILIR", "≥ %6", "onaya sunmadan 1 kez yeniden üretim"):
         assert parca in b, parca
-    for kelime in ("sağlık", "mevzuat", "hukuk"):          # hukuk kısıtı eklenmedi
+    for kelime in ("sağlık", "mevzuat", "hukuk"):          # no legal restriction was added
         assert kelime not in b.lower(), kelime
 
 

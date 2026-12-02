@@ -1,0 +1,67 @@
+# glob|rules|reason  (rules: * = whole file, or tr-doc / tr-comment = waive only that language rule)
+plugins/zenit-media/skills/hyperframes/*|vendored Apache-2.0, signature-pinned
+plugins/zenit-media/skills/hyperframes-cli/*|vendored Apache-2.0, signature-pinned
+plugins/zenit-media/skills/hyperframes-registry/*|vendored Apache-2.0, signature-pinned
+plugins/zenit-media/skills/media-use/*|vendored Apache-2.0, signature-pinned
+# module docstring is printed as CLI usage (user-facing Turkish text), so it stays Turkish
+plugins/zenit/core/contracts/package_validate.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/core/tools/bridge.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/core/tools/business_profile.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/core/tools/evidence_card.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/core/tools/message_check.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/core/tools/mobile_capture.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/core/tools/preflight.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/core/tools/safe_download.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/core/tools/theme_manifest.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/core/tools/viral_db.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/core/tools/web_audit.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/builder/gorseller/scripts/beklenen_uret.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/builder/gorseller/scripts/copy_kontrol.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/builder/gorseller/scripts/duzelt.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/builder/gorseller/scripts/panel_medyan.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/captain/scripts/geri_bildirim_kontrol.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/captain/scripts/kapi.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/captain/scripts/karne_uret.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/hunter/scripts/marj_hesap.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/hunter/sources/radar/scripts/liste.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/hunter/sources/spy/scripts/analiz_db_aktar.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/hunter/sources/spy/scripts/basari_puani.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/hunter/sources/spy/scripts/desen_say.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/hunter/sources/spy/scripts/haftalik_rapor.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/hunter/sources/spy/scripts/kayit_denetle.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/hunter/sources/spy/scripts/kazanan_puan.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/hunter/sources/spy/scripts/kuyruk.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/hunter/sources/spy/scripts/magaza_gecis.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/hunter/sources/spy/scripts/meta_kayit.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/hunter/sources/spy/scripts/nis_kelime.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/hunter/sources/spy/scripts/shopify_kontrol.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/hunter/sources/spy/scripts/toplanan_isle.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/hunter/trendyol/scripts/tr_marj.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/hunter/trendyol/scripts/trendyol_kontrol.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/studio/hf-templates/muzik_sentez.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/studio/hf-templates/sfx_esle.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/studio/scripts/hikaye/alici.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/studio/scripts/hikaye/hikaye_kur.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/studio/scripts/hikaye/pano.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/studio/scripts/hikaye/ses.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/studio/scripts/hikaye/stok_px.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/studio/scripts/hikaye/uret.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/studio/scripts/hizli_kurgu.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/studio/scripts/juri.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/studio/scripts/kare_hazirla.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/studio/scripts/kurgu_kontrol.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/studio/scripts/on_uretim_karti.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/studio/scripts/senaryo_kontrol.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/studio/scripts/ses_olc.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/studio/scripts/ses_plan.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/studio/scripts/ses_tasarla.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/studio/scripts/yazi_tasma.py|tr-doc|docstring is user-facing usage text
+tests/plugin/skills/hunter/sources/spy/scripts/geri_test.py|tr-doc|docstring is user-facing usage text
+tests/plugin/skills/hunter/sources/spy/scripts/kendini_test.py|tr-doc|docstring is user-facing usage text
+tools/exam_runner.py|tr-doc|docstring is user-facing usage text
+tools/knowledge_pack.py|tr-doc|docstring is user-facing usage text
+tools/build_chatgpt.sh|tr-comment|markdown lines inside a generated Python string, not comments
+plugins/zenit/skills/builder/teklif/scripts/teklif_kontrol.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/hunter/scripts/firsat_kontrol.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/hunter/scripts/ivme_olc.py|tr-doc|docstring is user-facing usage text
+plugins/zenit/skills/hunter/scripts/urun_skor.py|tr-doc|docstring is user-facing usage text

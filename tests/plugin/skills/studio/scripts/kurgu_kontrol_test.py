@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""kurgu_kontrol.py yeni kapıları: ilk 2 sn kare farkı (`ilk2sn`) ve klip ↔ KAYNAK.tsv eşleşmesi (`malzeme`).
-Her kural önce kusurlu girdide KALDI, sonra iyi girdide GEÇTİ verir (denetim 2026-11-25 #6, #12). ffmpeg gerekir (yoksa ATLANIR: ölçülmedi).
-Kullanım: python3 kurgu_kontrol_test.py → hepsi geçerse 0."""
+"""New gates of kurgu_kontrol.py: first-2-s frame difference (`ilk2sn`) and clip <-> KAYNAK.tsv matching (`malzeme`).
+Each rule first gives KALDI on bad input, then passes on good input. Needs ffmpeg (SKIPPED without it: not measured).
+Usage: python3 kurgu_kontrol_test.py -> 0 if all pass."""
 import json
 import os
 import subprocess
@@ -9,7 +9,7 @@ import sys
 import tempfile
 
 import pathlib
-BURASI = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "viral-urun-ekibi" / "skills" / "studio" / "scripts")
+BURASI = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "zenit" / "skills" / "studio" / "scripts")
 sys.path.insert(0, BURASI)
 SONUC = []
 
@@ -24,13 +24,13 @@ def ffmpeg():
 
 
 def video(ff, yol, dinamik):
-    if dinamik:   # her 0,4 sn'de gri tonu çok farklı renk
+    if dinamik:  # every 0.4 s a very different gray tone
         renkler = ["white", "black", "green", "blue", "red", "white", "black"]
         girdi = []
         for r in renkler:
             girdi += ["-f", "lavfi", "-i", "color=c=%s:s=216x384:r=10:d=0.4" % r]
         cmd = [ff, "-v", "error", "-y"] + girdi + ["-filter_complex", "concat=n=%d:v=1:a=0" % len(renkler), "-pix_fmt", "yuv420p", yol]
-    else:         # 3 sn düz renk
+    else:  # 3 s flat color
         cmd = [ff, "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=red:s=216x384:r=10:d=3", "-pix_fmt", "yuv420p", yol]
     subprocess.run(cmd, check=True, capture_output=True)
 
@@ -82,7 +82,7 @@ def main():
     d = kur(kok, "b-zor2", "stok Pexels (LISANS.md)", kaynak_tsv=TSV)
     j = kos(os.path.join(kok, "b-zor2"))
     t("kırma: 'ürün' etiketli klip stoktan (KAYNAK.tsv'de yok) -> malzeme HATA", len(kural(j, "hatalar", "malzeme")) == 1, j)
-    # başka vakanın klibi: dizin adı vaka adı (b-zor) → ae-222 a-kolay'a ait
+    # a clip of another case: the directory name is the case name (b-zor) -> ae-222 belongs to a-kolay
     ayri = os.path.join(kok, "v2"); os.makedirs(ayri)
     d = kur(ayri, "b-zor", "tedarikçi ilan videosu ae-222.mp4 9.0s", kaynak_tsv=TSV)
     j = kos(d)

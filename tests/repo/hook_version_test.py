@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""hooks/durum-yukle.py kırma testi (çıktı JSON: hookSpecificOutput.additionalContext; anayasa metni içinde): oturum başında 'Eklenti sürümü: <plugin.json sürümü>' yazılır; plugin.json yoksa 'bilinmiyor';
-eski '0.4.0 AD DEĞİŞİKLİĞİ' satırı artık yok. Çıkış 0 = hepsi geçti."""
+"""Break test for hooks/durum-yukle.py (output JSON: hookSpecificOutput.additionalContext; inside the constitution text): at session start 'Eklenti surumu: <plugin.json version>' is written; 'bilinmiyor' if plugin.json is missing;
+the old '0.4.0 NAME CHANGE' line is gone. Exit 0 = all passed.
+"""
 import json
 import os
 import subprocess
@@ -8,7 +9,7 @@ import sys
 import tempfile
 
 KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-EKLENTI = os.path.join(KOK, "plugins", "viral-urun-ekibi")
+EKLENTI = os.path.join(KOK, "plugins", "zenit")
 HOOK = os.path.join(EKLENTI, "hooks", "durum-yukle.py")
 sonuc = []
 
@@ -30,7 +31,7 @@ with tempfile.TemporaryDirectory() as d:
     t("sürüm satırı plugin.json sürümünü (%s) yazar" % surum, "Eklenti sürümü: %s " % surum in c, c)
     t("güncelleme uyarısı: ChatGPT zip'i elle güncellenir", "ChatGPT zip" in c and "elle" in c, c)
     t("eski '0.4.0' AD DEĞİŞİKLİĞİ satırı kalktı", "AD DEĞİŞİKLİĞİ" not in c and "0.4.0" not in c, c)
-    # kırma: sürüm dosyası farklıysa çıktı değişir (sabit metin değil, dosyadan okur)
+    # break: if the version file differs the output changes (read from the file, not fixed text)
     sahte = os.path.join(d, "sahte")
     os.makedirs(os.path.join(sahte, ".claude-plugin"))
     json.dump({"name": "x", "version": "9.8.7"}, open(os.path.join(sahte, ".claude-plugin", "plugin.json"), "w"))

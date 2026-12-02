@@ -1,5 +1,6 @@
-"""pytest toplama kuralı: tests/plugin altındaki eski betik tarzı testler (*_test.py; içe aktarılınca çalışır ve sys.exit eder)
-pytest ile toplanmaz; onları CI döngüsü ve tools/ koşucuları doğrudan çalıştırır. Yalnız `def test_` içeren dosyalar pytest'e girer."""
+"""pytest collection rule: the old script-style tests under tests/plugin (*_test.py; they run on import and call sys.exit)
+are not collected by pytest; the CI loop and the tools/ runners run them directly. Only files containing `def test_` enter pytest.
+"""
 import pathlib
 
 

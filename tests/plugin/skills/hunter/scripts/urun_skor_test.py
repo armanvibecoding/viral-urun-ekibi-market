@@ -12,7 +12,7 @@ import sys
 import tempfile
 
 KOK = pathlib.Path(__file__).resolve().parents[5]
-E = KOK / "plugins" / "viral-urun-ekibi"
+E = KOK / "plugins" / "zenit"
 BETIK = E / "skills" / "hunter" / "scripts" / "urun_skor.py"
 MARJ = E / "skills" / "hunter" / "scripts" / "marj_hesap.py"
 BELGE = E / "core" / "knowledge" / "good-product.md"
@@ -59,7 +59,7 @@ def tek(betik, aday):
 
 
 def vaka_kontrolleri(betik):
-    """Vaka beklentileri; kirilan beklentileri liste olarak dondurur (kirma testi ayni fonksiyonu degistirilmis betikle kullanir)."""
+    """Check the case expectations and return the broken ones as a list (the break test reuses this with a mutated script)."""
     hata = []
 
     def bekle(ad, ok):
@@ -93,7 +93,7 @@ def test_gercek_vakalar():
 
 
 def sinir_kontrolleri(betik):
-    """Esik sinir degerleri; kirilan beklentiler liste olarak doner."""
+    """Check threshold boundary values and return the broken expectations as a list."""
     hata = []
     ok = dict(VAKALAR["iyi"])
 
@@ -199,7 +199,7 @@ def test_marj_hesap_ile_ayni_sayi():
             aday = dict(ad=ad, model="ithalat", satis_tl=satis, usd_maliyet=maliyet / KUR, kur=KUR, beyanname_tl=beyan, **ODEME)
             ben = tek(BETIK, aday)[1]["carpan"]
             assert abs(ben - beklenen) <= 0.01, (ad, ben, beklenen)
-    # --marj-sonuc: urun adiyla eslesme
+    # the margin-result option matches by product name
     with tempfile.TemporaryDirectory() as d:
         sonuc = _marj_hesap(["esle", "TR", "TRY", 1599, 252, 0, 60, 1, 150, 4.29, 0.25, 10, 150, 15, "test"], d)
         g = os.path.join(d, "a.json")

@@ -1,0 +1,14 @@
+# Zenit
+
+> Zenit: e-ticaret için doğrudan çalışan ekip. Ürünü bulur, kreatifi üretir, mağazayı kurar. Claude Code eklentisi (ChatGPT ve Codex için kural/paket yolları da var).
+
+Bir ajansan: önce INSTALL.md, sonra AGENTS.md.
+
+- [INSTALL.md](INSTALL.md): ajan için numaralı, idempotent kurulum adımları (Claude Code, Codex)
+- [AGENTS.md](AGENTS.md): ekip, kurallar, karakter, güvenlik özeti (Codex ve genel ajan)
+- [CLAUDE.md](CLAUDE.md): Claude Code için özet ve geliştirme kuralları
+- [README.md](README.md): Türkçe tanıtım; [README.en.md](README.en.md): English
+- [docs/README.md](docs/README.md): dokümantasyon dizini
+- [docs/architecture.md](docs/architecture.md): ajanlar, beceriler, veri akışı, kapılar
+- [docs/conventions.md](docs/conventions.md): kod, commit, adlandırma, PR kuralları
+- [plugins/zenit/core/rules/constitution.md](plugins/zenit/core/rules/constitution.md): çalışma anayasası

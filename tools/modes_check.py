@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Bire bir korunma kapısı (v1 Faz 2: 17 ajan -> 3 ajan + mod dosyaları). Geliştirici betiği; eklentiye yüklenmez.
+"""One-to-one preservation gate (17 agents -> 3 agents + mode files). Dev script; not shipped in the plugin.
 
-  python3 tools/modes_check.py                 -> eski 17 ajanın her gövde satırı yeni mod dosyalarında var mı
-  python3 tools/modes_check.py --fark          -> ek olarak "değişen/bölünen satır" listesini basar (rapor için)
-  python3 tools/modes_check.py --kendini-sina  -> kapıyı geçici kopyada kırar; kırılmayan kapı yeşil sayılmaz
-  python3 tools/modes_check.py --rev <git-rev> -> karşılaştırma tabanı (varsayılan: v1 Faz 2 öncesi son commit)
+  python3 tools/modes_check.py                 -> is every body line of the 17 old agents present in the new mode files
+  python3 tools/modes_check.py --fark          -> also prints the "changed/split line" list (for reports)
+  python3 tools/modes_check.py --kendini-sina  -> breaks the gate on a temp copy; a gate that does not break is not counted green
+  python3 tools/modes_check.py --rev <git-rev> -> comparison base (default: last commit before the merge)
 
-Kural (1): eski ajan gövdesi (frontmatter hariç) boş olmayan her satırı, o ajanın yeni mod dosyalarında bulunmalı.
-Kural (2): önceden var olan 17 mod dosyasının (7 ince yönlendirici ajanın asıl içeriği) her satırı yeni yoldaki dosyada bulunmalı.
-Karşılaştırma kelime düzeyindedir (büyük/küçük harf ve noktalama yok sayılır) ve yalnız ad/yol değişimini yok sayar:
-eski ajan adları, eski ve yeni mod adları, `viral-urun-ekibi:<ajan>` ve mod dosyası yolları tek bir işaretle (@) maskelenir.
-Beceri birleşimi (Faz 2b) yol önekleri de maskelenir: `skills/<cut|studio|radar|spy>/…` ve `hunter/sources/<radar|spy>/…` aynı sayılır.
-Yönlendirici satırlar (başlık, "Kullanıcıya ... diye anılırsın", ortak sözleşme/yol atfı, `mod:` tablosu) ayrı sınıfta sayılır.
-Çıkış: 0 hiç satır kaybolmadı · 1 kayıp var.
+Rule 1: every non-empty line of the old agent body (without frontmatter) must exist in that agent's new mode files.
+Rule 2: every line of the 17 pre-existing mode files (the real content of 7 thin router agents) must exist in the file at the new path.
+Comparison is word-level (case and punctuation ignored) and ignores only name/path changes: old agent names, old and new mode names,
+`zenit:<agent>` and mode file paths are masked with one marker (@).
+Skill-merge path prefixes are masked too: `skills/<cut|studio|radar|spy>/…` and `hunter/sources/<radar|spy>/…` count as equal.
+Router lines (heading, "you are called ...", shared contract/path references, `mod:` table) are counted in a separate class.
+Exit: 0 no line lost, 1 loss found.
 """
 import os
 import re
@@ -22,10 +22,23 @@ import sys
 import tempfile
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PLUG = os.path.join("plugins", "viral-urun-ekibi")
+PLUG = os.path.join("plugins", "zenit")
+
+
+ESKI_AD = "viral-urun-" + "ekibi"   # pre-rename plugin name: old git revisions still live under this path
+
+
+def git_show(kok, rev, goreli):
+    """git show of a plugin-relative path; tries the current dir, then the pre-rename one (text mapped to the new name)."""
+    for dizin, eski in (("plugins/zenit", False), ("plugins/" + ESKI_AD, True)):
+        r = subprocess.run(["git", "-C", kok, "show", "%s:%s/%s" % (rev, dizin, goreli)],
+                           capture_output=True, text=True, encoding="utf-8")
+        if r.returncode == 0:
+            return r.stdout.replace(ESKI_AD, "zenit") if eski else r.stdout
+    raise RuntimeError("git show %s:%s/%s başarısız: %s" % (rev, "plugins/zenit", goreli, r.stderr.strip()[:120]))
 REV = "23f7644"
 
-# eski ajan -> yeni mod dosyaları (core/modes/ altında, uzantısız)
+# old agent -> new mode files (under core/modes/, no extension)
 ESLEME = {
     "scout": ["maker/scout"], "story": ["maker/story"], "decoder": ["maker/decoder"], "mixer": ["maker/mixer"],
     "atlas": ["maker/atlas-strategy", "maker/atlas-identity", "maker/atlas-style"],
@@ -44,8 +57,8 @@ ESKI_MOD = ["strateji", "kimlik", "stil", "referans", "logo", "istem", "uretim",
 AD = set(ESLEME) | set(ESKI_MOD) | {"maker", "auditor"} | {m.split("/")[1] for v in ESLEME.values() for m in v}
 
 
-# Taşınan (önceden var olan) 17 mod dosyası: eski yol -> yeni yol. İnce yönlendirici olan 7 eski ajanın asıl içeriği bunlardadır;
-# her satırı yeni dosyada (ad/yol maskesiyle) bulunmalı.
+# The 17 pre-existing mode files that moved: old path -> new path. They hold the real content of the 7 thin router agents;
+# every line must exist in the new file (with the name/path mask).
 TASINAN = {
     "atlas/strateji": "maker/atlas-strategy", "atlas/kimlik": "maker/atlas-identity", "atlas/stil": "maker/atlas-style",
     "muse/referans": "maker/muse-reference", "muse/logo": "maker/muse-logo", "forge/istem": "maker/forge-prompt",
@@ -77,36 +90,32 @@ def oku(yol):
 
 
 def eski_govde(ajan, rev, kok):
-    r = subprocess.run(["git", "-C", kok, "show", "%s:%s/agents/%s.md" % (rev, PLUG.replace(os.sep, "/"), ajan)],
-                       capture_output=True, text=True)
-    if r.returncode != 0:
-        raise RuntimeError("git show %s:%s/agents/%s.md başarısız: %s" % (rev, PLUG, ajan, r.stderr.strip()))
-    t = r.stdout
+    t = git_show(kok, rev, "agents/%s.md" % ajan)
     return t.split("\n---\n", 1)[1] if t.startswith("---") else t
 
 
 def norm(s):
-    """Kelime düzeyi karşılaştırma anahtarı: küçük harf, noktalama yok, ad/yol işaretleri maskeli."""
+    """Word-level comparison key: lowercase, no punctuation, name/path markers masked."""
     s = s.replace("${CLAUDE_PLUGIN_ROOT}/", "")
-    # Faz 2b: beceri birleşimi (cut -> studio, radar/spy -> hunter/sources/*) yalnız yol önekini değiştirir; kural sözcükleri aynı kalır
+    # skill merge (cut -> studio, radar/spy -> hunter/sources/*) changes only the path prefix; rule words stay the same
     s = re.sub(r"(?:skills/)?(?:hunter/sources/)?(?:radar|spy|cut|studio)/(?=(?:scripts|references|hf-templates)/)", "", s)
-    # v1 tema entegrasyonu: harita dosyası yer değiştirdi (yalnız dosya yolu/adı değişti; satırın kuralı aynı kalır)
+    # the theme map file moved (only its path/name changed; the line's rule is the same)
     s = s.replace("skills/builder/metinler/references/tema-haritasi-t4.md", "skills/builder/shopify-kurulum/references/tema-notlari.md")
-    s = re.sub(r"(`[\w-]+`)'\w+", r"\1", s)   # `ad`'e / `ad`'a gibi Türkçe ek: ad değişince ek de değişir
-    s = re.sub(r"viral-urun-ekibi:\w+", "@", s)
+    s = re.sub(r"(`[\w-]+`)'\w+", r"\1", s)  # Turkish suffix after `name` (e.g. `ad`'e): the suffix changes when the name changes
+    s = re.sub(r"zenit:\w+", "@", s)
     s = re.sub(r"core/modes/[\w/.*-]+", "@", s)
     s = s.replace("agents/*.md", "@")
     s = s.replace("İ", "i").replace("I", "ı").lower()
     out = []
     for w in KELIME.findall(s):
         out.append("@" if w in AD else w)
-    # art arda gelen maskeler (örn. "Maker · scout" <-> "Scout") tek işarete iner
+    # consecutive masks (e.g. "Maker · scout" <-> "Scout") collapse to one marker
     k = []
     for w in out:
         if w == "@" and k and k[-1] == "@":
             continue
         k.append(w)
-    # "<ajan> mod <mod>" yazımı ile yalnız "<ajan>" (eski yazım) aynı sayılır: ad değişimi, anlam değişimi değil
+    # "<agent> mod <mode>" and plain "<agent>" (old wording) count as equal: a name change, not a meaning change
     metin = " ".join(k)
     return re.sub(r"@( mod @)+", "@", metin)
 
@@ -161,15 +170,11 @@ def denetle(kok, rev=REV, git_kok=None):
 
 
 def eski_mod_govde(eski, rev, kok):
-    r = subprocess.run(["git", "-C", kok, "show", "%s:%s/core/modes/%s.md" % (rev, PLUG.replace(os.sep, "/"), eski)],
-                       capture_output=True, text=True)
-    if r.returncode != 0:
-        raise RuntimeError("git show %s:%s/core/modes/%s.md başarısız: %s" % (rev, PLUG, eski, r.stderr.strip()))
-    return r.stdout
+    return git_show(kok, rev, "core/modes/%s.md" % eski)
 
 
 def denetle_tasinan(kok, rev=REV, git_kok=None):
-    """(eski yol, toplam, eşleşen, kayıp listesi) — 7 ince yönlendirici ajanın asıl içeriği olan mod dosyaları."""
+    """(old path, total, matched, lost list): mode files that hold the real content of the 7 thin router agents."""
     sonuc = []
     for eski, yeni in sorted(TASINAN.items()):
         y = os.path.join(kok, PLUG, "core", "modes", yeni + ".md")
@@ -216,7 +221,7 @@ def kendini_sina():
     try:
         os.makedirs(os.path.join(gecici, PLUG, "core"))
         shutil.copytree(os.path.join(KOK, PLUG, "core", "modes"), os.path.join(gecici, PLUG, "core", "modes"))
-        # eski gövdeler gerçek depodan (git), yeni mod dosyaları kopyadan okunur
+        # old bodies come from the real repo (git), new mode files from the copy
         def koş(k):
             return sum(x[5] for x in denetle(k, REV, KOK)) + sum(len(x[3]) for x in denetle_tasinan(k, REV, KOK))
         sonuc = [("temiz kopya -> 0 kayıp", koş(gecici) == 0)]

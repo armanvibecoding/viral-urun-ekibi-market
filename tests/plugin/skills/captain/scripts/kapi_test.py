@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""kapi.py kırma testi: her kapı önce GEÇEN bir projede ölçülür, sonra tek tek kırılır (kırılmayan kapı yeşil sayılmaz).
+"""Break tests for kapi.py: each gate is measured first on a PASSING project, then broken one by one (a gate that never breaks is not counted green).
 
-Kullanım: python3 kapi_test.py [--klasor <çıktı>] [--hizli]   → hepsi geçerse 0, biri tutmazsa 1.
---hizli: video üreten yayın testlerini atlar (ffmpeg/numpy yoksa da koşar); atlanan test "ATLANDI" yazılır, geçti sayılmaz.
-Kredi harcamaz, internet gerekmez. Sentetik proje geçici klasörde kurulur.
+Usage: python3 kapi_test.py [--klasor <out>] [--hizli]; exit 0 if all pass, 1 if any gate does not hold.
+--hizli: skip the video-producing release tests (runs without ffmpeg/numpy); a skipped test prints "ATLANDI" and does not count as passed.
+Spends no credits, needs no internet. The synthetic project is built in a temp folder.
 """
 import argparse
 import datetime
@@ -15,7 +15,7 @@ import sys
 import tempfile
 
 import pathlib
-BURASI = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "viral-urun-ekibi" / "skills" / "captain" / "scripts")
+BURASI = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "zenit" / "skills" / "captain" / "scripts")
 EKLENTI = os.path.abspath(os.path.join(BURASI, "..", "..", ".."))
 KAPI = os.path.join(BURASI, "kapi.py")
 BUGUN = datetime.date.today().isoformat()
@@ -71,7 +71,7 @@ def senaryolar(bozuk=False):
 
 
 def proje_kur(kok):
-    """Bütün kredi kapılarını GEÇEN en küçük proje. Dönen: (proje, iş klasörü)."""
+    """The smallest project that PASSES all credit gates. Returns (project, work folder)."""
     is_ = os.path.join(kok, "is", "01-urun")
     yaz(os.path.join(kok, ".ekip", "KARARLAR.md"), "# KARARLAR\n- 2000-01-01 | pazar | Türkiye\n- 2000-01-01 | kredi | Flow için en fazla 120 kredi\n")
     yaz(os.path.join(kok, ".ekip", "GERI-BILDIRIM.md"), DEFTER)
@@ -120,7 +120,7 @@ def kredi_testleri(kok):
     bekle("kırma: senaryolar.json yok -> 1 (temiz demez)", kos("kredi", i, "--proje", p), 1, ["dosya yok: senaryolar.json"])
     p, i = taze(kok, "k3"); os.remove(os.path.join(i, "kurgu", "KURALLAR.md"))
     bekle("kırma: kontrat yok -> 1", kos("kredi", i, "--proje", p), 1, ["KALDI      kontrat"])
-    # denetim #5: kontrat kapısı satır sayısı değil ALAN denetimi
+    # the contract gate checks FIELDS, not line count
     p, i = taze(kok, "k3b"); yaz(os.path.join(i, "kurgu", "KURALLAR.md"), "# KURALLAR\nK1 süre 12–15 sn\nK2 kanca ilk karede\nK3 müzik rampayla\nK4 fiyat yok\nK5 döngü\n")
     bekle("kırma: 5 satırlı ama alansız kontrat -> 1 (eski kapı bunu geçiriyordu)", kos("kredi", i, "--proje", p), 1, ["KALDI      kontrat", "alanları eksik"])
     p, i = taze(kok, "k3c"); yaz(os.path.join(i, "kurgu", "KURALLAR.md"), KONTRAT_IYI.replace("ön-üretim ELESTIRI-onuretim.md · 2000-01-01", "ön-üretim <ELESTIRI-onuretim dosyası> · <YYYY-AA-GG>"))
@@ -145,7 +145,7 @@ def kredi_testleri(kok):
     yaz(os.path.join(p, ".ekip", "GERI-BILDIRIM.md"), DEFTER + "| 2 | 2000-01-02 | elestirmen | fiyat | organikte fiyat | — | AÇIK | hayır |\n")
     bekle("kırma: defterde AÇIK satır -> 1", kos("kredi", i, "--proje", p), 1, ["KALDI      defter"])
 
-    # kural terfisi iki basamak (URE-02): ilk örnek ürün kontratına, eklentiye ancak ikinci örnekte
+    # rule promotion takes two steps: the first example goes to the product contract, to the plugin only with a second example
     BAS = DEFTER.split("| 1 |")[0]
     def defterli(ad, satirlar):
         p, i = taze(kok, ad)
@@ -164,7 +164,7 @@ def kredi_testleri(kok):
     bekle("kırma: işlendi ama kullanıcıya bildirilmedi -> 1",
           defterli("t4", [ILK_URUN.replace("| evet |", "| hayır |")]), 1, ["bildirilmedi"])
 
-    # aşım: yalnız KARARLAR'da tarihli kurucu satırıyla, kapı başına
+    # override: only with a dated owner line in KARARLAR, per gate
     def asimli(ad, satir):
         p, i = taze(kok, ad); hukum(i, "onuretim", "V01", False)
         with open(os.path.join(p, ".ekip", "KARARLAR.md"), "a", encoding="utf-8") as f:
@@ -185,7 +185,7 @@ def kredi_testleri(kok):
 
 
 def video_uret(is_, ad, delik=False):
-    """6 sn 1080×1920 video + müzik stem'i; müzik −30 dB'den 1,75 sn rampa, açılışta diegetik tık, −14 LUFS."""
+    """6 s 1080x1920 video + music stem; music ramps from -30 dB over 1.75 s, diegetic click at the opening, -14 LUFS."""
     import wave
     import numpy as np
     sys.path.insert(0, os.path.join(EKLENTI, "skills", "studio", "scripts"))
@@ -208,7 +208,7 @@ def video_uret(is_, ad, delik=False):
     os.makedirs(os.path.dirname(video), exist_ok=True)
     gecici = os.path.join(is_, "kurgu", "_" + ad + ".wav")
     kazanc = 1.0
-    for _ in range(3):  # ölç-düzelt: −14 LUFS
+    for _ in range(3):  # measure-and-fix: -14 LUFS
         wav(gecici, karisim * kazanc)
         F.calistir([ff, "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=0x2a6f97:s=1080x1920:r=30:d=6,noise=alls=8:allf=t",
                     "-i", gecici, "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
@@ -220,7 +220,7 @@ def video_uret(is_, ad, delik=False):
     os.remove(gecici)
     wav(os.path.join(is_, "ses", "stem_" + ad, "muz.wav"), muz * kazanc)
     yaz(os.path.join(is_, "kurgu", ad + ".json"), {"planlar": [["../klipler/%s_S1.mp4" % ad, 0, 6.0]], "kanca": "Bunu izle", "cikti": "kurgu/%s.mp4" % ad})
-    # lisans kapısı (denetim #10): klip etiketi + KAYNAK.tsv (lisans sütunları dolu)
+    # license gate: clip label + KAYNAK.tsv (license columns filled)
     yaz(os.path.join(is_, "klipler", "klip_etiket.json"), {"klipler": {"%s_S1" % ad: {"arac": None, "tur": "urun_elde", "icerik": "x",
                                                                                  "kaynak": "kurucu çekimi kaynak-%s.mp4 3.0s" % ad}}, "araclar": {}})
     yaz(os.path.join(is_, "malzeme", "KAYNAK.tsv"), KAYNAK_IYI % ad)
@@ -258,7 +258,7 @@ def yayin_testleri(kok):
     bekle("kırma: 0,6 sn ses deliği -> 1", kos("yayin", i, "--proje", p), 1, ["KALDI      ses@V01"])
     p, i = kopya("y6"); os.remove(os.path.join(p, ".ekip", "GERI-BILDIRIM.md"))
     bekle("kırma: yayında defter yok -> 1", kos("yayin", i, "--proje", p), 1, ["KALDI      defter"])
-    # lisans kapısı (denetim 2026-11-25 #10): boş sütun / kullanma / yanlış kaynak / kayıtsız klip = KALDI
+    # license gate: empty column / do-not-use / wrong source / unrecorded clip = KALDI
     kaynak_yol = lambda i_: os.path.join(i_, "malzeme", "KAYNAK.tsv")
     p, i = kopya("y8"); os.remove(kaynak_yol(i))
     bekle("kırma: KAYNAK.tsv yok (lisans kaydı yok) -> 1", kos("yayin", i, "--proje", p), 1, ["KALDI      lisans@V01", "KAYNAK.tsv yok"])
@@ -277,7 +277,7 @@ def yayin_testleri(kok):
     bekle("kırma: 'kullanma' işaretli kaynak -> 1", kos("yayin", i, "--proje", p), 1, ["KALDI      lisans@V01", "kullanma"])
     p, i = kopya("y11"); os.remove(os.path.join(i, "klipler", "klip_etiket.json"))
     bekle("kırma: klip etiketsiz (kaynak bilinmiyor) -> 1", kos("yayin", i, "--proje", p), 1, ["KALDI      lisans@V01", "klip_etiket.json'da yok"])
-    # mağaza paketi varsa iddia + sözleşme kapıları devreye girer (örnek paket: core/contracts/examples)
+    # with a store package the claim + contract gates apply (example package: core/contracts/examples)
     ornek = os.path.join(EKLENTI, "core", "contracts", "examples", "store-package.json")
     p, i = kopya("y7"); os.makedirs(os.path.join(i, "magaza")); shutil.copy(ornek, os.path.join(i, "magaza", "magaza-paketi.json"))
     bekle("yayin: mağaza paketi + iddiasız yazı -> 0 (iddia ve sözleşme kapısı koştu)", kos("yayin", i, "--proje", p), 0,
@@ -289,7 +289,7 @@ def yayin_testleri(kok):
     bekle("yayin: ekranda sağlık cümlesi -> 0 (engel değil, bilgi notu)", kos("yayin", i, "--proje", p), 0, ["GEÇTİ      iddia@V01"])
     yaz(os.path.join(i, "magaza", "magaza-paketi.json"), {"surum": "1"})
     bekle("kırma: bozuk mağaza paketi -> 1", kos("yayin", i, "--proje", p), 1, ["KALDI      sozlesme"])
-    # denetim #17: dürüst eksik paket (null + eksik[]) taslakta geçer ama YAYIN geçişinde KALDI; fiyat 0 / yer tutucu da KALDI
+    # an honest incomplete package (null + eksik[]) passes as a draft but is KALDI at release; price 0 / placeholder is also KALDI
     ornek_m = json.load(open(ornek, encoding="utf-8"))
     eksik_m = json.loads(json.dumps(ornek_m)); eksik_m["urun"]["fiyat"] = None; eksik_m["urun"]["para"] = None; eksik_m["eksik"] = ["urun.fiyat", "urun.para"]
     yaz(os.path.join(i, "magaza", "magaza-paketi.json"), eksik_m)
@@ -299,7 +299,7 @@ def yayin_testleri(kok):
     bekle("kırma: yayin + fiyat 0 mağaza paketi -> 1", kos("yayin", i, "--proje", p), 1, ["KALDI      sozlesme"])
     yaz(os.path.join(i, "magaza", "magaza-paketi.json"), ornek_m)
     bekle("iyi: yayin + tam mağaza paketi -> 0", kos("yayin", i, "--proje", p), 0, ["GEÇTİ      sozlesme"])
-    # jüri yapılamadı (referans < 3): iş durmaz; geçersiz kayıt (referans ≥ 3 ya da nedensiz) kapıyı KALDIRIR
+    # jury not done (references < 3): work does not stop; an invalid record (references >= 3 or no reason) FAILS the gate
     for ad, ek, bek, parca in (("referans 2 + neden, aşımsız -> 1 KALDI (kurucu aşım cümlesi şart; denetim 2026-11-25 #2, kurucu onaylı)", {"referans_sayisi": 2, "neden": "viral referans yok"}, 1, "kullanıcının (mağaza sahibinin) açık aşım cümlesi şart"),
                                ("kırma: referans 3 iken 'yapılamadı' -> 1", {"referans_sayisi": 3, "neden": "x"}, 1, "geçersiz"),
                                ("kırma: nedensiz 'yapılamadı' -> 1", {"referans_sayisi": 1, "neden": ""}, 1, "geçersiz")):
@@ -307,7 +307,7 @@ def yayin_testleri(kok):
         with open(os.path.join(i, "elestiri", "juri.jsonl"), "a", encoding="utf-8") as f:
             f.write(json.dumps(dict({"video": "V01", "tur": 0, "mod": "teslim", "gecti": True, "juri": "yapilamadi"}, **ek), ensure_ascii=False) + "\n")
         bekle("yayin: jüri " + ad, kos("yayin", i, "--proje", p), bek, [parca])
-    # aynı kayıt + kurucu aşım cümlesi -> AŞILDI ile geçer
+    # same record + owner override sentence -> passes as ASILDI
     p, i = kopya("yj2"); os.remove(os.path.join(i, "elestiri", "juri.jsonl"))
     with open(os.path.join(i, "elestiri", "juri.jsonl"), "a", encoding="utf-8") as f:
         f.write(json.dumps({"video": "V01", "tur": 0, "mod": "teslim", "gecti": True, "juri": "yapilamadi", "referans_sayisi": 2, "neden": "viral referans yok"}, ensure_ascii=False) + "\n")
@@ -334,7 +334,7 @@ def main():
     for ad, ok in SONUC:
         print(("GEÇTİ " if ok else "KALDI ") + ad)
     kalan = sum(1 for _, ok in SONUC if not ok)
-    if gecici and kalan == 0:   # her koşu ~600 MB video kopyası bırakıyordu (disk doldu): geçici klasör yalnız hata varsa incelenmek üzere kalır
+    if gecici and kalan == 0:   # each run left a ~600 MB video copy (disk filled): the temp folder stays for inspection only on error
         shutil.rmtree(kok, ignore_errors=True)
     else:
         print("klasör:", kok)

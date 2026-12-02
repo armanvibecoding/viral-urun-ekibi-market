@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""on_uretim_karti.py kırma testi (ağsız, ffmpeg'siz). Çıkış 0 = hepsi geçti."""
+"""on_uretim_karti.py break test (no network, no ffmpeg). Exit 0 = all passed."""
 import copy
 import json
 import os
@@ -8,7 +8,7 @@ import sys
 import tempfile
 
 import pathlib
-B = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "viral-urun-ekibi" / "skills" / "studio" / "scripts")
+B = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "zenit" / "skills" / "studio" / "scripts")
 sys.path.insert(0, B)
 from on_uretim_karti import dogrula, sablon  # noqa: E402
 
@@ -41,6 +41,9 @@ boz("var olmayan sahne şablonu", lambda k: k.update(sahne_sablonu="S99"), "sahn
 boz("döngüde tatmin anı yok", lambda k: k.update(tatmin_ani=""), "tatmin_ani")
 boz("müzik dayanağı yok", lambda k: k.update(muzik={"karar": "x"}), "muzik")
 boz("ilk 1 sn boş", lambda k: k.update(ilk_1sn=""), "ilk_1sn")
+boz("paylaşan ne der boş", lambda k: k.update(paylasan_ne_der=""), "paylasan_ne_der")
+boz("paylaşan ne der > 12 kelime", lambda k: k.update(paylasan_ne_der="bu çok uzun bir cümle olduğu için hiç kimse tek cümlede söyleyemez ve gönderemez"), "paylasan_ne_der")
+boz("yorum sorusu boş", lambda k: k.update(yorum_sorusu=""), "yorum_sorusu")
 tr = sablon("TR")
 k = copy.deepcopy(tr); k["kanca_metni"] = "bu çok uzun bir kanca metni olmamalı hiç ama hiç"
 t("kırma: TR kancası > 8 kelime → HATA", any("8" in x for x in dogrula(k)))
@@ -50,7 +53,7 @@ k = sablon("DE"); k.pop("esik")
 t("kırma: AB'de eşik notu yok → HATA", any("esik" in x for x in dogrula(k)))
 
 with tempfile.TemporaryDirectory() as d:
-    # hizli_kurgu kutulu: kart olmadan çalışmaz, mesaj kartı söyler
+    # hizli_kurgu boxed: does not run without a card, the message names the card
     ay = os.path.join(d, "ayar.json")
     json.dump({"yazi_stil": "kutulu", "font": "x.ttf", "planlar": [], "cikti": "k.mp4"}, open(ay, "w"))
     r = subprocess.run([sys.executable, os.path.join(B, "hizli_kurgu.py"), ay], capture_output=True, text=True)

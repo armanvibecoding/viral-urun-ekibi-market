@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""numpy/Pillow korumalı içe aktarma kırma testi: paket yokken betik ham ImportError yerine
-"kurulum eksik: ... pip install ..." yazar ve çıkış 3 verir; paket varken (gerçek ortam) bu mesaj çıkmaz.
-Çıkış 0 = hepsi geçti."""
+"""numpy/Pillow guarded-import break test: when the package is missing the script prints
+"kurulum eksik: ... pip install ..." (setup missing) and exits 3 instead of a raw ImportError; with the package present (real environment) this message does not appear.
+Exit 0 = all passed."""
 import os
 import subprocess
 import sys
 import tempfile
 
 import pathlib
-KOK = str(pathlib.Path(__file__).resolve().parents[4] / "plugins" / "viral-urun-ekibi")
-# (betik, hangi paket yoksa düşmeli)
+KOK = str(pathlib.Path(__file__).resolve().parents[4] / "plugins" / "zenit")
+# (script, which missing package must make it fail)
 BETIKLER = [
     ("skills/studio/scripts/ekran_tasi.py", "numpy"), ("skills/studio/scripts/ses_olc.py", "numpy"),
     ("skills/studio/scripts/hizli_kurgu.py", "PIL"), ("skills/studio/scripts/hikaye/ses.py", "numpy"),
@@ -30,7 +30,7 @@ def t(ad, ok, ayrinti=""):
 def kos(betik, pythonpath=None):
     env = dict(os.environ)
     env.pop("PYTHONPATH", None)
-    env["SFX_CIKTI"] = SFX_TMP  # sentez.py argümansız çalışır ve wav yazar: depoya değil geçici klasöre
+    env["SFX_CIKTI"] = SFX_TMP  # sentez.py runs without arguments and writes a wav: into a temp folder, not the repo
     if pythonpath:
         env["PYTHONPATH"] = pythonpath
     return subprocess.run([sys.executable, os.path.join(KOK, betik), "--yardim-yok"], capture_output=True, text=True,
@@ -38,7 +38,7 @@ def kos(betik, pythonpath=None):
 
 
 with tempfile.TemporaryDirectory() as d:
-    # paketi gizleyen sahte modüller: import anında ImportError
+    # fake modules that hide the package: ImportError at import time
     for ad in ("numpy", "PIL"):
         os.makedirs(os.path.join(d, ad))
         with open(os.path.join(d, ad, "__init__.py"), "w") as f:

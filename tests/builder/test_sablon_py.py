@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""scripts/sablon.py --demo, skill dışındaki bir çalışma klasöründen çalışıyor mu (font yolu skill içi göreli)."""
+"""scripts/sablon.py --demo works from a working folder outside the skill (font path is relative inside the skill)."""
 import os
 import subprocess
 import sys
@@ -13,7 +13,7 @@ SCRIPT = os.path.join(KOK, "gorseller", "scripts", "sablon.py")
 
 
 def sentetik_urun(yol):
-    """Beyaz zeminde koyu mavi kupa benzeri sentetik ürün (başka mağaza görseli kullanılmaz)."""
+    """Synthetic mug-like dark-blue product on a white background (no other store's image is used)."""
     im = Image.new("RGB", (800, 800), (255, 255, 255))
     d = ImageDraw.Draw(im)
     d.rounded_rectangle((220, 200, 520, 640), radius=40, fill=(28, 52, 110))

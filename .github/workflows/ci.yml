@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, v1]
+    branches: [main]
   pull_request:
 
 permissions:
@@ -43,6 +43,8 @@ jobs:
           python tools/modes_check.py
           python tools/skills_check.py
           python tools/constitution_check.py
+          python tools/rename_check.py
+          python tools/style_check.py
 
       - name: Oturum kancası (Python, JSON çıktı, anayasa içinde)
         run: python tests/repo/hook_version_test.py
@@ -74,7 +76,7 @@ jobs:
         run: |
           python - <<'PY'
           import json, re, sys
-          p = json.load(open("plugins/viral-urun-ekibi/.claude-plugin/plugin.json", encoding="utf-8"))
+          p = json.load(open("plugins/zenit/.claude-plugin/plugin.json", encoding="utf-8"))
           json.load(open(".claude-plugin/marketplace.json", encoding="utf-8"))
           m = re.search(r"^## \[(\d+\.\d+\.\d+)\]", open("CHANGELOG.md", encoding="utf-8").read(), re.M)
           if not m or m.group(1) != p["version"]:
@@ -85,14 +87,14 @@ jobs:
       - name: claude plugin validate (CLI yoksa atlanır)
         run: |
           if command -v claude >/dev/null 2>&1; then
-            claude plugin validate plugins/viral-urun-ekibi && claude plugin validate .
+            claude plugin validate plugins/zenit && claude plugin validate .
           else
             echo "atlandı: claude CLI bu çalıştırıcıda yok"
           fi
 
       - name: Anonimlik denetimi (kara liste yoksa atlanır)
         run: |
-          if [ -s "$HOME/.config/viral-urun-ekibi/yasak.txt" ]; then
+          if [ -s "$HOME/.config/zenit/yasak.txt" ]; then
             bash tools/privacy_check.sh
           else
             echo "atlandı: kişisel kara liste depo dışında durur, bu çalıştırıcıda yok (yerelde: bash tools/privacy_check.sh)"
@@ -107,6 +109,16 @@ jobs:
         run: |
           python tools/constitution_check.py
           python tools/constitution_check.py --kendini-sina
+
+      - name: Eski ad kapısı (eski eklenti adı izinli dosyalar dışında geçmez)
+        run: |
+          python tools/rename_check.py
+          python tools/rename_check.py --kendini-sina
+
+      - name: Kod yorumu stil kapısı
+        run: |
+          python tools/style_check.py
+          python tests/repo/style_check_test.py
 
       - name: Ad sistemi kapısı
         run: |
@@ -137,6 +149,7 @@ jobs:
           python tests/repo/contracts_test.py
           python tests/repo/knowledge_pack_test.py
           python tests/repo/hook_version_test.py
+          python tests/repo/zenit_install_test.py
           python tests/repo/exam_runner_test.py
           python tests/exams/roles/role_fixture_test.py
           python tests/exams/clean_profile/clean_profile_test.py
@@ -153,14 +166,16 @@ jobs:
           done
           [ "$kaldi" -eq 0 ]
 
-      - name: Taslak paketler üretilebiliyor mu (Claude ZIP + viral-media ZIP + ChatGPT ZIP), Claude ZIP'inde test yok ve yalnız 5 beceri var
+      - name: Taslak paketler üretilebiliyor mu (Claude ZIP + zenit-media ZIP + ChatGPT ZIP), Claude ZIP'inde test yok ve yalnız 5 beceri var
         run: |
           PAKETLE_TASLAK=1 sh tools/package.sh
-          if unzip -Z1 dist/viral-urun-ekibi-CLAUDE-v*.zip | grep -E '_test\.py|kirma_testi|break_test|exams/|(^|/)tests/|\.pytest_cache'; then
+          if unzip -Z1 dist/zenit-CLAUDE-v*.zip | grep -E '_test\.py|kirma_testi|break_test|exams/|(^|/)tests/|\.pytest_cache'; then
             echo "HATA: Claude ZIP'inde test/sınav dosyası var"; exit 1
           fi
-          beceriler="$(unzip -Z1 dist/viral-urun-ekibi-CLAUDE-v*.zip | grep -E '^viral-urun-ekibi/skills/[^/]+/' | cut -d/ -f3 | sort -u | tr '\n' ' ')"
+          beceriler="$(unzip -Z1 dist/zenit-CLAUDE-v*.zip | grep -E '^zenit/skills/[^/]+/' | cut -d/ -f3 | sort -u | tr '\n' ' ')"
           if [ "$beceriler" != "builder captain hunter setup studio " ]; then
             echo "HATA: Claude ZIP'inde skills/ altında yalnız 5 beceri olmalı, bulunan: $beceriler"; exit 1
           fi
-          ls dist/viral-media-CLAUDE-v*.zip >/dev/null || { echo "HATA: viral-media ZIP'i üretilmedi"; exit 1; }
+          adet="$(unzip -Z1 dist/zenit-CLAUDE-v*.zip | grep -vc '/$')"
+          if [ "$adet" -gt 450 ]; then echo "HATA: Claude ZIP'inde $adet dosya var (sınır 450)"; exit 1; fi
+          ls dist/zenit-media-CLAUDE-v*.zip >/dev/null || { echo "HATA: zenit-media ZIP'i üretilmedi"; exit 1; }

@@ -1,4 +1,4 @@
-"""Her SKILL.md frontmatter'ı geçerli YAML olmalı (ChatGPT/agent skills doğrulaması YAML ile yapar)."""
+"""Every SKILL.md frontmatter must be valid YAML (ChatGPT/agent skills validation uses YAML)."""
 import glob, os, re
 import yaml
 

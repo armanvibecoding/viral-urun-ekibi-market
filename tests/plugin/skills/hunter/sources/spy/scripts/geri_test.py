@@ -18,11 +18,11 @@ import tempfile
 import urllib.parse
 
 import pathlib
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[7] / "plugins" / "viral-urun-ekibi" / "skills" / "hunter" / "sources" / "spy" / "scripts"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[7] / "plugins" / "zenit" / "skills" / "hunter" / "sources" / "spy" / "scripts"))
 import ortak as o  # noqa: E402
 
 import pathlib
-BURASI = str(pathlib.Path(__file__).resolve().parents[7] / "plugins" / "viral-urun-ekibi" / "skills" / "hunter" / "sources" / "spy" / "scripts")
+BURASI = str(pathlib.Path(__file__).resolve().parents[7] / "plugins" / "zenit" / "skills" / "hunter" / "sources" / "spy" / "scripts")
 TR_AY = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
 
 
@@ -32,7 +32,7 @@ def tr_tarih(iso):
 
 
 def ham_yaz(yol_taban, meta, kartlar, parca=1):
-    """kartlar: [[kod, sayfa, tarih_metni, kopya_metni, kart_tam, link, cta, medya, govde], ...] → parça dosyaları."""
+    """kartlar: [[kod, sayfa, tarih_metni, kopya_metni, kart_tam, link, cta, medya, govde], ...] -> part files."""
     n = max(1, parca)
     boy = (len(kartlar) + n - 1) // n if kartlar else 0
     yollar = []

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""ses_plan.py kırma testleri. Kullanım: python3 ses_plan_test.py → 0 hepsi geçerse, 1 biri tutmazsa."""
+"""ses_plan.py break tests. Usage: python3 ses_plan_test.py -> 0 if all hold, 1 if any does not."""
 import json
 import os
 import subprocess
@@ -8,7 +8,7 @@ import sys
 import tempfile
 
 import pathlib
-B = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "viral-urun-ekibi" / "skills" / "studio" / "scripts")
+B = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "zenit" / "skills" / "studio" / "scripts")
 SP = os.path.join(B, "ses_plan.py")
 sonuc = []
 
@@ -50,12 +50,12 @@ def main():
         bekle("müzik-bas + drop-sn verilince komut çalıştırılabilir (yalnız dosya yolları <…> kalır → hâlâ işaretli)", p2["drop_sn"] == 3.43 and "--muzik_bas 8.0" in p2["komut"] and "verilen" in p2["drop_kaynak"], p2["komut"])
         rc3, c3 = kos(y)
         bekle("aynı girdi → aynı çıktı", c3 == kos(y)[1])
-        # kırma: 8 punch geçişi 8 sn'de → yoğunluk kuralı fazlayı düşürür
+        # break: 8 punch transitions in 8 s -> the density rule drops the excess
         y2 = yaz(ayar([(1, "punch")] * 8))
         rc, c = kos(y2, "--json", os.path.join(k, "p3.json"))
         p3 = json.load(open(os.path.join(k, "p3.json"), encoding="utf-8"))
         bekle("kırma: 8 punch / 8 sn → ≤ 5 efekt, fazlası düştü ve raporda sayıldı", p3["en_yogun_10sn"] <= 5 and len(p3["dusen"]) >= 3, (p3["en_yogun_10sn"], len(p3["dusen"])))
-        # kırma: bozuk ayar
+        # break: bad settings
         y3 = yaz({"planlar": [{"klip": "x.mp4", "bas": 2, "bit": 1}]})
         rc, c = kos(y3)
         bekle("kırma: bit <= bas → çıkış 1", rc == 1 and "bit <= bas" in c, c)

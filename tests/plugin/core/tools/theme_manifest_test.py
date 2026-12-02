@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""theme_manifest.py testi: sentetik mini temayı test kendisi üretir (depoya tema girmez).
-Ayrıştırma, çıkış kodları (0 / 2 / 3), güvenli zip açma, kütüphane süzgeci; kırma testi: etiket ayrıştırıcısı bozulursa test kırılır."""
+"""theme_manifest.py test: the test itself builds a synthetic mini theme (no theme enters the repo).
+Parsing, exit codes (0 / 2 / 3), safe zip extraction, library filter; break test: the test breaks if the label parser is broken."""
 import json
 import os
 import pathlib
@@ -11,7 +11,7 @@ import sys
 import tempfile
 import zipfile
 
-ARAC = pathlib.Path(__file__).resolve().parents[4] / "plugins" / "viral-urun-ekibi" / "core" / "tools" / "theme_manifest.py"
+ARAC = pathlib.Path(__file__).resolve().parents[4] / "plugins" / "zenit" / "core" / "tools" / "theme_manifest.py"
 
 DEMO = """<div>{{ section.settings.heading }}</div>
 {% schema %}
@@ -105,7 +105,7 @@ def temp_kalinti():
 
 
 def kontrol(arac):
-    """Aracı dener; (ad, geçti mi) listesi döner."""
+    """Tries the tool; returns a list of (name, passed)."""
     sonuc = []
 
     def t(ad, ok):
@@ -155,7 +155,7 @@ def kontrol(arac):
         except (KeyError, IndexError, TypeError) as e:
             t("ayrıştırma testleri istisna vermeden bitti (%s)" % type(e).__name__, False)
 
-        # etiketsiz görsel yuvası -> 2
+        # unlabeled image slot -> 2
         t2 = os.path.join(k, "tema2")
         tema_yaz(t2, {"sections/bare.liquid": BARE}, TEMPLATE.replace('"a2": {', '"a3": {"type": "bare", "settings": {}},\n    "a2": {').replace('"order": ["a2", "a1"]', '"order": ["a2", "a1", "a3"]'))
         rc, o = kos(arac, t2, os.path.join(k, "m2.json"))
@@ -164,7 +164,7 @@ def kontrol(arac):
         t("etiketsiz yuva listelenir (kaynak + ayar)", any(e["kaynak"] == "sections/bare" and e["ayar"] == "pic" for e in m2["ozet"]["etiketsiz_gorsel_yuvalari"]))
         t("uyarı Türkçe 'etiketsiz' içerir", any("etiketsiz" in u for u in m2["ozet"]["uyari"]))
 
-        # kullanıcı fotoğrafı etiketi: etiketsiz sayılmaz (çıkış 0), ai-gorsel üretim sayısına girmez
+        # user photo label: not counted as unlabeled (exit 0), not counted in the ai-gorsel production count
         tk = os.path.join(k, "temak")
         tema_yaz(tk, {"sections/yorum.liquid": UYORUM}, TEMPLATE.replace('"a2": {', '"a3": {"type": "yorum", "settings": {}},\n    "a2": {').replace('"order": ["a2", "a1"]', '"order": ["a2", "a1", "a3"]'))
         rc, o = kos(arac, tk, os.path.join(k, "mk2.json"))
@@ -174,7 +174,7 @@ def kontrol(arac):
         t("kullanici-gorsel yuvası etiketsiz sayılmaz -> çıkış 0", rc == 0 and not any(e["kaynak"] == "sections/yorum" for e in mk["ozet"]["etiketsiz_gorsel_yuvalari"]))
         t("kullanici-gorsel ai_etiketli sayısına girmez (3 görsel: 1 ai etiketli)", mk["ozet"]["gorsel_yuvasi"]["toplam"] == 4 and mk["ozet"]["gorsel_yuvasi"]["ai_etiketli"] == 3)
 
-        # tanınmayan bölüm tipi -> 2
+        # unrecognized section type -> 2
         t3 = os.path.join(k, "tema3")
         tema_yaz(t3, None, TEMPLATE.replace('"type": "plain"', '"type": "yok-boyle-bolum"'))
         rc, o = kos(arac, t3, os.path.join(k, "m3.json"))
@@ -189,7 +189,7 @@ def kontrol(arac):
         rc, o = kos(arac, os.path.join(k, "yok"), os.path.join(k, "m5.json"))
         t("olmayan girdi -> çıkış 3", rc == 3 and "bulunamadı" in o)
 
-        # zip: güvenli açma
+        # zip: safe extraction
         once = temp_kalinti()
         zk = os.path.join(k, "tema.zip")
         zip_yaz(zk, [("Tema-Paketi/" + os.path.relpath(os.path.join(a, f), tema).replace(os.sep, "/"), open(os.path.join(a, f), encoding="utf-8").read())
@@ -216,7 +216,7 @@ def kontrol(arac):
 
 
 def kirma_testi():
-    """Etiket ayrıştırıcısı bozulursa kontrol() kırılmalı; kırılmazsa test ölçmüyor demektir."""
+    """If the label parser is broken, kontrol() must break; if it does not, the test measures nothing."""
     k = tempfile.mkdtemp(prefix="tm_kirma_")
     try:
         bozuk = os.path.join(k, "theme_manifest.py")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""kanca_varyasyon.py kırma testi (ffmpeg'siz; --render yok)."""
+"""kanca_varyasyon.py break test (no ffmpeg; no --render)."""
 import json
 import os
 import subprocess
@@ -7,7 +7,7 @@ import sys
 import tempfile
 
 import pathlib
-B = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "viral-urun-ekibi" / "skills" / "studio" / "scripts")
+B = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "zenit" / "skills" / "studio" / "scripts")
 S = os.path.join(B, "kanca_varyasyon.py")
 sonuc = []
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""senaryo_kontrol.py kırma testi (ağsız, ffmpeg'siz). Çıkış 0 = hepsi geçti.
-Geçerli küçük senaryo → 0; her kural bozulunca çıkış ≠ 0 (ya da UYARI satırı) olmalı."""
+"""senaryo_kontrol.py break test (no network, no ffmpeg). Exit 0 = all passed.
+A valid small script -> 0; as each rule is broken the exit must be != 0 (or a WARNING line)."""
 import copy
 import json
 import os
@@ -9,7 +9,7 @@ import sys
 import tempfile
 
 import pathlib
-B = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "viral-urun-ekibi" / "skills" / "studio" / "scripts")
+B = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "zenit" / "skills" / "studio" / "scripts")
 KONTROL = os.path.join(B, "senaryo_kontrol.py")
 sonuc = []
 
@@ -55,7 +55,7 @@ t("geçerli senaryo çıkış 0", rc == 0)
 if rc:
     print(o)
 
-# R4: markayla / biz / we / our / yeni koleksiyon ile başlayan kanca
+# R4: hook starting with the brand / we / our / new collection
 for ad, kanca in (("marka adı", "Kedibahçe fırçası tüyü çıkarır mı?"), ("BİZ", "Biz yeni fırçayı çıkardık"), ("bizim", "Bizim fırça tüyü alır"),
                   ("we", "We made a brush"), ("our", "Our new brush"), ("yeni koleksiyon", "Yeni koleksiyon geldi"), ("new collection", "New collection is here")):
     rc, o = kos(boz(lambda d, kanca=kanca: d["videolar"][0].__setitem__("kanca", kanca)))
@@ -63,7 +63,7 @@ for ad, kanca in (("marka adı", "Kedibahçe fırçası tüyü çıkarır mı?")
 rc, o = kos(boz(lambda d: d["videolar"][0].__setitem__("kanca", "Kedinin tüyü Kedibahçe ile gider mi?")))
 t("R4 ortada geçen marka adı serbest", rc == 0)
 
-# A: kanca_sorusu / cevap_an zorunlu, aralık UYARI
+# A: kanca_sorusu / cevap_an mandatory, range WARNING
 rc, o = kos(boz(lambda d: d["videolar"][1].pop("kanca_sorusu")))
 t("A kırma: kanca_sorusu yok → çıkış ≠ 0", rc != 0 and "kanca_sorusu" in o)
 rc, o = kos(boz(lambda d: d["videolar"][1].pop("cevap_an")))
@@ -83,7 +83,7 @@ t("B: 2 halka serbest", rc == 0)
 rc, o = kos(boz(lambda d: d["videolar"][2].update({"sure": 30, "zincir": ["a?", "b?", "c?"], "cevap_an": 20})))
 t("B: 30 sn hikâyede 3 halka serbest", rc == 0)
 
-# C: sıkılaştırma
+# C: tightening
 rc, o = kos(boz(lambda d: d["videolar"][0].pop("kanca_onceki")))
 t("C: kanca_onceki yok → UYARI", rc == 0 and "kanca_onceki" in o)
 rc, o = kos(boz(lambda d: d["videolar"][3].__setitem__("kanca", "Hangisi 10 saniyede kurudu?")))

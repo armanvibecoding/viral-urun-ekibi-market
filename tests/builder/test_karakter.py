@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""0.3.3 karakter + ADHD iletişim kuralları pakette duruyor mu (ortak blok, hatırlatmalar, Namelix ajanı)."""
+"""Character + ADHD communication rules are present in the package (shared block, reminders, Namelix agent)."""
 import glob
 import os
 import re
@@ -21,7 +21,7 @@ def test_ortak_blokta_karakter_kurallari():
                   "ONAYLI DEĞER DEĞİŞMEZ", "KOD BLOĞU YOK", "önce sonuç + önerin",
                   '"sen" diye konuşursun', "Giriş cümlesi yok"):
         assert parca in blok, parca
-    # hukuk yasağı eklenmedi: yalnız bilgi notu
+    # no legal prohibition added: info note only
     assert "Bilgi notu (kullanıcının sorumluluğu)" in blok
 
 

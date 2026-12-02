@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""analiz.db -> plugins/viral-urun-ekibi/core/knowledge/viral-products.tsv (SANSÜRLÜ, deterministik).
+"""analiz.db -> plugins/zenit/core/knowledge/viral-products.tsv (SANSÜRLÜ, deterministik).
 
 Kullanım: python3 tools/knowledge_pack.py <analiz.db> [--cikti DOSYA]
 
@@ -14,7 +14,7 @@ import sqlite3
 import sys
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EKLENTI = os.path.join(KOK, "plugins", "viral-urun-ekibi")
+EKLENTI = os.path.join(KOK, "plugins", "zenit")
 VARSAYILAN_CIKTI = os.path.join(EKLENTI, "core", "knowledge", "viral-products.tsv")
 KATALOG = os.path.join(EKLENTI, "core", "knowledge", "product-catalog.md")
 
@@ -22,7 +22,7 @@ SUTUNLAR = ["urun_id", "ad_jenerik", "aile", "nis", "pazarlar", "video_sayisi", 
             "en_yuksek_izlenme", "toplam_izlenme", "medyan_izlenme_takipci", "ilk_gorulme", "son_gorulme", "hukum",
             "guncelleme"]
 
-# Büyük harfli ama marka olmayan sözcükler (ürün tarifinde kalır).
+# Capitalized words that are not brands (they stay in the product description).
 JENERIK_BUYUK = {"noel", "baba", "cadılar", "bayramı", "sevgililer", "günü", "anneler", "yılbaşı", "halloween", "kış",
                  "yaz", "usb", "led", "uv", "rgb", "tv", "ai", "3d", "rfid", "usb-c", "pet", "diy", "abd", "tr", "pvc",
                  "pu", "xl", "xxl", "hdmi", "wifi", "gps", "pil", "mp3", "uhd", "fm", "ip", "no", "ve", "ile", "bir"}
@@ -38,7 +38,7 @@ def fold(s):
 
 
 def katalog_marka_jetonlari():
-    """product-catalog.md son sütunundaki @hesap ve alan adı gövdelerinden marka benzeri jetonlar (>=5 harf)."""
+    """Brand-like tokens (>=5 letters) from the @account and domain-name bodies in the last column of product-catalog.md."""
     jetonlar = set()
     if not os.path.isfile(KATALOG):
         return jetonlar
@@ -57,7 +57,7 @@ def katalog_marka_jetonlari():
 
 
 def jenerik_kelime_kumesi(adlar, esik=6):
-    """Çok sayıda üründe geçen sözcük jeneriktir; marka jetonu sayılmaz."""
+    """A word that appears in many products is generic; it does not count as a brand token."""
     sayac = {}
     for ad in adlar:
         for t in set(re.split(r"[^a-z0-9]+", fold(ad))):
@@ -69,8 +69,8 @@ def jenerik_kelime_kumesi(adlar, esik=6):
 def jenerik_ad(ad, marka_jetonlari, yaygin):
     s = (ad or "").replace("\t", " ").replace("\n", " ")
     s = s.split(" — ")[0]
-    s = re.sub(r"\([^)]*\)?", " ", s)          # parantez içi (iç referans, marka, kod) atılır
-    s = re.sub(r"\s[-–]\s.*$", "", s)          # " - ..." kuyruğu
+    s = re.sub(r"\([^)]*\)?", " ", s)  # drop parentheses (internal reference, brand, code)
+    s = re.sub(r"\s[-–]\s.*$", "", s)  # the " - ..." tail
     kelimeler = s.split()
     cikti = []
     for i, k in enumerate(kelimeler):
@@ -89,9 +89,9 @@ def jenerik_ad(ad, marka_jetonlari, yaygin):
         elif re.search(r"[a-zçğıöşü][A-ZÇĞİÖŞÜ]", cekirdek) or f.split("'")[0] in BILINEN_MARKA:
             marka = True                         # camelCase (iPhone, MagSafe, ShowerDock) ya da bilinen marka
         elif len(cekirdek) >= 2 and cekirdek.isupper():
-            marka = True                         # HP, DIY dışı tamamen büyük harf
+            marka = True  # HP, DIY aside, all-caps
         elif i > 0 and cekirdek[0].isupper():
-            marka = True                         # cümle ortasında özel ad
+            marka = True  # proper noun mid-sentence
         elif i == 0 and cekirdek[0].isupper() and jeton in marka_jetonlari:
             marka = True
         if jeton and jeton in marka_jetonlari and jeton not in yaygin:

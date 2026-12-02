@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""panel_medyan.py kırma testleri. Kullanım: python3 panel_medyan_test.py → 0 hepsi geçerse, 1 biri tutmazsa.
-Beklenen: elle hesaplanmış medyan/toplam/sıra; aynı girdi iki kez → bayt bayt aynı çıktı (Director elle çıkarırken tutmayan şey)."""
+"""Break tests for panel_medyan.py. Usage: python3 panel_medyan_test.py -> 0 if all pass, 1 if any does not hold.
+Expected: hand-computed median/total/rank; the same input twice -> byte-identical output (what fails when the Director computes by hand).
+"""
 import json
 import os
 import subprocess
@@ -9,7 +10,7 @@ import sys
 import tempfile
 
 import pathlib
-B = str(pathlib.Path(__file__).resolve().parents[6] / "plugins" / "viral-urun-ekibi" / "skills" / "builder" / "gorseller" / "scripts")
+B = str(pathlib.Path(__file__).resolve().parents[6] / "plugins" / "zenit" / "skills" / "builder" / "gorseller" / "scripts")
 PM = os.path.join(B, "panel_medyan.py")
 BO = ["tipografi", "renk", "kompozisyon", "urun", "metin", "nise", "mobil"]
 sonuc = []
@@ -41,21 +42,21 @@ def main():
         yaz("_esleme.json", {"A": "referans-1", "B": "bizim", "C": "referans-2", "D": "referans-3"})
         rc, c1 = kos(k, "--esleme", os.path.join(k, "_esleme.json"), "--json", os.path.join(k, "p.json"))
         j = json.load(open(os.path.join(k, "p.json"), encoding="utf-8"))["sonuc"]
-        # elle: B medyanları: tipografi med(6,5,7)=6 · renk 6 · kompozisyon 6 · urun 6 · metin 6 · nise 6 · mobil med(6,9,7)=7 → toplam 43/7=6,14 → 6,0 (0,5'e yuvarlı) ; sıra: CABD→3, CABD→3, CBAD→2 → medyan 3
+        # by hand: B medians: typography med(6,5,7)=6, colour 6, composition 6, product 6, text 6, niche 6, mobile med(6,9,7)=7 -> total 43/7=6.14 -> 6.0 (rounded to 0.5); rank: CABD->3, CABD->3, CBAD->2 -> median 3
         bekle("elle hesap: B toplam 6.0, medyan sıra 3, yapay oyu 2/3", rc == 0 and j["B"]["toplam"] == 6.0 and j["B"]["sira"] == 3 and j["B"]["yapay_oy"] == 2, c1 + str(j["B"]))
         bekle("bizim satırı işaretlendi", "BİZİM B: toplam 6.0 · medyan sıra 3/4 · yapay oyu 2/3" in c1, c1)
         bekle("kopya ayrışması işaretli (B.mobil 6–9 = 3 > 2)", "mobil" in j["B"]["ayrisan_boyut"], j["B"]["ayrisan_boyut"])
         rc2, c2 = kos(k, "--esleme", os.path.join(k, "_esleme.json"))
         bekle("aynı girdi → bayt bayt aynı çıktı", c1 == c2, (c1, c2))
-        # kırma: yetersiz kopya
+        # break: not enough copies
         os.remove(os.path.join(k, "KOR-3.json"))
         rc, c = kos(k)
         bekle("kırma: 2 geçerli kopya → çıkış 1", rc == 1 and "en az 3" in c, c)
-        # kırma: pano_sorunu dolu kopya geçersiz
+        # break: a copy with a filled pano_sorunu is invalid
         yaz("KOR-3.json", kor([8] * 7, [7] * 7, [9] * 7, [3] * 7, "CBAD", [], pano_sorunu="referansta hesap adı görünüyor"))
         rc, c = kos(k)
         bekle("kırma: pano_sorunu dolu → o kopya GEÇERSİZ, çıkış 1", rc == 1 and "pano_sorunu" in c, c)
-        # kırma: puan aralık dışı / sıra bozuk / hepsine aynı puan
+        # break: score out of range / broken rank / same score for all
         yaz("KOR-3.json", kor([8] * 7, [11] + [7] * 6, [9] * 7, [3] * 7, "CBAD"))
         rc, c = kos(k)
         bekle("kırma: puan 11 → geçersiz kopya, çıkış 1", rc == 1 and "0–10 değil" in c, c)

@@ -1,11 +1,11 @@
 #!/bin/sh
-# Sürüm öncesi tek kapı (denetim 2026-11-25 #11): birim testleri + 7 sınav (--hepsi) + anonimlik. Hepsi GEÇMEDEN paket çıkmaz.
-# Kullanım: sh tools/pre_release.sh [SINAV_CIKTI_KOK] [--referans-kok KLASOR]
-#   SINAV_CIKTI_KOK   <kök>/<özellik>/<tur>/<vaka>/ düzeninde 7 sınavın çıktı kökü (ortam değişkeni de olur). Yoksa çıkış 2: ölçülmeyen sınav yeşil sayılmaz.
-#   --referans-kok    referanslar.tsv yollarının çözüleceği klasör (ortam: SINAV_REFERANS_KOK)
-#   FFMPEG_DIZIN      ffmpeg/ffprobe'un durduğu klasör (PATH'te yoksa); OCR ortamı ~/.local/share/viral-urun-ekibi/ocr-venv varsa kullanılır.
-# Çıkış: 0 hepsi GEÇTİ · 1 en az bir KALDI · 2 kullanım hatası (sınav çıktı kökü yok) · 3 KALDI yok ama ölçülemeyen/bekleyen var (sürüm için yeterli DEĞİL).
-# (geri_test.py bağımsız değişken ister, kendi başına test değildir: dışarıda.)  Birim testi çıkış 3 = ölçülemedi (ör. araç yok); tek satırlık özette ayrı sayılır ve sürümü engeller.
+# Single pre-release gate: unit tests + 7 exams (--hepsi) + anonymity. No package ships until ALL PASS.
+# Usage: sh tools/pre_release.sh [EXAM_OUTPUT_ROOT] [--referans-kok FOLDER]
+#   EXAM_OUTPUT_ROOT  output root of the 7 exams laid out as <root>/<feature>/<round>/<case>/ (an env var also works). Missing: exit 2, an unmeasured exam is never green.
+#   --referans-kok    folder against which the paths in referanslar.tsv are resolved (env: SINAV_REFERANS_KOK)
+#   FFMPEG_DIZIN      folder holding ffmpeg/ffprobe (if not on PATH); the OCR env ~/.local/share/zenit/ocr-venv is used if present.
+# Exit: 0 all PASSED, 1 at least one KALDI, 2 usage error (no exam output root), 3 no KALDI but something unmeasured/pending (NOT enough for a release).
+# (geri_test.py needs arguments and is not a test on its own: excluded.) A unit-test exit 3 = unmeasured (e.g. missing tool); counted separately in the one-line summary and blocks the release.
 KOK="$(cd "$(dirname "$0")/.." && pwd)"
 SINAV_KOK="${1:-$SINAV_CIKTI_KOK}"
 [ "$#" -gt 0 ] && shift
@@ -34,9 +34,11 @@ echo "BİRİM TESTLERİ: GEÇTİ $GECTI · KALDI $KALDI · ölçülemedi $OLCULE
 HEPSI_ARG=""; [ -n "$REF" ] && HEPSI_ARG="--referans-kok $REF"
 python3 "$KOK/tools/exam_runner.py" --hepsi "$SINAV_KOK" $HEPSI_ARG; SRC=$?
 sh "$KOK/tools/privacy_check.sh" >/dev/null 2>&1; ARC=$?
+python3 "$KOK/tools/style_check.py" >/dev/null 2>&1; STC=$?
+echo "STİL KAPISI: $([ $STC -eq 0 ] && echo GEÇTİ || echo "KALDI (çıkış $STC)")"
 echo "ANONİMLİK: $([ $ARC -eq 0 ] && echo GEÇTİ || echo "KALDI (çıkış $ARC)")"
 CIKIS=0
-[ "$KALDI" -gt 0 ] || [ "$SRC" -eq 1 ] || [ "$SRC" -eq 2 ] || [ "$ARC" -ne 0 ] && CIKIS=1
+[ "$KALDI" -gt 0 ] || [ "$SRC" -eq 1 ] || [ "$SRC" -eq 2 ] || [ "$ARC" -ne 0 ] || [ "$STC" -ne 0 ] && CIKIS=1
 if [ "$CIKIS" -eq 0 ] && { [ "$OLCULEMEDI" -gt 0 ] || [ "$SRC" -eq 3 ]; }; then CIKIS=3; fi
 case $CIKIS in 0) SONUC="GEÇTİ";; 3) SONUC="TAMAMLANMADI (ölçülemeyen/bekleyen var; sürüm için yeterli değil)";; *) SONUC="KALDI";; esac
 echo "SÜRÜM ÖNCESİ: $SONUC · birim ($GECTI/$KALDI/$OLCULEMEDI) · sınav çıkış $SRC · anonimlik çıkış $ARC · çıkış $CIKIS"

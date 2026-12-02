@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""karne_uret.py kırma testi (sentetik proje). Kullanım: python3 karne_test.py → hepsi geçerse 0."""
+"""Break test for karne_uret.py (synthetic project). Usage: python3 karne_test.py -> 0 if all pass."""
 import json
 import os
 import subprocess
@@ -7,7 +7,7 @@ import sys
 import tempfile
 
 import pathlib
-BURASI = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "viral-urun-ekibi" / "skills" / "captain" / "scripts")
+BURASI = str(pathlib.Path(__file__).resolve().parents[5] / "plugins" / "zenit" / "skills" / "captain" / "scripts")
 KARNE = os.path.join(BURASI, "karne_uret.py")
 SONUC = []
 
@@ -81,7 +81,7 @@ def main():
     bekle("dolu proje: az örnek notu düşülür", "(az örnek)" in satir(c, "Kreatif analisti"), c)
     bekle("dolu proje: 10 / 10 rolün verisi var", "Verisi olan rol: 10 / 10" in c, c)
 
-    # 3 hafta üst üste veri yok → uyarı (iki önceki haftanın kaydı + bu koşu)
+    # no data 3 weeks in a row -> warning (records of the two previous weeks + this run)
     uc = os.path.join(kok, "uc"); os.makedirs(os.path.join(uc, ".ekip"))
     yaz(os.path.join(uc, ".ekip", "karne.jsonl"), json.dumps({"tarih": "2026-03-06", "roller": {}}) + "\n" + json.dumps({"tarih": "2026-03-13", "roller": {}}) + "\n")
     k, c = kos(uc, "--yazma")

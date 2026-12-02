@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Talimat bütçesi ve tek-kaynak kapısı (geliştirici betiği; eklentiye yüklenmez). Commit öncesi koşulur.
+"""Instruction budget and single-source gate (developer script; not shipped in the plugin). Run before commit.
 
-  python3 tools/budget_check.py            → çıkış 0 temiz · 1 ihlal
-  python3 tools/budget_check.py --kendini-sina   → kapının kendisini kırarak sınar (geçici kopyada)
+  python3 tools/budget_check.py            -> exit 0 clean, 1 violation
+  python3 tools/budget_check.py --kendini-sina   -> tests the gate by breaking it (in a temp copy)
 
-Kapılar (HATA → çıkış 1):
-  0. Beceri kümesi tam olarak 5 klasör: captain, hunter, studio, builder, setup (v1 Faz 2b: cut -> studio, radar + spy -> hunter).
-  1. Çekirdek beceri SKILL.md: ≤ 120 satır VE ≤ 12 000 bayt (satır sınırı uzun satırla aşılmasın diye ikisi birlikte).
-     Kapsam dışı: builder (modülün kendi 5 120 bayt sınırı var). Üçüncü taraf paket (plugins/viral-media) bu kapının dışındadır (ayrı eklenti, imzalı).
-  2. Ajan dosyası (ince yönlendirici) ≤ 6 000 bayt ve ajan sayısı tam 3 (maker, auditor, jury); mod dosyası (core/modes/<ajan>/<mod>.md) ≤ 10 240 bayt.
-  3. Tek kaynak: aşağıdaki kuralların tam metni yalnız `core/rules/guardrails.md`'de yaşar; izinli dosyalar dışında parmak izi
-     görülürse HATA (diğer dosyalar kimliğe atıf yapar: SES-01, ICE-01 …). Kimlik `guardrails.md`'de tanımlı olmalı.
-  4. Atıf yapılan her kural kimliği (`ABC-01`) `core/rules/guardrails.md`'de tanımlı.
-  5. SKILL.md ve ajan dosyalarında tarihli anlatı yok ("2026-11-17 kurucu: …"); kuralın hikâyesi `core/knowledge/lessons.md`'de durur.
-  6. Kadro: `core/rules/team.md`'deki model sütunu = ajan dosyasındaki `model:` (her ajan için).
-UYARI (çıkışı değiştirmez): referans dosyalarındaki tarihli anlatı sayısı; ≥ 10 KB referans dosyaları.
+Gates (ERROR -> exit 1):
+  0. The skill set is exactly 5 folders: captain, hunter, studio, builder, setup (v1 phase 2b: cut -> studio, radar + spy -> hunter).
+  1. Core skill SKILL.md: <= 120 lines AND <= 12,000 bytes (both, so a long line cannot slip past the line limit).
+     Out of scope: builder (the module has its own 5,120 byte limit). The third-party package (plugins/zenit-media) is outside this gate (separate plugin, signed).
+  2. Agent file (thin router) <= 6,000 bytes and exactly 3 agents (maker, auditor, jury); mode file (core/modes/<agent>/<mode>.md) <= 10,240 bytes.
+  3. Single source: the full text of the rules below lives only in `core/rules/guardrails.md`; a fingerprint outside allowed files
+     is an ERROR (other files cite the id: SES-01, ICE-01 ...). The id must be defined in `guardrails.md`.
+  4. Every cited rule id (`ABC-01`) is defined in `core/rules/guardrails.md`.
+  5. No dated narrative in SKILL.md and agent files ("2026-11-17 owner: ..."); a rule's story lives in `core/knowledge/lessons.md`.
+  6. Roster: the model column in `core/rules/team.md` = the `model:` in the agent file (for every agent).
+WARNING (does not change the exit): count of dated narrative in reference files; reference files >= 10 KB.
 """
 import glob
 import os
@@ -27,7 +27,7 @@ KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SATIR, BAYT, AJAN_BAYT, MOD_BAYT, AJAN_SAYISI = 120, 12000, 6000, 10240, 3
 DISARIDA = ("builder",)
 BECERILER = {"captain", "hunter", "studio", "builder", "setup"}
-# kimlik → (parmak izi, izinli yol parçaları)
+# id -> (fingerprint, allowed path fragments)
 TEK_KAYNAK = {
     "SES-01": (re.compile(r"[−-] ?30 dB"), ("core/rules/guardrails.md", "/scripts/", "core/knowledge/", "references/ses-tasarimi.md", "ekler/")),
     "ICE-01": (re.compile(r"organik[^.|\n]{0,40}fiyat (yok|yazıl)|organikte fiyat", re.I),
@@ -43,7 +43,7 @@ def oku(y):
 
 
 def denetle(kok):
-    e = os.path.join(kok, "plugins", "viral-urun-ekibi")
+    e = os.path.join(kok, "plugins", "zenit")
     hata, uyari = [], []
     goreli = lambda y: os.path.relpath(y, e).replace(os.sep, "/")
     beceriler = [y for y in sorted(glob.glob(os.path.join(e, "skills", "*", "SKILL.md")))
@@ -113,10 +113,10 @@ def denetle(kok):
 
 
 def kendini_sina():
-    """Kapıyı geçici kopyada tek tek kır; her kırma HATA üretmeli (kırılmayan kapı yeşil sayılmaz)."""
+    """Break the gate one by one in a temp copy; every break must produce an ERROR (a gate that never breaks is not counted green)."""
     gecici = tempfile.mkdtemp(prefix="butce_test_")
-    hedef = os.path.join(gecici, "plugins", "viral-urun-ekibi")
-    shutil.copytree(os.path.join(KOK, "plugins", "viral-urun-ekibi"), hedef,
+    hedef = os.path.join(gecici, "plugins", "zenit")
+    shutil.copytree(os.path.join(KOK, "plugins", "zenit"), hedef,
                     ignore=shutil.ignore_patterns("*.ttf", "*.jpg", "__pycache__"))
     temiz, _, _, _ = denetle(gecici)
     sonuc = [("temiz kopya → 0 hata", not temiz)]
@@ -128,7 +128,7 @@ def kendini_sina():
             f.write(degistir(eski))
         h, _, _, _ = denetle(gecici)
         sonuc.append((ad, any(aranan in x for x in h)))
-        with open(tam, "w", encoding="utf-8") as f:   # ters değişimle geri al
+        with open(tam, "w", encoding="utf-8") as f:   # undo with the reverse replacement
             f.write(eski)
     kir("SKILL.md 121 satır → HATA", "skills/studio/SKILL.md", lambda t: t + "\n" * 40, "satır /")
     kir("SKILL.md > 12 000 bayt (uzun satır) → HATA", "skills/studio/SKILL.md", lambda t: t + "x" * 6000, "bayt (sınır")

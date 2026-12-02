@@ -1,18 +1,18 @@
 {
-  "name": "viral-urun-market",
+  "name": "zenit",
   "owner": {
-    "name": "Viral Ürün Ekibi"
+    "name": "Zenit"
   },
   "plugins": [
     {
-      "name": "viral-urun-ekibi",
-      "source": "./plugins/viral-urun-ekibi",
+      "name": "zenit",
+      "source": "./plugins/zenit",
       "description": "Viral ürün bulma (AliExpress, Trendyol, Instagram ve Meta reklam kaynakları), Shopify mağaza kurulumu, AI video üretimi ve kurgu: tek liderli ekip; her yetenek bir tarif (core/playbooks)",
       "version": "1.0.0"
     },
     {
-      "name": "viral-media",
-      "source": "./plugins/viral-media",
+      "name": "zenit-media",
+      "source": "./plugins/zenit-media",
       "description": "İsteğe bağlı: HyperFrames hareketli tasarım becerileri (HTML'den video, kinetik yazı, geçiş, hazır bloklar, medya aracı). Ana eklenti bunsuz da çalışır.",
       "version": "0.1.0"
     }

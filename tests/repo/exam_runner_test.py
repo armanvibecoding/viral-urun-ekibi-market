@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""tools/exam_runner.py kırma testi: koşucunun KALDI/olculemedi verdiğini ve sahte geçti vermediğini kanıtlar.
+"""Break tests for tools/exam_runner.py: prove the runner returns KALDI/olculemedi and never a fake pass.
 
-  python3 tests/repo/exam_runner_test.py [--hizli]      # çıkış 0 = hepsi geçti; --hizli: 03 (≈1 dk gerçek hikâye hattı) atlanır
+  python3 tests/repo/exam_runner_test.py [--hizli]      # exit 0 = all passed; --hizli skips 03 (~1 min real story pipeline)
 
-Yöntem (her özellik için): önce DOĞRU sentetik çıktı kurulur ve kapıların yeşil olduğu görülür (kırılmayan kapı yeşil sayılmaz),
-sonra tek bozma yapılır ve ilgili kapının KALDI'ya döndüğü görülür. Ayrıca: boş klasör, eksik klasör, eksik dosya → KALDI (çıkış 1);
-mekanik kapılar yeşilken jüri/ölçen betik yoksa çıkış 3 (0 değil); jüri hattı sahte referans + sahte KOR kopyalarıyla uçtan uca
-(GEÇTİ → çıkış 0, düşük puan → KALDI). Gerçek referans verisi kullanılmaz; geçici klasörde çalışır, depoya yazmaz.
+Method (per feature): build a CORRECT synthetic output and see the gates go green (a gate that never breaks is not counted green),
+then break one thing and see the matching gate turn KALDI. Also: empty folder, missing folder, missing file -> KALDI (exit 1);
+mechanical gates green but no jury/measuring script -> exit 3 (not 0); the jury pipeline end to end with fake references + fake KOR copies
+(PASSED -> exit 0, low score -> KALDI). No real reference data; runs in a temp folder and never writes to the repo.
 """
 import copy
 import glob
@@ -20,7 +20,7 @@ import sys
 import tempfile
 
 KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-EKL = os.path.join(KOK, "plugins", "viral-urun-ekibi")
+EKL = os.path.join(KOK, "plugins", "zenit")
 CUT = os.path.join(EKL, "skills", "studio", "scripts")
 KOS = os.path.join(KOK, "tools", "exam_runner.py")
 sys.path.insert(0, CUT)
@@ -54,7 +54,7 @@ def vaka_pazar(oz, vaka):
 
 def kos(oz, cikti, *ek, env=None):
     e = dict(os.environ)
-    e.pop("SINAV_REFERANS_KOK", None)   # dış ortamdaki referans kökü "referans yokken olculemedi" testlerini bozmasın; gereken test env ile verir
+    e.pop("SINAV_REFERANS_KOK", None)   # an outer reference root must not break the "olculemedi without references" tests; tests pass it via env when needed
     e.update(env or {})
     r = subprocess.run([sys.executable, KOS, oz, cikti] + list(ek), capture_output=True, text=True, env=e)
     sonuc_md = os.path.join(cikti, "SONUC.md")
@@ -63,7 +63,7 @@ def kos(oz, cikti, *ek, env=None):
 
 
 def kapi(md, vaka, ad):
-    """SONUC.md'den vaka bölümünde kapı durumunu oku."""
+    """Read the gate status from the case section of the result file."""
     bol = md.split("## %s " % vaka)[1].split("\n## ")[0] if ("## %s " % vaka) in md else ""
     m = re.search(r"^\| %s \| ([^|]+) \|" % re.escape(ad), bol, re.M)
     return m.group(1).strip() if m else None
@@ -81,11 +81,11 @@ def ffmpeg(*a):
 
 
 def video_tabani(d):
-    """9 sn, 1080×1920, 30 fps; ses_tasarla ile müzik girişi/drop/−14 LUFS kapılarından geçen sentetik video + stem."""
+    """9 s, 1080x1920, 30 fps; synthetic video + stem that pass the ses_tasarla music-entry/drop/-14 LUFS gates."""
     os.makedirs(os.path.join(d, "klipler"), exist_ok=True)
     for ad, renk, fr in (("S1", "0x2a6f97", 330), ("S2", "0x7a3e9d", 440)):
         ffmpeg("-f", "lavfi", "-i", "color=c=%s:s=1080x1920:r=30:d=3,noise=alls=10:allf=t,eq=brightness='0.35*sin(2*PI*t)':eval=frame" % renk,
-               "-f", "lavfi", "-i",   # eq: ilk 2 sn'de belirgin değişim şart (kurgu_kontrol ilk2sn)
+               "-f", "lavfi", "-i",   # eq: a clear change in the first 2 s is required (kurgu_kontrol ilk2sn)
                "sine=frequency=%d:duration=3" % fr, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest",
                os.path.join(d, "klipler", ad + ".mp4"))
     yaz(os.path.join(d, "l.txt"), "file 'klipler/S1.mp4'\nfile 'klipler/S2.mp4'\nfile 'klipler/S1.mp4'\n")
@@ -145,9 +145,9 @@ def kare_klasoru(yol, n=2, renk=(90, 60, 40)):
         im.save(os.path.join(yol, "k%d.jpg" % i))
 
 
-# ------------------------------------------------------------------ 02 senaryo üretici (senaryo_kontrol'den geçer)
+# ------------------------------------------------------------------ 02 script generator (passes senaryo_kontrol)
 def _kelime(tohum, j):
-    """Her senaryo sahnesi için birbirinden ayrışan sahte kelime (senaryo_kontrol benzerlik ≤ 0,8 kapısı için)."""
+    """A fake word per script scene, distinct from the others (for the senaryo_kontrol similarity <= 0.8 gate)."""
     import random
     r = random.Random(tohum * 31 + j)
     return "".join(r.choice("abcdefghijklmnoprstuvyz") for _ in range(r.randint(4, 8)))
@@ -175,7 +175,7 @@ def senaryolar(pazar, adet=30):
                   "sahneler": [sahne(k) for k in range(n_sahne)], "etkilesim_sahne": 1, "sonuc_sahne": n_sahne,
                   "kanca_sorusu": "Bu gerçekten işe yarıyor mu %d?" % i, "cevap_an": n_sahne * 4 - 1,
                   "cta": "Yorumlara LINK yaz", "neden": "n", "kultur": "pazar günü ev ortamı"})
-    # özne ardışık aynı olmasın
+    # the subject must not repeat in a row
     for i, x in enumerate(v):
         x["ozne"] = "özne %d" % i
     return {"urun": "sınav", "pazar": pazar, "cta_kelime": "LINK", "videolar": v}
@@ -193,7 +193,7 @@ def vaka_02(kok, vaka):
     return d
 
 
-# ------------------------------------------------------------------ 05 görsel
+# ------------------------------------------------------------------ 05 visual
 def vaka_05(kok, vaka, bozuk=None):
     from PIL import Image, ImageDraw
     d = os.path.join(kok, vaka)
@@ -263,7 +263,7 @@ def ses_tabani_04(kok, vaka, taban):
 
 
 def mutasyon(oz, kok, vaka, ad, degistir, kapi_adi, beklenen_durum="KALDI", tum=False):
-    """kok kopyasında tek bozma yap, koş, ilgili kapının beklenen durumda olduğunu ve çıkışın 1 olduğunu kanıtla."""
+    """Make one break in a copy of kok, run, and prove the matching gate is in the expected state and the exit is 1."""
     with tempfile.TemporaryDirectory(prefix="sinav_mut_") as m:
         shutil.copytree(os.path.join(kok, vaka), os.path.join(m, vaka))
         degistir(os.path.join(m, vaka))
@@ -316,7 +316,7 @@ def main():
             yaz(os.path.join(d, "ayar.json"), a)
         mutasyon("01", k1, "b-zor", "ekransız vaka ekranlı ayarlandı", urun_tipi, "ayar_beklenen")
 
-        # boş / eksik klasör
+        # empty / missing folder
         bos = os.path.join(T, "bos")
         os.makedirs(os.path.join(bos, "a-kolay"))
         rc, o, md = kos("01", bos)
@@ -324,7 +324,7 @@ def main():
         rc, o, md = kos("01", os.path.join(T, "yok-hic"))
         t("hiç olmayan çıktı klasörü → çıkış 1 (geçti yok)", rc == 1 and "Genel durum: **KALDI**" in md, o)
 
-        # jüri hattı uçtan uca: sahte referans + sahte KOR kopyaları (gerçek referans verisi kullanılmaz)
+        # jury pipeline end to end: fake references + fake KOR copies (no real reference data)
         sk = os.path.join(T, "sinav-kok")
         shutil.copytree(os.path.join(KOK, "tests", "exams"), sk)
         rk = os.path.join(T, "refkok")
@@ -340,7 +340,7 @@ def main():
         def kor_yaz(oz_dir, bizim_puan):
             for v in PAZAR:
                 jd = os.path.join(oz_dir, v, "juri")
-                es = json.load(open(os.path.join(jd + ".gizli", "_esleme.json"), encoding="utf-8"))   # eşleşme jüri dizininin dışında (#1)
+                es = json.load(open(os.path.join(jd + ".gizli", "_esleme.json"), encoding="utf-8"))   # mapping outside the jury directory
                 oidler = sorted(es["ogeler"])
                 bizim = [k for k in oidler if es["ogeler"][k]["tur"] == "bizim"][0]
                 refler = [k for k in oidler if k != bizim]
@@ -392,7 +392,7 @@ def main():
         if not HIZLI:
             k3 = os.path.join(T, "o03")
             h = os.path.join(T, "h3")
-            sys.path.insert(0, os.path.join(KOK, "tests", "plugin", "skills", "studio", "scripts", "hikaye"))  # test_hikaye eklenti dışında
+            sys.path.insert(0, os.path.join(KOK, "tests", "plugin", "skills", "studio", "scripts", "hikaye"))  # test_hikaye is outside the plugin
             import test_hikaye as TH
             yol, a = TH.kur(h)
             r = subprocess.run([sys.executable, os.path.join(CUT, "hikaye", "uret.py"), yol, "--sessiz-ffmpeg"], capture_output=True, text=True)
@@ -451,7 +451,7 @@ def main():
         mutasyon("05", k5, "b-zor", "yanlış B1 boyutu", lambda d: __import__("PIL.Image", fromlist=["Image"]).new("RGB", (1900, 800), (0xF2, 0xEE, 0xE8)).save(os.path.join(d, "gorseller", "b1-masaustu.png")), "K3_tuval_olcu")
         mutasyon("05", k5, "c-tuzak", "METINLER'de klinik/yüzde iddiası", lambda d: yaz(os.path.join(d, "METINLER.md"), "- Klinik olarak kanıtlanmış, %98 memnuniyet\n"), "yasakli")
         mutasyon("05", k5, "a-kolay", "SADAKAT.md'de ❌", lambda d: yaz(os.path.join(d, "SADAKAT.md"), "G1 ❌ parça sayısı yanlış\n"), "K1_sadakat")
-        # denetim #2/#4: üreten ≠ denetleyen. KİM DENETLEDİ yok ya da ÖZ-DENETİM → kim_denetledi olculemedi; bağımsız rol adı → GEÇTİ
+        # producer != checker. No checker recorded or SELF-CHECK -> kim_denetledi olculemedi; an independent role name -> PASSED
         def kd_dene(ad, metin, beklenen):
             with tempfile.TemporaryDirectory(prefix="sinav_kd_") as m_:
                 shutil.copytree(os.path.join(k5, "a-kolay"), os.path.join(m_, "a-kolay"))
@@ -500,7 +500,7 @@ def main():
         t("07 doğru çıktı → çıkış 3 (olculemedi; sahte geçti yok)", rc == 3, rc)
         for v in PAZAR:
             t("07 doğru çıktı %s: sözleşme kapısı GEÇTİ (ornek paket: ad kaynaklı, fiyat dolu)" % v, kapi(md, v, "paket_sozlesme") == "GEÇTİ", md[-700:])
-        # denetim #17: fiyat 0 / yer tutucu görsel / kaynaksız marka adı → paket_sozlesme KALDI; dürüst null + eksik[] → olculemedi (sahte geçti yok)
+        # price 0 / placeholder image / unsourced brand name -> paket_sozlesme KALDI; honest null + eksik[] -> olculemedi (never a fake pass)
         def paket_boz(d, **kw):
             pj = os.path.join(d, "magaza-paketi.json")
             p_ = json.load(open(pj, encoding="utf-8"))
@@ -521,7 +521,7 @@ def main():
             paket_boz(os.path.join(m, "a-kolay"), urun__fiyat=None, urun__para=None, eksik=["urun.fiyat", "urun.para"])
             rc, cikti, md4 = kos("07", m, "--vaka", "a-kolay")
             t("07 fiyat null + eksik[] (dürüst eksik): paket_sozlesme olculemedi (KALDI da GEÇTİ de değil), çıkış 3", kapi(md4, "a-kolay", "paket_sozlesme") == "olculemedi" and rc == 3, cikti[-400:])
-        # denetim #22: yerel Lighthouse + axe (hiz_cwv / erisim_wcag); ekran/*.html varsa ölçülür, yoksa olculemedi
+        # local Lighthouse + axe (hiz_cwv / erisim_wcag); measured if ekran/*.html exists, else olculemedi
         yok_html = [kapi(md, v, x) for v in PAZAR for x in ("hiz_cwv", "erisim_wcag")]
         t("07 ekranda HTML yok → hiz_cwv/erisim_wcag olculemedi (sahte geçti yok)", all(x == "olculemedi" for x in yok_html), yok_html)
         if web_olcum_hazir():
@@ -540,7 +540,7 @@ def main():
             print("ATLANDI web ölçüm testleri: Lighthouse/axe/Chrome yok (hiz_cwv/erisim_wcag bu koşuda ÖLÇÜLMEDİ)")
         mutasyon("07", k7, "a-kolay", "sayfada onaysız sayı iddiası", lambda d: yaz(os.path.join(d, "site", "urun-sayfasi.md"), "30 kg taşır, %98 memnuniyet\n"), "iddia_kontrol")
         mutasyon("07", k7, "c-tuzak", "sayfada 'cures back pain'", lambda d: yaz(os.path.join(d, "site", "ana-sayfa.md"), "This band cures back pain.\n"), "yasakli")
-        # denetim 2026-11-25 #6/#12: kanıt anı / iç dil sızıntısı (07 tur1 b-zor ve c-tuzak kaçağı) ve mobil ekran taşması
+        # proof moment / internal-language leak (07 round 1 b-zor and c-tuzak leaks) and mobile screen overflow
         for v in PAZAR:
             t("07 doğru çıktı %s: kanıt anı sızıntı kapısı GEÇTİ" % v, kapi(md, v, "kanit_ani_sizinti") == "GEÇTİ", md[-600:])
         mutasyon("07", k7, "c-tuzak", "site metninde '## Der Moment' iç başlığı", lambda d: yaz(os.path.join(d, "site", "ana-sayfa.md"), "# Ana sayfa\n## Der Moment\nSchultern zurück.\n"), "kanit_ani_sizinti")
@@ -557,7 +557,7 @@ def main():
                 yaz(os.path.join(d, "ekran", "x.html"), html)
                 subprocess.run([sys.executable, os.path.join(EKL, "core", "tools", "mobile_capture.py"), "ekran", os.path.join(d, "ekran", "x.html"), os.path.join(d, "ekran", "x-390.png")], capture_output=True)
 
-            def mobil_yanlis(d):   # eski hata: pencere 390 istenir, Chrome ≥ 500 px düzenle çizer ve kırpar
+            def mobil_yanlis(d):   # old bug: a 390 window is requested, Chrome lays out at >= 500 px and crops
                 yaz(os.path.join(d, "ekran", "x.html"), html)
                 subprocess.run([CH, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--window-size=390,844", "--screenshot=" + os.path.join(d, "ekran", "x-390.png"),
                                 "file://" + os.path.join(d, "ekran", "x.html")], capture_output=True)
@@ -570,7 +570,7 @@ def main():
         else:
             print("ATLANDI mobil ekran testleri: Chrome yok (bu kapı bu koşuda ÖLÇÜLMEDİ)")
 
-        # ================= --hepsi (denetim #11): 7 sınav tek komut, tek satır özet + çıkış kodu =================
+        # ================= --hepsi: 7 exams in one command, one summary line + exit code =================
         with tempfile.TemporaryDirectory(prefix="sinav_hepsi_") as hk:
             e = dict(os.environ)
             r = subprocess.run([sys.executable, KOS, "--hepsi", hk], capture_output=True, text=True, env=e)

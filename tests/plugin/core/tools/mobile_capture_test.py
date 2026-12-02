@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""mobile_capture.py Chrome yolu bulma (Windows yolları) kırma testi. Çıkış 0 = hepsi geçti."""
+"""Break test of mobile_capture.py Chrome path discovery (Windows paths). Exit 0 = all passed."""
 import os
 import sys
 import tempfile
 from unittest import mock
 
 import pathlib
-B = str(pathlib.Path(__file__).resolve().parents[4] / "plugins" / "viral-urun-ekibi" / "core" / "tools")
+B = str(pathlib.Path(__file__).resolve().parents[4] / "plugins" / "zenit" / "core" / "tools")
 sys.path.insert(0, B)
 import mobile_capture as mobil_ekran  # noqa: E402
 

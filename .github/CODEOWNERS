@@ -1,0 +1,5 @@
+# Default reviewer for everything; gates and packaging need an explicit look.
+*                 @armanvibecoding
+/tools/           @armanvibecoding
+/.github/         @armanvibecoding
+/plugins/zenit/core/rules/ @armanvibecoding

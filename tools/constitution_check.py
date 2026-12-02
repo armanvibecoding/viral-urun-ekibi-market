@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Çalışma anayasası kapısı (geliştirici betiği; eklentiye yüklenmez).
+"""Working constitution gate (dev script; not shipped in the plugin).
 
-  python3 tools/constitution_check.py              → çıkış 0 temiz · 1 ihlal
-  python3 tools/constitution_check.py --kendini-sina → kapıyı geçici kopyada kırar; kırılmayan kapı yeşil sayılmaz
+  python3 tools/constitution_check.py              -> exit 0 clean · 1 violation
+  python3 tools/constitution_check.py --kendini-sina -> breaks the gate on a temp copy; a gate that does not break is not counted green
 
-Kapılar: a) core/rules/constitution.md var · b) <= 4500 bayt (her oturumda bağlama girer) · c) yedi başlık (## 1. … ## 7.)
-var ve sırayla · d) yasak sözcük/iz yok (kurucuya ve geliştirici makinesine özgü sözcükler, ev yolu, sürücü yolu; liste YASAK_SOZCUK) ·
-e) kanca çıktısı (hooks/durum-yukle.py) geçerli JSON ve anayasa metni tam olarak additionalContext içinde ·
-f) dersler paketi core/knowledge/mekanik-dersler.md var, <= 6000 bayt, knowledge/README.md'de listeli, anayasa ona atıf yapıyor, yasak sözcük yok.
-g) karakter core/rules/character.md var, <= 2500 bayt, anayasa ona atıf yapıyor, yasak sözcük yok, kanca çıktısında (additionalContext) tam geçiyor.
-Kişi/marka adı taraması ayrıca tools/privacy_check.sh'tadır.
+Gates: a) core/rules/constitution.md exists · b) <= 4500 bytes (enters context every session) · c) seven headings (## 1. ... ## 7.)
+exist and in order · d) no forbidden word/trace (words specific to the owner and the dev machine, home path, drive path; list YASAK_SOZCUK) ·
+e) the hook output (hooks/durum-yukle.py) is valid JSON and the constitution text is wholly inside additionalContext ·
+f) the lessons pack core/knowledge/mekanik-dersler.md exists, <= 6000 bytes, is listed in knowledge/README.md, the constitution references it, no forbidden word.
+g) character core/rules/character.md exists, <= 2500 bytes, the constitution references it, no forbidden word, passes wholly in the hook output (additionalContext).
+The person/brand-name scan lives separately in tools/privacy_check.sh.
 """
 import json
 import os
@@ -20,12 +20,12 @@ import sys
 import tempfile
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GORELI = os.path.join("plugins", "viral-urun-ekibi")
+GORELI = os.path.join("plugins", "zenit")
 BUTCE = 4500
 DERS_BUTCE = 6000
 KARAKTER_BUTCE = 2500
 BASLIK = re.compile(r"^## ([1-7])\. ", re.M)
-# sözcükler parça parça yazılır: bu dosyanın kendisi anonimlik taramasına takılmasın
+# words are written piece by piece so this file itself does not trip the anonymity scan
 YASAK_SOZCUK = ("foun" + "der", "scratch" + "pad")
 YASAK = re.compile("|".join(YASAK_SOZCUK) + "|/Us" + "ers/|/home/[a-z]" + r"|[A-Za-z]:\\\\|C:\\", re.I)
 

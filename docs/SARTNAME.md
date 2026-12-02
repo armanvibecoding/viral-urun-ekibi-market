@@ -1,13 +1,13 @@
 # Geliştirici şartnamesi (paketi geliştirenler için — eklentiye yüklenmez)
 
-Bu depo bir Claude Code eklenti pazarıdır. Pazardaki tek eklenti: `plugins/viral-urun-ekibi/`. Mağaza kolu (`builder`
+Bu depo bir Claude Code eklenti pazarıdır. Pazardaki tek eklenti: `plugins/zenit/`. Mağaza kolu (`builder`
 becerisi, tek kaynak `skills/builder/`) aynı eklentinin içindedir; kollar dosyayla konuşur (§8).
 Kullanıcıya görünen her metin **Türkçe**; kod, değişken, dosya adı İngilizce veya ASCII Türkçe olabilir.
 
 ## Sözlük (tek terim, tek anlam)
 | Terim | Anlamı | Kullanma |
 |---|---|---|
-| eklenti | Claude Code plugin'i (`plugins/viral-urun-ekibi/`) | "plugin", "paket" (ChatGPT ZIP'i hariç: "ChatGPT paketi") |
+| eklenti | Claude Code plugin'i (`plugins/zenit/`) | "plugin", "paket" (ChatGPT ZIP'i hariç: "ChatGPT paketi") |
 | beceri | skill (`skills/<ad>/SKILL.md`); kod, yol ve dosya adlarında `skill`/`skills` aynen kalır | "skill" (düz yazıda) |
 | ajan | alt ajan (`agents/<ad>.md`; üç ajan: maker, auditor, jury; iş mod dosyasıyla belirlenir) | "rol" yalnız ChatGPT'de ajanın beceriye çevrilmiş hâli için |
 | eklenti kataloğu | marketplace (`.claude-plugin/marketplace.json`) | "pazar" |
@@ -19,11 +19,11 @@ Kod bilmeyen bir e-ticaret girişimcisi eklentiyi kurar ve şu "Üç İş"i Clau
 1. `hunter` — ürün bul. Kaynaklar: AliExpress (viral ürünlerin ortak DNA'sından henüz viral olmamış ürün), Trendyol, Instagram Reels/Keşfet (Mac: iPhone Yansıtma; Windows/her yer: Chrome'da instagram.com) ve Meta Reklam Kütüphanesi (`hunter/sources/radar`, `hunter/sources/spy`).
 2. `studio` — kreatif üret: ChatGPT (görsel) + Google Flow (video) ile 30 senaryo ve örnek video; klip kontrolü, ffmpeg kurgu, yazı, ses, teslim da burada (aşama 7–9).
 3. `builder` — mağaza kur (Shopify).
-`captain` hepsini yönetir ve hafızayı tutar; `setup` ortamı ölçer. HyperFrames hareketli tasarım katmanı isteğe bağlı ayrı eklentidir (`plugins/viral-media`).
+`captain` hepsini yönetir ve hafızayı tutar; `setup` ortamı ölçer. HyperFrames hareketli tasarım katmanı isteğe bağlı ayrı eklentidir (`plugins/zenit-media`).
 
 ## 2. Klasör sözleşmesi
 ```
-plugins/viral-urun-ekibi/
+plugins/zenit/
   skills/<beceri>/SKILL.md      ← ≤ 120 satır VE ≤ 12 000 bayt, ≤ 40 talimat. Ayrıntı referans dosyalara. (kapı: tools/budget_check.py)
   skills/<beceri>/references/*.md ← gerektiğinde okunur (SKILL.md hangi durumda hangisini okuyacağını söyler)
   skills/<beceri>/scripts/      ← çalıştırılabilir yardımcılar
@@ -94,7 +94,7 @@ hunter (SAT) ──urun-paketi.json──▶ builder ──magaza-paketi.json─
                                                    ▲                                         │
                                                    └────────────── video-paketi.json ────────┘
 ```
-- Sözleşmenin tek kaynağı `plugins/viral-urun-ekibi/core/contracts/` klasörüdür (şemalar, `ornek/`, `package_validate.py`,
+- Sözleşmenin tek kaynağı `plugins/zenit/core/contracts/` klasörüdür (şemalar, `ornek/`, `package_validate.py`,
   `interface-contract.md`; ikinci kopya yok). `summary.json` dosya özetlerini tutar, `python3 tests/repo/contracts_test.py` denetler.
   Sürüm 2 alanları: `teklif` (urun), `magaza.tema_modu`.
 - Betik `core/tools/bridge.py`: `dogrula`, `urun-yaz` (SAT ürünü; `--teklif-tsv` verilirse sürüm 2, `--nis-kodu` `core/knowledge/niche-map.tsv`
@@ -105,7 +105,7 @@ hunter (SAT) ──urun-paketi.json──▶ builder ──magaza-paketi.json─
   uçtan uca zincir. Çıkış 0 olmalı.
 
 ## 9. Commit öncesi kapılar (hepsi çıkış 0)
-`sh tools/privacy_check.sh` · `sh tools/build_project_pack.sh` · `sh tools/build_chatgpt.sh` · `sh tools/package.sh` (iki ZIP) · `claude plugin validate plugins/viral-urun-ekibi` ·
+`sh tools/privacy_check.sh` · `sh tools/build_project_pack.sh` · `sh tools/build_chatgpt.sh` · `sh tools/package.sh` (iki ZIP) · `claude plugin validate plugins/zenit` ·
 `python3 tests/repo/contracts_test.py` · `python3 tools/budget_check.py` (+ `--kendini-sina`) · `python3 -m pytest -q tests/builder` ·
 eklenti testleri (`tests/plugin/<eklentideki göreli yol>/`): `skills/captain/scripts/kapi_test.py`, `karne_test.py` · `skills/studio/scripts/kendini_test.py`, `juri_test.py` ·
 `skills/hunter/sources/spy/scripts/kendini_test.py`, `toplayici_test.py` · `skills/builder/teklif/scripts/break_test.py` ·

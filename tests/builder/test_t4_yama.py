@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""skills/shopify-kurulum/scripts/t4_yama.py: gerçek Ana Tema şablonlarıyla (kopyaları üzerinde).
+"""skills/shopify-kurulum/scripts/t4_yama.py: against real Main Theme templates (on copies).
 
-Tema deposu (MK_TEMA_KOK ortam değişkeni; yoksa ev klasöründe ana-tema) yoksa tema gerektiren testler atlanır.
+Tests that need the theme repo are skipped if it is missing (MK_TEMA_KOK env var; else ana-tema in the home folder).
 """
 import importlib.util
 import json
@@ -55,7 +55,7 @@ class GercekSablon(unittest.TestCase):
         r = calistir("--sablon", self.p(sablon), "--yama", self.yama(veri), "--cikti", cikti, *ek)
         return r, cikti
 
-    # ---------------------------------------------------------- geçen yamalar
+    # ---------------------------------------------------------- passing patches
     def test_index_gecerli_yama(self):
         veri = [{"yol": "e-serit/c1/i.icon", "deger": "truck"},
                 {"yol": "e-kars.disabled", "deger": False},
@@ -71,7 +71,7 @@ class GercekSablon(unittest.TestCase):
         taban = T.oku_dosya(self.p("index.json"))
         self.assertEqual(T.harita(yeni), T.harita(taban))
         self.assertEqual(yeni["sections"]["e-serit"]["blocks"]["c1"]["blocks"]["i"]["settings"]["icon"], "truck")
-        # yalnız istenen yerler değişti
+        # only the requested places changed
         taban["sections"]["e-serit"]["blocks"]["c1"]["blocks"]["i"]["settings"]["icon"] = "truck"
         taban["sections"]["e-kars"].pop("disabled", None)
         taban["sections"]["e-hero-b"]["blocks"]["sol"]["blocks"]["baslik"]["settings"]["text"] = "<p>Gece boyu rahat nefes</p>"
@@ -107,7 +107,7 @@ class GercekSablon(unittest.TestCase):
         r = calistir("--kontrol", cikti, "--taban", self.p("index.json"), "--yama", self.p("yama.json"))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("BİREBİR AYNI", r.stdout)
-        # sunucudaki dosyada bölüm kaybı (ölçülmüş hata: 12 bölümden 4'ü kaldı)
+        # section loss in the server file (measured bug: only 4 of 12 sections remained)
         yeni = json.loads(open(cikti, encoding="utf-8").read())
         for k in list(yeni["order"])[4:]:
             yeni["sections"].pop(k)
@@ -128,7 +128,7 @@ class GercekSablon(unittest.TestCase):
         yeni = json.loads(open(cikti, encoding="utf-8").read())
         sira = yeni["sections"]["faq"]["block_order"]
         self.assertEqual(sira[sira.index("q_teslim") + 1], "q_yeni")
-        # haric yoksa blok eklenemez
+        # a block cannot be inserted without an excluded section
         veri.pop("haric")
         r, cikti = self.yamala("page.faq.json", veri)
         self.assertEqual(r.returncode, 1, r.stdout)
@@ -143,7 +143,7 @@ class GercekSablon(unittest.TestCase):
         self.assertEqual(r.returncode, 1, r.stdout)
         self.assertFalse(os.path.exists(cikti))
 
-    # ---------------------------------------------------------- durdurulan yamalar (çıktı YAZILMAZ)
+    # ---------------------------------------------------------- stopped patches (output NOT written)
     def durmali(self, sablon, veri, beklenen):
         r, cikti = self.yamala(sablon, veri)
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
@@ -176,7 +176,7 @@ class GercekSablon(unittest.TestCase):
         self.durmali("index.json", [{"yol": "e-serit/c1/i.icon", "deger": "truck"},
                                     {"yol": "e-serit/c1/i.icon", "deger": "box"}], "iki kez")
 
-    # ---------------------------------------------------------- harita koruması (işlev düzeyi)
+    # ---------------------------------------------------------- map protection (function level)
     def test_harita_blok_kaybi_ve_tip_degisimi(self):
         taban = T.oku_dosya(self.p("index.json"))
         yeni = json.loads(json.dumps(taban))
@@ -220,7 +220,7 @@ class SozlukGuncel(unittest.TestCase):
                     if k not in tan:
                         eksik.append("%s %s.%s" % (os.path.basename(f), yol, k))
                     else:
-                        T.deger_kontrol(yol + "." + k, tan[k], v)   # mevcut değerler de geçerli sayılmalı
+                        T.deger_kontrol(yol + "." + k, tan[k], v)   # existing values must count as valid too
                 for bid, b in (d.get("blocks") or {}).items():
                     gez(b, "blok", yol + "/" + bid, kok_tip)
             for sid, s in t["sections"].items():
@@ -244,7 +244,7 @@ class Kullanim(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(tmp, "o.json")))
 
     def test_sentetik_sablon_sozluksuz(self):
-        """Tema deposu olmadan da çekirdek davranış: yorumlu şablon, mevcut ayar yazılır, sıkıştırılmış çıktı."""
+        """Core behaviour without the theme repo: commented template, existing setting written, compact output."""
         taban = T.oku_metin('/* yorum */\n{"sections":{"a":{"type":"bilinmeyen","settings":{"t":"eski"},'
                             '"blocks":{"b":{"type":"y","settings":{"u":1}}},"block_order":["b"]}},"order":["a"]}')
         yeni, rapor = T.uygula(taban, [("a/b.u", 2), ("a.t", "yeni")], sozluk={"bolumler": {}, "bloklar": {}})

@@ -1,20 +1,20 @@
 #!/bin/sh
-# Tek komutla iki yükleme paketi üretir (dist/ altına; git'te tutulmaz, GitHub Releases'a yüklenir):
-#   dist/viral-urun-ekibi-CLAUDE-v<sürüm>.zip   Claude: claude.ai / Claude uygulaması → Customize > Plugins > Add > Upload plugin
-#                                               (ana eklenti: .claude-plugin + 5 beceri + ajanlar + kancalar + ortak)
-#   dist/viral-media-CLAUDE-v<sürüm>.zip        İsteğe bağlı ek eklenti (HyperFrames becerileri, Apache-2.0); video efekti istenirse ayrıca yüklenir
-#   dist/viral-urun-ekibi-CHATGPT-v<sürüm>.zip  ChatGPT: Plugins → yükle (tools/build_chatgpt.sh çıktısı)
-# Kullanım: SINAV_CIKTI_KOK=<7 sınavın çıktı kökü> sh tools/package.sh   (önce tools/pre_release.sh çıkış 0 şart; PAKETLE_TASLAK=1 taslak)
-# Claude ZIP biçimi (resmî doküman, claude.com/docs/plugins/build): manifest `.claude-plugin/plugin.json` ZIP kökünde ya da
-# TEK üst klasörün içinde olmalı; üst düzey `bin/` klasörü claude.ai'de kurulumu engeller. Biz tek üst klasör (viral-urun-ekibi/) kullanırız.
+# Builds the two upload packages with one command (into dist/; not tracked in git, uploaded to GitHub Releases):
+#   dist/zenit-CLAUDE-v<version>.zip   Claude: claude.ai / Claude app -> Customize > Plugins > Add > Upload plugin
+#                                               (main plugin: .claude-plugin + 5 skills + agents + hooks + core)
+#   dist/zenit-media-CLAUDE-v<version>.zip      Optional extra plugin (HyperFrames skills, Apache-2.0); uploaded separately if video effects are wanted
+#   dist/zenit-CHATGPT-v<version>.zip  ChatGPT: Plugins -> upload (output of tools/build_chatgpt.sh)
+# Usage: SINAV_CIKTI_KOK=<output root of the 7 exams> sh tools/package.sh   (tools/pre_release.sh must exit 0 first; PAKETLE_TASLAK=1 = draft)
+# Claude ZIP format (official doc, claude.com/docs/plugins/build): the manifest `.claude-plugin/plugin.json` must be at the ZIP root or
+# inside a SINGLE top-level folder; a top-level `bin/` folder blocks installation on claude.ai. We use a single top-level folder (zenit/).
 set -e
 KOK="$(cd "$(dirname "$0")/.." && pwd)"
-E="$KOK/plugins/viral-urun-ekibi"
+E="$KOK/plugins/zenit"
 DIST="$KOK/dist"
 command -v python3 >/dev/null || { echo "HATA: python3 gerekli"; exit 1; }
 command -v zip >/dev/null || { echo "HATA: zip gerekli"; exit 1; }
-# 0) Sürüm öncesi kapı (denetim 2026-11-25 #11): birim testleri + 7 sınav (--hepsi) + anonimlik hepsi GEÇMEDEN paket çıkmaz.
-#    Sınav çıktı kökü: SINAV_CIKTI_KOK (+ isteğe SINAV_REFERANS_KOK, FFMPEG_DIZIN). Geliştirme taslağı için PAKETLE_TASLAK=1 (kapı atlanır, açık uyarı basılır).
+# 0) Pre-release gate: unit tests + 7 exams (--hepsi) + anonymity must ALL pass or no package is built.
+#    Exam output root: SINAV_CIKTI_KOK (+ optionally SINAV_REFERANS_KOK, FFMPEG_DIZIN). For a development draft use PAKETLE_TASLAK=1 (gate skipped, loud warning printed).
 if [ "${PAKETLE_TASLAK:-}" = "1" ]; then
   echo "UYARI: TASLAK PAKET — sürüm öncesi kapı (tools/pre_release.sh) ATLANDI; bu zip sürüm DEĞİLDİR."
 else
@@ -22,39 +22,39 @@ else
 fi
 SURUM="$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1],encoding="utf-8"))["version"])' "$E/.claude-plugin/plugin.json")"
 [ -d "$E/bin" ] && { echo "HATA: eklentide üst düzey bin/ var; claude.ai kurulumu engellenir"; exit 1; }
-CLAUDE_ZIP="$DIST/viral-urun-ekibi-CLAUDE-v$SURUM.zip"
-CHATGPT_ZIP="$DIST/viral-urun-ekibi-CHATGPT-v$SURUM.zip"
+CLAUDE_ZIP="$DIST/zenit-CLAUDE-v$SURUM.zip"
+CHATGPT_ZIP="$DIST/zenit-CHATGPT-v$SURUM.zip"
 mkdir -p "$DIST"
-rm -f "$CLAUDE_ZIP" "$DIST"/viral-urun-ekibi-chatgpt.zip "$DIST"/viral-urun-ekibi-CHATGPT-*.zip
+rm -f "$CLAUDE_ZIP" "$DIST"/zenit-chatgpt.zip "$DIST"/zenit-CHATGPT-*.zip
 
-# 1) Claude paketi: eklenti klasörü tek üst klasör altında; YALNIZ çalışma zamanı dosyası girer. Testler, sınav fikstürleri ve çöp dosyalar
-#    (kendi testlerimiz tests/ altındadır; üçüncü taraf *_test.py dosyaları ve imza listesindeki karşılıkları da ZIP'e girmez) hariç.
+# 1) Claude package: plugin folder under a single top-level folder; ONLY runtime files go in. Excludes tests, exam fixtures and junk files
+#    (our own tests live under tests/; third-party *_test.py files and their entries in the signature list are also kept out of the ZIP).
 STAGE="$(mktemp -d)"; trap 'rm -rf "$STAGE"' EXIT
-cp -R "$E" "$STAGE/viral-urun-ekibi"
+cp -R "$E" "$STAGE/zenit"
 find "$STAGE" \( -name '.DS_Store' -o -name '__pycache__' -o -name '*.pyc' -o -name '.pytest_cache' -o -name '*_test.py' -o -name 'kirma_testi*' \
   -o -name 'break_test.py' -o -name 'test_hikaye.py' \) -prune -exec rm -rf {} +
 find "$STAGE" -type d \( -name tests -o -name exams \) -prune -exec rm -rf {} +
-( cd "$STAGE" && zip -qr -X "$CLAUDE_ZIP" viral-urun-ekibi )
-# Doğrulama: manifest yerinde mi, yasak bin/ yok mu, test/sınav dosyası sızmadı mı
-unzip -l "$CLAUDE_ZIP" | grep -q ' viral-urun-ekibi/.claude-plugin/plugin.json$' || { echo "HATA: ZIP içinde manifest yok"; exit 1; }
-unzip -l "$CLAUDE_ZIP" | grep -q ' viral-urun-ekibi/bin/' && { echo "HATA: ZIP içinde bin/ var"; exit 1; }
+( cd "$STAGE" && zip -qr -X "$CLAUDE_ZIP" zenit )
+# Verification: manifest in place, no forbidden bin/, no test/exam file leaked
+unzip -l "$CLAUDE_ZIP" | grep -q ' zenit/.claude-plugin/plugin.json$' || { echo "HATA: ZIP içinde manifest yok"; exit 1; }
+unzip -l "$CLAUDE_ZIP" | grep -q ' zenit/bin/' && { echo "HATA: ZIP içinde bin/ var"; exit 1; }
 if unzip -Z1 "$CLAUDE_ZIP" | grep -E '_test\.py|kirma_testi|break_test|(^|/)exams/|(^|/)tests/|\.pytest_cache'; then
   echo "HATA: Claude ZIP'inde test/sınav dosyası var (yukarıdaki satırlar)"; exit 1
 fi
 
-# 1b) viral-media paketi (isteğe bağlı ek eklenti: HyperFrames becerileri, imzalı üçüncü taraf). Aynı temizlik; imza listesi
-#     (licenses/hyperframes.sha256, `shasum -c`) ZIP'te kalan dosyalara göre süzülür, depodaki liste değişmez.
-MEDIA="$KOK/plugins/viral-media"
+# 1b) zenit-media package (optional extra plugin: HyperFrames skills, signed third-party). Same cleanup; the signature list
+#     (licenses/hyperframes.sha256, `shasum -c`) is filtered to the files left in the ZIP; the list in the repo is unchanged.
+MEDIA="$KOK/plugins/zenit-media"
 MEDIA_ZIP=""
 if [ -f "$MEDIA/.claude-plugin/plugin.json" ]; then
   MEDIA_SURUM="$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1],encoding="utf-8"))["version"])' "$MEDIA/.claude-plugin/plugin.json")"
-  MEDIA_ZIP="$DIST/viral-media-CLAUDE-v$MEDIA_SURUM.zip"
-  rm -f "$DIST"/viral-media-CLAUDE-v*.zip
+  MEDIA_ZIP="$DIST/zenit-media-CLAUDE-v$MEDIA_SURUM.zip"
+  rm -f "$DIST"/zenit-media-CLAUDE-v*.zip
   STAGE2="$(mktemp -d)"; trap 'rm -rf "$STAGE" "$STAGE2"' EXIT
-  cp -R "$MEDIA" "$STAGE2/viral-media"
+  cp -R "$MEDIA" "$STAGE2/zenit-media"
   find "$STAGE2" \( -name '.DS_Store' -o -name '__pycache__' -o -name '*.pyc' -o -name '.pytest_cache' -o -name '*_test.py' \) -prune -exec rm -rf {} +
   find "$STAGE2" -type d \( -name tests -o -name exams \) -prune -exec rm -rf {} +
-  python3 -I - "$STAGE2/viral-media" <<'PY'
+  python3 -I - "$STAGE2/zenit-media" <<'PY'
 import os, sys
 kok = sys.argv[1]
 yol = os.path.join(kok, "licenses", "hyperframes.sha256")
@@ -64,10 +64,10 @@ if os.path.isfile(yol):
     open(yol, "w", encoding="utf-8", newline="\n").write("\n".join(kalan) + "\n")
     print("imza listesi: %d -> %d satır (ZIP'e girmeyen test dosyaları çıkarıldı)" % (len(satirlar), len(kalan)))
 PY
-  ( cd "$STAGE2" && zip -qr -X "$MEDIA_ZIP" viral-media )
-  unzip -l "$MEDIA_ZIP" | grep -q ' viral-media/.claude-plugin/plugin.json$' || { echo "HATA: viral-media ZIP içinde manifest yok"; exit 1; }
+  ( cd "$STAGE2" && zip -qr -X "$MEDIA_ZIP" zenit-media )
+  unzip -l "$MEDIA_ZIP" | grep -q ' zenit-media/.claude-plugin/plugin.json$' || { echo "HATA: zenit-media ZIP içinde manifest yok"; exit 1; }
   if unzip -Z1 "$MEDIA_ZIP" | grep -E '_test\.py|(^|/)exams/|(^|/)tests/|\.pytest_cache'; then
-    echo "HATA: viral-media ZIP'inde test dosyası var (yukarıdaki satırlar)"; exit 1
+    echo "HATA: zenit-media ZIP'inde test dosyası var (yukarıdaki satırlar)"; exit 1
   fi
 fi
 

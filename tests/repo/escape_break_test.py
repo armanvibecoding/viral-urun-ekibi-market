@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""KAÇAK kırma testi (denetim 2026-11-25 #12): 24–25 Kasım gecesi kapıların kaçırıp lider gözünün yakaladığı 4 kusur, yeni kapılar
-tarafından ESKİ çıktılarda yakalanmalı (KALDI), iyi çıktıda GEÇTİ vermeli. Eski çıktılar <referans-kok>/sinav-kosu/ altındadır.
+"""ESCAPE break test: 4 defects that slipped past the gates on a night and were caught by the lead's eye must be caught (KALDI) by the new
+gates on the OLD outputs and give a pass on a good output. The old outputs live under <reference-root>/sinav-kosu/.
 
-  python3 tests/repo/escape_break_test.py --referans-kok <referans-kok>      (ya da ortam değişkeni SINAV_REFERANS_KOK)
-  (a) 01 tur2/b-zor  yanlış ürün klibi        kurgu_kontrol [malzeme]    ↔ iyi: 01 tur3/b-zor (gerçek tedarikçi klibi) GEÇTİ
-  (b) 01 tur3/a-kolay ilk 2 sn durağan         kurgu_kontrol [ilk2sn]     ↔ iyi: 01 tur3/b-zor GEÇTİ
-  (c) 07 tur1 b-zor + c-tuzak kanıt anı sızıntısı  exam_runner kanit_ani_sizinti ↔ iyi: aynı metin iç terimler silinince GEÇTİ
-  (d) 07 tur1 mobil ekran taşması/yöntem hatası   mobile_capture.py kontrol  ↔ iyi: mobile_capture.py ekran ile yeniden alınan ekran GEÇTİ
-Çıkış: 0 hepsi beklenen gibi · 1 en az bir kapı kaçağı yakalamadı ya da iyi çıktıyı reddetti · 3 referans kökü/araç yok (ölçülemedi; geçti sayılmaz).
+  python3 tests/repo/escape_break_test.py --referans-kok <reference-root>      (or env var SINAV_REFERANS_KOK)
+  (a) 01 round2/b-zor  wrong product clip        kurgu_kontrol [malzeme]    <-> good: 01 round3/b-zor (real supplier clip) passes
+  (b) 01 round3/a-kolay first 2 s static         kurgu_kontrol [ilk2sn]     <-> good: 01 round3/b-zor passes
+  (c) 07 round1 b-zor + c-tuzak proof-moment leak  exam_runner kanit_ani_sizinti <-> good: the same text passes once the internal terms are removed
+  (d) 07 round1 mobile screen overflow/method error   mobile_capture.py kontrol  <-> good: a screen retaken with mobile_capture.py ekran passes
+Exit: 0 all as expected · 1 at least one gate did not catch the escape or rejected the good output · 3 no reference root/tool (unmeasurable; not counted as pass).
 """
 import argparse
 import glob
@@ -19,7 +19,7 @@ import sys
 import tempfile
 
 KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-EKL = os.path.join(KOK, "plugins", "viral-urun-ekibi")
+EKL = os.path.join(KOK, "plugins", "zenit")
 KURGU = os.path.join(EKL, "skills", "studio", "scripts", "kurgu_kontrol.py")
 MOBIL = os.path.join(EKL, "core", "tools", "mobile_capture.py")
 SINAV_KOS = os.path.join(KOK, "tools", "exam_runner.py")
@@ -50,7 +50,7 @@ def main():
         return 3
     S = os.path.join(a.referans_kok, "sinav-kosu")
     v1 = os.path.join(S, "01-urun-videosu")
-    # (a) + (b): ffmpeg gerekir
+    # (a) + (b): ffmpeg is required
     try:
         sys.path.insert(0, os.path.join(EKL, "skills", "studio", "scripts"))
         import ffaraclar as F

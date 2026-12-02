@@ -57,4 +57,4 @@ Pazar · aranan terim · açılan ürün sayfası · aday/elenen (sebep dağıl�
 
 ## Mağaza koluna geçiş (isteğe bağlı)
 Kullanıcı SAT kararını onaylayınca ürünü `urun-paketi.json` dosyası olarak ver (indirilebilir dosya): ad, görseller, pazar (ülke kodu, dil, para), tedarik fiyatı, yalnız OKUNAN özellikler (kaynak linkiyle), varyantlar, rakipler, kanıt ölçümleri. Okunamayan alanı yazma. Mağaza işi aynı paketteki `builder` becerisiyle bu dosyadan başlar; fotoğraf + ülke yerine geçer.
-Biçim (alan adları değişmez): depodaki `plugins/viral-urun-ekibi/core/contracts/` klasörü — `interface-contract.md` (alan tablosu), `*.schema.json` (zorunlu alan ve biçim), `ornek/` (geçerli örnek), `package_validate.py` (kod yorumlayıcıda doğrulama).
+Biçim (alan adları değişmez): depodaki `plugins/zenit/core/contracts/` klasörü — `interface-contract.md` (alan tablosu), `*.schema.json` (zorunlu alan ve biçim), `ornek/` (geçerli örnek), `package_validate.py` (kod yorumlayıcıda doğrulama).

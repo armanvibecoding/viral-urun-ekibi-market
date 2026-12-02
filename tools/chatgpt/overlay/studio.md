@@ -125,4 +125,4 @@ AŞAMA 9 — TESLİM
 MAĞAZA PAKETİ (isteğe bağlı; mağaza `builder` ile kurulduysa)
 - Kullanıcı `magaza-paketi.json` eklediyse önce onu oku: pazar, link ve fiyat sorulmaz; ürün referansı G0 temiz ürün karesi; senaryo, ekran yazısı ve caption'da YALNIZ `onayli_metinler` içindeki fayda ve iddialar; kapak ve son kare renkleri `renkler` HEX'leri, yazı ailesi `tipografi`; link `magaza.pdp_url` + `magaza.utm`.
 - Teslimde `video-paketi.json` ver: her video için dosya, ölçü, süre, kullanım (`reklam` | `pdp-galeri` | `hero`), altyazı dili. Mağaza kolu yalnız `pdp-galeri` ve `hero` olanları mağazaya yükler.
-- Biçim (alan adları değişmez): depodaki `plugins/viral-urun-ekibi/core/contracts/` klasörü — `interface-contract.md` (alan tablosu), `*.schema.json` (zorunlu alan ve biçim), `ornek/` (geçerli örnek), `package_validate.py` (kod yorumlayıcıda doğrulama).
+- Biçim (alan adları değişmez): depodaki `plugins/zenit/core/contracts/` klasörü — `interface-contract.md` (alan tablosu), `*.schema.json` (zorunlu alan ve biçim), `ornek/` (geçerli örnek), `package_validate.py` (kod yorumlayıcıda doğrulama).

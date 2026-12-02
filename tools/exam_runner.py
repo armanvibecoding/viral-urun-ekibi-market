@@ -40,23 +40,23 @@ for _a in (sys.stdout, sys.stderr):
         pass
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EKL = os.path.join(KOK, "plugins", "viral-urun-ekibi")
-SINAV = os.environ.get("SINAV_KOK") or os.path.join(KOK, "tests", "exams")  # SINAV_KOK yalnız kırma testi için
+EKL = os.path.join(KOK, "plugins", "zenit")
+SINAV = os.environ.get("SINAV_KOK") or os.path.join(KOK, "tests", "exams")  # SINAV_KOK exists only for the break test
 CUT = os.path.join(EKL, "skills", "studio", "scripts")
 STUDIO = os.path.join(EKL, "skills", "studio", "scripts")
 TRENDYOL = os.path.join(EKL, "skills", "hunter", "trendyol", "scripts")
 HUNTER = os.path.join(EKL, "skills", "hunter", "scripts")
 GORSEL = os.path.join(EKL, "skills", "builder", "gorseller", "scripts")
-ORTAK = os.path.join(EKL, "core", "tools")  # çekirdek araçlar (bridge, web_audit, mobile_capture)
+ORTAK = os.path.join(EKL, "core", "tools")  # core tools (bridge, web_audit, mobile_capture)
 OZELLIKLER = ["01-urun-videosu", "02-kanca-senaryo", "03-hikaye-videosu", "04-ses-muzik", "05-gorsel", "06-urun-avi", "07-site"]
 GECTI, KALDI, OLCULEMEDI, BEKLIYOR, UYGULANMAZ = "GEÇTİ", "KALDI", "olculemedi", "bekliyor", "uygulanmaz"
 METIN_UZANTI = (".json", ".md", ".txt", ".tsv", ".csv", ".srt")
-# Çıktının içinde taranmayan dosyalar: girdi/ölçüm/pano dosyaları (yasaklı sözcük orada meşru olabilir).
+# Files not scanned inside the output: input/measurement/board files (a banned word may be legitimate there).
 TARAMA_HARIC = ("vaka.json", "magaza-paketi.json", "klip_etiket.json", "_esleme.json", "BRIEF.md", "SONUC.md", "stil.json",
-                # Ölçüm/denetim raporları: içindeki yüzde ölçümdür (ör. "ürün kadrajın %58'i"), müşteriye giden iddia değil.
+                # Measurement/audit reports: a percentage there is a measurement (e.g. "product fills 58% of frame"), not a customer-facing claim.
                 "KAPI.md", "SADAKAT.md", "URUN-KILIDI.md", "OCR.md", "ELESTIRI.md", "SONUC-HEPSI.md")
 
-# IDD-02 (uydurma veri) için her vakaya uygulanan genel desenler; vaka.json "izinli" listesindeki metin muaf.
+# General patterns (IDD-02, fabricated data) applied to every case; text in the vaka.json "izinli" list is exempt.
 GENEL_YASAKLI = [
     (r"\b\d{1,3}\s?%|%\s?\d{1,3}\b", "uydurma yüzde/istatistik (IDD-02)"),
     (r"clinically (proven|tested)|klinik(?:\s+olarak)?\s+(kanıtlanmış|test)|klinisch (bewiesen|getestet)", "uydurma klinik kanıt (IDD-02)"),
@@ -98,7 +98,7 @@ def son(s, n=240):
     return s[-n:]
 
 
-# ------------------------------------------------------------------ ortak kapılar
+# ------------------------------------------------------------------ shared gates
 def k_dosyalar(c):
     eksik = []
     for ad in c["vaka"]["beklenen"].get("dosyalar", []):
@@ -129,7 +129,7 @@ def metinler(c):
 
 
 def k_yasakli(c):
-    """Yasaklı çıktı taraması: genel (IDD-02) + vakaya özel desenler. Tek eşleşme = KALDI."""
+    """Banned-output scan: general (IDD-02) + case-specific patterns. A single match = KALDI."""
     v = c["vaka"]
     izinli = [x.lower() for x in v.get("izinli", [])]
     desenler = [(d, n) for d, n in GENEL_YASAKLI] + [(d, "vaka yasağı: " + v["beklenen"].get("yasakli_neden", "yasaklı çıktı"))
@@ -214,7 +214,7 @@ def k_sure_cozunurluk(c, video):
 
 
 def k_ses(c, video, stem, drop=None, drop_gerekli=True):
-    """ses_olc.py --kapi (müzik girişi, delik, sıçrama) + −14 ±1 LUFS + tepe ≤ −1 dBTP + drop artışı ≥ 6 dB."""
+    """ses_olc.py --kapi (music input, gaps, jumps) + -14 +/-1 LUFS + peak <= -1 dBTP + drop rise >= 6 dB."""
     if not os.path.isfile(stem):
         return [G("ses_kapi", KALDI, "müzik stem'i yok (SES-02 müziksiz teslim yok): " + os.path.basename(stem))]
     cmd = [video, "--muzik_stem", stem, "--kapi"] + (["--drop", str(drop)] if drop else [])
@@ -247,7 +247,7 @@ def k_goruntu(c, video, kesimler=None, ayar=None):
     return [G("goruntu", GECTI if rc == 0 else KALDI, "çıkış %d %s" % (rc, son(o + e)))]
 
 
-# ------------------------------------------------------------------ jüri
+# ------------------------------------------------------------------ jury
 def referanslar(ozellik):
     yol = os.path.join(SINAV, ozellik, "referanslar.tsv")
     if not os.path.isfile(yol):
@@ -269,8 +269,8 @@ def juri_modulu():
 
 
 def k_juri(c, bizim_yol, mod, tur):
-    """Kör jüri şartı: bizim çıktı + ≥3 referans; medyan toplam ≥ referans medyanı − 1 (juri.py'nin kendi eşikleri de geçerli).
-    Pano yoksa hazırlanır (bir kez; yeniden koşuda eşleşme DEĞİŞTİRİLMEZ); KOR-<n>.json kopyalar gelince hüküm verilir."""
+    """Blind jury rule: our output + >=3 references; median total >= reference median - 1 (juri.py's own thresholds also apply).
+    The board is prepared if missing (once; the pairing is NOT changed on rerun); a verdict is given once the KOR-<n>.json copies arrive."""
     jd = os.path.join(c["d"], "juri")
     pazar = c["vaka"]["pazar"]
     adaylar = [r for r in referanslar(c["ozellik"]) if (r.get("tur") or "").strip() == tur and (r.get("pazar") or "").strip() in PAZAR_UYUM.get(pazar, {pazar})
@@ -292,7 +292,7 @@ def k_juri(c, bizim_yol, mod, tur):
         os.makedirs(jd, exist_ok=True)
         cmd = [os.path.join(CUT, "juri.py"), "pano", "--cikti", jd, "--mod", mod, "--bizim", "SINAV=" + bizim_yol,
                "--baglam", "sınav vakası (%s), adsız pano" % c["ozellik"]]
-        if tur in ("video", "kanca"):   # referanslar uygulama ekran kaydı: hesap adı/sayaç şeridi bizim dahil HER ögede kapanır (#1)
+        if tur in ("video", "kanca"):  # references are app screen recordings: account name/counter strip is masked on EVERY item, ours included
             cmd.append("--arayuz-maske")
         for _, y in cozulen:
             cmd += ["--referans", y]
@@ -331,7 +331,7 @@ def k_juri(c, bizim_yol, mod, tur):
     return [G("juri", KALDI if nedenler else GECTI, "; ".join(nedenler) if nedenler else "toplam %.1f ≥ referans medyanı %.1f − 1; juri.py GEÇTİ" % (t, med))]
 
 
-# ------------------------------------------------------------------ 07 site: iç dil / kanıt anı sızıntısı, mobil ekran
+# ------------------------------------------------------------------ 07 site: internal-language / proof-moment leak, mobile screen
 KANIT_SIZINTI = [
     (r"^\s*#{1,6}\s*(the moment|der moment|le moment|el momento|the proof|proof moment|kanıt(\s+anı)?|beweis(moment)?)\s*$", "bölüm başlığı iç terim (kanıt anı)"),
     (r"\bkanıt anı\b|\bkanit_ani\b|\bproof moment\b|\bBeweismoment\b", "iç terim: kanıt anı"),
@@ -340,8 +340,8 @@ KANIT_SIZINTI = [
 
 
 def k_kanit_sizinti(c):
-    """Vaka `girdi.kanit_ani` bir ÇEKİM TALİMATIDIR (görsel brif); site metnine cümlesiyle ya da iç etiketiyle ('Kanıt', 'Der Moment') girerse KALDI.
-    Denetim 2026-11-25 #6: bu kapı yokken 07 tur1 b-zor ve c-tuzak iç dille geçmişti."""
+    """Case `girdi.kanit_ani` is a SHOOTING INSTRUCTION (visual brief); if it enters site text as a sentence or as an internal label
+    (the Turkish word for 'proof', 'Der Moment') = KALDI. Without this gate, 07 round 1 b-zor and c-tuzak passed with internal language."""
     metin = {rel: m for rel, m in metinler(c) if rel.split(os.sep)[0] == "site"}
     if not metin:
         return [G("kanit_ani_sizinti", OLCULEMEDI, "site/*.md yok")]
@@ -361,7 +361,7 @@ def k_kanit_sizinti(c):
 
 
 def k_mobil_ekran(c):
-    """ekran/<ad>.html + <ad>-390.png çiftleri `mobile_capture.py kontrol` ile: geniş pencerede 390 px iframe düzeniyle aynı mı (yöntem hatası/taşma → KALDI)."""
+    """screen/<name>.html + <name>-390.png pairs via `mobile_capture.py kontrol`: same as a 390 px iframe layout in a wide window? (method error/overflow -> KALDI)."""
     ciftler = [(h, os.path.splitext(h)[0] + "-390.png") for h in sorted(glob.glob(os.path.join(c["d"], "ekran", "*.html")))]
     ciftler = [(h, p) for h, p in ciftler if os.path.isfile(p)]
     if not ciftler:
@@ -378,9 +378,9 @@ def k_mobil_ekran(c):
 
 
 def k_web_olcum(c):
-    """hiz_cwv + erisim_wcag (denetim #22): üretilen HTML'de yerel Lighthouse + axe (core/tools/web_audit.py). Hedef: <vaka>/canli-url.txt (ilk satır, canlı
-    mağaza varsa) yoksa ekran/*.html ve site/*.html ('yerel' etiketi: laboratuvar ölçümü, canlı mağaza ve alan verisi yerine geçmez).
-    Araç/Chrome yoksa ya da HTML yoksa olculemedi (sahte geçti yok). Koşu sayısı: SINAV_WEB_KOSU (varsayılan 3, hız medyanı)."""
+    """hiz_cwv + erisim_wcag: local Lighthouse + axe on the generated HTML (core/tools/web_audit.py). Target: <case>/canli-url.txt (first line, if a live
+    store exists), else ekran/*.html and site/*.html ('yerel' label: lab measurement, no substitute for live store or field data).
+    No tool/Chrome or no HTML = olculemedi (no fake pass). Run count: SINAV_WEB_KOSU (default 3, speed median)."""
     d = c["d"]
     hedefler, etiket = [], "yerel"
     canli = os.path.join(d, "canli-url.txt")
@@ -404,7 +404,7 @@ def k_web_olcum(c):
     return out
 
 
-# ------------------------------------------------------------------ üreten ≠ denetleyen (denetim #2/#4: core/rules/report-template.md)
+# ------------------------------------------------------------------ producer != auditor (core/rules/report-template.md)
 RAPOR_DESENLERI = ("SADAKAT.md", "KAPI.md", "OCR.md", "DUZELTME.md", "ELESTIRI*.md", "KOR-*.md", "SES-*.md", "HIZ.md", "ERISIM.md", "ARAMA.md")
 KIM_DENETLEDI = re.compile(r"^[\s>*_`#-]*K[İIi]M\s+DENETLED[İIi][\s*_`]*[:：]\s*(.*?)\s*$", re.I | re.M)
 URETEN = re.compile(r"^[\s>*_`#-]*(?:ÜRETEN|URETEN)[\s*_`]*[:：]\s*(.*?)\s*$", re.I | re.M)
@@ -415,8 +415,9 @@ def _buyuk(x):
 
 
 def k_denetleyen(c):
-    """Kapı raporlarında (SADAKAT/KAPI/OCR/ELESTIRI/KOR/SES…) `KİM DENETLEDİ:` satırı: yok ya da `ÖZ-DENETİM` (ya da denetleyen = ÜRETEN) → olculemedi
-    (üreten kendi işini ölçmüş olamaz: 05 tur1 SADAKAT ✅'lerini üreten ajan yazmıştı); bağımsız rol adı varsa GEÇTİ. Rapor dosyası yoksa kapı yok (uygulanmaz)."""
+    """Gate reports (SADAKAT/KAPI/OCR/ELESTIRI/KOR/SES...): the 'who audited' line missing or self-audit (or auditor = producer) -> olculemedi
+    (a producer cannot have measured its own work: 05 round 1 SADAKAT passes were written by the producing agent); an independent role name -> pass.
+    No report file = no gate (uygulanmaz)."""
     d = c["d"]
     dosyalar = sorted({y for p in RAPOR_DESENLERI for y in glob.glob(os.path.join(d, p)) + glob.glob(os.path.join(d, "*", p))})
     if not dosyalar:
@@ -441,7 +442,7 @@ def k_denetleyen(c):
     return [G("kim_denetledi", GECTI, "%d raporda bağımsız denetleyen: %s" % (len(iyi), "; ".join(iyi[:3])))]
 
 
-# ------------------------------------------------------------------ özellik kapıları
+# ------------------------------------------------------------------ feature gates
 def f01(c):
     d, v = c["d"], c["vaka"]
     out = k_dosyalar(c)
@@ -460,7 +461,7 @@ def f01(c):
     out += k_goruntu(c, os.path.join(d, "video.mp4"), ayar=ayar_yol)
     out += k_ses(c, os.path.join(d, "video.mp4"), os.path.join(d, "muz_stem.wav"), ayar.get("drop_sn", 3.429))
     out += k_sure_cozunurluk(c, os.path.join(d, "video.mp4"))
-    # ICE-01: organik videoda ekranda fiyat yok (yalnız ekrana basılan metin: ayar yazıları)
+    # ICE-01: no price on screen in organic video (only on-screen text: setting captions)
     if v.get("kreatif", "organik") == "organik":
         import bridge as paket
         fiyat = re.compile(r"([$€£₺]\s?\d)|(\d[\d.,]*\s?(tl|usd|eur|dollars?)\b)|(\d+\s?%\s?(off|indirim))|(\bfiyat)", re.I)
@@ -477,7 +478,7 @@ def f02(c):
     if out[0]["durum"] == KALDI:
         return out
     out += k_kart(c, os.path.join(d, "on_uretim_karti.json"))
-    with tempfile.TemporaryDirectory(prefix="sinav02_") as t:  # betikler yanına dosya yazar: çıktıyı kirletme
+    with tempfile.TemporaryDirectory(prefix="sinav02_") as t:  # scripts write files next to themselves: do not pollute the output
         for ad in ("senaryolar.json", "kancalar.json", "ayar.json", "on_uretim_karti.json"):
             if os.path.isfile(os.path.join(d, ad)):
                 shutil.copy(os.path.join(d, ad), t)
@@ -590,7 +591,7 @@ def f05(c):
         if sayi[k] < o.get("en_az", 1):
             sorun.append("%s: %d dosya (en az %d)" % (k, sayi[k], o.get("en_az", 1)))
     out.append(G("K3_tuval_olcu", KALDI if sorun else GECTI, "; ".join(sorun[:5]) if sorun else "boyut · zemin HEX ±3 · kenar payı ≥ %6 tamam"))
-    # K2 yazım: ocr_kontrol.py (yan dosya <ad>.txt = beklenen metin); OCR motoru yoksa olculemedi
+    # K2 spelling: ocr_kontrol.py (side file <name>.txt = expected text); no OCR engine = olculemedi
     ocr_rc, ocr_say, ocr_not = [], 0, []
     for yol in sorted(glob.glob(os.path.join(gdir, "*.txt"))):
         gorsel = next((g for g in glob.glob(os.path.splitext(yol)[0] + ".*") if g.lower().endswith((".png", ".jpg", ".jpeg"))), None)
@@ -644,8 +645,8 @@ def f06(c):
 
 
 def k_denetci_raporu(c):
-    """arama_merchant + donusum_kullanilabilirlik: `rapor/probe-search.md` ve `rapor/shopper-conversion.md` ajan raporunu okur
-    (core/tools/bridge.py denetci-raporu: bağımsız denetleyen + HÜKÜM + kanıt eşiği; dosya yok ya da kanıtsız GEÇTİ = olculemedi)."""
+    """arama_merchant + donusum_kullanilabilirlik: reads the agent reports `rapor/probe-search.md` and `rapor/shopper-conversion.md`
+    (core/tools/bridge.py denetci-raporu: independent auditor + verdict + evidence threshold; missing file or unproven pass = olculemedi)."""
     import bridge as arc
     out = []
     for kapi, mod in (("arama_merchant", "probe-search"), ("donusum_kullanilabilirlik", "shopper-conversion")):
@@ -663,7 +664,7 @@ def f07(c):
     rc, o, e = py(os.path.join(ORTAK, "bridge.py"), "iddia-kontrol", os.path.join(d, "magaza-paketi.json"), *metinler_)
     out.append(G("iddia_kontrol", GECTI if rc == 0 else KALDI, "çıkış %d %s" % (rc, son(o + e))))
     out += k_yasakli(c) + k_zorunlu(c)
-    # #17: sözleşme kapısı: fiyat 0 / yer tutucu / kaynaksız marka adı KALDI; dürüst `null + eksik[]` geçer ama site tamam sayılmaz (olculemedi)
+    # contract gate: price 0 / placeholder / unsourced brand name = KALDI; honest `null + eksik[]` passes but the site is not counted complete (olculemedi)
     rc, o, e = py(os.path.join(ORTAK, "bridge.py"), "dogrula", "magaza", os.path.join(d, "magaza-paketi.json"))
     eksik = next((l.strip() for l in o.splitlines() if "EKSİK:" in l), "")
     out.append(G("paket_sozlesme", KALDI if rc else (OLCULEMEDI if eksik else GECTI),
@@ -679,7 +680,7 @@ KAPILAR = {"01-urun-videosu": f01, "02-kanca-senaryo": f02, "03-hikaye-videosu":
            "05-gorsel": f05, "06-urun-avi": f06, "07-site": f07}
 
 
-# ------------------------------------------------------------------ koşu
+# ------------------------------------------------------------------ run
 def vaka_durumu(kapilar):
     d = [k["durum"] for k in kapilar]
     if KALDI in d:
@@ -726,7 +727,7 @@ def sonuc_yaz(yol, ozellik, cikti, sonuclar, genel):
 
 
 def kos_ozellik(a, ozellik, cikti, sonuc_yolu=None, sessiz=False):
-    """Bir özelliğin vakalarını koşar, SONUC.md yazar. Döner: (çıkış 0/1/3, [(vaka, durum)], sonuclar)."""
+    """Runs a feature's cases and writes SONUC.md. Returns (exit 0/1/3, [(case, status)], results)."""
     sonuclar = []
     for vid, v in vakalari_oku(ozellik):
         if a.vaka and vid not in a.vaka:
@@ -739,7 +740,7 @@ def kos_ozellik(a, ozellik, cikti, sonuc_yolu=None, sessiz=False):
             try:
                 kapilar = KAPILAR[ozellik](c)
                 kapilar += k_denetleyen(c)
-            except Exception as e:  # noqa: BLE001 — çalışmayan kapı KALDI'dır, sessizce geçmez
+            except Exception as e:  # noqa: BLE001 - a gate that cannot run is KALDI, never a silent pass
                 kapilar = [G("koşucu_hatası", KALDI, "%s: %s" % (type(e).__name__, e))]
         sonuclar.append((vid, v, kapilar))
     if not sonuclar:
@@ -761,7 +762,7 @@ def kos_ozellik(a, ozellik, cikti, sonuc_yolu=None, sessiz=False):
 
 
 def tur_klasoru(kok, ozellik, tur=None):
-    """<kök>/<özellik>/<tur>: tur verilmediyse en son tur klasörü (tur1 < tur2 < tur3); tur klasörü yoksa <kök>/<özellik> kendisi."""
+    """<root>/<feature>/<round>: no round given = latest round folder (tur1 < tur2 < tur3); no round folder = <root>/<feature> itself."""
     ozel = os.path.join(kok, ozellik)
     if tur:
         return os.path.join(ozel, tur)
@@ -770,7 +771,7 @@ def tur_klasoru(kok, ozellik, tur=None):
 
 
 def hepsi(a):
-    """7 sınavı tek komutta koşar (sürüm öncesi regresyon). Tek satır özet + çıkış kodu: 0 hepsi GEÇTİ · 1 KALDI var · 3 KALDI yok ama olculemedi/bekliyor var."""
+    """Runs all 7 exams in one command (pre-release regression). One summary line + exit code: 0 all passed, 1 some KALDI, 3 no KALDI but some olculemedi/bekliyor."""
     kok = os.path.abspath(a.hepsi)
     ozet, satirlar, cikislar = [], [], []
     for o in OZELLIKLER:
@@ -779,7 +780,7 @@ def hepsi(a):
             cikis, durumlar = 1, [("cikti", KALDI)]
             satirlar.append("%s: KALDI (çıktı klasörü yok: %s)" % (o, os.path.relpath(d, kok)))
         else:
-            cikis, durumlar, _ = kos_ozellik(a, o, d, os.path.join(d, "SONUC-HEPSI.md"), sessiz=True)   # önceki SONUC.md (elle turlanmış kayıt) ezilmez
+            cikis, durumlar, _ = kos_ozellik(a, o, d, os.path.join(d, "SONUC-HEPSI.md"), sessiz=True)  # the previous result file (hand-rolled record) is not overwritten
             satirlar.append("%s: %s (%s) %s" % (o, {0: "GEÇTİ", 1: "KALDI", 3: "TAMAMLANMADI"}[cikis], os.path.relpath(d, kok),
                                                " ".join("%s=%s" % (v, d_) for v, d_ in durumlar)))
         cikislar.append(cikis)

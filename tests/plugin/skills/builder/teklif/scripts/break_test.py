@@ -6,7 +6,7 @@ import sys
 import tempfile
 
 import pathlib
-BURADA = str(pathlib.Path(__file__).resolve().parents[6] / "plugins" / "viral-urun-ekibi" / "skills" / "builder" / "teklif" / "scripts")
+BURADA = str(pathlib.Path(__file__).resolve().parents[6] / "plugins" / "zenit" / "skills" / "builder" / "teklif" / "scripts")
 BETIK = os.path.join(BURADA, "teklif_kontrol.py")
 SABLON = os.path.join(BURADA, "..", "assets")
 BASLIK = open(os.path.join(SABLON, "teklif.tsv"), encoding="utf-8").read()
@@ -72,7 +72,7 @@ def main():
     bekle("tara: yer tutucu ve temiz metin -> 0",
           kos(["tara", "--pazar", "TR", "{G}"], "{GERCEK_YORUM_SAYISI} yorum · kargo dahil 599 TL · 14 gün koşulsuz iade\n", "t.md"), 0)
     bekle("tara: dosya yok -> 1", kos(["tara", "{G}"], None, "yok.md"), 1, ["dosya yok"])
-    # saglik / sonuc dili ENGEL DEGIL: metin gecer + bilgi notu satiri basilir (kurucu karari); uydurma veri yine kalir
+    # health/outcome wording is NOT a blocker: the text passes and an info-note line is printed (owner decision); fabricated data still blocks
     NOT = "Bilgi notu (kullanıcının sorumluluğu):"
     bekle("tara: saglik cumlesi gecer + bilgi notu -> 0",
           kos(["tara", "--pazar", "TR", "{G}"], "Bel ağrısını giderir, duruşu iyileştirir.\nGarantili sonuç.\n", "saglik.md"), 0,
@@ -98,7 +98,7 @@ def main():
     bekle("tara: 'dogalgaz' gibi kelime ici eslesme sayilmaz -> 0",
           kos(["tara", "--pazar", "TR", "{G}"], "Doğalgaz sobasının yanına konmaz. Ekonomik paket.\n", "site2.md"), 0)
     bekle("tara: --pazar GB = UK (kopru dosyalari ISO yazar) -> 0", kos(["tara", "--pazar", "GB"] + [os.path.join(SABLON, "sayfa-iskeleti.md")]), 0)
-    # kendi sablonlarimiz temiz olmali (her pazar)
+    # our own templates must be clean (every market)
     sablonlar = [os.path.join(SABLON, d) for d in ("sayfa-iskeleti.md", "eposta-upsell.md")]
     for p in ("TR", "US", "UK", "DE", "FR", "ES"):
         bekle(f"sablonlar temiz ({p}) -> 0", kos(["tara", "--pazar", p] + sablonlar), 0)
