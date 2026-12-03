@@ -35,6 +35,20 @@ Claude Code yolunu kullan.
    Güncellemeleri kendiliğinden almak için: `/plugin` → Marketplaces → Enable auto-update.
 3. Boş bir klasörde `claude` çalıştır ve yaz: `/zenit:captain`. Lider hafıza klasörünü (`.ekip/`) kurar, eksik araçları kontrol eder ve hedef ülkeni (Türkiye/ABD) sorar.
 
+## Ürün bulma: ilk komut ve beklenti
+
+Kurulumdan sonra boş bir klasörde `claude` aç ve şunu yaz (niş ve pazarı kendine göre değiştir):
+
+```
+/zenit:captain Türkiye için ürün bul, niş: ev ve evcil hayvan, kredi harcama
+```
+
+- Güncel kurulum: `/plugin marketplace add armanvibecoding/viral-urun-ekibi-market` ve `/plugin install zenit@zenit`. Eski adla (`viral-urun-ekibi`) kurduysan `/plugin` listesinden kaldırıp bunları yeniden çalıştır.
+- Ürün kapıları sıkıdır: ithalat ürünü marjı ≥ %50 tutmalı ve satış fiyatı ≥ 900 TL olmalı. 1–5 $'lık ucuz ürünler genelde elenir; bu hata değil kuraldır. Taramadan önce `python3 "<eklenti>/skills/hunter/scripts/urun_skor.py" --esik 2,5` gibi bir komutla tedarik fiyatına göre asgari satış fiyatını görebilirsin.
+- Ürün 900 TL üstü satılabilen, yerli ya da pazarda boşluğu olan türden seçilirse SAT çıkma şansı artar. Sıfır SAT çıkarsa captain en yakın 3 adayı ve eşiğe uzaklığı gösterir.
+- Meta Reklam Kütüphanesi aracı aktif reklam hesabı ister; hesabın yoksa o kaynak hata verir, AliExpress/Trendyol kaynağı çalışır.
+- Takılırsan ekran görüntüsünü ve hata satırını olduğu gibi paylaş. SSH anahtarı olmayan makinede marketplace klonu takılabilir; o durumda `/plugin marketplace add https://github.com/armanvibecoding/viral-urun-ekibi-market.git` dene.
+
 ## Gereksinimler
 
 - Claude Pro, Max veya Ultra planı · Google Chrome (Chrome'a "Claude" eklentisini kur, Claude Code'da `/chrome` ile bağla).

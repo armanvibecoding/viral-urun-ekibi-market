@@ -233,6 +233,23 @@ def test_belge_ve_kod_ayni_esikleri_tasir():
     assert abs(r["carpan"] - 2.0) < 0.01
 
 
+def test_esik_secenegi_formulle_tutar_ve_varsayilani_degistirmez():
+    """--esik USD [KUR]: K1 formuluyle ayni asgari satis; taban 900 TL; hatali girdi cikis 3; esikler ve adaylar modu ayni."""
+    sys.path.insert(0, str(BETIK.parent))
+    import urun_skor as u
+    for usd in ("1.5", "2.5", "5", "8"):
+        p = subprocess.run([sys.executable, str(BETIK), "--esik", usd, str(KUR)], capture_output=True, text=True)
+        assert p.returncode == 0, p.stdout
+        beklenen = max(u.esik_satis(float(usd), KUR), u.ESIKLER["ithalat_fiyat_min"])
+        assert f"{beklenen:.0f} TL" in p.stdout, (usd, p.stdout, beklenen)
+    assert "900 TL" in subprocess.run([sys.executable, str(BETIK), "--esik", "0.5"], capture_output=True, text=True).stdout
+    for kotu in (["--esik"], ["--esik", "abc"], ["--esik", "-3"]):
+        assert subprocess.run([sys.executable, str(BETIK), *kotu], capture_output=True).returncode == 3
+    # varsayilan davranis: esikler sabit, 900 TL altindaki ithalat adayi hala ELE
+    assert u.ESIKLER["marj_carpan_min"] == 2.0 and u.ESIKLER["ithalat_fiyat_min"] == 900
+    assert tek(BETIK, dict(ad="ucuz", model="ithalat", satis_tl=500, usd_maliyet=1.5, kur=KUR, **ODEME))[1]["karar"] == "ELE"
+
+
 def test_kirma_testi_esik_gevsetilirse_test_kirilir():
     """Marj, satici, fiyat ya da puan esigi koddan gevsetilirse testler kirilmali (kirma testi tutmayan kapi olculmemis sayilir)."""
     assert vaka_kontrolleri(BETIK) == [] and sinir_kontrolleri(BETIK) == []
