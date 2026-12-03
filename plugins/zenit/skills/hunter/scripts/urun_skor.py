@@ -3,6 +3,7 @@
 
 Kullanim:
   urun_skor.py ADAYLAR.tsv|ADAYLAR.json [--json] [--marj-sonuc marj-sonuc.tsv]
+  urun_skor.py --esik USD [KUR]   # taramadan ONCE: bu tedarik fiyatindaki ithalat urunu en az kac TL'ye satilmali (K1 formulu, esikleri degistirmez)
 
 Tanim ve gerekce: core/knowledge/good-product.md (esik tablosu belgeyle AYNI sayilari tasir; testi var).
 Girdi: aday basina olculen alanlar; bos / '-' / '?' / 'dogrulanamadi' = olculmedi.
@@ -365,6 +366,19 @@ def main(argv):
     if len(argv) < 2 or argv[1] in ("-h", "--help"):
         print(__doc__)
         return 3
+    if argv[1] == "--esik":
+        try:
+            usd = float(argv[2].replace(",", "."))
+            kur = float(argv[3].replace(",", ".")) if len(argv) > 3 else 50.0
+            if usd <= 0 or kur <= 0:
+                raise ValueError
+        except (IndexError, ValueError):
+            print("HATA: --esik USD [KUR] (pozitif sayi; KUR verilmezse 50)")
+            return 3
+        en_az = max(esik_satis(usd, kur), ESIKLER["ithalat_fiyat_min"])
+        print(f"{tr(usd, 2)} $ x {tr(kur, 2)} kur: ithalat urunu en az {tr(en_az, 0)} TL'ye satilmali "
+              f"(marj >= %50 ve taban {ESIKLER['ithalat_fiyat_min']} TL); altindaki satis fiyati K1'de ELE olur. Gumruk/beyanname varsayim: marj-ivme-puan.md §4.")
+        return 0
     json_cikti = "--json" in argv
     try:
         marj = marj_sonuc_oku(argv[argv.index("--marj-sonuc") + 1]) if "--marj-sonuc" in argv else None

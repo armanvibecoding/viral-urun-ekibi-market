@@ -49,6 +49,7 @@ Uzun tablo sohbete yazılmaz, dosyaya yazılır. Sohbete yalnız özet + dosya y
 2. **DNA ölçütü** — `viral-dna.md` §3'ten 3–5 mekanizma seç; yüksek paylaşımlı (M14, M11, M7, M8, M6) ve
    yüksek izlenmeli (M3, M2) gruplardan en az birer tane. Kullanıcının kendi keşif notları (Instagram kaynağının çıktısı) varsa
    onlardaki milyonluk ürünler akraba olarak eklenir.
+2b. **Eşik önce (ithalat)** — taramadan ÖNCE: `python3 "${CLAUDE_SKILL_DIR}/scripts/urun_skor.py" --esik <tedarik_USD> [kur]` ile tedarik fiyatına göre asgari satış fiyatı bilinir (K1 marj ≥ %50 ve ithalat tabanı 900 TL; ör. 1,5 $ ürün ≈ 900 TL, 5 $ ≈ 1.500 TL). 1–5 $'lık ucuz gadget, TR'de 150–600 TL satıldığı için kapıdan geçmez; taramayı ≥900 TL satılabilen, yerli (`yerli`) ya da `tr_bosluk` modelli ürünlere yönelt. Eşikler gevşetilmez. Hedef sayıda SAT çıkmazsa "0 buldum" deme: en yakın 3 adayı ve her birinin "eşiğe uzaklık" satırını (`urun_skor.py` çıktısı) göster, hangi eşiğin tuttuğunu söyle.
 3. **Arama terimleri** — mekanizmadan üretilir, ürün adından değil: `aliexpress-okuma.md` §2.
 4. **Aday listesi** — ağır tarama `zenit:maker` ajanına verilir (brief ilk satırı `mod: scout`). Her aday: ürün sayfası linki, normal fiyat,
    **ürün sayfasındaki** satış, görsele bakıldı mı, mekanizma + akraba not no, DNA. Hedef varsayılan 20–30 aday.
